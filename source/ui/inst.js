@@ -245,10 +245,18 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
     const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
     for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
     for (let i = 0; i < pk.length; i++) pk[i] /= top;   // drawn full height, like a sample
-    const res = { pi, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
+    // the sound over time, for the Sound page's Main picture: one cycle pair every so often, from the attack to the tail (same scale throughout, so it fades as the sound does)
+    const m = k => (L[k] + R[k]) * .5, CF = 24, CN = 128, cyc = new Float32Array(CF * CN); let per = 0;
+    { const w0 = Math.min(end - 1, Math.round(sr * .03)), wn = Math.min(1400, end - w0 - 820); if (wn > 64) { const c = []; let mx = 0; for (let lag = 12; lag <= 800; lag++) { let a = 0, e0 = 0, e1 = 0; for (let i = 0; i < wn; i += 2) { const x = m(w0 + i), y = m(w0 + i + lag); a += x * y; e0 += x * x; e1 += y * y; } c[lag] = a / Math.sqrt(e0 * e1 + 1e-12); mx = Math.max(mx, c[lag]); }
+      for (let lag = 13; lag < 800; lag++) if (c[lag] > .88 * mx && c[lag] >= c[lag - 1] && c[lag] >= c[lag + 1]) { per = lag; break; } } }
+    if (!per) per = Math.round(sr / 261.63);
+    for (let f = 0; f < CF; f++) { let a = Math.floor(f / (CF - 1) * Math.max(0, end - 2 * per - 2)); for (let k = 0; k < per && a + 1 < end; k++, a++) if (m(a) <= 0 && m(a + 1) > 0) break;
+      for (let i = 0; i < CN; i++) { const x = a + i / CN * 2 * per, k = Math.floor(x), fr = x - k; cyc[f * CN + i] = k + 1 < L.length ? (m(k) + (m(k + 1) - m(k)) * fr) / top : 0; } }
+    const res = { pi, pk, dur: end / sr, cyc, cf: CF, cn: CN, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
   } catch (e) { SYNR.set(sig, null); }
   PDSYN.busy = false;
   if (UI.view === 'pads') { if (UI.pad === pi) pdDraw(true); if (UI.padArt === true) refreshPadDots(); }
+  if (UI.view === 'sound' && UI.pad === pi && typeof drawSynDisp === 'function') drawSynDisp();
   if (PDSYN.q.length) setTimeout(synPump, 30); }
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
