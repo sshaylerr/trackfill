@@ -22,6 +22,7 @@
 [hidden]{display:none!important}
 html{height:100%;box-sizing:border-box;overscroll-behavior:none;background:#0b0b0c}   /* what iOS shows in any strip outside the page (it keeps the colour it saw at launch): dark, so it reads as the phone's edge */
 *,*::before,*::after{box-sizing:border-box}
+@media (display-mode:standalone){html{height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}   /* iOS 26 home-screen app: the page is short by the status bar until it asks for the full screen, and the strip under it can only be a flat colour (WebKit 301108) */
 body{height:100%;overscroll-behavior:none;background:var(--body) radial-gradient(140% 70% at 50% 0%,var(--glow) 0%,var(--body) 60%);color:var(--ink);font-family:var(--font-ui);font-size:14px;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -1104,7 +1105,7 @@ html[data-pdwave="off"] .pdw{display:none}
 
 /* the knob, as drawn: a knurled rim and a turned metal face under the pointer (the scale and the pointer stay in the knob's own drawing) */
 :is(.ik,.idet){position:relative} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
+  background:var(--i-kn2);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
 :root[data-finish="silver"] :is(.ik,.idet) .kcap{box-shadow:0 4px 6px rgba(60,50,40,.3),0 1px 1px rgba(60,50,40,.35),0 0 0 1px rgba(70,64,58,.35)}
 :is(.ik,.idet) .kcap::after{content:"";position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 200deg,var(--i-knf1),var(--i-knf2) 25%,var(--i-knf1) 50%,var(--i-knf2) 75%,var(--i-knf1));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.28)}
 :is(.ik,.idet) svg{position:relative;z-index:1} :is(.ik,.idet) .kb,:is(.ik,.idet) .ksh{fill:none!important;stroke:none!important} :is(.ik,.idet) .ki{stroke:var(--i-knline)!important}
@@ -1114,7 +1115,7 @@ html[data-pdwave="off"] .pdw{display:none}
 .padsView{--i-kz:64px} #view.short .padsView{--i-kz:56px} #view.tiny .padsView{--i-kz:44px}
 .padsView{padding:0 3px 4px} .padsView .toolbar{overflow:visible}   /* room for the pads' and keys' edges and the picked pad's ring: nothing clipped at the sides */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
-:is(.ik,.idet) .kcap{transform:translate(-50%,-50%) rotate(var(--kr,0deg))}
+:is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode */
 .sd .mline{display:flex;align-items:center;gap:8px;padding:10px 12px 0;flex:none;min-width:0}
 .sd .mhead{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
@@ -2024,7 +2025,7 @@ function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now) { FLASH.de
 // sequenced notes light the pads; for a chopped pad the slice number comes along (k), so its slice lights and the playhead runs
 function flashPad(pi, k = -1) {
   if (k >= 0 && chopShown()) { slicePlayed(pi, k, Math.max(0, ((ctx && (ctx.outputLatency || ctx.baseLatency)) || 0) * 1000 - 10)); return; }
-  if (UI.view !== 'pads') return; if (k < 0 && pi === UI.pad) pdPlay(pi);
+  if (UI.view !== 'pads') return; if (k < 0 && pi === UI.pad) pdPlay(pi, 0, true);
   if (UI.keys) { if (k >= 0 && pi === UI.pad && padChop()) flashCell(k); return; }
   if (Math.floor(pi / 16) === UI.bank) flashCell(pi % 16); }
 let tagSeq = 1;
@@ -2766,8 +2767,9 @@ const CHANGES = [
     'Del is now Shift + Back on the d-pad. Hold the Pads key on any page to pick another pad.',
     'Fixed: Loop scene and Play song could be cut off on some phones.',
     'Repeat: turn it on and hold a pad to play it again in time; chords repeat whole. Hold the Repeat key to pick the rate.',
-    'The Pads display shows a playhead while the picked pad sounds, and knob caps now turn with their pointer.',
-    'Fixed: the edges of the pads and keys could be cut off at the sides, and the body’s grain now reaches the bottom of the screen.',
+    'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
+    'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
+    'Fixed: the edges of the pads and keys could be cut off at the sides, and on a home-screen iPhone the body now reaches the bottom of the screen.',
     'The Pads page has one display: the song on top, the pad you last played under it with its waveform (drag its start and end), and the names and values of four knobs. Tap a knob’s name to choose what it turns.',
     'The display’s corner key switches between the pad’s sound and the mix: waveform, spectrum or scope.',
     'Pads show their name at the top and no drawing (turn drawings back on in Appearance). Import and Capture are in Edit › Pad.',
