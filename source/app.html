@@ -925,7 +925,7 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 #bPanel{width:46px!important;min-width:46px!important;margin-left:6px}
 @media (max-width:400px){#bUndo,#bEdit{width:52px!important;min-width:52px!important}#bPanel{margin-left:0}#top{gap:5px}}
 #meter{grid-template-columns:none;align-items:stretch;flex:1 1 auto;min-width:0;height:46px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 9px;border-radius:var(--i-r);
-  background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+  background:var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 #meter .mrow{display:flex;align-items:center;gap:6px}
 #meter .bars{flex:1;min-width:0;gap:2.5px}
 #meter .bar{height:4px;border-radius:1px;background:rgba(236,231,220,.09)}
@@ -940,7 +940,7 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 /* ---- the song display: where you are, tempo, the menu, Loop scene / Play song, the scenes filling in ---- */
 #deck{flex:none;border-radius:var(--i-rd);color:var(--ink);position:relative;overflow:hidden;padding:9px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'seg song song' 'sc sc sc';gap:7px 10px;align-items:center;
   background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
+  box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 #dhd,#dstrip{display:contents} #dhd .dpos{grid-area:pos} #bTempo{grid-area:tempo} #bMenu{grid-area:menu} #bLoop{grid-area:seg;justify-self:start} #dSong{grid-area:song;justify-self:end} #scenes{grid-area:sc;min-width:0}
 #deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'sc sc sc sc';padding:8px 12px 9px;gap:7px 9px} #deck.low #dSong{display:none} #deck.low .slot .mini{height:28px}
 /* a short phone with the d-pad open: everything above the page gives up a few pixels so the page keeps its room */
@@ -967,7 +967,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 @media (max-width:400px){#deck.low #bLoop.dseg i{padding:0 7px;font-size:11px} #deck.low #dBar{display:none}}   /* a small phone: the scene's name keeps its room */
 #deck #bLoop.dseg i:first-child{border-radius:var(--i-rs) 0 0 var(--i-rs)} #deck #bLoop.dseg i:last-child{border-radius:0 var(--i-rs) var(--i-rs) 0}
 #dSong{font-size:11.5px;color:var(--mute);white-space:nowrap} #dSong b{color:var(--ink);font-weight:500}
-#scenes{height:auto;gap:6px;padding:0}
+#scenes{height:auto;gap:6px;padding:2px;margin:-2px}   /* room for the picked scene's ring inside the scroller */
 .slot{flex:0 0 calc((100% - 24px) / 5);height:auto;padding:0;background:none!important;border:0;box-shadow:none!important;border-radius:0;display:flex;flex-direction:column-reverse;align-items:stretch;gap:5px;overflow:visible}
 .slot .mini{width:100%;height:36px;margin:0;border-radius:var(--i-rs);background:var(--raised);object-fit:fill}
 .slot .srow{height:13px;max-width:100%;gap:4px}
@@ -983,8 +983,8 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .slot.add .lbl{color:var(--dim);font-size:12px}
 
 /* ---- the screens and readouts elsewhere become the same glass ---- */
-.scr{background:var(--bg);border:0;border-radius:var(--i-rd);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
-.lcdbox{background:var(--bg);border:0;border-radius:var(--i-rs);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+.scr{background:var(--bg);border:0;border-radius:var(--i-rd);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+.lcdbox{background:var(--bg);border:0;border-radius:var(--i-rs);color:var(--ink);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 
 /* ---- page keys ---- */
 #tabs{height:46px;gap:7px}
@@ -1026,10 +1026,10 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 /* ---- the Sound page (phase 2): one display you read, big knobs under it you turn ---- */
 :root{--i-cap1:#57554F;--i-cap2:#3A3935;--i-cap3:#262522;--i-tick:rgba(236,231,220,.38);--i-ptr:#ECE7DC;--i-kz:64px}
 :root[data-finish="silver"]{--i-cap1:#FBFAF7;--i-cap2:#DDDAD3;--i-cap3:#B9B6AF;--i-tick:rgba(40,36,32,.42);--i-ptr:#2A2824}
-#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:6px 12px 6px} #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
+#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:var(--i-rd);color:var(--ink);overflow:hidden;position:relative;
-  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 .sdh{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 0;flex:none}
 .sdl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .sd input.sdn{height:28px;width:100%;min-width:0;background:none;border:0;box-shadow:none;padding:0;font:500 22px/28px var(--font-ui);color:var(--ink);border-radius:0;outline:0}
@@ -1044,7 +1044,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sd .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
 .sd .pnav{display:flex;max-width:100%;min-width:0;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.2)}
 .sd .pnav .tk{box-shadow:none;height:26px;display:flex;align-items:center} .sd .pnav .tk.ar{padding:0 9px;font-size:16px;color:var(--mute)}
-.sd .pnav .tk.pn{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;gap:5px;max-width:170px} .sd .pnav .tk.pn span{overflow:hidden;text-overflow:ellipsis} .sd .pnav .tk.pn i{font-style:normal;color:var(--mute);font-size:10.5px;font-weight:400;flex:none}
+.sd .pnav .tk.pn{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;max-width:170px;line-height:1} .sd .pnav .tk.pn span{overflow:hidden;text-overflow:ellipsis} .sd .pnav .tk.pn i{font-style:normal;color:var(--mute);font-size:10.5px;font-weight:400;flex:none}
 .sdtabs{display:flex;gap:16px;padding:10px 12px 0;flex:none;border-bottom:1px solid var(--line);overflow:hidden}
 .sdtabs button{height:28px;padding:0 0 1px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 13px var(--font-ui);white-space:nowrap;flex:none;min-width:0;position:relative}
 .sdtabs button.on{color:var(--ink)} .sdtabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:1px}
@@ -1104,7 +1104,7 @@ html[data-pdwave="off"] .pdw{display:none}
 #view.tiny .padsView .pdk{display:none} body.tight #deck.pads #dpad{display:none}
 
 /* the knob, as drawn: a knurled rim and a turned metal face under the pointer (the scale and the pointer stay in the knob's own drawing) */
-:is(.ik,.idet){position:relative} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+:is(.ik,.idet){position:relative} :is(.ik,.idet) .kw{position:relative;display:block;flex:none;line-height:0} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   background:var(--i-kn2);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
 :root[data-finish="silver"] :is(.ik,.idet) .kcap{box-shadow:0 4px 6px rgba(60,50,40,.3),0 1px 1px rgba(60,50,40,.35),0 0 0 1px rgba(70,64,58,.35)}
 :is(.ik,.idet) .kcap::after{content:"";position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 200deg,var(--i-knf1),var(--i-knf2) 25%,var(--i-knf1) 50%,var(--i-knf2) 75%,var(--i-knf1));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.28)}
@@ -1113,7 +1113,7 @@ html[data-pdwave="off"] .pdw{display:none}
 .padsView .toolbar{height:46px;gap:6px} .padsView .toolbar .key{height:46px;padding-top:10px;font-size:13px;border-radius:var(--i-r)} .padsView .toolbar .keys{gap:6px;height:46px} .padsView .toolbar .keys .key{width:44px;padding:10px 0 0}
 #view.tiny .padsView .toolbar,#view.tiny .padsView .toolbar .key{height:38px} #view.tiny .padsView .toolbar .key{padding-top:8px;background-position:50% 5px,0 0!important}
 .padsView{--i-kz:64px} #view.short .padsView{--i-kz:56px} #view.tiny .padsView{--i-kz:44px}
-.padsView{padding:0 3px 4px} .padsView .toolbar{overflow:visible}   /* room for the pads' and keys' edges and the picked pad's ring: nothing clipped at the sides */
+#view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode */
@@ -2769,6 +2769,8 @@ const CHANGES = [
     'Repeat: turn it on and hold a pad to play it again in time; chords repeat whole. Hold the Repeat key to pick the rate.',
     'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
     'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
+    'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
+    'Fixed: small misalignments on the Pads and Sound pages (pad edges, the picked scene, the screens’ edges, the scene line, the preset name, detent knob scales).',
     'Fixed: the edges of the pads and keys could be cut off at the sides, and on a home-screen iPhone the body now reaches the bottom of the screen.',
     'The Pads page has one display: the song on top, the pad you last played under it with its waveform (drag its start and end), and the names and values of four knobs. Tap a knob’s name to choose what it turns.',
     'The display’s corner key switches between the pad’s sound and the mix: waveform, spectrum or scope.',

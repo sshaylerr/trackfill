@@ -533,7 +533,8 @@ function stepPalette(c, s) { const row = h('div', 'keys stepPal'); if (UI.stepTo
    sixteen of them doubled what a pad hit cost to put on screen. Off in Appearance. ---------- */
 const PADART = { q: new Set(), raf: 0 };
 function padArtSig(p) { if (!p || !hasSound(p) || UI.padArt !== true) return '';
-  if (p.src === 'synth') { const q = p.syn.p || {}; return ['s', p.syn.eng, p.color, q.aa, q.ad, q.as, q.ar, document.documentElement.dataset.finish].join('|'); }
+  if (p.src === 'synth') { const pi = P.pads.indexOf(p), r = synRendered(pi); if (!r && pi >= 0) synWant(pi); if (r) return ['r', pi, pdSynSig(pi), p.color, document.documentElement.dataset.finish].join('|');   // its real sound once made; a sketch until then
+    const q = p.syn.p || {}; return ['s', p.syn.eng, p.color, q.aa, q.ad, q.as, q.ar, document.documentElement.dataset.finish].join('|'); }
   const s = SAMPLES.get(p.sample); return s ? ['w', p.sample, p.color, p.start, p.end, p.reverse ? 1 : 0, s.frames, document.documentElement.dataset.finish].join('|') : ''; }
 function padArtWant(pd, pi) { const p = P.pads[pi], sig = UI.keys ? '' : padArtSig(p); if (pd._art === sig && (!sig || pd.querySelector('.pw'))) return;
   pd._art = sig; pd._pi = pi; let cv = pd.querySelector('.pw'); if (!sig) { if (cv) cv.remove(); return; }
@@ -543,6 +544,8 @@ function padArtDraw(pd) {
   const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
   const cv = PADART.cv || (PADART.cv = document.createElement('canvas')); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); padArtPaint(g, p, W, H, dpr); img.src = cv.toDataURL(); }
 function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const col = PAD_COLORS[p.color], x0 = 2, w = W - 4, mid = H / 2, A = H * .46;
+  const sr = p.src === 'synth' ? synRendered(P.pads.indexOf(p)) : null; if (sr) { g.fillStyle = col; g.globalAlpha = document.documentElement.dataset.finish === 'silver' ? .8 : .55; g.beginPath(); const pk = sr.pk, n = pk.length / 2, cols = Math.max(2, Math.round(w / 1.5));
+    for (let c = 0; c < cols; c++) g.lineTo(x0 + w * c / cols, mid - Math.max(.02, pk[Math.floor(c / cols * n) * 2 + 1]) * A); for (let c = cols - 1; c >= 0; c--) g.lineTo(x0 + w * c / cols, mid - Math.min(-.02, pk[Math.floor(c / cols * n) * 2]) * A); g.closePath(); g.fill(); return; }
   if (p.src === 'synth') { const q = p.syn.p || {}, at = q.aa ?? .002, dc = q.ad ?? .4, su = q.as ?? 1, rl = q.ar ?? .25, hold = Math.max(.25, at + dc), len = hold + rl;
     const env = t => t < at ? t / at : t < hold ? 1 - (1 - su) * Math.min(1, (t - at) / Math.max(dc, 1e-3)) : su * Math.max(0, 1 - (t - hold) / Math.max(rl, 1e-3));
     const e = p.syn.eng, cyc = e === 'sub' ? x => Math.sin(2 * Math.PI * x) : e === 'fm' ? x => Math.sin(2 * Math.PI * x + 1.6 * Math.sin(4 * Math.PI * x)) : e === 'wt' ? x => Math.tanh(2.6 * Math.sin(2 * Math.PI * x)) : e === 'analog' ? x => 2 * (x - Math.floor(x + .5)) : x => Math.sin(2 * Math.PI * x) * (.6 + .4 * Math.sin(17 * x));
