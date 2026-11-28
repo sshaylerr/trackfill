@@ -342,6 +342,8 @@ function drawSynDisp1(cv, sc) {
     if (rph > .005) txt('Random ' + Math.round(rph * 100) + '%', W - 8, 10, COL.mute, 'right');
     return; }
   if (main && engOf(pi) === 'analog') { drawAnalogScope(g, W, H, v, txt, col, wave); return; }
+  if (main && engOf(pi) === 'sub') { drawSubMain(g, W, H, v, txt, col, pi); return; }
+  if (main && engOf(pi) === 'ins') { drawInsMain(g, W, H, v, txt, col, S); return; }
   if (main && engOf(pi) === 'fm') { drawFmMain(g, W, H, v, txt, col, pi); return; }
   if (main && SYN_MAIN_RIDGE[engOf(pi)]) { drawSoundRidge(g, W, H, txt, col, pi); return; }
   if (isFmPad(pi) && (tab === 'fa' || /^f\d$/.test(tab) || tab === 'vo')) { drawFmDisp(g, W, H, v, tab, txt, grid, col); return; }
@@ -642,6 +644,36 @@ function drawFmMain(g, W, H, v, txt, col, pi) {
   const r = pdSynFor(pi); if (r && r.cyc) { let hot = 0, hv = 0; for (let f = 0; f < r.cf; f++) { let e = 0; for (let i = 0; i < r.cn; i++) e = Math.max(e, Math.abs(r.cyc[f * r.cn + i])); if (e > hv) { hv = e; hot = f; } }
     const sc = (outH / 2 - 2) / Math.max(.05, hv); g.beginPath(); for (let i = 0; i < r.cn; i++) { const x = 10 + i / (r.cn - 1) * (W - 20), y = oy - r.cyc[hot * r.cn + i] * sc; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = col; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke(); }
   txt(`${al[0]} · depth ${Math.round(v('fmd') * 100)}%` + (v('ffb') > .001 ? ` · feedback ${Math.round(v('ffb') * 100)}%` : ''), 8, 11); txt('what you hear', W - 8, H - 8, COL.dim, 'right'); }
+// Sub's Main picture: two cycles of the real sound, big, over the pure sine it starts from (faint), and a comb of its harmonics below: what drive and the harmonics add
+function drawSubMain(g, W, H, v, txt, col, pi) {
+  const r = pdSynFor(pi), oct = v('suo'), f1 = 130.8128 * Math.pow(2, oct), combH = Math.max(36, H * .24), top = 22, bot = H - combH - 20, mid = (top + bot) / 2, amp = (bot - top) * .44, X0 = 12, XW = W - 24;
+  g.fillStyle = COL.line; g.fillRect(X0, Math.round(mid), XW, 1);
+  g.beginPath(); for (let i = 0; i <= 200; i++) { const x = i / 200, y = mid - Math.sin(x * 4 * Math.PI) * amp; i ? g.lineTo(X0 + x * XW, y) : g.moveTo(X0 + x * XW, y); } g.strokeStyle = COL.ink; g.globalAlpha = .3; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1;
+  if (!r || !r.cyc) { txt('drawing the sound…', W / 2, mid, COL.dim, 'center'); return; }
+  let hot = 0, hv = 0; for (let f = 0; f < r.cf; f++) { let e = 0; for (let i = 0; i < r.cn; i++) e = Math.max(e, Math.abs(r.cyc[f * r.cn + i])); if (e > hv) { hv = e; hot = f; } }
+  const c = i => r.cyc[hot * r.cn + i] / Math.max(.05, hv);
+  // line the cycle up with the sine (start where it rises through zero) so the two can be compared
+  g.beginPath(); for (let i = 0; i < r.cn; i++) { const x = i / (r.cn - 1), y = mid - c(i) * amp; i ? g.lineTo(X0 + x * XW, y) : g.moveTo(X0 + x * XW, y); } g.strokeStyle = col; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke();
+  // harmonics: a DFT of the two cycles (harmonic k sits in bin 2k)
+  const N = r.cn, H16 = 16, mags = []; for (let k = 1; k <= H16; k++) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const a = 2 * Math.PI * 2 * k * i / N; re += c(i) * Math.cos(a); im -= c(i) * Math.sin(a); } mags.push(Math.hypot(re, im) / (N / 2)); }
+  const m1 = Math.max(1e-4, mags[0]), cy = H - 18, cw = XW / H16;
+  g.fillStyle = COL.line; g.fillRect(X0, cy, XW, 1);
+  mags.forEach((m, k) => { const db = Math.max(0, 1 + Math.log10(Math.max(1e-6, m / m1)) / 3), x = Math.round(X0 + cw * (k + .5)), hh = Math.max(1, db * (combH - 6)); g.fillStyle = k ? COL.ink : col; g.globalAlpha = k ? .65 : 1; g.fillRect(x, cy - hh, k ? 1 : 2, hh); g.globalAlpha = 1; });
+  g.fillStyle = COL.dim; g.font = `400 9px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'top'; [1, 2, 3, 5, 8, 16].forEach(k => g.fillText(String(k), X0 + cw * (k - .5), cy + 3)); g.textAlign = 'left';
+  const added = mags.slice(1).reduce((a, m) => a + m * m, 0) / (m1 * m1); txt(`${NOTE_NAMES[0] + (3 + oct)} · ${f1.toFixed(1)} Hz`, 8, 11); txt(added < .002 ? 'pure: nothing added' : `harmonics add ${Math.round(Math.sqrt(added) * 100)}%`, W - 8, 11, COL.dim, 'right'); }
+// Instrument's Main picture: the sample in fine hairlines (the part before Start faint), Start as the line in colour, the loop bracketed, and the key zones as ticks on a keyboard below
+function drawInsMain(g, W, H, v, txt, col, S) {
+  const key = S.ins, d = insInfo(key); if (!d) { txt('Pick an instrument', W / 2, H / 2, COL.dim, 'center'); return; }
+  const Z = insZones(key), layers = [...new Set(Z.map(z => z.vlo))].sort((a, b) => a - b), z = Z.filter(q => q.vlo === layers[layers.length - 1]).reduce((a, b) => Math.abs(b.root) < Math.abs(a.root) ? b : a), s = SAMPLES.get(key);
+  const kbH = 16, top = 24, bot = H - kbH - 26, mid = (top + bot) / 2, amp = (bot - top) / 2, X0 = 12, XW = W - 24, st = v('ist');
+  if (s && s.data) { const n = z.en - z.st; let peak = 1e-4; const cols = []; for (let x = 0; x < XW; x += 3) { const a0 = z.st + Math.floor(n * x / XW), a1 = z.st + Math.floor(n * (x + 3) / XW); let m = 0; for (let i = a0; i < a1; i += Math.max(1, (a1 - a0) >> 5)) m = Math.max(m, Math.abs(s.data[i] / 32768)); cols.push(m); peak = Math.max(peak, m); }
+    cols.forEach((m, j) => { const x = X0 + j * 3, hh = Math.max(1, m / peak * amp), pre = x - X0 < st * XW; g.fillStyle = COL.ink; g.globalAlpha = pre ? .18 : .62; g.fillRect(x, mid - hh, 1, hh * 2); }); g.globalAlpha = 1;
+    if (z.le && v('ilo') !== 'Off') { const a = X0 + XW * (z.ls - z.st) / n, b = X0 + XW * (z.le - z.st) / n; g.fillStyle = COL.mute; [a, b].forEach((x, k) => { g.fillRect(Math.round(x), top - 4, 1, bot - top + 8); g.fillRect(Math.round(x) + (k ? -5 : 0), top - 4, 6, 1); g.fillRect(Math.round(x) + (k ? -5 : 0), bot + 3, 6, 1); }); }
+    const sx = Math.round(X0 + st * XW); g.fillStyle = col; g.fillRect(sx - 1, top - 2, 2, bot - top + 4); }
+  const lo = Math.max(-48, Math.min(...Z.map(q => q.root)) - 12), hi = Math.min(60, Math.max(...Z.map(q => q.root)) + 12), K = nn => X0 + XW * (nn - lo) / (hi - lo + 1), ky = H - kbH - 6;
+  for (let nn = lo; nn <= hi; nn++) { const bk = [1, 3, 6, 8, 10].includes(((nn % 12) + 12) % 12); g.fillStyle = bk ? COL.raised : COL.line; g.fillRect(K(nn), ky + (bk ? 0 : 4), Math.max(1, K(nn + 1) - K(nn) - 1), bk ? 8 : kbH - 4); }
+  Z.forEach(q => { g.fillStyle = q === z ? col : COL.ink; g.globalAlpha = q === z ? 1 : .6; g.fillRect(Math.round(K(q.root) + (K(q.root + 1) - K(q.root)) / 2), ky - 6, q === z ? 2 : 1, 6); }); g.globalAlpha = 1;
+  txt(`${d.n} · ${Z.length} zone${Z.length > 1 ? 's' : ''}${layers.length > 1 ? ' · ' + layers.length + ' layers' : ''}`, 8, 11); txt(Z.some(q => q.le) ? (v('ilo') === 'Off' ? 'loop off' : 'looped') : 'one-shot', W - 8, 11, COL.dim, 'right'); }
 function setTable(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touchPad(pi); S.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, S.wt || {}, { [o]: key }); syncPad(pi); markDirty(); renderView(); audition(pi); }
 const tableKeysAll = () => WT_NAMES.map(n => 'w:' + n).concat([...SAMPLES.values()].filter(x => x.wt).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id));
 // a table change without redrawing the page (so a tap or the d-pad can keep stepping)
