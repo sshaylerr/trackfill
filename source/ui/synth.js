@@ -14,8 +14,13 @@ const SYN_X_PAGE = { n: 'Sweep', tabs: [['xs', 'Sweep'], ['xn', 'Noise'], ['xo',
 const engOf = pi => { const S = P.pads[pi] && P.pads[pi].syn; return S ? S.eng || 'analog' : 'analog'; };
 const isFmPad = pi => engOf(pi) === 'fm', isWtPad = pi => engOf(pi) === 'wt', isGrPad = pi => engOf(pi) === 'gr', isSuPad = pi => engOf(pi) === 'sub', isInPad = pi => engOf(pi) === 'ins', isXPad = pi => engOf(pi) === 'sfx';
 const SYN_ALL_PAGES = SYN_PAGES.slice();
-function synEngPages(pi) { const want = isXPad(pi) ? [SYN_ALL_PAGES[0], SYN_ALL_PAGES[4], SYN_ALL_PAGES[5]] : SYN_ALL_PAGES; if (SYN_PAGES.length !== want.length || SYN_PAGES.slice(1).some((x, i) => x !== want[i + 1])) { SYN_PAGES.splice(0, SYN_PAGES.length, ...want); SYN_ST.pg = Math.min(SYN_ST.pg, SYN_PAGES.length - 1); SYN_ST.tab = {}; }
-  SYN_PAGES[0] = isXPad(pi) ? SYN_X_PAGE : isInPad(pi) ? SYN_IN_PAGE : isSuPad(pi) ? SYN_SU_PAGE : isFmPad(pi) ? SYN_FM_PAGE : isWtPad(pi) ? SYN_WT_PAGE : isGrPad(pi) ? SYN_GR_PAGE : SYN_OSC_PAGE; }
+// the Osc page also holds Sub and Noise (one page for everything that makes sound), so the tabs read Main, Osc, Filter, Env, LFO, Mix
+const SYN_OSC_FULL = new Map(); const oscFull = pg => { if (!SYN_OSC_FULL.has(pg)) SYN_OSC_FULL.set(pg, { n: pg.n, tabs: [...pg.tabs, ['sb', pg === SYN_SU_PAGE ? 'Sub osc' : 'Sub'], ['nz', 'Noise']] }); return SYN_OSC_FULL.get(pg); };
+const synMainTab = t => t && t.startsWith('m_');
+function synEngPages(pi) { const e = engOf(pi), osc = isXPad(pi) ? SYN_X_PAGE : isInPad(pi) ? SYN_IN_PAGE : isSuPad(pi) ? SYN_SU_PAGE : isFmPad(pi) ? SYN_FM_PAGE : isWtPad(pi) ? SYN_WT_PAGE : isGrPad(pi) ? SYN_GR_PAGE : SYN_OSC_PAGE;
+  const A = SYN_ALL_PAGES, want = isXPad(pi) ? [SYN_MAIN_PAGES.sfx, osc, A[4], A[5]] : [SYN_MAIN_PAGES[e] || SYN_MAIN_PAGES.analog, oscFull(osc), A[2], A[3], A[4], A[5]];
+  if (SYN_PAGES.length !== want.length || SYN_PAGES.some((x, i) => x !== want[i])) { const was = SYN_PAGES[SYN_ST.pg], same = was && SYN_PAGES.length === want.length && SYN_PAGES.slice(2).every((x, i) => x === want[i + 2]);
+    SYN_PAGES.splice(0, SYN_PAGES.length, ...want); if (!same) { SYN_ST.pg = Math.min(SYN_ST.pg, SYN_PAGES.length - 1); SYN_ST.tab = {}; } } }
 const OPMODE_COL = { FM: '#4fd1c5', Ring: '#f2b544', Filter: '#7aa8ff', 'Filter FM': '#c58bff', Fold: '#ff7a7a' };
 function synCells(tab) {   // (the controls of a tab, in reading order: see SYN_LAY for where they sit)
   if (/^f\d$/.test(tab)) { const f = tab; return SYN_ST.opv ? [f + 'a', f + 'd', f + 's', f + 'r', f + 'x', f + 'z', f + 'l', '#opv'] : [f + 'm', f + 'w', f + 'c', f + 'f', f + 'l', f + 't', f + 'q', '#opv']; }
@@ -52,6 +57,12 @@ const SYN_LAY = {
   gr: { rows: [['gpo', 'gsc', 'gsz', '#grsrc'], ['gde', 'gsp', 'gps', 'gst']] }, g2: { k: [['gsh'], ['grv']], s: [['gmo', 'gtl'], ['gkt']] },
   wa: { k: [['wap', 'wal', 'wao'], ['was', 'waf', 'wax']], s: [['#tableA', 'waw']] }, wb: { k: [['wbp', 'wbl', 'wbo'], ['wbs', 'wbf', 'wbx']], s: [['#tableB', 'wbw']] },
   fa: { rows: [['fmd', 'ffb', 'alg'], ['f1l', 'f2l', 'f3l', 'f4l']] } };
+// the Main page: the engine's picture over its 8 most-used controls, as drawn. Two of the engine's own, then the shared six (FX has no filter or envelope pages, so it keeps its own 8)
+const SYN_MAIN = { analog: ['o2s', 'det'], wt: ['wap', 'wax'], fm: ['fmd', 'ffb'], gr: ['gpo', 'gsz'], ins: ['ist', 'ivt'], sub: ['sdr', 'sto'] };
+const SYN_MAIN_PIC = { analog: 'vo', wt: 'wa', fm: 'fa', gr: 'gr', ins: 'in', sub: 'su', sfx: 'xs' };
+for (const [e, two] of Object.entries(SYN_MAIN)) { SYN_LAY['m_' + e] = { rows: [[...two, 'cut', 'res'], ['fen', 'drv', 'aa', 'ar']] }; SYN_CELLS['m_' + e] = [...SYN_LAY['m_' + e].rows[0], ...SYN_LAY['m_' + e].rows[1]]; }
+SYN_LAY.m_sfx = { rows: [['xs@', 'xbf', 'xbt', 'xbq'], ['xsz', 'xsp', 'xdr', 'gan']] }; SYN_CELLS.m_sfx = [...SYN_LAY.m_sfx.rows[0], ...SYN_LAY.m_sfx.rows[1]];
+const SYN_MAIN_PAGES = {}; for (const e of Object.keys(SYN_MAIN_PIC)) SYN_MAIN_PAGES[e] = { n: 'Main', tabs: [['m_' + e, 'Main']] };
 function synLay(tab) { const l = /^l(\d)$/.exec(tab); if (l) { const k = 'l' + l[1]; return { k: [[k + '@'], [k + 'p', k + 'o']], s: [[k + 'y', k + 'm'], ['#shape', '#snap']] }; }
   if (/^f\d$/.test(tab)) { const f = tab; return SYN_ST.opv ? { rows: [[f + 'a', f + 'd', f + 's', f + 'r'], [f + 'l', f + 'z', f + 'x', '#opv']] } : { rows: [[f + 'c', f + 'f', f + 'l', f + 'm'], [f + 't', f + 'q', f + 'w', '#opv']] }; }
   return SYN_LAY[tab] || { rows: [] }; }
@@ -207,11 +218,13 @@ function renderSynthSound(w, pi, head) {
   const mb = UI.map ? mapInst(pi) : null;
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
   const tabs = h('div', 'keys synTabs'); for (const [id, l] of pg.tabs) { const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
+  if (pg.n === 'Main') tabs.innerHTML = '';
   if (pg.n === 'Filter' || pg.n === 'Mix') { tabs.innerHTML = ''; tabs.append(h('div', 'lcdbox synInfo', pg.n === 'Filter' ? 'Filter · ' + esc(synOf(pi).p.flt ?? 'Ladder') + ' · after the oscillators' : 'Channel · level, pan, sends and effects')); }
   dev.append(tabs); const cats = (SKINS[engOf(pi)] || {}).cats && tab === 'in' ? insCats(pi) : null; if (cats) dev.append(cats);
   const disp = h('div', 'scr disp' + (sk && sk.screen.pixel ? ' pix' : '')), cv = h('canvas', tab[0] === 'l' && tab !== 'l' ? 'navc' : ''); disp.append(cv); synCv = cv;
   if (/^l\d$/.test(tab)) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'LFO shape'); cv._ctl = lfoCtl; cv._draw = drawSynDisp; bindLfo(cv, lfoSynSrc(pi)); }
-  if (isGrPad(pi) && (tab === 'gr' || tab === 'g2')) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); }
+  if (isWtPad(pi) && (tab === 'wa' || tab === 'wb' || tab === 'm_wt')) { cv.setAttribute('aria-label', 'Wavetable position'); cv.style.touchAction = 'none'; bindWtScan(cv, pi, tab === 'wb' ? 'b' : 'a'); }
+  if (isGrPad(pi) && (tab === 'gr' || tab === 'g2' || tab === 'm_gr')) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); }
   const g = h('div', 'kgrid synGrid'); CTL_SKIN = sk ? sk.knob : null; try {
   if (tab === 'mx') { const C = P.chans[pi], redraw = { after: () => {} };
     for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)); el.dataset.col = i; g.append(el); }
@@ -222,6 +235,7 @@ function renderSynthSound(w, pi, head) {
   } finally { CTL_SKIN = null; }
   g.addEventListener('pointerdown', e => { if (!UI.map) return; const c = e.target.closest('[data-syn]'); if (!c) return; e.preventDefault(); e.stopPropagation(); mapPick(pi, c.dataset.syn); }, true);
   g.addEventListener('click', e => { if (UI.map && e.target.closest('[data-syn]')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
   sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); requestAnimationFrame(drawSynDisp);
 }
@@ -305,7 +319,7 @@ function drawSynDisp1(cv, sc) {
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.shadowBlur = 0; g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
   if (sc && sc.bg2) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sc.bg); gr.addColorStop(1, sc.bg2); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   if (sc && sc.glow) { g.shadowColor = sc.glowCol; g.shadowBlur = sc.glow; }
-  const fs = sc ? sc.fs : 1, v = id => S.p[id] ?? TFSYN_ID[id].d, tab = synTab(), col = sc ? sc.trace : PAD_COLORS[P.pads[pi].color];
+  const main = synMainTab(synTab()), fs = sc ? sc.fs : 1, v = id => S.p[id] ?? TFSYN_ID[id].d, tab = main ? SYN_MAIN_PIC[engOf(pi)] || 'vo' : synTab(), col = sc ? sc.trace : (ENG_COL[engOf(pi)] || [0, PAD_COLORS[P.pads[pi].color]])[1];
   const txt = (t, x, y, c = COL.mute, al = 'left') => { g.fillStyle = c; let sz = 10.5 * fs; g.font = `${sc ? 400 : 500} ${sz.toFixed(1)}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle';
     const room = al === 'left' ? W - x - 4 : al === 'right' ? x - 4 : W - 8, tw = g.measureText(t).width; if (tw > room && room > 20) { sz = Math.max(6, sz * room / tw); g.font = `${sc ? 400 : 500} ${sz.toFixed(1)}px ${FONT_LCD}`; }   // a long line gets smaller rather than running off the screen
     const sb = g.shadowBlur; if (sb > 1.5) g.shadowBlur = 1.5; if (y < Math.min(H / 2, 30) && SYN_CAP) { const st = { f: g.font, c: g.fillStyle }; SYN_CAP.push(() => { g.font = st.f; g.fillStyle = st.c; g.textAlign = al; g.textBaseline = 'middle'; const w2 = g.measureText(t).width, x0 = al === 'left' ? x : al === 'right' ? x - w2 : x - w2 / 2; g.shadowBlur = 0; g.globalAlpha = .85; g.fillStyle = COL.bg; g.fillRect(x0 - 3, y - sz * .62, w2 + 6, sz * 1.24); g.globalAlpha = 1; g.fillStyle = st.c; g.fillText(t, x, y); g.textAlign = 'left'; }); g.shadowBlur = sb; g.textAlign = 'left'; return; }
@@ -327,6 +341,9 @@ function drawSynDisp1(cv, sc) {
       txt(ln.n, 8, yc - 7, ln.on ? COL.ink : COL.dim); txt(Math.round(ln.h) + '°', 8, yc + 7, COL.mute); });
     if (rph > .005) txt('Random ' + Math.round(rph * 100) + '%', W - 8, 10, COL.mute, 'right');
     return; }
+  if (main && engOf(pi) === 'analog') { drawAnalogScope(g, W, H, v, txt, col, wave); return; }
+  if (main && engOf(pi) === 'fm') { drawFmMain(g, W, H, v, txt, col, pi); return; }
+  if (main && SYN_MAIN_RIDGE[engOf(pi)]) { drawSoundRidge(g, W, H, txt, col, pi); return; }
   if (isFmPad(pi) && (tab === 'fa' || /^f\d$/.test(tab) || tab === 'vo')) { drawFmDisp(g, W, H, v, tab, txt, grid, col); return; }
   if (isWtPad(pi) && (tab === 'wa' || tab === 'wb' || tab === 'vo')) { drawWtDisp(g, W, H, v, tab, txt, grid, col, S); return; }
   if (isXPad(pi) && /^x[snohz]$/.test(tab)) { drawXDisp(g, W, H, v, txt, col, grid, tab); return; }
@@ -340,8 +357,8 @@ function drawSynDisp1(cv, sc) {
     const plot = (fn, c, lw, a = 1) => { g.beginPath(); for (let i = 0; i <= N; i++) { const x = i / N, y = H / 2 - fn(x) * H * .36; i ? g.lineTo(x * W, y) : g.moveTo(x * W, y); } g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1; };
     if (tab !== 'vo') { const o = oscs[+tab[1] - 1]; plot(x => sum(x) / mx, COL.mute, 1.2, .5); if (o.l > .0005 || tab === 'o1') plot(x => wave(o.w, x * cyc * o.r / r0, o.pw), col, 2.2); else txt('This oscillator is off: raise its Level', W / 2, H / 2 + 18, COL.dim, 'center'); }
     else plot(x => sum(x) / mx, col, 2.2);
-    const U = v('uni'); if (tab === 'vo' && U > 1) { const det = v('det'), spr = v('spr'); for (let u = 0; u < U; u++) { const x = (2 * u / (U - 1) - 1); g.fillStyle = COL.accent; g.fillRect(W / 2 + x * spr * W * .42 - 1, H - 14 - Math.abs(x) * det * 30, 3, 8); } txt(`${U} voices · detune ${Math.round(det * 100)}% · spread ${Math.round(spr * 100)}%`, 8, 12); }
-    else txt(tab === 'vo' ? 'Voice: unison, feedback, pitch, level, glide' : `Osc ${tab[1]} · ${v('o' + tab[1] + 'w')}${tab === 'o3' && v('o3x') === 'LFO' ? ' · LFO' : ''}`, 8, 12);
+    const U = v('uni'); if (tab === 'vo' && U > 1 && !main) { const det = v('det'), spr = v('spr'); for (let u = 0; u < U; u++) { const x = (2 * u / (U - 1) - 1); g.fillStyle = COL.accent; g.fillRect(W / 2 + x * spr * W * .42 - 1, H - 14 - Math.abs(x) * det * 30, 3, 8); } txt(`${U} voices · detune ${Math.round(det * 100)}% · spread ${Math.round(spr * 100)}%`, 8, 12); }
+    else txt(main ? 'Osc mix · ' + [1, 2, 3].filter(k => k === 1 || oscs[k - 1].l > .0005).map(k => v('o' + k + 'w')).join(' + ') : tab === 'vo' ? 'Voice: unison, feedback, pitch, level, glide' : `Osc ${tab[1]} · ${v('o' + tab[1] + 'w')}${tab === 'o3' && v('o3x') === 'LFO' ? ' · LFO' : ''}`, 8, 12);
     return;
   }
   if (tab === 'sb' || tab === 'nz') {
@@ -563,14 +580,68 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
     txt(U > 1 ? `${U} voices · both oscillators stacked · detune ${Math.round(det * 100)}%` : 'Voice: unison, pitch, level, glide', 8, 12); return; }
   const o = tab[1], key = S.wt && S.wt[o], t = tableFor(key), pos = v('w' + o + 'p'), lv = v('w' + o + 'l');
   if (!t) { txt('Table missing: tap Table to pick one', 8, 12, COL.dim); return; }
-  const len = wtLen(3), rows = Math.min(t.F, 16), dx = W * .22 / Math.max(1, rows - 1), dy = Math.min(H * .45, 90) / Math.max(1, rows - 1), w0 = W * .7, h0 = Math.min(H * .22, 40), x0 = 10, y0 = H - h0 - 10;
-  const frame = (fi, x, y, c, a, lw) => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), A = t.lv[3]; g.beginPath();
-    for (let i = 0; i <= 96; i++) { const k = Math.floor(i / 96 * (len - 1)), yv = A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr; const px = x + i / 96 * w0, py = y - yv * h0; i ? g.lineTo(px, py) : g.moveTo(px, py); }
-    g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.stroke(); g.globalAlpha = 1; };
-  for (let r = rows - 1; r >= 0; r--) { const fi = r / Math.max(1, rows - 1) * (t.F - 1); frame(fi, x0 + r * dx, y0 - r * dy, COL.mute, .35, 1); }
-  const cr = pos * (rows - 1); frame(pos * (t.F - 1), x0 + cr * dx, y0 - cr * dy, col, lv < .001 ? .4 : 1, 2.2);
-  txt(`Osc ${o.toUpperCase()} · ${tableName(key)} · frame ${1 + Math.round(pos * (t.F - 1))}/${t.F}` + ((S.p['w' + o + 'h'] ?? 'Keep') === 'Remove' ? ' · no fundamental' : '') + (lv < .001 ? ' · off: raise Level' : ''), 8, 11, lv < .001 ? COL.dim : COL.mute);
+  // as drawn: the table's frames stacked back (top) to front (bottom), each one hiding what's behind it, and the frame playing now in colour
+  const len = wtLen(3), rows = Math.min(t.F, 26), A = t.lv[3], X0 = 16, XW = W - 32, top = H * .14, span = H * .66, amp = Math.min(H * .19, 70), cap = H - 10;
+  const pts = fi => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), out = [];
+    for (let i = 0; i <= 140; i++) { const x = i / 140, k = Math.floor(x * (len - 1)), yv = A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr; out.push([X0 + x * XW, yv * (.5 + .5 * Math.sin(Math.PI * x))]); } return out; };
+  const draw = (fi, oy, c, a, lw) => { const P2 = pts(fi); g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.lineTo(X0 + XW, H); g.lineTo(X0, H); g.closePath(); g.fillStyle = COL.bg; g.fill();
+    g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1; };
+  const cur = pos * (rows - 1), off = lv < .001; let drawn = false;
+  for (let r = 0; r < rows; r++) { if (!drawn && r > cur) { draw(pos * (t.F - 1), top + cur * span / Math.max(1, rows - 1), col, off ? .4 : 1, 2); drawn = true; }
+    draw(r / Math.max(1, rows - 1) * (t.F - 1), top + r * span / Math.max(1, rows - 1), COL.ink, .48, 1); }
+  if (!drawn) draw(pos * (t.F - 1), top + cur * span / Math.max(1, rows - 1), col, off ? .4 : 1, 2);
+  txt(`Osc ${o.toUpperCase()} · ${tableName(key)} · frame ${1 + Math.round(pos * (t.F - 1))} of ${t.F}` + ((S.p['w' + o + 'h'] ?? 'Keep') === 'Remove' ? ' · no fundamental' : '') + (off ? ' · off: raise Level' : ''), 8, cap, off ? COL.dim : COL.mute);
+  txt('drag to scan', W - 8, cap, COL.dim, 'right');
 }
+// drag up and down the stack to move through the table (Osc A on Main and on its own tab, Osc B on its tab)
+function bindWtScan(cv, pi, o) { let d = false; const set = e => { const r = cv.getBoundingClientRect(), y = clamp(((e.clientY - r.top) / r.height - .14) / .66, 0, 1); synSet(pi, 'w' + o + 'p', y); };
+  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = true; set(e); });
+  cv.addEventListener('pointermove', e => { if (d) set(e); }); const up = () => { d = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
+// Main's picture for the engines without a table: the sound itself over time, drawn like the wavetable stack (early at the back, the tail at the front); the loudest moment in colour
+const SYN_MAIN_RIDGE = {};   // (Sub and Instrument keep their own pictures until theirs are drawn)
+function drawSoundRidge(g, W, H, txt, col, pi) { const r = pdSynFor(pi), cap = H - 10;
+  if (!r || !r.cyc) { txt('drawing the sound…', W / 2, H / 2, COL.dim, 'center'); return; }
+  const F = r.cf, N = r.cn, X0 = 16, XW = W - 32, amp = Math.min(H * .2, 74), top = Math.max(H * .14, amp + 4), span = Math.max(10, H - 24 - top);
+  let hot = 0, hv = 0; for (let f = 0; f < F; f++) { let e = 0; for (let i = 0; i < N; i++) e = Math.max(e, Math.abs(r.cyc[f * N + i])); if (e > hv) { hv = e; hot = f; } }
+  for (let f = 0; f < F; f++) { const oy = top + f * span / (F - 1), y = i => oy - r.cyc[f * N + i] * amp * (.5 + .5 * Math.sin(Math.PI * i / (N - 1)));
+    g.beginPath(); for (let i = 0; i < N; i++) { const x = X0 + i / (N - 1) * XW; i ? g.lineTo(x, y(i)) : g.moveTo(x, y(i)); } g.lineTo(X0 + XW, H); g.lineTo(X0, H); g.closePath(); g.fillStyle = COL.bg; g.fill();
+    g.beginPath(); for (let i = 0; i < N; i++) { const x = X0 + i / (N - 1) * XW; i ? g.lineTo(x, y(i)) : g.moveTo(x, y(i)); } g.globalAlpha = f === hot ? 1 : .48; g.strokeStyle = f === hot ? col : COL.ink; g.lineWidth = f === hot ? 2 : 1; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1; }
+  txt(`${(SYN_ENGINES.find(e => e.id === engOf(pi)) || {}).n || 'Synth'} · the sound over ${r.dur < 1 ? Math.round(r.dur * 1000) + ' ms' : r.dur.toFixed(1) + ' s'}`, 8, cap); txt('attack at the back', W - 8, cap, COL.dim, 'right'); }
+// Analog's Main picture: a scope. The oscillators' mix as a bright trace, with the faint traces drift and detune leave behind it (like phosphor), over a scope's graticule
+function drawAnalogScope(g, W, H, v, txt, col, wave) {
+  const oscs = [1, 2, 3].map(k => ({ w: v('o' + k + 'w'), r: Math.pow(2, v('o' + k + 'o') + v('o' + k + 's') / 12), l: k === 1 ? Math.max(v('o1l'), .0001) : k === 3 && v('o3x') === 'LFO' ? 0 : v('o' + k + 'l'), pw: v('o' + k + 'p') }));
+  const r0 = oscs[0].r, cyc = 2, top = 20, bot = H - 22, mid = (top + bot) / 2, amp = (bot - top) * .4, X0 = 10, XW = W - 20;
+  const sum = (x, sh) => oscs.reduce((a, o, k) => a + o.l * wave(o.w, x * cyc * o.r / r0 + (k ? sh * k : 0), o.pw), 0); let mx = .3; for (let i = 0; i < 256; i++) mx = Math.max(mx, Math.abs(sum(i / 256, 0)));
+  // graticule: 8 × 6 divisions, a finer scale along the centre lines
+  g.fillStyle = COL.line; for (let i = 0; i <= 8; i++) g.fillRect(Math.round(X0 + XW * i / 8), top, 1, bot - top); for (let j = 0; j <= 6; j++) g.fillRect(X0, Math.round(top + (bot - top) * j / 6), XW, 1);
+  for (let i = 0; i <= 40; i++) g.fillRect(Math.round(X0 + XW * i / 40), Math.round(mid) - 2, 1, 5); for (let j = 0; j <= 30; j++) g.fillRect(Math.round(X0 + XW / 2) - 2, Math.round(top + (bot - top) * j / 30), 5, 1);
+  const N = Math.max(300, XW), plot = (sh, c, lw, a) => { g.beginPath(); for (let i = 0; i <= N; i++) { const x = i / N, y = mid - sum(x, sh) / mx * amp; i ? g.lineTo(X0 + x * XW, y) : g.moveTo(X0 + x * XW, y); } g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1; };
+  const spread = .04 + v('det') * .5 + v('dri') * .3, T = 14; for (let t = 1; t <= T; t++) plot(spread * (t / T - .5) * 2, COL.ink, 1, .1 + .25 * (1 - Math.abs(t / T - .5) * 2));
+  plot(0, col, 2.2, 1);
+  const heard = [1, 2, 3].filter(k => k === 1 || oscs[k - 1].l > .0005);
+  txt('Osc mix · ' + heard.map(k => v('o' + k + 'w')).join(' + '), 8, 11); txt(`detune ${Math.round(v('det') * 100)}% · drift ${Math.round(v('dri') * 100)}%`, W - 8, 11, COL.dim, 'right'); }
+// FM's Main picture: the algorithm, each operator drawn as its own little wave (its ratio's worth of cycles, as loud as its level), feeding down into the sound it makes
+function drawFmMain(g, W, H, v, txt, col, pi) {
+  const al = TF_ALGS.find(a => a[0] === v('alg')) || TF_ALGS[0], tg = [0, al[1], al[2], al[3]], car = al[4];
+  const d = [0, 0, 0, 0]; for (let k = 1; k < 4; k++) for (let t = 0; t < k; t++) if ((tg[k] >> t) & 1) d[k] = Math.max(d[k], d[t] + 1);
+  const maxD = Math.max(...d), outH = Math.max(40, H * .34), top = 24, bot = H - outH - 18, rowH = (bot - top) / (maxD + 1), wide = Math.max(...[...Array(maxD + 1)].map((_, r) => d.filter(x => x === r).length)), bw = Math.min(96, W / (wide + 1) - 10), bh = Math.max(18, Math.min(48, rowH * .72)), pos = [];
+  [...Array(maxD + 1)].forEach((_, r) => { const ks = [0, 1, 2, 3].filter(k => d[k] === r); ks.forEach((k, i) => { pos[k] = { x: W * (i + 1) / (ks.length + 1), y: bot - rowH * (r + .5) }; }); });
+  const oy = H - 16 - outH / 2;
+  g.lineWidth = 1; g.strokeStyle = COL.mute; g.globalAlpha = .7;
+  for (let k = 0; k < 4; k++) { for (let t = 0; t < 4; t++) if ((tg[k] >> t) & 1) { g.beginPath(); g.moveTo(pos[k].x, pos[k].y + bh / 2); g.lineTo(pos[t].x, pos[t].y - bh / 2); g.stroke(); }
+    if ((car >> k) & 1) { g.beginPath(); g.moveTo(pos[k].x, pos[k].y + bh / 2); g.lineTo(pos[k].x, oy - outH / 2 + 2); g.stroke(); } }
+  g.globalAlpha = 1;
+  if (v('ffb') > .001) { const q = pos[3]; g.beginPath(); g.arc(q.x + bw / 2 + 6, q.y, Math.min(10, bh * .4), -Math.PI * .8, Math.PI * .8); g.strokeStyle = COL.ink; g.globalAlpha = .3 + .6 * v('ffb'); g.stroke(); g.globalAlpha = 1; }
+  for (let k = 0; k < 4; k++) { const q = pos[k], f = 'f' + (k + 1), lv = v(f + 'l'), rat = Math.max(.5, v(f + 'c') + v(f + 'f')), x0 = q.x - bw / 2, y0 = q.y - bh / 2;
+    g.fillStyle = COL.bg; g.fillRect(x0, y0, bw, bh); g.strokeStyle = COL.line; g.lineWidth = 1; g.strokeRect(x0 + .5, y0 + .5, bw - 1, bh - 1);
+    g.beginPath(); for (let i = 0; i <= 60; i++) { const x = i / 60, y = q.y + 3 - fmWave(v(f + 'w'), x * Math.min(rat, 8)) * (bh * .3) * (.25 + .75 * lv); i ? g.lineTo(x0 + 4 + x * (bw - 8), y) : g.moveTo(x0 + 4 + x * (bw - 8), y); }
+    g.strokeStyle = (car >> k) & 1 ? COL.ink : COL.mute; g.globalAlpha = .35 + .65 * lv; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = COL.mute; g.font = `500 9px ${FONT_LCD}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(String(k + 1), x0 + 4, y0 + 3); g.textAlign = 'right'; g.fillText('×' + (Math.round(rat * 100) / 100), x0 + bw - 4, y0 + 3); g.textAlign = 'left'; }
+  // the output: two cycles of the real sound at its loudest, in colour
+  g.fillStyle = COL.line; g.fillRect(10, Math.round(oy), W - 20, 1);
+  const r = pdSynFor(pi); if (r && r.cyc) { let hot = 0, hv = 0; for (let f = 0; f < r.cf; f++) { let e = 0; for (let i = 0; i < r.cn; i++) e = Math.max(e, Math.abs(r.cyc[f * r.cn + i])); if (e > hv) { hv = e; hot = f; } }
+    const sc = (outH / 2 - 2) / Math.max(.05, hv); g.beginPath(); for (let i = 0; i < r.cn; i++) { const x = 10 + i / (r.cn - 1) * (W - 20), y = oy - r.cyc[hot * r.cn + i] * sc; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = col; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke(); }
+  txt(`${al[0]} · depth ${Math.round(v('fmd') * 100)}%` + (v('ffb') > .001 ? ` · feedback ${Math.round(v('ffb') * 100)}%` : ''), 8, 11); txt('what you hear', W - 8, H - 8, COL.dim, 'right'); }
 function setTable(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touchPad(pi); S.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, S.wt || {}, { [o]: key }); syncPad(pi); markDirty(); renderView(); audition(pi); }
 const tableKeysAll = () => WT_NAMES.map(n => 'w:' + n).concat([...SAMPLES.values()].filter(x => x.wt).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id));
 // a table change without redrawing the page (so a tap or the d-pad can keep stepping)

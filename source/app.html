@@ -1079,6 +1079,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .kgrid.ikg :is(.klab,.kval,.sw){display:none}
 .soundView.inst>.chopView{flex:none;min-height:0}
 #view.snug{--i-kz:58px} #view.cramp{--i-kz:50px} #view.short{--i-kz:42px} #view.tiny{--i-kz:36px}
+.soundView.mainpg{--i-kz:76px} #view.snug .soundView.mainpg{--i-kz:68px} #view.cramp .soundView.mainpg{--i-kz:58px} #view.short .soundView.mainpg{--i-kz:42px} #view.tiny .soundView.mainpg{--i-kz:36px}
 #view.cramp .sdmap{gap:3px 4px;padding:5px 0 6px} #view.cramp .sdmap .mc .kval,#view.cramp .sdmap .mc .sw>span{font-size:13.5px;line-height:16px} #view.cramp .sdmap .mc .klab{font-size:10.5px;line-height:12px}
 #view.cramp .sdh{padding-top:7px} #view.cramp .sd input.sdn{font-size:19px;height:24px} #view.cramp .sdtabs{padding-top:5px} #view.cramp .sdtabs button{height:24px}
 #view.short .sdsub{padding-top:5px} #view.short .sds{display:none} #view.short .sdh{padding-top:6px} #view.short .sd .pnav .tk,#view.short .sd .tk{height:24px} #view.short .sdmap{padding:4px 0 5px;gap:2px 4px} #view.short .sdtabs button{height:22px} #view.short .sdtabs{padding-top:3px}
@@ -2808,6 +2809,8 @@ const CHANGES = [
     'The song line now sits at the top of the Sound display, so the page is one screen.',
     'Each sound engine has its own colour: a nameplate above the knobs, the knob pointers, the page marker and the Map lines all match it.',
     'Under the sound’s name: its engine, the pad and the preset’s category. Tap the engine to change it, or to pick a sample, drum or audio track.',
+    'Every synth opens on Main: its picture over the 8 controls you reach for most. Sub and Noise now sit on the Osc page.',
+    'Wavetable draws its table as stacked waves, the frame playing in colour; drag up or down on it to scan. Analog draws a scope, FM its algorithm with each operator’s wave. Synth drawings are in the engine’s colour.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
     'The screens look like backlit glass: a black border under it, a crisp reflection and a soft glow on what they show.',
     'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
