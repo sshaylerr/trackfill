@@ -273,7 +273,7 @@ function pdFollowNow() { pdRaf = 0; const d = document.querySelector('.pdsp'); i
 // note repeat: while on, a held pad plays again on the grid (the rate is held under the key); chords repeat whole
 const RPT_RATES = [[96, '1/4'], [48, '1/8'], [32, '1/8T'], [24, '1/16'], [16, '1/16T'], [12, '1/32']];
 const rptName = r => (RPT_RATES.find(x => x[0] === r) || RPT_RATES[3])[1];
-function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat', () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); toast(UI.rpt ? 'Repeat ' + rptName(UI.rpt) + ' · hold a pad. Hold this key for the rate.' : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
+function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat', () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); hint(UI.rpt ? 'Repeat ' + rptName(UI.rpt) + ' · hold a pad. Hold this key for the rate.' : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
   b.setAttribute('aria-label', 'Note repeat (hold: rate)');
   b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); openRptSheet(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(t));
   return b; }

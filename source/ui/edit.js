@@ -2,7 +2,7 @@
    The Edit key (top bar, or Shift + OK on the d-pad) opens it. Shift + Del duplicates the selected notes. */
 let CLIP = null;   // { kind: 'pad' | 'scene' | 'bars' | 'fx' | 'chain' | 'chan', label, data }
 const clone = o => JSON.parse(JSON.stringify(o));
-function setClip(kind, label, data) { CLIP = { kind, label, data: clone(data) }; toast('Copied: ' + label); }
+function setClip(kind, label, data) { CLIP = { kind, label, data: clone(data) }; hint('Copied: ' + label); }
 const clipIs = k => CLIP && CLIP.kind === k;
 
 /* ----- pads ----- */
@@ -44,7 +44,7 @@ function swapPads(a, b) {
     if (sc.clips) { const ca = sc.clips[a], cb = sc.clips[b]; delete sc.clips[a]; delete sc.clips[b]; if (ca) sc.clips[b] = ca; if (cb) sc.clips[a] = cb; }
     const A = {}; for (const k in sc.auto) { const p = k.split('.'); p[0] = String(m(+p[0])); A[p.join('.')] = sc.auto[k]; } sc.auto = A; }
   for (const C of P.chans) for (const f of C.fx || []) if (f.trig) f.trig = f.trig.map(m);
-  syncProject(); markDirty(); renderAll(); toast(`Swapped ${padLabel(a)} and ${padLabel(b)}`);
+  syncProject(); markDirty(); renderAll(); hint(`Swapped ${padLabel(a)} and ${padLabel(b)}`);
 }
 function clearPads(list, what) { pushUndo('all'); for (const pi of list) { if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); } markDirty(); renderAll(); toast(`${what} cleared (notes are kept)`); }
 function clearPad(pi) { pushUndo('all'); if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); markDirty(); renderAll(); toast(`${padLabel(pi)} cleared (its notes are kept)`); }

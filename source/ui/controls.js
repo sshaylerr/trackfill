@@ -78,7 +78,7 @@ function makeCtl(o, kind) {
     if (d.drag) { el.classList.remove('drag'); o.onEnd && o.onEnd(); }
     else if (e.type === 'pointerup') { const n = Date.now();
       if (o.onTap) o.onTap();
-      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); toast(o.label + ' reset'); } lastTap = n; }
+      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } lastTap = n; }
     d = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   const reg = { el, label: o.label, valText: () => o.fmt(o.get()), upd, edit: true, get: o.get, setv: setV,
