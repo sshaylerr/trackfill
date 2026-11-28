@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-S+P7EYGgaaxvCPU4ndJq4k4D3SKcZ9PUeXBeAjVRog0=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-XS0SV9qv7oF4PRct6DAhNU16kuq7OqfglzM0ed2ruRc=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -955,7 +955,7 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 #bPanel{width:46px!important;min-width:46px!important;margin-left:6px}
 @media (max-width:400px){#bUndo,#bEdit{width:52px!important;min-width:52px!important}#bPanel{margin-left:0}#top{gap:5px}}
 #meter{grid-template-columns:none;align-items:stretch;flex:1 1 auto;min-width:0;height:46px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 9px;border-radius:var(--i-r);
-  background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+  background:var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 #meter .mrow{display:flex;align-items:center;gap:6px}
 #meter .bars{flex:1;min-width:0;gap:2.5px}
 #meter .bar{height:4px;border-radius:1px;background:rgba(236,231,220,.09)}
@@ -970,7 +970,7 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 /* ---- the song display: where you are, tempo, the menu, Loop scene / Play song, the scenes filling in ---- */
 #deck{flex:none;border-radius:var(--i-rd);color:var(--ink);position:relative;overflow:hidden;padding:9px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'seg song song' 'sc sc sc';gap:7px 10px;align-items:center;
   background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
+  box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 #dhd,#dstrip{display:contents} #dhd .dpos{grid-area:pos} #bTempo{grid-area:tempo} #bMenu{grid-area:menu} #bLoop{grid-area:seg;justify-self:start} #dSong{grid-area:song;justify-self:end} #scenes{grid-area:sc;min-width:0}
 #deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'sc sc sc sc';padding:8px 12px 9px;gap:7px 9px} #deck.low #dSong{display:none} #deck.low .slot .mini{height:28px}
 /* a short phone with the d-pad open: everything above the page gives up a few pixels so the page keeps its room */
@@ -997,7 +997,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 @media (max-width:400px){#deck.low #bLoop.dseg i{padding:0 7px;font-size:11px} #deck.low #dBar{display:none}}   /* a small phone: the scene's name keeps its room */
 #deck #bLoop.dseg i:first-child{border-radius:var(--i-rs) 0 0 var(--i-rs)} #deck #bLoop.dseg i:last-child{border-radius:0 var(--i-rs) var(--i-rs) 0}
 #dSong{font-size:11.5px;color:var(--mute);white-space:nowrap} #dSong b{color:var(--ink);font-weight:500}
-#scenes{height:auto;gap:6px;padding:0}
+#scenes{height:auto;gap:6px;padding:2px;margin:-2px}   /* room for the picked scene's ring inside the scroller */
 .slot{flex:0 0 calc((100% - 24px) / 5);height:auto;padding:0;background:none!important;border:0;box-shadow:none!important;border-radius:0;display:flex;flex-direction:column-reverse;align-items:stretch;gap:5px;overflow:visible}
 .slot .mini{width:100%;height:36px;margin:0;border-radius:var(--i-rs);background:var(--raised);object-fit:fill}
 .slot .srow{height:13px;max-width:100%;gap:4px}
@@ -1013,8 +1013,8 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .slot.add .lbl{color:var(--dim);font-size:12px}
 
 /* ---- the screens and readouts elsewhere become the same glass ---- */
-.scr{background:var(--bg);border:0;border-radius:var(--i-rd);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
-.lcdbox{background:var(--bg);border:0;border-radius:var(--i-rs);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+.scr{background:var(--bg);border:0;border-radius:var(--i-rd);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+.lcdbox{background:var(--bg);border:0;border-radius:var(--i-rs);color:var(--ink);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 
 /* ---- page keys ---- */
 #tabs{height:46px;gap:7px}
@@ -1056,10 +1056,10 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 /* ---- the Sound page (phase 2): one display you read, big knobs under it you turn ---- */
 :root{--i-cap1:#57554F;--i-cap2:#3A3935;--i-cap3:#262522;--i-tick:rgba(236,231,220,.38);--i-ptr:#ECE7DC;--i-kz:64px}
 :root[data-finish="silver"]{--i-cap1:#FBFAF7;--i-cap2:#DDDAD3;--i-cap3:#B9B6AF;--i-tick:rgba(40,36,32,.42);--i-ptr:#2A2824}
-#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:6px 12px 6px} #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
+#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:var(--i-rd);color:var(--ink);overflow:hidden;position:relative;
-  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.75),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
+  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 .sdh{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 0;flex:none}
 .sdl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .sd input.sdn{height:28px;width:100%;min-width:0;background:none;border:0;box-shadow:none;padding:0;font:500 22px/28px var(--font-ui);color:var(--ink);border-radius:0;outline:0}
@@ -1074,7 +1074,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sd .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
 .sd .pnav{display:flex;max-width:100%;min-width:0;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.2)}
 .sd .pnav .tk{box-shadow:none;height:26px;display:flex;align-items:center} .sd .pnav .tk.ar{padding:0 9px;font-size:16px;color:var(--mute)}
-.sd .pnav .tk.pn{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;gap:5px;max-width:170px} .sd .pnav .tk.pn span{overflow:hidden;text-overflow:ellipsis} .sd .pnav .tk.pn i{font-style:normal;color:var(--mute);font-size:10.5px;font-weight:400;flex:none}
+.sd .pnav .tk.pn{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;max-width:170px;line-height:1} .sd .pnav .tk.pn span{overflow:hidden;text-overflow:ellipsis} .sd .pnav .tk.pn i{font-style:normal;color:var(--mute);font-size:10.5px;font-weight:400;flex:none}
 .sdtabs{display:flex;gap:16px;padding:10px 12px 0;flex:none;border-bottom:1px solid var(--line);overflow:hidden}
 .sdtabs button{height:28px;padding:0 0 1px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 13px var(--font-ui);white-space:nowrap;flex:none;min-width:0;position:relative}
 .sdtabs button.on{color:var(--ink)} .sdtabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:1px}
@@ -1134,7 +1134,7 @@ html[data-pdwave="off"] .pdw{display:none}
 #view.tiny .padsView .pdk{display:none} body.tight #deck.pads #dpad{display:none}
 
 /* the knob, as drawn: a knurled rim and a turned metal face under the pointer (the scale and the pointer stay in the knob's own drawing) */
-:is(.ik,.idet){position:relative} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+:is(.ik,.idet){position:relative} :is(.ik,.idet) .kw{position:relative;display:block;flex:none;line-height:0} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   background:var(--i-kn2);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
 :root[data-finish="silver"] :is(.ik,.idet) .kcap{box-shadow:0 4px 6px rgba(60,50,40,.3),0 1px 1px rgba(60,50,40,.35),0 0 0 1px rgba(70,64,58,.35)}
 :is(.ik,.idet) .kcap::after{content:"";position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 200deg,var(--i-knf1),var(--i-knf2) 25%,var(--i-knf1) 50%,var(--i-knf2) 75%,var(--i-knf1));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.28)}
@@ -1143,7 +1143,7 @@ html[data-pdwave="off"] .pdw{display:none}
 .padsView .toolbar{height:46px;gap:6px} .padsView .toolbar .key{height:46px;padding-top:10px;font-size:13px;border-radius:var(--i-r)} .padsView .toolbar .keys{gap:6px;height:46px} .padsView .toolbar .keys .key{width:44px;padding:10px 0 0}
 #view.tiny .padsView .toolbar,#view.tiny .padsView .toolbar .key{height:38px} #view.tiny .padsView .toolbar .key{padding-top:8px;background-position:50% 5px,0 0!important}
 .padsView{--i-kz:64px} #view.short .padsView{--i-kz:56px} #view.tiny .padsView{--i-kz:44px}
-.padsView{padding:0 3px 4px} .padsView .toolbar{overflow:visible}   /* room for the pads' and keys' edges and the picked pad's ring: nothing clipped at the sides */
+#view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode */
@@ -7264,7 +7264,8 @@ function stepPalette(c, s) { const row = h('div', 'keys stepPal'); if (UI.stepTo
    sixteen of them doubled what a pad hit cost to put on screen. Off in Appearance. ---------- */
 const PADART = { q: new Set(), raf: 0 };
 function padArtSig(p) { if (!p || !hasSound(p) || UI.padArt !== true) return '';
-  if (p.src === 'synth') { const q = p.syn.p || {}; return ['s', p.syn.eng, p.color, q.aa, q.ad, q.as, q.ar, document.documentElement.dataset.finish].join('|'); }
+  if (p.src === 'synth') { const pi = P.pads.indexOf(p), r = synRendered(pi); if (!r && pi >= 0) synWant(pi); if (r) return ['r', pi, pdSynSig(pi), p.color, document.documentElement.dataset.finish].join('|');   // its real sound once made; a sketch until then
+    const q = p.syn.p || {}; return ['s', p.syn.eng, p.color, q.aa, q.ad, q.as, q.ar, document.documentElement.dataset.finish].join('|'); }
   const s = SAMPLES.get(p.sample); return s ? ['w', p.sample, p.color, p.start, p.end, p.reverse ? 1 : 0, s.frames, document.documentElement.dataset.finish].join('|') : ''; }
 function padArtWant(pd, pi) { const p = P.pads[pi], sig = UI.keys ? '' : padArtSig(p); if (pd._art === sig && (!sig || pd.querySelector('.pw'))) return;
   pd._art = sig; pd._pi = pi; let cv = pd.querySelector('.pw'); if (!sig) { if (cv) cv.remove(); return; }
@@ -7274,6 +7275,8 @@ function padArtDraw(pd) {
   const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
   const cv = PADART.cv || (PADART.cv = document.createElement('canvas')); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); padArtPaint(g, p, W, H, dpr); img.src = cv.toDataURL(); }
 function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const col = PAD_COLORS[p.color], x0 = 2, w = W - 4, mid = H / 2, A = H * .46;
+  const sr = p.src === 'synth' ? synRendered(P.pads.indexOf(p)) : null; if (sr) { g.fillStyle = col; g.globalAlpha = document.documentElement.dataset.finish === 'silver' ? .8 : .55; g.beginPath(); const pk = sr.pk, n = pk.length / 2, cols = Math.max(2, Math.round(w / 1.5));
+    for (let c = 0; c < cols; c++) g.lineTo(x0 + w * c / cols, mid - Math.max(.02, pk[Math.floor(c / cols * n) * 2 + 1]) * A); for (let c = cols - 1; c >= 0; c--) g.lineTo(x0 + w * c / cols, mid - Math.min(-.02, pk[Math.floor(c / cols * n) * 2]) * A); g.closePath(); g.fill(); return; }
   if (p.src === 'synth') { const q = p.syn.p || {}, at = q.aa ?? .002, dc = q.ad ?? .4, su = q.as ?? 1, rl = q.ar ?? .25, hold = Math.max(.25, at + dc), len = hold + rl;
     const env = t => t < at ? t / at : t < hold ? 1 - (1 - su) * Math.min(1, (t - at) / Math.max(dc, 1e-3)) : su * Math.max(0, 1 - (t - hold) / Math.max(rl, 1e-3));
     const e = p.syn.eng, cyc = e === 'sub' ? x => Math.sin(2 * Math.PI * x) : e === 'fm' ? x => Math.sin(2 * Math.PI * x + 1.6 * Math.sin(4 * Math.PI * x)) : e === 'wt' ? x => Math.tanh(2.6 * Math.sin(2 * Math.PI * x)) : e === 'analog' ? x => 2 * (x - Math.floor(x + .5)) : x => Math.sin(2 * Math.PI * x) * (.6 + .4 * Math.sin(17 * x));
@@ -10410,12 +10413,12 @@ const IK_CAP = '<circle class="ksh" cx="24" cy="25.4" r="16.6"/>';
 // a knob made by makeCtl, dressed as a machined one: the scale, a shadow and a bigger cap (its pointer still turns as before)
 function ikDress(el) { const svg = el.querySelector('svg'); if (!svg || el.classList.contains('ik')) return; el.classList.add('ik');
   const kb = svg.querySelector('.kb'), ki = svg.querySelector('.ki'); if (kb) kb.setAttribute('r', '16.4'); if (ki) { ki.setAttribute('y1', '19.5'); ki.setAttribute('y2', '10.2'); }
-  svg.insertAdjacentHTML('afterbegin', '<g class="kt">' + IK_SCALE + '</g>' + IK_CAP); svg.insertAdjacentHTML('beforebegin', '<i class="kcap"></i>'); }
+  svg.insertAdjacentHTML('afterbegin', '<g class="kt">' + IK_SCALE + '</g>' + IK_CAP); const kw = h('span', 'kw'); svg.replaceWith(kw); kw.append(h('i', 'kcap'), svg); }   // the cap sits on the svg's own centre, whatever else the control holds
 
 // a choice (selEl) under the display: a detent knob that clicks through its settings, or a round key where a tap opens something
 function ikChoice(el) { const reg = el._reg, n = el._n || 2;
   if (!reg || !reg.edit) { el.classList.add('ipush'); el.insertAdjacentHTML('afterbegin', '<i class="pcap"></i>'); return; }
-  el.classList.add('idet'); el.insertAdjacentHTML('afterbegin', `<i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg>`);
+  el.classList.add('idet'); el.insertAdjacentHTML('afterbegin', `<span class="kw"><i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg></span>`);
   const ki = el.querySelector('.ki'), paint = () => { const i = reg.get(); const r = -135 + 270 * (n > 1 ? clamp(i, 0, n - 1) / (n - 1) : 0); ki.setAttribute('transform', `rotate(${r} 24 24)`); el.style.setProperty('--kr', r + 'deg'); };
   paint(); el._paint = paint;
   // turn it: up or right steps on, down or left steps back, one setting per notch
@@ -10618,25 +10621,33 @@ function pdPeaks(g, pk, n, W, H, col, rev) { const mid = H / 2, A = H * .47, col
   g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => rev ? n - 1 - k : k;
   for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
   for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1; }
-// a synth pad's display shows its real sound: one note (a beat long, at the pad's own pitch) played offline through its channel, the
-// same way Freeze does. Done a moment after the last change and kept per sound, so turning a knob costs nothing until it settles.
-const PDSYN = { r: null, sig: '', busy: false, tm: 0 }, PDSYN_LEN = BEAT;
+// a synth pad's sound, drawn: one note (a beat long, at the pad's own pitch) played offline through its channel, the way Freeze does.
+// Kept per sound, so going back to a pad or a setting costs nothing; one at a time, the picked pad first, the rest of the bank after
+// (for the pads' faces). While a knob turns, the last drawing stays up and the new one is made once it settles.
+const PDSYN = { busy: false, tm: 0, q: [], last: new Map() }, SYNR = new Map(), PDSYN_LEN = BEAT;
 function pdSynSig(pi) { const p = P.pads[pi]; return JSON.stringify([p, P.chans[pi], P.bpm]); }
-function pdSynFor(pi) { const r = PDSYN.r; if (r && r.pi === pi && r.sig === pdSynSig(pi)) return r; if (!PDSYN.busy) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => pdSynRender(pi), 250); } return r && r.pi === pi ? r : null; }   // the last one stays up while a knob moves
-async function pdSynRender(pi) { if (PDSYN.busy || UI.view !== 'pads' || UI.pad !== pi) return; const sig = pdSynSig(pi); if (PDSYN.r && PDSYN.r.pi === pi && PDSYN.r.sig === sig) return; PDSYN.busy = true;
+function synRendered(pi) { const p = P.pads[pi]; return p && p.src === 'synth' && p.syn ? SYNR.get(pdSynSig(pi)) || null : null; }
+function synWant(pi, first) { const k = PDSYN.q.indexOf(pi); if (k >= 0) PDSYN.q.splice(k, 1); if (first) PDSYN.q.unshift(pi); else PDSYN.q.push(pi); if (!PDSYN.busy) setTimeout(synPump, 0); }
+function pdSynFor(pi) { const r = synRendered(pi); if (r) { PDSYN.last.set(pi, r); return r; } const old = PDSYN.last.get(pi);
+  if (old) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => synWant(pi, true), 180); return old; }   // a knob is turning: keep the last drawing
+  synWant(pi, true); return null; }
+async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
+  PDSYN.busy = true; const sig = pdSynSig(pi);
   try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
-    const sr = 24000, r = await renderOffline([{ scene: 0, reps: 1 }], 2, pi, null, { P: Q, sr, maxSec: 4 }), L = r.L, R = r.R || L;
+    const sr = 16000, r = await renderOffline([{ scene: 0, reps: 1 }], 1.5, pi, null, { P: Q, sr, maxSec: 2.5 }), L = r.L, R = r.R || L;
     let end = L.length - 1; while (end > 0 && Math.abs(L[end]) < 1e-3 && Math.abs(R[end]) < 1e-3) end--; end = Math.max(Math.round(sr * .05), end + 1);
     const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
     for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
     for (let i = 0; i < pk.length; i++) pk[i] /= top;   // drawn full height, like a sample
-    PDSYN.r = { pi, sig, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) };
-  } catch (e) { PDSYN.r = null; }
-  PDSYN.busy = false; if (UI.view === 'pads' && UI.pad === pi) { pdDraw(true); if (pdSynSig(pi) !== sig) pdSynFor(pi); } }
+    const res = { pi, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
+  } catch (e) { SYNR.set(sig, null); }
+  PDSYN.busy = false;
+  if (UI.view === 'pads') { if (UI.pad === pi) pdDraw(true); if (UI.padArt === true) refreshPadDots(); }
+  if (PDSYN.q.length) setTimeout(synPump, 30); }
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (pdSynFor(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
@@ -10675,7 +10686,7 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 const PDPH = { on: null, raf: 0 };
 function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
   const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
-  if (p.src === 'synth') { const r = PDSYN.r; if (!r || r.pi !== pi) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
+  if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
   if (!s || !qkHasPad(p)) return;
   const rate = Math.pow(2, (p.pitch + p.fine / 100 + semi) / 12) * (p.tempo > 0 ? P.bpm / p.tempo : 1), dur = s.frames / s.sr;
   PDPH.on = { pi, t0: now, rate, dur, held: p.mode !== 'one' }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); }
@@ -10856,6 +10867,8 @@ const CHANGES = [
     'Repeat: turn it on and hold a pad to play it again in time; chords repeat whole. Hold the Repeat key to pick the rate.',
     'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
     'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
+    'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
+    'Fixed: small misalignments on the Pads and Sound pages (pad edges, the picked scene, the screens’ edges, the scene line, the preset name, detent knob scales).',
     'Fixed: the edges of the pads and keys could be cut off at the sides, and on a home-screen iPhone the body now reaches the bottom of the screen.',
     'The Pads page has one display: the song on top, the pad you last played under it with its waveform (drag its start and end), and the names and values of four knobs. Tap a knob’s name to choose what it turns.',
     'The display’s corner key switches between the pad’s sound and the mix: waveform, spectrum or scope.',

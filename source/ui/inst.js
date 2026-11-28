@@ -13,12 +13,12 @@ const IK_CAP = '<circle class="ksh" cx="24" cy="25.4" r="16.6"/>';
 // a knob made by makeCtl, dressed as a machined one: the scale, a shadow and a bigger cap (its pointer still turns as before)
 function ikDress(el) { const svg = el.querySelector('svg'); if (!svg || el.classList.contains('ik')) return; el.classList.add('ik');
   const kb = svg.querySelector('.kb'), ki = svg.querySelector('.ki'); if (kb) kb.setAttribute('r', '16.4'); if (ki) { ki.setAttribute('y1', '19.5'); ki.setAttribute('y2', '10.2'); }
-  svg.insertAdjacentHTML('afterbegin', '<g class="kt">' + IK_SCALE + '</g>' + IK_CAP); svg.insertAdjacentHTML('beforebegin', '<i class="kcap"></i>'); }
+  svg.insertAdjacentHTML('afterbegin', '<g class="kt">' + IK_SCALE + '</g>' + IK_CAP); const kw = h('span', 'kw'); svg.replaceWith(kw); kw.append(h('i', 'kcap'), svg); }   // the cap sits on the svg's own centre, whatever else the control holds
 
 // a choice (selEl) under the display: a detent knob that clicks through its settings, or a round key where a tap opens something
 function ikChoice(el) { const reg = el._reg, n = el._n || 2;
   if (!reg || !reg.edit) { el.classList.add('ipush'); el.insertAdjacentHTML('afterbegin', '<i class="pcap"></i>'); return; }
-  el.classList.add('idet'); el.insertAdjacentHTML('afterbegin', `<i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg>`);
+  el.classList.add('idet'); el.insertAdjacentHTML('afterbegin', `<span class="kw"><i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg></span>`);
   const ki = el.querySelector('.ki'), paint = () => { const i = reg.get(); const r = -135 + 270 * (n > 1 ? clamp(i, 0, n - 1) / (n - 1) : 0); ki.setAttribute('transform', `rotate(${r} 24 24)`); el.style.setProperty('--kr', r + 'deg'); };
   paint(); el._paint = paint;
   // turn it: up or right steps on, down or left steps back, one setting per notch
@@ -221,25 +221,33 @@ function pdPeaks(g, pk, n, W, H, col, rev) { const mid = H / 2, A = H * .47, col
   g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => rev ? n - 1 - k : k;
   for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
   for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1; }
-// a synth pad's display shows its real sound: one note (a beat long, at the pad's own pitch) played offline through its channel, the
-// same way Freeze does. Done a moment after the last change and kept per sound, so turning a knob costs nothing until it settles.
-const PDSYN = { r: null, sig: '', busy: false, tm: 0 }, PDSYN_LEN = BEAT;
+// a synth pad's sound, drawn: one note (a beat long, at the pad's own pitch) played offline through its channel, the way Freeze does.
+// Kept per sound, so going back to a pad or a setting costs nothing; one at a time, the picked pad first, the rest of the bank after
+// (for the pads' faces). While a knob turns, the last drawing stays up and the new one is made once it settles.
+const PDSYN = { busy: false, tm: 0, q: [], last: new Map() }, SYNR = new Map(), PDSYN_LEN = BEAT;
 function pdSynSig(pi) { const p = P.pads[pi]; return JSON.stringify([p, P.chans[pi], P.bpm]); }
-function pdSynFor(pi) { const r = PDSYN.r; if (r && r.pi === pi && r.sig === pdSynSig(pi)) return r; if (!PDSYN.busy) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => pdSynRender(pi), 250); } return r && r.pi === pi ? r : null; }   // the last one stays up while a knob moves
-async function pdSynRender(pi) { if (PDSYN.busy || UI.view !== 'pads' || UI.pad !== pi) return; const sig = pdSynSig(pi); if (PDSYN.r && PDSYN.r.pi === pi && PDSYN.r.sig === sig) return; PDSYN.busy = true;
+function synRendered(pi) { const p = P.pads[pi]; return p && p.src === 'synth' && p.syn ? SYNR.get(pdSynSig(pi)) || null : null; }
+function synWant(pi, first) { const k = PDSYN.q.indexOf(pi); if (k >= 0) PDSYN.q.splice(k, 1); if (first) PDSYN.q.unshift(pi); else PDSYN.q.push(pi); if (!PDSYN.busy) setTimeout(synPump, 0); }
+function pdSynFor(pi) { const r = synRendered(pi); if (r) { PDSYN.last.set(pi, r); return r; } const old = PDSYN.last.get(pi);
+  if (old) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => synWant(pi, true), 180); return old; }   // a knob is turning: keep the last drawing
+  synWant(pi, true); return null; }
+async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
+  PDSYN.busy = true; const sig = pdSynSig(pi);
   try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
-    const sr = 24000, r = await renderOffline([{ scene: 0, reps: 1 }], 2, pi, null, { P: Q, sr, maxSec: 4 }), L = r.L, R = r.R || L;
+    const sr = 16000, r = await renderOffline([{ scene: 0, reps: 1 }], 1.5, pi, null, { P: Q, sr, maxSec: 2.5 }), L = r.L, R = r.R || L;
     let end = L.length - 1; while (end > 0 && Math.abs(L[end]) < 1e-3 && Math.abs(R[end]) < 1e-3) end--; end = Math.max(Math.round(sr * .05), end + 1);
     const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
     for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
     for (let i = 0; i < pk.length; i++) pk[i] /= top;   // drawn full height, like a sample
-    PDSYN.r = { pi, sig, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) };
-  } catch (e) { PDSYN.r = null; }
-  PDSYN.busy = false; if (UI.view === 'pads' && UI.pad === pi) { pdDraw(true); if (pdSynSig(pi) !== sig) pdSynFor(pi); } }
+    const res = { pi, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
+  } catch (e) { SYNR.set(sig, null); }
+  PDSYN.busy = false;
+  if (UI.view === 'pads') { if (UI.pad === pi) pdDraw(true); if (UI.padArt === true) refreshPadDots(); }
+  if (PDSYN.q.length) setTimeout(synPump, 30); }
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (pdSynFor(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
@@ -278,7 +286,7 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 const PDPH = { on: null, raf: 0 };
 function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
   const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
-  if (p.src === 'synth') { const r = PDSYN.r; if (!r || r.pi !== pi) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
+  if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
   if (!s || !qkHasPad(p)) return;
   const rate = Math.pow(2, (p.pitch + p.fine / 100 + semi) / 12) * (p.tempo > 0 ? P.bpm / p.tempo : 1), dur = s.frames / s.sr;
   PDPH.on = { pi, t0: now, rate, dur, held: p.mode !== 'one' }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); }
