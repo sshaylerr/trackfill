@@ -52,12 +52,13 @@ function sndHeadInst(pi, kind) {
   const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Name this pad'; nm.setAttribute('aria-label', 'Pad name');
   nm.onfocus = () => pushUndo('pad:' + pi); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); }; nm.onblur = () => renderScenes();
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
+  // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
   const sub = h('div', 'sds'), pv = btn('‹', () => go(-1), 'sdk ar'), nx = btn('›', () => go(1), 'sdk ar'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
-  sub.append(pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
-  const srcN = pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio track' : 'Sample';
-  sub.append(btn(srcN + ' <span class="car">▾</span>', () => openSynthSource(pi), 'sdk'));
-  if (kind === 'synth') { const eng = SYN_ENGINES.find(e => e.id === (synOf(pi).eng || 'analog')) || SYN_ENGINES[0]; sub.append(btn(eng.n + ' <span class="car">▾</span>', () => openEnginePicker(pi), 'sdk')); }
-  if (kind === 'drum') { const d = pad.drum; sub.append(btn(esc(DRUM_MODS[d.mod].n) + ' <span class="car">▾</span>', () => openDrumModules(pi), 'sdk')); }
+  const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
+  const eb = btn(dot + esc(ec[0]) + ' <span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en'); eb.setAttribute('aria-label', 'Engine or sound source');
+  sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
+  if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
+  if (kind === 'drum') { const d = pad.drum; sub.append(h('span', 'sdot', '·'), btn(esc(DRUM_MODS[d.mod].n) + ' <span class="car">▾</span>', () => openDrumModules(pi), 'sdk')); }
   L.append(nm, sub); hd.append(L, R);
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
