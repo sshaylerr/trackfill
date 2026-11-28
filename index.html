@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-XS0SV9qv7oF4PRct6DAhNU16kuq7OqfglzM0ed2ruRc=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-5YJhOppqseLqYZqDshDO6kf+YCFVE4CG4B6YmOoEm2k=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -881,10 +881,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 /* messages: a small box in the bottom-left corner that slides up from behind the mode keys */
 
 /* sound asleep (or not started): the screen dims, and the first tap only wakes the sound */
-#wakeShade{position:fixed;inset:0;z-index:40;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.62) calc(100% - 140px),rgba(0,0,0,0) 100%);   /* fades out at the bottom: the phone's own bar below it can't be dimmed */display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}
-#wakeShade>div{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#1b1b1f,#121215);border:1px solid var(--edge);
   color:var(--ink);font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
-#wakeShade>div::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:420px){#top{gap:3px}.tb.ic{width:36px;min-width:36px}#bLoop{width:48px}#bTempo{width:50px}}
 @media (max-width:370px){.tb.ic{width:34px;min-width:34px}.dpad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,34px)}.pact .pk{width:50px;height:50px}.pmid .pk{width:50px}.knob svg{width:42px;height:42px}}
@@ -900,8 +897,8 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
   --i-kn1:#4B4945; --i-kn2:#36352F; --i-knf1:#5C5A55; --i-knf2:#383733; --i-knline:#F1EBDF;
   --i-r:5px; --i-rd:7px; --i-rs:4px;
   /* the glass */
-  --bg:#131312; --panel:#171716; --raised:#1D1D1B; --raised2:#252523; --line:rgba(236,231,220,.12); --sheet:#161615; --glow:#33312E;
-  --ink:#ECE7DC; --mute:#8F8A80; --dim:#55524C; --print:var(--i-leg);
+  --bg:#131312; --panel:#171716; --raised:#1D1D1B; --raised2:#252523; --line:rgba(var(--ink-rgb),.12); --sheet:#161615; --glow:#33312E;
+  --ink:#ECE7DC; --ink-rgb:236,231,220; --mute:#8F8A80; --dim:#55524C; --print:var(--i-leg);
   --accent:#E5552F; --accent-ink:#fff; --rec:#E5552F; --play:#A9BE8A;
   --body:var(--i-body2); --body2:var(--i-body1); --keyhi:var(--i-key1); --keylo:var(--i-key2); --edge:rgba(0,0,0,.6); --led-off:rgba(0,0,0,.45);
   --on1:#46443F; --on2:#3A3935;
@@ -958,10 +955,10 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
   background:var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 #meter .mrow{display:flex;align-items:center;gap:6px}
 #meter .bars{flex:1;min-width:0;gap:2.5px}
-#meter .bar{height:4px;border-radius:1px;background:rgba(236,231,220,.09)}
+#meter .bar{height:4px;border-radius:1px;background:rgba(var(--ink-rgb),.09)}
 #meter .bar i{background:linear-gradient(90deg,#7FA06E,#A9BE8A 62%,#D9C27A 84%,#E07A55 96%);background-size:100% 100%}
 #meter .bar i.hot{background:linear-gradient(90deg,#7FA06E,#A9BE8A 62%,#D9C27A 84%,#E07A55 96%)}
-#meter .clip{width:5px;height:11px;border-radius:1px;background:rgba(236,231,220,.09);border:0;font-size:0;flex:none}
+#meter .clip{width:5px;height:11px;border-radius:1px;background:rgba(var(--ink-rgb),.09);border:0;font-size:0;flex:none}
 #meter .clip.on{background:#E5552F;box-shadow:0 0 5px rgba(229,85,47,.7)}
 #meter .mtxt{display:flex;justify-content:space-between;gap:6px;font-size:10px;line-height:1;white-space:nowrap;overflow:hidden}
 #meter .pkv{color:var(--ink);font-weight:500} #meter .cpu{font-size:10px;color:var(--mute);text-align:right}
@@ -988,7 +985,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 #dhd .dmenu i{width:4px;height:4px;border-radius:50%;background:var(--mute)}
 #note{left:8px;top:8px;width:calc(100% - 100px);height:26px;margin:0;background:var(--bg);border:0;box-shadow:none;color:var(--ink);font:400 13px var(--font-ui);padding:0 4px;border-radius:0}
 #note::before{background:#E5552F;box-shadow:none}
-#bLoop.dseg{width:auto;flex-direction:row;line-height:1;flex:none;display:inline-flex;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.18);overflow:hidden;height:22px}
+#bLoop.dseg{width:auto;flex-direction:row;line-height:1;flex:none;display:inline-flex;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.18);overflow:hidden;height:22px}
 #bLoop.dseg i{white-space:nowrap;font-style:normal;font-size:11.5px;padding:0 10px;color:var(--mute);display:flex;align-items:center}
 #bLoop.dseg i.on{background:var(--ink);color:var(--bg);font-weight:600}
 /* nothing on the switch can clip: Safari gives a button its own padding and box, so the switch sizes to its words and rounds its own ends */
@@ -1003,13 +1000,13 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .slot .srow{height:13px;max-width:100%;gap:4px}
 .slot .num{font:500 11.5px/13px var(--font-ui);color:var(--ink)} .slot .lbl{font-size:11.5px;color:var(--mute);height:13px;line-height:13px;font-weight:400}
 .slot .led{display:none}
-.slot.sel .mini{box-shadow:inset 0 0 0 1.5px rgba(236,231,220,.8),0 0 0 1.5px rgba(236,231,220,.8)} .slot.sel .num{color:var(--ink)} .slot.sel .lbl{color:var(--ink)}
-.slot.empty .mini{opacity:1;background:none;box-shadow:inset 0 0 0 1px rgba(236,231,220,.16)} .slot.empty.sel .mini{box-shadow:inset 0 0 0 1.5px rgba(236,231,220,.8)}
+.slot.sel .mini{box-shadow:inset 0 0 0 1.5px rgba(var(--ink-rgb),.8),0 0 0 1.5px rgba(var(--ink-rgb),.8)} .slot.sel .num{color:var(--ink)} .slot.sel .lbl{color:var(--ink)}
+.slot.empty .mini{opacity:1;background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.16)} .slot.empty.sel .mini{box-shadow:inset 0 0 0 1.5px rgba(var(--ink-rgb),.8)}
 .slot.empty .num{color:var(--dim)}
 .slot .prog{left:0;right:auto;bottom:18px;height:2px;background:var(--ink);border-radius:1px}
 .slot.playing .num{color:var(--ink)}
 .slot.add{opacity:1;flex-direction:column}
-.slot.add .srow{height:36px;width:100%;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.16);justify-content:center;align-items:center}
+.slot.add .srow{height:36px;width:100%;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.16);justify-content:center;align-items:center}
 .slot.add .lbl{color:var(--dim);font-size:12px}
 
 /* ---- the screens and readouts elsewhere become the same glass ---- */
@@ -1070,16 +1067,16 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sd .sdk+.sdk:not(.ar):not(.pl)::before{content:'·';margin-right:5px;color:var(--dim)}
 .sdr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;max-width:62%}
 .sdks{display:flex;gap:5px}
-.sd .tk{height:26px;padding:0 10px;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(236,231,220,.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
+.sd .tk{height:26px;padding:0 10px;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
 .sd .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none}
-.sd .pnav{display:flex;max-width:100%;min-width:0;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.2)}
+.sd .pnav{display:flex;max-width:100%;min-width:0;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2)}
 .sd .pnav .tk{box-shadow:none;height:26px;display:flex;align-items:center} .sd .pnav .tk.ar{padding:0 9px;font-size:16px;color:var(--mute)}
 .sd .pnav .tk.pn{padding:0 2px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;max-width:170px;line-height:1} .sd .pnav .tk.pn span{overflow:hidden;text-overflow:ellipsis} .sd .pnav .tk.pn i{font-style:normal;color:var(--mute);font-size:10.5px;font-weight:400;flex:none}
 .sdtabs{display:flex;gap:16px;padding:10px 12px 0;flex:none;border-bottom:1px solid var(--line);overflow:hidden}
 .sdtabs button{height:28px;padding:0 0 1px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 13px var(--font-ui);white-space:nowrap;flex:none;min-width:0;position:relative}
 .sdtabs button.on{color:var(--ink)} .sdtabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:1px}
 .sdsub{display:flex;align-items:center;gap:8px;padding:8px 12px 0;flex:none;min-width:0;flex-wrap:wrap}
-.sdseg{display:inline-flex;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(236,231,220,.18);overflow:hidden;flex:none;max-width:100%}
+.sdseg{display:inline-flex;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.18);overflow:hidden;flex:none;max-width:100%}
 .sdseg button{height:24px;padding:0 10px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
 .sdseg button.on{background:var(--ink);color:var(--bg);font-weight:600} .sdseg button.empty{color:var(--dim)}
 .sdinfo{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1092,7 +1089,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sdmap .mc{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 2px;border-radius:var(--i-rs)}
 .sdmap .mc .klab{font:400 11.5px/14px var(--font-ui);color:var(--mute);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdmap .mc .kval,.sdmap .mc .sw,.sdmap .mc .sw>span{font:500 15px/18px var(--font-ui);color:var(--ink);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;width:auto;min-height:0;display:block}
-.sdmap .mc.nf{box-shadow:inset 0 0 0 1px rgba(236,231,220,.5)} .sdmap .mc.ne,.sdmap .mc.drag{background:rgba(236,231,220,.1)} .sdmap .mc.ne .kval,.sdmap .mc.drag .kval{color:#fff}
+.sdmap .mc.nf{box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.5)} .sdmap .mc.ne,.sdmap .mc.drag{background:rgba(var(--ink-rgb),.1)} .sdmap .mc.ne .kval,.sdmap .mc.drag .kval{color:#fff}
 .sdmap .mc.maptgt{background:var(--ink)} .sdmap .mc.maptgt .klab,.sdmap .mc.maptgt .kval,.sdmap .mc.maptgt .sw>span{color:var(--bg)}
 .sdmap .mc.modded .klab::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#E5552F;margin-right:4px;vertical-align:1px}
 /* the knobs: a printed scale, a shadow, a turned cap and its pointer */
@@ -1123,7 +1120,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .pdh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 0;flex:none;min-width:0}
 .pdsp .pdl{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto;height:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:left;color:var(--ink);overflow:hidden}
 .pdsp .pdl b{font:500 17px/22px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0} .pdsp .pdl span{font:400 12px/15px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
-.pdsp .pdv{height:22px;padding:0 9px;flex:none;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(236,231,220,.2);color:var(--mute);font:500 11.5px var(--font-ui);white-space:nowrap;min-width:0}
+.pdsp .pdv{height:22px;padding:0 9px;flex:none;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--mute);font:500 11.5px var(--font-ui);white-space:nowrap;min-width:0}
 .pdw{height:64px;flex:none;margin:6px 0 0;position:relative} .pdw canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none} .pdw.gone canvas{visibility:hidden}
 html[data-pdwave="off"] .pdw{display:none}
 .pdsp .sdmap{padding:6px 0 0} .pdsp .sdmap .mc{cursor:pointer}
@@ -1143,6 +1140,17 @@ html[data-pdwave="off"] .pdw{display:none}
 .padsView .toolbar{height:46px;gap:6px} .padsView .toolbar .key{height:46px;padding-top:10px;font-size:13px;border-radius:var(--i-r)} .padsView .toolbar .keys{gap:6px;height:46px} .padsView .toolbar .keys .key{width:44px;padding:10px 0 0}
 #view.tiny .padsView .toolbar,#view.tiny .padsView .toolbar .key{height:38px} #view.tiny .padsView .toolbar .key{padding-top:8px;background-position:50% 5px,0 0!important}
 .padsView{--i-kz:64px} #view.short .padsView{--i-kz:56px} #view.tiny .padsView{--i-kz:44px}
+/* the glass (2026-11-28): a fine pixel grid, a soft reflection and the bezel's shade, laid over whatever the screen shows. One still
+   layer of its own (nothing under it repaints it); what's drawn on the screen keeps its colours. */
+#meter{position:relative}
+.scrsw{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0 4px} .scrc{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);position:relative;cursor:pointer;flex:none}
+.scrc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c)} .scrc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 2px var(--ink)} #sheet .shTitle .btn{color:var(--i-leg)!important} .scrc.own::after{background:var(--c)} .scrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(data-sleep);position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font:500 11.5px/1.15 var(--font-ui);color:var(--ink);text-align:center}
+:is(#deck,.sd,#meter)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
+  background:linear-gradient(168deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 34%,rgba(255,255,255,0) 52%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 .5px,transparent .5px 2px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 .5px,transparent .5px 2px);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 2px 7px rgba(0,0,0,.5),inset 0 0 18px rgba(0,0,0,.28)}
+html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none}
 #view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
@@ -1153,11 +1161,11 @@ html[data-pdwave="off"] .pdw{display:none}
 .sd .mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px 12px 0;flex:none}
 .sd .mchips .tk{height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--mute);overflow:hidden}
 .sd .mchips .tk i{width:6px;height:6px;border-radius:50%;flex:none}
-.sd .mchips .tk.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1.3px rgba(236,231,220,.75)}
+.sd .mchips .tk.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.75)}
 .sd .mchips .tk.armed{background:var(--ink);color:var(--bg)}
 .sd.mapping .sdmap:not(.mamap){padding-bottom:4px} .sdmap .mc.off{opacity:.45}
 .sdmap.mamap{padding-top:2px} .sdmap.mamap .mc .klab::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sc,transparent);margin-right:4px;vertical-align:1px}
-.sdmap.mamap .mc.msel{box-shadow:inset 0 0 0 1.3px rgba(236,231,220,.6)}
+.sdmap.mamap .mc.msel{box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.6)}
 .kgrid.ikg>.mhide{display:none!important} .kgrid.ikg>:is(.maptgt,.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
 .kgrid.ikg>.maptgt svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
 .kgrid.mamts.ikg .msel svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
@@ -4549,8 +4557,17 @@ const THEMES = [
   { id: '6000', name: '6000', light: true, accent: '#d63a2b', ink: '#ffffff', body: ['#d9d4c6', '#cdc7b7', '#f4efe1', '#ddd6c2', '#e4dfd2'], scr: ['#2b3e9e', '#24368c', '#3045a6', '#3a50b2', '#4b61c0', '#24368c', '#b9c5f4', '#8193d6'] },   // light: a cream case, grey pads, a blue backlit screen
 ];
 const BODY_VARS = ['body', 'body2', 'keyhi', 'keylo', 'glow'], SCR_VARS = ['bg', 'panel', 'raised', 'raised2', 'line', 'sheet', 'mute', 'dim'];
+// the screen's colour: what's white on the glass (text, lines, drawings) can be another backlight colour. The keys, knobs and body keep theirs,
+// in either finish. Dimmer text is the same colour, mixed toward the glass.
+const SCR_INKS = [['white', 'White', '#ECE7DC'], ['amber', 'Amber', '#FFB85C'], ['green', 'Green', '#9EEFA6'], ['teal', 'Teal', '#6FE3D3'], ['ice', 'Ice', '#A8D4FF'], ['rose', 'Rose', '#FF9A8A']];
+const scrInkOk = v => typeof v === 'string' && (SCR_INKS.some(x => x[0] === v) || /^#[0-9a-f]{6}$/i.test(v));
+const scrInkHex = v => (SCR_INKS.find(x => x[0] === v) || [0, 0, /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#ECE7DC'])[2];
+function scrInkApply(root) { const hex = scrInkHex(UI.scrInk), st = root.style, keys = ['--ink', '--ink-rgb', '--mute', '--dim'];
+  if (hex.toUpperCase() === '#ECE7DC') { keys.forEach(k => st.removeProperty(k)); return; }
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), bg = [19, 19, 18], mix = p => '#' + c.map((v, i) => Math.round(v * p + bg[i] * (1 - p)).toString(16).padStart(2, '0')).join('');
+  st.setProperty('--ink', hex); st.setProperty('--ink-rgb', c.join(',')); st.setProperty('--mute', mix(.58)); st.setProperty('--dim', mix(.32)); }
 function applyTheme() {   // one body in two finishes (the old colour themes are retired; an old project's choice is simply ignored)
-  const root = document.documentElement, silver = UI.finish === 'silver'; root.dataset.finish = silver ? 'silver' : ''; root.dataset.theme = '';
+  const root = document.documentElement, silver = UI.finish === 'silver'; root.dataset.finish = silver ? 'silver' : ''; root.dataset.theme = ''; scrInkApply(root);
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
     const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), mix = (a, pct, b) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v * pct + B[i] * (1 - pct))).join(',') + ')'; }, a = '#E5552F';
     [['accent-hi', .62, '#ffffff'], ['accent-lo', .72, '#000000'], ['accent-deep', .34, '#000000'], ['accent-ring', .52, '#111111']].forEach(([k, p, b]) => root.style.setProperty('--' + k, mix(a, p, b))); root.style.setProperty('--accent-glow', 'rgba(229,85,47,.55)'); }
@@ -4568,6 +4585,8 @@ function toast(msg) { msg = String(msg); INFO.last = msg; clearTimeout(INFO.t); 
   const over = Math.ceil(run.getBoundingClientRect().width - box.getBoundingClientRect().width); let ms = 2400 + Math.max(0, msg.length - 40) * 45;
   if (over > 0) { const sec = over / 40; run.style.transition = `transform ${sec.toFixed(2)}s linear 1s`; requestAnimationFrame(() => requestAnimationFrame(() => { run.style.transform = `translateX(${-over}px)`; })); ms = Math.max(ms, 1000 + sec * 1000 + 1500); }
   INFO.until = Date.now() + ms; INFO.t = setTimeout(noteDone, ms); }
+// a state the control already shows (a lamp, a value, the screen): said only in the d-pad's window, where you aren't looking at the control
+function hint(msg) { if (UI.panel) toast(msg); }
 function noteDone() { clearTimeout(INFO.t); const el = INFO.el; INFO.el = null; if (!el) return; if (el.id === 'pinfo') { INFO.msg = ''; el.classList.remove('msg'); updatePanel(); } else el.classList.remove('show'); }
 function setInfo(txt) { if (INFO.msg) return; const el = $('#pinfo'); if (el.textContent !== txt) el.textContent = txt; }
 function btn(label, fn, cls = 'btn') { const b = h('button', cls, label); b.onclick = fn; return b; }
@@ -4636,7 +4655,7 @@ async function projOpen(id, quiet) { const rec = await DB.get('projects', id), m
   const sk = 'snap:' + id, sn = (await DB.get('projects', sk)) || { id: sk, list: [] };
   if (!sn.list.length || sn.list[sn.list.length - 1].at !== (meta && meta.modified)) { sn.list.push({ at: meta ? meta.modified : Date.now(), data: rec.data }); while (sn.list.length > 5) sn.list.shift(); await DB.put('projects', sk, sn); }
   PROJ.id = id; PROJ.created = meta ? meta.created : Date.now(); await DB.put('kv', 'current', id);
-  UNDO.length = 0; REDO.length = 0; P = migrate(rec.data); await warmBuiltins(P); afterLoad(); if (!quiet) toast('Opened ' + (P.name || 'project')); return true; }
+  UNDO.length = 0; REDO.length = 0; P = migrate(rec.data); await warmBuiltins(P); afterLoad(); if (!quiet) hint('Opened ' + (P.name || 'project')); return true; }
 // start a new song from a project object (a template, the demo, a kit): it becomes a new project and opens
 async function projNew(p, name) { if (name) p.name = name; const id = await projCreate(p); await projOpen(id, true); toast((p.name || 'New project') + ' · new project'); }
 async function projBoot() {
@@ -4737,7 +4756,7 @@ function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 
 // the song's key, for effects that play in it (the Resonator): sent whenever it changes
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
 function saveNow() { clearTimeout(saveTimer); if (P) { projSave(); abTouched(); } }
-function savePrefs() { DB.put('kv', 'ui', { follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
+function savePrefs() { DB.put('kv', 'ui', { follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
 
 /* ================= undo (scoped: only the part that changed is stored) ================= */
 const UNDO = [], REDO = []; let ugKey = null, ugTime = 0;
@@ -4755,7 +4774,7 @@ function pushUndo(scope = 'all') { UNDO.push({ scope, data: JSON.stringify(scope
 function undoGroup(k, scope) { const n = Date.now(); if (k !== ugKey || n - ugTime > 1500) { pushUndo(scope); ugKey = k; } ugTime = n; }
 function applyHistory(from, to, label) { if (!from.length) { toast('Nothing to ' + label); return; } const e = from.pop();
   to.push({ scope: e.scope, data: JSON.stringify(scopeGet(e.scope)) }); scopeSet(e.scope, JSON.parse(e.data));
-  UI.tl.sel = null; UI.tl.selPt = -1; markDirty(); renderAll(); toast(label === 'undo' ? 'Undone' : 'Redone'); }
+  UI.tl.sel = null; UI.tl.selPt = -1; markDirty(); renderAll(); hint(label === 'undo' ? 'Undone' : 'Redone'); }
 const undo = () => { REC.saved = -1; applyHistory(UNDO, REDO, 'undo'); }, redo = () => applyHistory(REDO, UNDO, 'redo');
 
 /* ================= audio engine bridge ================= */
@@ -4940,7 +4959,7 @@ function play() {
   const sent = UPQ.jobs.length ? upFlush(T.loop === 'song' ? null : sceneNeeds(UI.scene)) : 0;   // what's about to play is in the engine before it starts
   const count = T.rec ? UI.countIn : 0, lead = Math.max(250 - (performance.now() - (AUD.runAt || 0)), Math.min(400, sent / 50000));   // just woken, or a big sound just sent: a moment more before the first note
   T.playing = true; REP.pos = null; REP.hist.length = 0; REP.st = null; TL.held = false; tlFollowUpd(); sendClick(); send({ t: 'play', scene: UI.scene, loop: T.loop, count, from: playFrom(), lead }); updateTransport();
-  if (count) toast(`Count-in: ${count} bar${count > 1 ? 's' : ''}`);
+  if (count) hint(`Count-in: ${count} bar${count > 1 ? 's' : ''}`);
 }
 /* The timeline's start point and loop range (one scene each): playback starts at the start point, and with the loop on it goes round the range
    (starting inside it). Tap the ruler for a start point, drag along it for a range; the corner box turns the loop on and off. */
@@ -4954,7 +4973,7 @@ function loopToggle() { const tl = UI.tl, L = tl.loop;
     if (items.length) { a = Math.floor(Math.min(...items.map(x => x.n.t)) / BAR) * BAR; b = Math.ceil(Math.max(...items.map(x => x.n.t + x.n.len)) / BAR - 1e-6) * BAR; }
     else { a = Math.floor((tl.start && tl.start.scene === UI.scene ? tl.start.t : Math.max(0, tl.sx)) / BAR) * BAR; b = a + BAR; }
     tl.loop = { scene: UI.scene, a: Math.min(a, len - BEAT), b: Math.min(Math.max(b, a + BEAT), len), on: true }; }
-  sendRange(); haptic(); drawTL(); toast(tl.loop.on ? `Loop ${rangeStr(tl.loop.a, tl.loop.b)}` : 'Loop off'); }
+  sendRange(); haptic(); drawTL(); hint(tl.loop.on ? `Loop ${rangeStr(tl.loop.a, tl.loop.b)}` : 'Loop off'); }
 const rangeStr = (a, b) => a % BAR || b % BAR ? `from ${posStr(a).split('.').slice(0, a % BEAT ? 3 : 2).join('.')}, ${+((b - a) / BEAT).toFixed(2)} beats` : b - a === BAR ? `bar ${a / BAR + 1}` : `bars ${a / BAR + 1}–${b / BAR}`;
 // the click: off, only while recording is armed, or always. It plays on the engine's clock, so it is sample-accurate, and never reaches exports.
 function sendClick() { send({ t: 'click', on: UI.click === 'always' || (UI.click === 'rec' && T.rec), vol: UI.clickVol }); $('#bTempo').classList.toggle('clk', UI.click === 'always' || (UI.click === 'rec' && T.rec)); }
@@ -5140,7 +5159,7 @@ function makeCtl(o, kind) {
     if (d.drag) { el.classList.remove('drag'); o.onEnd && o.onEnd(); }
     else if (e.type === 'pointerup') { const n = Date.now();
       if (o.onTap) o.onTap();
-      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); toast(o.label + ' reset'); } lastTap = n; }
+      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } lastTap = n; }
     d = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   const reg = { el, label: o.label, valText: () => o.fmt(o.get()), upd, edit: true, get: o.get, setv: setV,
@@ -5248,16 +5267,14 @@ function updateTransport() {
   $('#bPlay').classList.toggle('on', T.playing); const r = $('#bRec'); r.classList.toggle('armed', T.rec && !T.playing); r.classList.toggle('on', T.rec && T.playing);
   $('#bLoop').innerHTML = `<i${T.loop === 'scene' ? ' class="on"' : ''}>Loop scene</i><i${T.loop === 'scene' ? '' : ' class="on"'}>Play song</i>`; $('#bTempo b').textContent = String(+P.bpm.toFixed(1));
 }
-// while the sound is off the screen dims; the tap that wakes it is swallowed whole (down, up and click) so it can't press anything
-function updateSoundChip() { let c = $('#wakeShade'); const need = !ctx || ctx.state !== 'running';
-  if (need && !c && !WAKE.hold && !WAKE.off) { c = h('div', ''); c.id = 'wakeShade'; c.innerHTML = '<div></div>'; document.body.append(c);
-    const eat = e => { e.preventDefault(); e.stopPropagation(); };
-    c.addEventListener('pointerdown', e => { eat(e); WAKE.hold = true; ensureAudio(); }); c.addEventListener('click', eat);
-    c.addEventListener('pointerup', e => { eat(e); WAKE.hold = true; setTimeout(() => { c.remove(); WAKE.hold = false;
-      // if sound can't start (the browser refuses), never trap the screen: after two tries the shade stays away and says so once
-      setTimeout(() => { if (ctx && ctx.state === 'running') { WAKE.fails = 0; return; } if (++WAKE.fails >= 2) { WAKE.off = true; toast('Sound could not start: try closing and reopening the app'); } else updateSoundChip(); }, 1200); }, 350); }); }
-  else if (!need) { if (c && !WAKE.hold) c.remove(); ENG.slept = false; WAKE.off = false; WAKE.fails = 0; }
-  if (c && need) c.firstChild.textContent = ENG.slept ? 'Sound is asleep · tap to wake' : 'Tap to turn on sound'; }
+// while the sound is off, the meter's screen says so (no shade over the page); the next touch anywhere wakes it and still does what it touched
+function updateSoundChip() { const need = !ctx || ctx.state !== 'running'; document.body.classList.toggle('asleep', need && !WAKE.off);
+  const m = $('#meter'); if (m) m.dataset.sleep = ENG.slept ? 'Sound asleep · tap to wake' : 'Tap to turn on sound';
+  if (!need) { ENG.slept = false; WAKE.off = false; WAKE.fails = 0; } }
+function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.hold) return; WAKE.hold = true; ensureAudio();
+  // if sound can't start (the browser refuses), say so once after two tries and stop asking
+  setTimeout(() => { WAKE.hold = false; if (ctx && ctx.state === 'running') { WAKE.fails = 0; updateSoundChip(); return; } if (++WAKE.fails >= 2) { WAKE.off = true; updateSoundChip(); toast('Sound could not start: try closing and reopening the app'); } }, 1200); }
+for (const ev of ['pointerdown', 'touchend']) document.addEventListener(ev, wakeTouch, true);
 const WAKE = { hold: false, fails: 0, off: false };
 
 // after 2 minutes with nothing playing and no touches, audio sleeps to save battery; the first tap wakes it (expect a short delay on that tap)
@@ -5311,7 +5328,7 @@ function updatePlayingSlot(pos) { const sc = $('#scenes'), i = pos ? pos.scene :
 // the timeline keeps its zoom from scene to scene: zoomed all the way out stays all the way out (the new scene whole), anything else keeps its scale
 function selectScene(i) { const tl = UI.tl, fit = () => (TL.W - LABEL_W) / (tlLen() * 1.02), wasFit = tl.zoom && TL.W && tl.zoom <= fit() * 1.03;
   UI.scene = i; tl.sel = null; tl.selPt = -1; tl.sx = 0; if (tl.zoom && TL.W) tl.zoom = wasFit ? fit() : clamp(tl.zoom, fit(), 3); UI.tl.cursor.t = 0; renderScenes(); if (UI.view === 'pads') refreshPadDots(); else renderView(); savePrefs(); }
-function sceneTap(i) { if (i === UI.scene) { openSceneSheet(i); return; } if (T.playing) { send({ t: 'pending', scene: i }); toast(`Scene ${i + 1} plays from the next bar`); } selectScene(i); }
+function sceneTap(i) { if (i === UI.scene) { openSceneSheet(i); return; } if (T.playing) { send({ t: 'pending', scene: i }); hint(`Scene ${i + 1} plays from the next bar`); } selectScene(i); }
 
 /* ---------- pads ---------- */
 const HELD = {};
@@ -5750,7 +5767,7 @@ function tlFollowUpd() { const b = TL.fbtn; if (!b || !b.isConnected) return; b.
 function tlToPlayhead() { const pos = VIS.pos || heardPos(); if (!pos) return; if (pos.scene !== UI.scene) { UI.scene = pos.scene; UI.tl.sel = null; UI.tl.selPt = -1; renderScenes(); renderView(); }
   const tl = UI.tl, vis = (TL.W - LABEL_W) / tl.zoom; if (pos.tick < tl.sx || pos.tick > tl.sx + vis) { tl.sx = Math.floor(pos.tick / BAR) * BAR; tlClamp(); } drawTL(); }
 function tlFollowTap() { if (!UI.follow) { UI.follow = true; TL.held = false; tlToPlayhead(); } else if (TL.held) { TL.held = false; tlToPlayhead(); } else UI.follow = false;
-  savePrefs(); haptic(); tlFollowUpd(); toast(!UI.follow ? 'Follow off: the view stays put' : 'Following the playhead'); }
+  savePrefs(); haptic(); tlFollowUpd(); hint(!UI.follow ? 'Follow off: the view stays put' : 'Following the playhead'); }
 function bindTL(cv) {
   cv.addEventListener('pointerdown', tlHold, true); cv.addEventListener('wheel', tlHold, true);
   const ptrs = new Map();   // every finger on the timeline: one finger edits, two fingers zoom and scroll
@@ -6873,7 +6890,7 @@ function renderSound(V) {
   } else {
     for (let i = 0; i < 4; i++) g.append(keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)));
     g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')),
-      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); toast('Unfrozen'); } else freezePad(pi); }), cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
+      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
   }
   sndInst(w, pi, { tabs: pages, body: [disp], grid: g }); V.append(w); requestAnimationFrame(drawDisp); if (UI.snd === PG.MIX) scopeView(cv, drawDisp);
 }
@@ -7124,7 +7141,7 @@ const MBD_PRESETS = [
 function openMbdPresets(c, s) { const f = P.chans[c].fx[s];
   openSheet('Multiband preset', card => { const list = h('div', 'list');
     MBD_PRESETS.forEach(([n, blurb, o]) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(blurb)}</span></div>`;
-      li.onclick = () => { closeSheet(); pushUndo('chan:' + c); const v = mbdPreset(o), ps = fxParams(f); ps.forEach((p, i) => { if (v[p.n] != null) f.p[i] = Math.max(0, Math.min(1, v[p.n])); }); fxChanged(c); toast('Multiband: ' + n); }; list.append(li); });
+      li.onclick = () => { closeSheet(); pushUndo('chan:' + c); const v = mbdPreset(o), ps = fxParams(f); ps.forEach((p, i) => { if (v[p.n] != null) f.p[i] = Math.max(0, Math.min(1, v[p.n])); }); fxChanged(c); hint('Multiband: ' + n); }; list.append(li); });
     card.append(list); }); }
 function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); const ps = fxParams(f), L = FX_LAY[f.type + ':' + (f.mode | 0)], used = new Set();
   const rows = L ? L.map(r => r.map(n => n === '' ? -1 : n[0] === '@' ? n : ps.findIndex(p => p.n === n)).filter((i, k) => i !== -1 || r[k] === '')) : [];
@@ -7217,7 +7234,7 @@ function openSoundTools(pi) {
       card.append(h('div', 'sec', 'Edits'));
       const e = h('div', 'kgrid'), redraw = () => drawDisp(), secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pc = v => (v * 100).toFixed(1) + '%';
       e.append(padParam(pi, 'gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
-        selEl('Normalise', ['Off', 'On'], () => pad.norm ? 1 : 0, k => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!k; syncPad(pi); markDirty(); toast(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); }),
+        selEl('Normalise', ['Off', 'On'], () => pad.norm ? 1 : 0, k => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!k; syncPad(pi); markDirty(); hint(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); }),
         padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
         padParam(pi, 'silA', { label: 'Silence from', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), padParam(pi, 'silB', { label: 'Silence to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); toast('Edits reset'); }));
@@ -8259,7 +8276,7 @@ function switchFxMode(c, s, mode) {
   for (const sc of P.scenes) { const next = {}; for (const k in sc.auto) { const q = tfParseKey(k); if (q.c !== c || q.s !== s) { next[k] = sc.auto[k]; continue; } const ni = neu.indexOf(old[q.i]); if (ni >= 0) next[`${c}.${s}.${ni}`] = sc.auto[k]; } sc.auto = next; }
   const S = c < NPADS && P.pads[c].src === 'synth' && P.pads[c].syn;   // a synth pad's routes onto this effect follow its controls by name
   if (S && S.mods) S.mods = S.mods.filter(m => { const t = tfFxTarget(m.d); if (!t || t.s !== s) return true; const ni = neu.indexOf(old[t.i]); if (ni < 0 || fxParams(f)[ni].opts) return false; m.d = `fx:${s}:${ni}`; return true; });
-  fxChanged(c); toast(FX_DEFS[f.type].name + ': ' + FX_DEFS[f.type].modes[mode].n);
+  fxChanged(c); hint(FX_DEFS[f.type].name + ': ' + FX_DEFS[f.type].modes[mode].n);
 }
 
 /* ----- Step FX screen: 16 steps in two rows of eight; tap a step to paint the chosen action (tap it again to clear it) ----- */
@@ -8358,7 +8375,7 @@ function openScalePicker(pi, project) {
 function openProgPicker(pi) {
   openSheet('Progressions', card => {
     const st = h('div', 'stack'), kx = kxOf(pi), list = progsFor(P.key, kx);
-    const pick = i => { pushUndo('pad:' + pi); const ch = { prog: i }; if (i) ch.voicing = PROGS[i - 1].v; /* the chord colour stays as chosen */ setKx(pi, ch); openKeysSheet(pi); if (i) toast(`${PROGS[i - 1].n} · ${VOICINGS.find(v => v[0] === PROGS[i - 1].v)[1].toLowerCase()}`); };
+    const pick = i => { pushUndo('pad:' + pi); const ch = { prog: i }; if (i) ch.voicing = PROGS[i - 1].v; /* the chord colour stays as chosen */ setKx(pi, ch); openKeysSheet(pi); if (i) hint(`${PROGS[i - 1].n} · ${VOICINGS.find(v => v[0] === PROGS[i - 1].v)[1].toLowerCase()}`); };
     const row = (i, title, sub, chords) => { const b = btn('', () => pick(i), 'btn prow' + (kx.prog === i ? ' on' : '')); b.append(h('b', '', esc(title)), h('span', '', esc(sub))); if (chords) b.append(h('i', '', esc(chords))); return b; };
     st.append(row(0, 'None', "The key's seven chords, up the octaves"));
     const tonal = tonality(scaleOf(padKey(pi).scale)[1]);
@@ -8373,7 +8390,7 @@ function openProgPicker(pi) {
    The Edit key (top bar, or Shift + OK on the d-pad) opens it. Shift + Del duplicates the selected notes. */
 let CLIP = null;   // { kind: 'pad' | 'scene' | 'bars' | 'fx' | 'chain' | 'chan', label, data }
 const clone = o => JSON.parse(JSON.stringify(o));
-function setClip(kind, label, data) { CLIP = { kind, label, data: clone(data) }; toast('Copied: ' + label); }
+function setClip(kind, label, data) { CLIP = { kind, label, data: clone(data) }; hint('Copied: ' + label); }
 const clipIs = k => CLIP && CLIP.kind === k;
 
 /* ----- pads ----- */
@@ -8415,7 +8432,7 @@ function swapPads(a, b) {
     if (sc.clips) { const ca = sc.clips[a], cb = sc.clips[b]; delete sc.clips[a]; delete sc.clips[b]; if (ca) sc.clips[b] = ca; if (cb) sc.clips[a] = cb; }
     const A = {}; for (const k in sc.auto) { const p = k.split('.'); p[0] = String(m(+p[0])); A[p.join('.')] = sc.auto[k]; } sc.auto = A; }
   for (const C of P.chans) for (const f of C.fx || []) if (f.trig) f.trig = f.trig.map(m);
-  syncProject(); markDirty(); renderAll(); toast(`Swapped ${padLabel(a)} and ${padLabel(b)}`);
+  syncProject(); markDirty(); renderAll(); hint(`Swapped ${padLabel(a)} and ${padLabel(b)}`);
 }
 function clearPads(list, what) { pushUndo('all'); for (const pi of list) { if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); } markDirty(); renderAll(); toast(`${what} cleared (notes are kept)`); }
 function clearPad(pi) { pushUndo('all'); if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); markDirty(); renderAll(); toast(`${padLabel(pi)} cleared (its notes are kept)`); }
@@ -8727,7 +8744,7 @@ function conSwap(from, to) {
 function setConsole(id) {
   if (id === P.console) return; pushUndo('all'); const own = conOfEq(P.chans[0].eq.type); if (id !== 'none' && id !== own) conSwap(own, id);
   P.console = id; if (id === 'none') UI.mixMode = 'faders';
-  syncProject(); markDirty(); renderView(); toast(id === 'none' ? 'Plain mixer' : conName() + ' console');
+  syncProject(); markDirty(); renderView(); hint(id === 'none' ? 'Plain mixer' : conName() + ' console');
 }
 function openConsolePicker() {
   openSheet('Console', card => { const list = h('div', 'list');
@@ -8847,7 +8864,7 @@ function peqRows(c, f, redraw, frz, tg) {
   const lamp = h('i', 'apiLamp' + (f.on ? ' on' : '')); lamp.setAttribute('aria-hidden', 'true');
   const wb = (lab, on, fn, aria) => { const b = btn(lab, fn, 'apiBtn' + (on ? ' on' : '')); b.setAttribute('aria-label', aria); return b; };
   bot.append(lever, lamp, wb('L/F', f.p[7] >= .5, () => set(7, f.p[7] >= .5 ? 0 : 1), 'LF shelf'), wb('H/F', f.p[2] >= .5, () => set(2, f.p[2] >= .5 ? 0 : 1), 'HF shelf'),
-    wb('IN', f.on, () => { pushUndo('chan:' + c); frz(); f.on = !f.on; syncChan(c); markDirty(); renderView(); toast('EQ ' + (f.on ? 'in' : 'out')); }, 'EQ in'), h('i', 'apiGap'),
+    wb('IN', f.on, () => { pushUndo('chan:' + c); frz(); f.on = !f.on; syncChan(c); markDirty(); renderView(); hint('EQ ' + (f.on ? 'in' : 'out')); }, 'EQ in'), h('i', 'apiGap'),
     wb('PRE', !f.post, () => { if (!f.post) return; pushUndo('chan:' + c); frz(); f.post = false; syncChan(c); markDirty(); renderView(); }, 'EQ before the effects'), wb('POST', f.post, () => { if (f.post) return; pushUndo('chan:' + c); frz(); f.post = true; syncChan(c); markDirty(); renderView(); }, 'EQ after the effects'));
   plate.append(g, bot); return plate;
 }
@@ -8871,7 +8888,7 @@ function conBus(sel) {
   vu.append(cv, h('div', 'chot')); scopeView(cv, () => drawVu(cv, c));
   const g = h('div', 'cgrid'), K = i => { const k = conKnob(`${c}.9.${i}`, '#d8d7d1', { label: ps[i].n.toUpperCase(), hot: 'Bus ' + ps[i].n }); k.setAttribute('aria-label', 'Bus ' + ps[i].n); return k; }; g.style.setProperty('--cols', 4);
   const R = (i, lab) => conRotary(`${c}.9.${i}`, f, i, { n: lab, opts: ps[i].opts }, null, null, 'Bus ' + ps[i].n);
-  g.append(K(0), R(1, 'Ratio'), R(2, 'Attack ms'), R(3, 'Release s'), K(4), K(5), K(6), conCell(conToggle('COMP IN', f.on, () => { pushUndo('chan:' + c); f.on = !f.on; syncChan(c); markDirty(); renderView(); toast('Bus compressor ' + (f.on ? 'in' : 'out')); }, true)));
+  g.append(K(0), R(1, 'Ratio'), R(2, 'Attack ms'), R(3, 'Release s'), K(4), K(5), K(6), conCell(conToggle('COMP IN', f.on, () => { pushUndo('chan:' + c); f.on = !f.on; syncChan(c); markDirty(); renderView(); hint('Bus compressor ' + (f.on ? 'in' : 'out')); }, true)));
   w.append(vu, g); if (!f.on) w.classList.add('off'); requestAnimationFrame(() => drawVu(cv, c)); return w;
 }
 // the gain reduction meter: a moving-coil needle on a cream face, 0 to 20 dB
@@ -9152,7 +9169,7 @@ function renderSynthSound(w, pi, head) {
   if (tab === 'mx') { const C = P.chans[pi], redraw = { after: () => {} };
     for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)); el.dataset.col = i; g.append(el); }
     g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')),
-      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); toast('Unfrozen'); } else freezePad(pi); }), cellBtn('Preset', synOf(pi).name || 'Init', () => openSynthSource(pi)));
+      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cellBtn('Preset', synOf(pi).name || 'Init', () => openSynthSource(pi)));
   } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = 'repeat(2, var(--synrow))';   // always two rows, so every page is the same height
     place.sort((x, y) => x[2] - y[2] || x[1] - y[1]).forEach(([id, c, r, span]) => { const el = synCtl(pi, id); el.style.gridColumn = c + ' / span 2'; el.style.gridRow = r + ' / span ' + span; if (span > 1) el.classList.add('span2'); el.dataset.col = (c - 1) >> 1; g.append(el); }); }
   } finally { CTL_SKIN = null; }
@@ -9866,7 +9883,7 @@ function buildKit(bank, vibe) {
   pushUndo('all'); const seed = 1 + Math.floor(Math.random() * 99999), K = drumKit(vibe, seed); P.drumKits = P.drumKits || {}; P.drumKits[bank] = K.kit;
   K.pieces.forEach((pc, i) => { const pi = bank * 16 + i, pad = P.pads[pi]; touchPad(pi); Object.assign(pad, { src: 'drum', drum: pc.d, name: pc.role === 'Kick' || pc.role === 'Snare' || pc.role === 'Clap' ? drumTypeName(pc.d.mod, pc.d.type).slice(0, 12) : pc.role, mode: 'one', choke: i === 3 || i === 4 ? 1 : 0, pitch: 0, fine: 0, start: 0, end: 1, reverse: false, chop: null });
     refreshDrum(pi, true); });
-  UI.bank = bank; UI.pad = bank * 16; markDirty(); renderAll(); audition(UI.pad); toast(`${vibe} kit · bank ${BANKS[bank]}`); }
+  UI.bank = bank; UI.pad = bank * 16; markDirty(); renderAll(); audition(UI.pad); hint(`${vibe} kit · bank ${BANKS[bank]}`); }
 function rerollPiece(bank, i) { const pi = bank * 16 + i, kit = P.drumKits[bank]; pushUndo('pad:' + pi); const d = drumKitPiece(kit.vibe, i, 1 + Math.floor(Math.random() * 99999)); d.slots = P.pads[pi].drum ? [JSON.parse(JSON.stringify(Object.assign({}, P.pads[pi].drum, { slots: [] })))] : [];
   P.pads[pi].drum = d; refreshDrum(pi); audition(pi); toast(KIT_ROLES[i][0] + ' rerolled · old one in slot A'); }
 
@@ -10153,10 +10170,10 @@ function audSplit() { const x = audSelInfo(); if (!x) { toast('Import a recordin
   if (cut <= .01 || cut >= L - .01) { toast('Put the cursor inside the clip: tap where to cut'); return; }
   pushUndo('all'); const r = tfClipRate(P, x.c), srcCut = cut * r, b = Object.assign({}, x.c, { fi: 0 }), pos = audPosOf(AED.cur, lay);
   if (x.c.rev) { b.d = x.c.d - srcCut; x.c.so += x.c.d - srcCut; x.c.d = srcCut; } else { b.so = x.c.so + srcCut; b.d = x.c.d - srcCut; x.c.d = srcCut; } x.c.fo = 0;
-  b.t = pos.tick; audPut(pos.scene, b); AED.sel = { si: pos.scene, c: b }; audSyncAll(); markDirty(); audRedraw(); toast('Split'); }
+  b.t = pos.tick; audPut(pos.scene, b); AED.sel = { si: pos.scene, c: b }; audSyncAll(); markDirty(); audRedraw(); hint('Split'); }
 function audDelete() { const x = audSelInfo(); if (!x || !AED.sel) { toast('Tap a clip first'); return; } pushUndo('all'); x.L.splice(x.i, 1); if (!x.L.length) delete P.scenes[x.si].clips[UI.pad]; AED.sel = null; syncScene(x.si); markDirty(); audRedraw(); }
 function audDuplicate() { const x = audSelInfo(); if (!x) return; pushUndo('all'); const lay = audLayout(), pos = audPosOf(audClipSec(x.si, x.c, lay) + audLen(x.c), lay), n = Object.assign({}, x.c, { t: pos.tick });
-  audPut(pos.scene, n); AED.sel = { si: pos.scene, c: n }; AED.cur = audClipSec(pos.scene, n, lay); audSyncAll(); markDirty(); audRedraw(); toast('Duplicated after it'); }
+  audPut(pos.scene, n); AED.sel = { si: pos.scene, c: n }; AED.cur = audClipSec(pos.scene, n, lay); audSyncAll(); markDirty(); audRedraw(); hint('Duplicated after it'); }
 function audSet(k, v) { const x = audSelInfo(); if (!x) return; x.c[k] = v; syncScene(x.si); if (k === 'wm' || k === 'bpm' || k === 'so' || k === 'd') audStretchSoon(); markDirty(); audRedraw(); }
 function audCopy() { const x = audSelInfo(); if (!x) { toast('Tap a clip first'); return; } setClip('clip', (SAMPLES.get(x.c.s) || {}).name || 'Clip', x.c); }
 function audPaste() { if (!clipIs('clip')) return; pushUndo('all'); const pos = audPosOf(AED.cur), c = Object.assign(clone(CLIP.data), { t: pos.tick }); audPut(pos.scene, c); AED.sel = { si: pos.scene, c }; audSyncAll(); markDirty(); audRedraw(); toast('Pasted at the cursor'); }
@@ -10673,7 +10690,7 @@ function pdFollowNow() { pdRaf = 0; const d = document.querySelector('.pdsp'); i
 // note repeat: while on, a held pad plays again on the grid (the rate is held under the key); chords repeat whole
 const RPT_RATES = [[96, '1/4'], [48, '1/8'], [32, '1/8T'], [24, '1/16'], [16, '1/16T'], [12, '1/32']];
 const rptName = r => (RPT_RATES.find(x => x[0] === r) || RPT_RATES[3])[1];
-function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat', () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); toast(UI.rpt ? 'Repeat ' + rptName(UI.rpt) + ' · hold a pad. Hold this key for the rate.' : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
+function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat', () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); hint(UI.rpt ? 'Repeat ' + rptName(UI.rpt) + ' · hold a pad. Hold this key for the rate.' : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
   b.setAttribute('aria-label', 'Note repeat (hold: rate)');
   b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); openRptSheet(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(t));
   return b; }
@@ -10781,7 +10798,7 @@ function openMenu() {
     row('Appearance…', `${UI.finish === 'silver' ? 'Silver' : 'Graphite'} · ${UI.padStyle === 'dark' ? 'lamp only' : 'tinted'} pads`, () => { closeSheet(); openAppearance(); });
     row('D-pad side', UI.mirror ? 'right' : 'left', () => { UI.mirror = !UI.mirror; $('#panel').classList.toggle('mirror', UI.mirror); savePrefs(); closeSheet(); openMenu(); });
     row('What’s new…', `updated ${fmtDay(CHANGES[0][0])}` + (UI.seenLog !== CHANGES[0][0] ? ' · <b class="newTag">new</b>' : ''), () => { closeSheet(); openChanges(); });
-    row('Haptics', UI.haptics ? 'on' : 'off', () => { UI.haptics = !UI.haptics; savePrefs(); haptic(); closeSheet(); openMenu(); toast(UI.haptics ? 'Haptics on (iPhone needs iOS 18)' : 'Haptics off'); });
+    row('Haptics', UI.haptics ? 'on' : 'off', () => { UI.haptics = !UI.haptics; savePrefs(); haptic(); closeSheet(); openMenu(); hint(UI.haptics ? 'Haptics on (iPhone needs iOS 18)' : 'Haptics off'); });
     sec('Help');
     row('About…', 'licences, your data', () => { closeSheet(); openAbout(); });
     card.append(st); });
@@ -10791,7 +10808,11 @@ function openAppearance() {
   openSheet('Appearance', card => { const st = h('div', 'stack'), again = () => { applyTheme(); savePrefs(); closeSheet(); openAppearance(); };
     st.append(h('div', 'sec', 'Finish')); const fg = h('div', 'g2');
     for (const [v, l] of [['graphite', 'Graphite'], ['silver', 'Silver']]) fg.append(btn(l, () => { UI.finish = v; again(); }, 'btn' + ((UI.finish || 'graphite') === v ? ' on' : '')));
-    st.append(fg, h('div', 'sec', 'Pad colour')); const g = h('div', 'g2');
+    st.append(fg, h('div', 'sec', 'Screen colour')); const sw = h('div', 'scrsw');
+    for (const [v, l, c] of SCR_INKS) { const b = btn('', () => { UI.scrInk = v; again(); }, 'scrc' + (UI.scrInk === v || (!UI.scrInk && v === 'white') ? ' on' : '')); b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; sw.append(b); }
+    const own = /^#/.test(UI.scrInk || ''), cb = h('label', 'scrc own' + (own ? ' on' : '')), inp = h('input'); inp.type = 'color'; inp.value = own ? UI.scrInk : '#ffd27a'; cb.style.setProperty('--c', own ? UI.scrInk : 'conic-gradient(#ffb85c,#9eefa6,#6fe3d3,#a8d4ff,#ff9a8a,#ffb85c)'); cb.setAttribute('aria-label', 'Your own colour'); cb.title = 'Your own colour';
+    inp.oninput = () => { UI.scrInk = inp.value; applyTheme(); cb.style.setProperty('--c', inp.value); }; inp.onchange = () => { UI.scrInk = inp.value; again(); }; cb.append(inp); sw.append(cb);
+    st.append(sw, h('div', 'sec', 'Pad colour')); const g = h('div', 'g2');
     for (const [v, l] of [['dark', 'Lamp only'], ['tint', 'Tinted']]) g.append(btn(l, () => { UI.padStyle = v; again(); }, 'btn' + ((UI.padStyle === 'dark' ? 'dark' : 'tint') === v ? ' on' : '')));
     st.append(g, h('div', 'sec', 'Pad drawings')); const dg = h('div', 'g2');
     for (const [v, l] of [[true, 'On'], [false, 'Off']]) dg.append(btn(l, () => { UI.padArt = v; savePrefs(); if (UI.view === 'pads') renderView(); closeSheet(); openAppearance(); }, 'btn' + ((UI.padArt === true) === v ? ' on' : '')));
@@ -10868,6 +10889,10 @@ const CHANGES = [
     'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
     'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
+    'The screens look like glass: a fine pixel grid, a soft reflection and the bezel’s shade, over what they show.',
+    'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
+    'With the d-pad open on the Pads page, the values on the screen take the cursor: OK, then the arrows change them.',
+    'Fewer messages: a setting a key or the screen already shows is only described in the d-pad’s window. Sound asleep shows in the meter, and the next touch wakes it.',
     'Fixed: small misalignments on the Pads and Sound pages (pad edges, the picked scene, the screens’ edges, the scene line, the preset name, detent knob scales).',
     'Fixed: the edges of the pads and keys could be cut off at the sides, and on a home-screen iPhone the body now reaches the bottom of the screen.',
     'The Pads page has one display: the song on top, the pad you last played under it with its waveform (drag its start and end), and the names and values of four knobs. Tap a knob’s name to choose what it turns.',
@@ -11078,8 +11103,10 @@ const tlCtl = () => UI.tl.lane === 'notes' ? noteCtl : autoCtl;
 const canvasCtl = () => (NAV.el && NAV.el._ctl) || (UI.view === 'seq' ? tlCtl() : chopCtl), canvasDraw = () => NAV.el && NAV.el._draw ? NAV.el._draw() : UI.view === 'seq' ? drawTL() : drawChop();
 function navRoot() { return UI.sheet ? $('#sheet .card') : $('#app'); }
 function navItems() { return [...navRoot().querySelectorAll(NAV_SEL)].filter(el => { if (el.closest('#panel')) return false;
-  const box = el.parentElement && el.parentElement.closest('.knob,.fader,.selr,.param,.pad'); if (box) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); }
-function navCenter(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
+  const box = el.parentElement && el.parentElement.closest('.knob,.fader,.selr,.param,.pad'); if (box) return false; const r = navBox(el).getBoundingClientRect(); return r.width > 0 && r.height > 0; }); }
+// a knob whose row is hidden (the Pads page with the d-pad open) is reached through its value on the screen, which shows the cursor
+function navBox(el) { const mc = el._mc; return mc && mc.isConnected && !el.getClientRects().length ? mc : el; }
+function navCenter(el) { const r = navBox(el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
 function navDefault() {
   if (UI.sheet) return navItems()[1] || navItems()[0]; const v = $('#view');
   return (UI.view === 'pads' ? v.querySelector(`.pad[data-cell="${UI.keys ? UI.keyCell : UI.pad % 16}"]`) : UI.view === 'seq' ? v.querySelector('canvas.navc') : UI.view === 'mix' ? v.querySelector('.strip.sel .fader') : v.querySelector('.knob:not(.blank), .selr, .fader')) || navItems()[0];
@@ -11324,7 +11351,7 @@ $('#pinfo').addEventListener('click', () => { if (INFO.el && INFO.el.id === 'pin
 $('#note').addEventListener('click', e => { e.stopPropagation(); noteDone(); });   // a tap puts a message away
 $('#pShift').addEventListener('pointerdown', e => { e.preventDefault(); haptic(); UI.shift = !UI.shift; $('#pShift').classList.toggle('on', UI.shift); updatePanel(); });
 function setFine(v) { UI.fine = v; const b = $('#pFine'); b.textContent = ['Fine', '1/64', '1 ms'][v]; b.classList.toggle('on', v > 0); }
-$('#pFine').addEventListener('pointerdown', e => { e.preventDefault(); haptic(); setFine((UI.fine + 1) % 3); updatePanel(); toast(['Normal steps', 'Fine: 1/64 notes, smallest value steps', 'Extra fine: 1 ms nudges'][UI.fine]); });
+$('#pFine').addEventListener('pointerdown', e => { e.preventDefault(); haptic(); setFine((UI.fine + 1) % 3); updatePanel(); hint(['Normal steps', 'Fine: 1/64 notes, smallest value steps', 'Extra fine: 1 ms nudges'][UI.fine]); });
 { const ok = $('#pOk'); ok.addEventListener('pointerdown', e => { e.preventDefault(); ok.classList.add('down'); haptic(); navOk(true); updatePanel(); });
   const up = () => { if (!ok.classList.contains('down')) return; ok.classList.remove('down'); navOk(false); updatePanel(); }; ok.addEventListener('pointerup', up); ok.addEventListener('pointercancel', up); ok.addEventListener('pointerleave', up); }
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; if (e.key === ' ') { e.preventDefault(); play(); return; }
@@ -11365,7 +11392,7 @@ $('#meter').addEventListener('click', () => { METER.clip = false; drawMeter(); i
 $('#bMon').addEventListener('click', e => { e.stopPropagation(); if (SCOPE.sheet >= 0) closeSheet(); else if (performance.now() - (SCOPE.shut || 0) > 450) openAnalyzer(MASTER); });   // ANLZ opens the master's analyzer, and closes it again
 $('#bPlay').onclick = play;
 $('#bRec').onclick = () => { T.rec = !T.rec; sendClick(); REC.saved = -1; REC.last = null; updateTransport(); if (T.rec && !T.playing) toast('Record armed. Press play, then play pads or move controls.'); };
-$('#bLoop').onclick = () => { T.loop = T.loop === 'scene' ? 'song' : 'scene'; send({ t: 'loop', v: T.loop }); updateTransport(); savePrefs(); toast(T.loop === 'song' ? 'Song mode: scenes play in order with repeats' : 'Scene mode: the selected scene loops'); };
+$('#bLoop').onclick = () => { T.loop = T.loop === 'scene' ? 'song' : 'scene'; send({ t: 'loop', v: T.loop }); updateTransport(); savePrefs(); hint(T.loop === 'song' ? 'Song mode: scenes play in order with repeats' : 'Scene mode: the selected scene loops'); };
 $('#bTempo').onclick = openTempo; $('#bUndo').onclick = undo; $('#bEdit').onclick = openEdit; $('#bPanel').onclick = togglePanel; $('#bMenu').onclick = openMenu;
 // hold the Pads key: pick another pad without leaving the page you're on
 { const b = document.querySelector('#tabs button[data-v="pads"]'); let t = 0; b.addEventListener('pointerdown', () => { b._held = false; clearTimeout(t); t = setTimeout(() => { b._held = true; haptic(); openPadStrip(); }, 450); });
@@ -11426,7 +11453,7 @@ async function boot() {
   P = await projBoot(); await warmBuiltins(P); ensureBuiltinsFor(P);
   const pr = await DB.get('kv', 'ui');
   if (pr) { UI.view = pr.view || 'pads'; UI.bank = pr.bank || 0; UI.pad = pr.pad || 0; UI.scene = pr.scene || 0; UI.mirror = !!pr.mirror; UI.haptics = pr.haptics !== false; UI.panel = !!pr.panel; T.loop = pr.loop || 'scene'; if (SNAPS.some(x => x.t === pr.snap)) UI.tl.snap = pr.snap; UI.tl.velOpen = pr.velOpen !== false;
-    UI.strip = !!pr.strip; UI.theme = pr.theme || 'amber'; UI.finish = pr.finish === 'silver' ? 'silver' : 'graphite'; UI.padArt = pr.padArt2 === true;   /* pad drawings: off unless chosen (the Pads display shows the picked pad's sound) */ UI.padStyle = ['dark', 'tint', 'bright'].includes(pr.padStyle) ? pr.padStyle : 'dark'; UI.font = pr.font2 === 'narrow' ? 'narrow' : 'rounded';
+    UI.strip = !!pr.strip; UI.theme = pr.theme || 'amber'; UI.finish = pr.finish === 'silver' ? 'silver' : 'graphite'; UI.scrInk = scrInkOk(pr.scrInk) ? pr.scrInk : 'white'; UI.padArt = pr.padArt2 === true;   /* pad drawings: off unless chosen (the Pads display shows the picked pad's sound) */ UI.padStyle = ['dark', 'tint', 'bright'].includes(pr.padStyle) ? pr.padStyle : 'dark'; UI.font = pr.font2 === 'narrow' ? 'narrow' : 'rounded';
     UI.follow = pr.follow !== false; UI.seenLog = typeof pr.seenLog === 'string' ? pr.seenLog : null; UI.rptR = [96, 48, 32, 24, 16, 12].includes(pr.rptR) ? pr.rptR : 24;
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }
   applyTheme(); $('#panel').classList.toggle('padsOn', !!UI.strip); $('#pStrip').textContent = UI.strip ? 'D-pad' : 'Pads'; $('#panel').classList.toggle('mirror', UI.mirror); $('#panel').hidden = !UI.panel; $('#bPanel').classList.toggle('on', UI.panel);

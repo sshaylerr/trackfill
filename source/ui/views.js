@@ -142,7 +142,7 @@ function renderSound(V) {
   } else {
     for (let i = 0; i < 4; i++) g.append(keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)));
     g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')),
-      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); toast('Unfrozen'); } else freezePad(pi); }), cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
+      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
   }
   sndInst(w, pi, { tabs: pages, body: [disp], grid: g }); V.append(w); requestAnimationFrame(drawDisp); if (UI.snd === PG.MIX) scopeView(cv, drawDisp);
 }
@@ -393,7 +393,7 @@ const MBD_PRESETS = [
 function openMbdPresets(c, s) { const f = P.chans[c].fx[s];
   openSheet('Multiband preset', card => { const list = h('div', 'list');
     MBD_PRESETS.forEach(([n, blurb, o]) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(blurb)}</span></div>`;
-      li.onclick = () => { closeSheet(); pushUndo('chan:' + c); const v = mbdPreset(o), ps = fxParams(f); ps.forEach((p, i) => { if (v[p.n] != null) f.p[i] = Math.max(0, Math.min(1, v[p.n])); }); fxChanged(c); toast('Multiband: ' + n); }; list.append(li); });
+      li.onclick = () => { closeSheet(); pushUndo('chan:' + c); const v = mbdPreset(o), ps = fxParams(f); ps.forEach((p, i) => { if (v[p.n] != null) f.p[i] = Math.max(0, Math.min(1, v[p.n])); }); fxChanged(c); hint('Multiband: ' + n); }; list.append(li); });
     card.append(list); }); }
 function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); const ps = fxParams(f), L = FX_LAY[f.type + ':' + (f.mode | 0)], used = new Set();
   const rows = L ? L.map(r => r.map(n => n === '' ? -1 : n[0] === '@' ? n : ps.findIndex(p => p.n === n)).filter((i, k) => i !== -1 || r[k] === '')) : [];
@@ -486,7 +486,7 @@ function openSoundTools(pi) {
       card.append(h('div', 'sec', 'Edits'));
       const e = h('div', 'kgrid'), redraw = () => drawDisp(), secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pc = v => (v * 100).toFixed(1) + '%';
       e.append(padParam(pi, 'gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
-        selEl('Normalise', ['Off', 'On'], () => pad.norm ? 1 : 0, k => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!k; syncPad(pi); markDirty(); toast(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); }),
+        selEl('Normalise', ['Off', 'On'], () => pad.norm ? 1 : 0, k => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!k; syncPad(pi); markDirty(); hint(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); }),
         padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
         padParam(pi, 'silA', { label: 'Silence from', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), padParam(pi, 'silB', { label: 'Silence to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); toast('Edits reset'); }));

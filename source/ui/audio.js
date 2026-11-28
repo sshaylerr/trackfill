@@ -59,10 +59,10 @@ function audSplit() { const x = audSelInfo(); if (!x) { toast('Import a recordin
   if (cut <= .01 || cut >= L - .01) { toast('Put the cursor inside the clip: tap where to cut'); return; }
   pushUndo('all'); const r = tfClipRate(P, x.c), srcCut = cut * r, b = Object.assign({}, x.c, { fi: 0 }), pos = audPosOf(AED.cur, lay);
   if (x.c.rev) { b.d = x.c.d - srcCut; x.c.so += x.c.d - srcCut; x.c.d = srcCut; } else { b.so = x.c.so + srcCut; b.d = x.c.d - srcCut; x.c.d = srcCut; } x.c.fo = 0;
-  b.t = pos.tick; audPut(pos.scene, b); AED.sel = { si: pos.scene, c: b }; audSyncAll(); markDirty(); audRedraw(); toast('Split'); }
+  b.t = pos.tick; audPut(pos.scene, b); AED.sel = { si: pos.scene, c: b }; audSyncAll(); markDirty(); audRedraw(); hint('Split'); }
 function audDelete() { const x = audSelInfo(); if (!x || !AED.sel) { toast('Tap a clip first'); return; } pushUndo('all'); x.L.splice(x.i, 1); if (!x.L.length) delete P.scenes[x.si].clips[UI.pad]; AED.sel = null; syncScene(x.si); markDirty(); audRedraw(); }
 function audDuplicate() { const x = audSelInfo(); if (!x) return; pushUndo('all'); const lay = audLayout(), pos = audPosOf(audClipSec(x.si, x.c, lay) + audLen(x.c), lay), n = Object.assign({}, x.c, { t: pos.tick });
-  audPut(pos.scene, n); AED.sel = { si: pos.scene, c: n }; AED.cur = audClipSec(pos.scene, n, lay); audSyncAll(); markDirty(); audRedraw(); toast('Duplicated after it'); }
+  audPut(pos.scene, n); AED.sel = { si: pos.scene, c: n }; AED.cur = audClipSec(pos.scene, n, lay); audSyncAll(); markDirty(); audRedraw(); hint('Duplicated after it'); }
 function audSet(k, v) { const x = audSelInfo(); if (!x) return; x.c[k] = v; syncScene(x.si); if (k === 'wm' || k === 'bpm' || k === 'so' || k === 'd') audStretchSoon(); markDirty(); audRedraw(); }
 function audCopy() { const x = audSelInfo(); if (!x) { toast('Tap a clip first'); return; } setClip('clip', (SAMPLES.get(x.c.s) || {}).name || 'Clip', x.c); }
 function audPaste() { if (!clipIs('clip')) return; pushUndo('all'); const pos = audPosOf(AED.cur), c = Object.assign(clone(CLIP.data), { t: pos.tick }); audPut(pos.scene, c); AED.sel = { si: pos.scene, c }; audSyncAll(); markDirty(); audRedraw(); toast('Pasted at the cursor'); }

@@ -146,7 +146,7 @@ function buildKit(bank, vibe) {
   pushUndo('all'); const seed = 1 + Math.floor(Math.random() * 99999), K = drumKit(vibe, seed); P.drumKits = P.drumKits || {}; P.drumKits[bank] = K.kit;
   K.pieces.forEach((pc, i) => { const pi = bank * 16 + i, pad = P.pads[pi]; touchPad(pi); Object.assign(pad, { src: 'drum', drum: pc.d, name: pc.role === 'Kick' || pc.role === 'Snare' || pc.role === 'Clap' ? drumTypeName(pc.d.mod, pc.d.type).slice(0, 12) : pc.role, mode: 'one', choke: i === 3 || i === 4 ? 1 : 0, pitch: 0, fine: 0, start: 0, end: 1, reverse: false, chop: null });
     refreshDrum(pi, true); });
-  UI.bank = bank; UI.pad = bank * 16; markDirty(); renderAll(); audition(UI.pad); toast(`${vibe} kit · bank ${BANKS[bank]}`); }
+  UI.bank = bank; UI.pad = bank * 16; markDirty(); renderAll(); audition(UI.pad); hint(`${vibe} kit · bank ${BANKS[bank]}`); }
 function rerollPiece(bank, i) { const pi = bank * 16 + i, kit = P.drumKits[bank]; pushUndo('pad:' + pi); const d = drumKitPiece(kit.vibe, i, 1 + Math.floor(Math.random() * 99999)); d.slots = P.pads[pi].drum ? [JSON.parse(JSON.stringify(Object.assign({}, P.pads[pi].drum, { slots: [] })))] : [];
   P.pads[pi].drum = d; refreshDrum(pi); audition(pi); toast(KIT_ROLES[i][0] + ' rerolled · old one in slot A'); }
 

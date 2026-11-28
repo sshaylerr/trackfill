@@ -23,7 +23,7 @@ function conSwap(from, to) {
 function setConsole(id) {
   if (id === P.console) return; pushUndo('all'); const own = conOfEq(P.chans[0].eq.type); if (id !== 'none' && id !== own) conSwap(own, id);
   P.console = id; if (id === 'none') UI.mixMode = 'faders';
-  syncProject(); markDirty(); renderView(); toast(id === 'none' ? 'Plain mixer' : conName() + ' console');
+  syncProject(); markDirty(); renderView(); hint(id === 'none' ? 'Plain mixer' : conName() + ' console');
 }
 function openConsolePicker() {
   openSheet('Console', card => { const list = h('div', 'list');
@@ -143,7 +143,7 @@ function peqRows(c, f, redraw, frz, tg) {
   const lamp = h('i', 'apiLamp' + (f.on ? ' on' : '')); lamp.setAttribute('aria-hidden', 'true');
   const wb = (lab, on, fn, aria) => { const b = btn(lab, fn, 'apiBtn' + (on ? ' on' : '')); b.setAttribute('aria-label', aria); return b; };
   bot.append(lever, lamp, wb('L/F', f.p[7] >= .5, () => set(7, f.p[7] >= .5 ? 0 : 1), 'LF shelf'), wb('H/F', f.p[2] >= .5, () => set(2, f.p[2] >= .5 ? 0 : 1), 'HF shelf'),
-    wb('IN', f.on, () => { pushUndo('chan:' + c); frz(); f.on = !f.on; syncChan(c); markDirty(); renderView(); toast('EQ ' + (f.on ? 'in' : 'out')); }, 'EQ in'), h('i', 'apiGap'),
+    wb('IN', f.on, () => { pushUndo('chan:' + c); frz(); f.on = !f.on; syncChan(c); markDirty(); renderView(); hint('EQ ' + (f.on ? 'in' : 'out')); }, 'EQ in'), h('i', 'apiGap'),
     wb('PRE', !f.post, () => { if (!f.post) return; pushUndo('chan:' + c); frz(); f.post = false; syncChan(c); markDirty(); renderView(); }, 'EQ before the effects'), wb('POST', f.post, () => { if (f.post) return; pushUndo('chan:' + c); frz(); f.post = true; syncChan(c); markDirty(); renderView(); }, 'EQ after the effects'));
   plate.append(g, bot); return plate;
 }
@@ -167,7 +167,7 @@ function conBus(sel) {
   vu.append(cv, h('div', 'chot')); scopeView(cv, () => drawVu(cv, c));
   const g = h('div', 'cgrid'), K = i => { const k = conKnob(`${c}.9.${i}`, '#d8d7d1', { label: ps[i].n.toUpperCase(), hot: 'Bus ' + ps[i].n }); k.setAttribute('aria-label', 'Bus ' + ps[i].n); return k; }; g.style.setProperty('--cols', 4);
   const R = (i, lab) => conRotary(`${c}.9.${i}`, f, i, { n: lab, opts: ps[i].opts }, null, null, 'Bus ' + ps[i].n);
-  g.append(K(0), R(1, 'Ratio'), R(2, 'Attack ms'), R(3, 'Release s'), K(4), K(5), K(6), conCell(conToggle('COMP IN', f.on, () => { pushUndo('chan:' + c); f.on = !f.on; syncChan(c); markDirty(); renderView(); toast('Bus compressor ' + (f.on ? 'in' : 'out')); }, true)));
+  g.append(K(0), R(1, 'Ratio'), R(2, 'Attack ms'), R(3, 'Release s'), K(4), K(5), K(6), conCell(conToggle('COMP IN', f.on, () => { pushUndo('chan:' + c); f.on = !f.on; syncChan(c); markDirty(); renderView(); hint('Bus compressor ' + (f.on ? 'in' : 'out')); }, true)));
   w.append(vu, g); if (!f.on) w.classList.add('off'); requestAnimationFrame(() => drawVu(cv, c)); return w;
 }
 // the gain reduction meter: a moving-coil needle on a cream face, 0 to 20 dB
