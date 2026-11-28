@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-1kGkE16+FJs42fq4ADOHUDfnn4nQsNoYoLINtBWw4dQ=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-ihbjaJYZSM4XwgMtjvX/4GHx7IE1gCwxSPJ6wCv+dm8=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1064,7 +1064,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sds{display:flex;align-items:center;gap:2px;min-width:0;white-space:nowrap;overflow:hidden}
 .sd .sdk{height:22px;padding:0 5px;background:none;border:0;box-shadow:none;color:var(--mute);font:400 12px var(--font-ui);border-radius:var(--i-rs);flex:none;min-width:0}
 .sd .sdk.pl{color:var(--ink);font-weight:500;padding:0 3px} .sd .sdk.ar{font-size:16px;padding:0 4px;color:var(--ink)} .sd .sdk .car{font-size:9px;opacity:.7}
-.sd .sdk+.sdk:not(.ar):not(.pl)::before{content:'·';margin-right:5px;color:var(--dim)}
+.sd .sdot{flex:none;display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--dim);margin:0 6px;font-size:0;color:transparent;vertical-align:middle} .sd .sdk.en{color:var(--ink);padding-left:0} .sd .edot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ec,var(--mute));margin-right:6px;vertical-align:1px} .sd .sdcat{color:var(--mute);font:400 12px/22px var(--font-ui);min-width:0;overflow:hidden;white-space:nowrap} .sd .sdcat{display:inline-flex;align-items:center} .sd .sdcat .sdot{margin:0 8px 0 4px}
 .sdr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;max-width:62%}
 .sdks{display:flex;gap:5px}
 .sd .tk{height:26px;padding:0 10px;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
@@ -9163,7 +9163,7 @@ const SYN_ENGINES = [{ id: 'analog', n: 'Analog', blurb: 'Three oscillators into
 function openEnginePicker(pi) {
   openSheet('Synth engine', card => { const st = h('div', 'stack');
     for (const e of SYN_ENGINES) { const b = btn(`<b>${e.n}</b><i>${esc(e.blurb)}</i>`, () => { closeSheet(); setEngine(pi, e.id); }, 'btn prow' + (e.id === (synOf(pi).eng || 'analog') ? ' on' : '')); st.append(b); }
-    st.append(''); card.append(st); });
+    st.append(btn('<b>Not a synth</b><i>Sample, drum or audio track</i>', () => { closeSheet(); openSynthSource(pi); }, 'btn prow')); card.append(st); });
 }
 // a new engine keeps the shared frame (sub, noise, filter, envelopes, LFOs, macros, modulation) and starts from its own Init
 function setEngine(pi, id) { const S = synOf(pi); if ((S.eng || 'analog') === id) return; pushUndo('pad:' + pi); touchPad(pi); S.eng = id; S.name = 'Init'; if (id === 'wt' && !S.wt) S.wt = { a: 'w:Basic Shapes', b: 'w:Basic Shapes' }; if (id === 'gr' && !(S.gr && S.gr.src)) S.gr = { src: P.pads[pi].sample || 'b:jvox' }; if (id === 'sfx') S.p.flt = S.p.flt || 'Off'; if (id === 'ins' && !S.ins) S.ins = 'i:house'; if (id === 'ins') { S.p.flt = 'Off'; S.p.as = S.p.as ?? 1; } if (id === 'sub') { S.p.flt = 'Off'; if (P.pads[pi].voice === 'poly') P.pads[pi].voice = 'mono'; } S.sig = patchSig(S); SYN_ST.pg = 0;
@@ -10484,12 +10484,13 @@ function sndHeadInst(pi, kind) {
   const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Name this pad'; nm.setAttribute('aria-label', 'Pad name');
   nm.onfocus = () => pushUndo('pad:' + pi); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); }; nm.onblur = () => renderScenes();
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
+  // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
   const sub = h('div', 'sds'), pv = btn('‹', () => go(-1), 'sdk ar'), nx = btn('›', () => go(1), 'sdk ar'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
-  sub.append(pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
-  const srcN = pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio track' : 'Sample';
-  sub.append(btn(srcN + ' <span class="car">▾</span>', () => openSynthSource(pi), 'sdk'));
-  if (kind === 'synth') { const eng = SYN_ENGINES.find(e => e.id === (synOf(pi).eng || 'analog')) || SYN_ENGINES[0]; sub.append(btn(eng.n + ' <span class="car">▾</span>', () => openEnginePicker(pi), 'sdk')); }
-  if (kind === 'drum') { const d = pad.drum; sub.append(btn(esc(DRUM_MODS[d.mod].n) + ' <span class="car">▾</span>', () => openDrumModules(pi), 'sdk')); }
+  const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
+  const eb = btn(dot + esc(ec[0]) + ' <span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en'); eb.setAttribute('aria-label', 'Engine or sound source');
+  sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
+  if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
+  if (kind === 'drum') { const d = pad.drum; sub.append(h('span', 'sdot', '·'), btn(esc(DRUM_MODS[d.mod].n) + ' <span class="car">▾</span>', () => openDrumModules(pi), 'sdk')); }
   L.append(nm, sub); hd.append(L, R);
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
@@ -10910,6 +10911,7 @@ const CHANGES = [
     'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
     'The song line now sits at the top of the Sound display, so the page is one screen.',
     'Each sound engine has its own colour: a nameplate above the knobs, the knob pointers, the page marker and the Map lines all match it.',
+    'Under the sound’s name: its engine, the pad and the preset’s category. Tap the engine to change it, or to pick a sample, drum or audio track.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
     'The screens look like backlit glass: a black border under it, a crisp reflection and a soft glow on what they show.',
     'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
