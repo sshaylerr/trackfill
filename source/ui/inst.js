@@ -81,15 +81,20 @@ function sdTabs(el, cls = 'sdtabs') { if (!el) return null; el.className = cls; 
 /* put a Sound page together: o = { kind, tabs, sub, body: [nodes in the display], after: [nodes between the display and the knobs], grid } */
 function sndInst(w, pi, o) {
   w.classList.add('inst'); const sd = h('div', 'sd'), map = h('div', 'sdmap');
-  sd.append(sndHeadInst(pi, o.kind)); if (o.tabs) sd.append(sdTabs(o.tabs));
+  sd.append(h('div', 'sdsong'), sndHeadInst(pi, o.kind)); if (o.tabs) sd.append(sdTabs(o.tabs));   // first, the song's line (scene, bar, tempo, menu): one display, as drawn
   if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else row.append(sdTabs(x, 'sdseg')); }); if (row.childNodes.length) sd.append(row); }
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
   if (o.grid) { sd.append(h('div', 'sdrule'), map); ikMap(o.grid, map); }
   if (o.grid2) { const m2 = h('div', 'sdmap'); sd.append(m2); ikMap(o.grid2, m2); m2.classList.add('mamap'); for (const el of o.grid2.children) if (el._mc && el._src) el._mc.style.setProperty('--sc', el._src); }
   if (o.map) { o.map.fill(o.grid); sd.classList.add('mapping'); }
-  w.append(sd, ...(o.after || [])); if (o.grid) w.append(o.grid); if (o.grid2) w.append(o.grid2);
+  const id = sndEngine(pi, o.kind), ec = ENG_COL[id]; if (ec) { w.style.setProperty('--ec', ec[1]); w.dataset.eng = id; }
+  w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); } if (o.grid2) w.append(o.grid2);
 }
+// each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
+// tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.
+const ENG_COL = { analog: ['Analog', '#D98A3D'], fm: ['FM', '#9A86D0'], wt: ['Wavetable', '#43ADA5'], gr: ['Granular', '#86AD55'], sub: ['Sub', '#C95E4E'], ins: ['Instrument', '#BFA064'], sfx: ['FX', '#5F93CC'], drum: ['Drum', '#C7846A'], sample: ['Sampler', '#B9B3A6'], audio: ['Audio track', '#B9B3A6'] };
+function sndEngine(pi, kind) { const p = P.pads[pi]; return kind === 'synth' || (p.src === 'synth' && p.syn) ? (synOf(pi).eng || 'analog') : p.src === 'drum' ? 'drum' : p.src === 'audio' ? 'audio' : 'sample'; }
 
 /* the pad strip: hold the Pads key (or tap the pad's number in the display) to pick another pad without leaving the page */
 function openPadStrip() {

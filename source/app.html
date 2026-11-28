@@ -1121,6 +1121,19 @@ body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}
 :is(#deck,.sd) :is(b,span,i,small,button,.kval,.klab):not(#dBar,#dBar *,#dSong *){text-shadow:0 0 7px rgba(var(--ink-rgb),.45)}   /* the backlight: lit text glows a little in the screen's colour */
 html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
+/* the Sound page is one display (2026-11-28): the song's line (scene, bar, tempo, menu) is its first row and the song box goes away */
+#deck.gone{display:none} .sd .sdsong{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:22px;margin:8px 12px 0;padding-bottom:6px;box-sizing:content-box;border-bottom:1px solid var(--line)} .sd .sdsong:empty{display:none}
+.sd .sdsong #dhd{display:flex;align-items:center;gap:8px;flex:1;min-width:0} .sd .sdsong #dhd .dpos{flex:1;height:22px;align-items:baseline}
+.sd .sdsong #dhd .dpos b{font-size:13px;font-weight:600} .sd .sdsong #dhd .dpos span{font-size:11px}
+.sd .sdsong #bTempo{height:22px} .sd .sdsong #bTempo b{font-size:13px} .sd .sdsong #bTempo small{font-size:11px} .sd .sdsong #bMenu{height:22px;width:22px}
+.sd .sdsong #note{left:0;top:0;height:22px;width:calc(100% - 90px)}
+/* engine colour (2026-11-28): the nameplate above the knobs, the pointers, the page tab's mark and modulation arcs */
+.soundView .nplate{display:flex;align-items:center;gap:8px;height:14px;flex:none;margin:2px 6px -2px;font:600 10.5px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--i-leg);opacity:.8}
+.soundView .nplate i{width:18px;height:3px;border-radius:2px;background:var(--ec);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.soundView .nplate::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0));box-shadow:0 1px 0 rgba(255,255,255,.05)}
+#view.short .soundView .nplate{display:none}
+.soundView[data-eng] :is(.ik,.idet) .ki{stroke:var(--ec)!important} .soundView[data-eng] .sdtabs button.on::after{background:var(--ec)} .soundView[data-eng] .km{stroke:var(--ec)!important}
+.soundView[data-eng] .sdmap .mc.modded .klab::before{background:var(--ec)}
 #view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
@@ -1899,10 +1912,12 @@ function setView(v) { if (UI.entry) UI.entry.close(); if (UI.sheet && v !== UI.v
 function renderView() {
   for (const k in HELD) if (k[0] !== 's') padUp(k.includes('~') ? k : +k);   // strip pads (keys 's…') live in the panel and keep playing
   if (NAV.mode === 'edit') navEndEdit(true);
+  const dh = $('#dhd'); if (dh.parentElement.id !== 'deck') $('#deck').prepend(dh);   // the song's line comes home before the page is rebuilt
   const V = $('#view'); V.innerHTML = ''; UI.regs = []; TL.cv = null; SCOPE.views = SCOPE.views.filter(v => v.cv.closest('#sheet'));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound'); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
+  const ss = UI.view === 'sound' && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss);   // the Sound page: one display, its first line the song's
   updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
 }
 function updateTransport() {
@@ -2790,6 +2805,8 @@ const CHANGES = [
     'Repeat: turn it on and hold a pad to play it again in time; chords repeat whole. Hold the Repeat key to pick the rate.',
     'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
     'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
+    'The song line now sits at the top of the Sound display, so the page is one screen.',
+    'Each sound engine has its own colour: a nameplate above the knobs, the knob pointers, the page marker and the Map lines all match it.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
     'The screens look like backlit glass: a black border under it, a crisp reflection and a soft glow on what they show.',
     'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
