@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-iqlTQ+on9vRITTwUuCrxT73P3WkiTT1sXKII5eyGvDM=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-S+P7EYGgaaxvCPU4ndJq4k4D3SKcZ9PUeXBeAjVRog0=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,6 +52,7 @@
 [hidden]{display:none!important}
 html{height:100%;box-sizing:border-box;overscroll-behavior:none;background:#0b0b0c}   /* what iOS shows in any strip outside the page (it keeps the colour it saw at launch): dark, so it reads as the phone's edge */
 *,*::before,*::after{box-sizing:border-box}
+@media (display-mode:standalone){html{height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}   /* iOS 26 home-screen app: the page is short by the status bar until it asks for the full screen, and the strip under it can only be a flat colour (WebKit 301108) */
 body{height:100%;overscroll-behavior:none;background:var(--body) radial-gradient(140% 70% at 50% 0%,var(--glow) 0%,var(--body) 60%);color:var(--ink);font-family:var(--font-ui);font-size:14px;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -1134,7 +1135,7 @@ html[data-pdwave="off"] .pdw{display:none}
 
 /* the knob, as drawn: a knurled rim and a turned metal face under the pointer (the scale and the pointer stay in the knob's own drawing) */
 :is(.ik,.idet){position:relative} :is(.ik,.idet) .kcap{position:absolute;left:50%;top:50%;width:calc(var(--i-kz) * .735);height:calc(var(--i-kz) * .735);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
+  background:var(--i-kn2);box-shadow:0 4px 6px rgba(0,0,0,.42),0 1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.4)}
 :root[data-finish="silver"] :is(.ik,.idet) .kcap{box-shadow:0 4px 6px rgba(60,50,40,.3),0 1px 1px rgba(60,50,40,.35),0 0 0 1px rgba(70,64,58,.35)}
 :is(.ik,.idet) .kcap::after{content:"";position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 200deg,var(--i-knf1),var(--i-knf2) 25%,var(--i-knf1) 50%,var(--i-knf2) 75%,var(--i-knf1));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.28)}
 :is(.ik,.idet) svg{position:relative;z-index:1} :is(.ik,.idet) .kb,:is(.ik,.idet) .ksh{fill:none!important;stroke:none!important} :is(.ik,.idet) .ki{stroke:var(--i-knline)!important}
@@ -1144,7 +1145,7 @@ html[data-pdwave="off"] .pdw{display:none}
 .padsView{--i-kz:64px} #view.short .padsView{--i-kz:56px} #view.tiny .padsView{--i-kz:44px}
 .padsView{padding:0 3px 4px} .padsView .toolbar{overflow:visible}   /* room for the pads' and keys' edges and the picked pad's ring: nothing clipped at the sides */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
-:is(.ik,.idet) .kcap{transform:translate(-50%,-50%) rotate(var(--kr,0deg))}
+:is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode */
 .sd .mline{display:flex;align-items:center;gap:8px;padding:10px 12px 0;flex:none;min-width:0}
 .sd .mhead{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
@@ -5381,7 +5382,7 @@ function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now) { FLASH.de
 // sequenced notes light the pads; for a chopped pad the slice number comes along (k), so its slice lights and the playhead runs
 function flashPad(pi, k = -1) {
   if (k >= 0 && chopShown()) { slicePlayed(pi, k, Math.max(0, ((ctx && (ctx.outputLatency || ctx.baseLatency)) || 0) * 1000 - 10)); return; }
-  if (UI.view !== 'pads') return; if (k < 0 && pi === UI.pad) pdPlay(pi);
+  if (UI.view !== 'pads') return; if (k < 0 && pi === UI.pad) pdPlay(pi, 0, true);
   if (UI.keys) { if (k >= 0 && pi === UI.pad && padChop()) flashCell(k); return; }
   if (Math.floor(pi / 16) === UI.bank) flashCell(pi % 16); }
 let tagSeq = 1;
@@ -10594,7 +10595,7 @@ function padInst(chop) {
   const pi = UI.pad, p = P.pads[pi], d = h('div', 'pdsp'), g = h('div', 'kgrid'), map = h('div'); d._pi = pi;
   const hd = h('div', 'pdh'), L = h('button', 'pdl'), R = h('div', 'pdr'), s = SAMPLES.get(p.sample);
   const src = p.src === 'synth' ? 'Synth' : p.src === 'drum' ? 'Drum' : p.src === 'audio' ? 'Audio track' : padUsed(p) ? 'Sample' : 'Empty';
-  L.innerHTML = `<b>${esc(p.name || (padUsed(p) ? src : 'Empty pad'))}</b><span>${esc([src, padLabel(pi), s && p.src !== 'synth' ? (s.frames / s.sr).toFixed(1) + ' s' : ''].filter(Boolean).join(' · '))}</span>`;
+  L.innerHTML = `<b>${esc(p.name || (padUsed(p) ? src : 'Empty pad'))}</b><span>${esc([src, padLabel(pi), s && p.src !== 'synth' ? pdLen(s.frames / s.sr) : ''].filter(Boolean).join(' · '))}</span>`;
   L.setAttribute('aria-label', 'Open this pad\'s sound'); L.onclick = () => setView('sound');
   const mix = pdMix(), vk = btn(mix ? 'Mix · ' + (PAD_SCOPES.find(x => x[0] === padScopeMode()) || PAD_SCOPES[0])[1] : 'Sound', pdNext, 'pdv'); vk.setAttribute('aria-label', 'Display: the pad\'s sound or the mix (tap to change)'); R.replaceWith(vk);
   hd.append(L, vk); d.append(hd);
@@ -10610,20 +10611,37 @@ function padInst(chop) {
 const pdMix = () => (anPrefs().pdv || 'pad') === 'mix';
 function pdNext() { const A = anPrefs(); if (!pdMix()) { A.pdv = 'mix'; A.pad = 'wave'; } else { const i = PAD_SCOPES.findIndex(x => x[0] === padScopeMode()); if (i >= PAD_SCOPES.length - 1) A.pdv = 'pad'; else A.pad = PAD_SCOPES[i + 1][0]; }
   SCOPE.osc = null; savePrefs(); const d = document.querySelector('.pdsp'); if (d) { d._pi = -1; pdFollowNow(); } scopeWant(); wake(); }
-const pdTime = (f, dur) => { const v = f * dur, m = Math.floor(v / 60); return m + ':' + (v - m * 60).toFixed(2).padStart(5, '0'); };
+const pdTime = (f, dur) => { const v = f * dur, m = Math.floor(v / 60); return dur < 1 ? Math.round(v * 1000) + ' ms' : m + ':' + (v - m * 60).toFixed(2).padStart(5, '0'); };
+const pdLen = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(1) + ' s';   // a short sound reads in ms: a kick is 180 ms, not 0.2 s
 // the waveform: drawn when something about it changes, never per frame
+function pdPeaks(g, pk, n, W, H, col, rev) { const mid = H / 2, A = H * .47, cols = Math.max(2, Math.round(W / 1.5));
+  g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => rev ? n - 1 - k : k;
+  for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
+  for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1; }
+// a synth pad's display shows its real sound: one note (a beat long, at the pad's own pitch) played offline through its channel, the
+// same way Freeze does. Done a moment after the last change and kept per sound, so turning a knob costs nothing until it settles.
+const PDSYN = { r: null, sig: '', busy: false, tm: 0 }, PDSYN_LEN = BEAT;
+function pdSynSig(pi) { const p = P.pads[pi]; return JSON.stringify([p, P.chans[pi], P.bpm]); }
+function pdSynFor(pi) { const r = PDSYN.r; if (r && r.pi === pi && r.sig === pdSynSig(pi)) return r; if (!PDSYN.busy) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => pdSynRender(pi), 250); } return r && r.pi === pi ? r : null; }   // the last one stays up while a knob moves
+async function pdSynRender(pi) { if (PDSYN.busy || UI.view !== 'pads' || UI.pad !== pi) return; const sig = pdSynSig(pi); if (PDSYN.r && PDSYN.r.pi === pi && PDSYN.r.sig === sig) return; PDSYN.busy = true;
+  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
+    const sr = 24000, r = await renderOffline([{ scene: 0, reps: 1 }], 2, pi, null, { P: Q, sr, maxSec: 4 }), L = r.L, R = r.R || L;
+    let end = L.length - 1; while (end > 0 && Math.abs(L[end]) < 1e-3 && Math.abs(R[end]) < 1e-3) end--; end = Math.max(Math.round(sr * .05), end + 1);
+    const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
+    for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
+    for (let i = 0; i < pk.length; i++) pk[i] /= top;   // drawn full height, like a sample
+    PDSYN.r = { pi, sig, pk, dur: end / sr, off: PDSYN_LEN * 60 / (P.bpm * BEAT) };
+  } catch (e) { PDSYN.r = null; }
+  PDSYN.busy = false; if (UI.view === 'pads' && UI.pad === pi) { pdDraw(true); if (pdSynSig(pi) !== sig) pdSynFor(pi); } }
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (pdSynFor(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
-  if (p.src === 'synth' && p.syn) { padArtPaint(g, p, W, H, dpr); return; }
+  if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
   if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'Audio track · its clips are on the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
-  const pk = samplePeaks(s, 600), n = 600, mid = H / 2, A = H * .47, cols = Math.max(2, Math.round(W / 1.5));
-  g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => p.reverse ? n - 1 - k : k;
-  for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
-  for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1;
+  pdPeaks(g, samplePeaks(s, 600), 600, W, H, col, p.reverse);
   const xs = Math.round(p.start * W), xe = Math.round(p.end * W); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, xs, H); g.fillRect(xe, 0, W - xe, H);
   g.fillStyle = COL.ink; g.fillRect(xs - 1, 0, 2, H); g.fillRect(xe - 1, 0, 2, H);
   if (p.start > 0 || p.end < 1) { const dur = s.frames / s.sr, t = pdTime(p.start, dur) + ' – ' + pdTime(p.end, dur); g.font = `400 10.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; const tw = g.measureText(t).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(W - tw - 8, H - 15, tw + 8, 15); g.fillStyle = COL.mute; g.fillText(t, W - 4, H - 2); } }   // the trimmed part's times, only once it's trimmed
@@ -10655,13 +10673,18 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 // the playhead on the pad's waveform: where the sound is, from when it started and how fast it plays (pitch, stretch); a line moved by
 // transform, one frame at a time and only while a sound plays, so it costs almost nothing. A gate or loop stops when let go.
 const PDPH = { on: null, raf: 0 };
-function pdPlay(pi, semi = 0) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || !s || !qkHasPad(p) || padChop()) return;
-  const now = performance.now(); if (PDPH.on && PDPH.on.pi === pi && now - PDPH.on.t0 < 40) return;   // the same hit, heard back from the engine
+function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
+  const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
+  if (p.src === 'synth') { const r = PDSYN.r; if (!r || r.pi !== pi) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
+  if (!s || !qkHasPad(p)) return;
   const rate = Math.pow(2, (p.pitch + p.fine / 100 + semi) / 12) * (p.tempo > 0 ? P.bpm / p.tempo : 1), dur = s.frames / s.sr;
   PDPH.on = { pi, t0: now, rate, dur, held: p.mode !== 'one' }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); }
-function pdPhStop(pi) { if (PDPH.on && PDPH.on.pi === pi && PDPH.on.held) PDPH.on.done = true; }
+function pdPhStop(pi) { const o = PDPH.on; if (o && o.pi === pi && o.held && !o.done) { o.done = true; o.up = performance.now(); } }
 function pdPhTick() { PDPH.raf = 0; const o = PDPH.on, el = document.querySelector('.pdw .pdph'); if (!o || !el || UI.pad !== o.pi) { if (el) el.style.opacity = 0; PDPH.on = null; return; }
-  const p = P.pads[o.pi], W = el.parentNode.clientWidth, t = (performance.now() - o.t0) / 1000 * o.rate / o.dur;   // fraction of the whole sample played
+  const p = P.pads[o.pi], W = el.parentNode.clientWidth;
+  if (o.syn) { const r = o.syn, now = performance.now(), off = r.off * 1000, sec = (!o.held ? now - o.t0 : o.done ? Math.min(o.up - o.t0, off) + (now - o.up) : Math.min(now - o.t0, off)) / 1000, f = sec / r.dur;   // held past the rendered note: it waits there, and plays on through the release once let go
+    if (f >= 1) { el.style.opacity = 0; PDPH.on = null; return; } el.style.transform = `translateX(${(f * W).toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); return; }
+  const t = (performance.now() - o.t0) / 1000 * o.rate / o.dur;   // fraction of the whole sample played
   let f = p.start + t; if (p.mode === 'loop' && !o.done) { const a = clamp(p.loopS, p.start, p.end), L = Math.max(.001, p.end - a); if (f > p.end) f = a + ((f - a) % L); }
   if (f >= p.end || (o.done && p.mode !== 'one')) { el.style.opacity = 0; PDPH.on = null; return; }
   const x = (p.reverse ? 1 - f + p.start - (1 - p.end) : f) * W; el.style.transform = `translateX(${x.toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); }
@@ -10831,8 +10854,9 @@ const CHANGES = [
     'Del is now Shift + Back on the d-pad. Hold the Pads key on any page to pick another pad.',
     'Fixed: Loop scene and Play song could be cut off on some phones.',
     'Repeat: turn it on and hold a pad to play it again in time; chords repeat whole. Hold the Repeat key to pick the rate.',
-    'The Pads display shows a playhead while the picked pad sounds, and knob caps now turn with their pointer.',
-    'Fixed: the edges of the pads and keys could be cut off at the sides, and the body’s grain now reaches the bottom of the screen.',
+    'The Pads display shows a playhead while the picked pad sounds. A synth pad shows its real sound there, and a short sound’s length reads in ms.',
+    'Knob caps: the ridges turn with the pointer; the shadow and shine stay put.',
+    'Fixed: the edges of the pads and keys could be cut off at the sides, and on a home-screen iPhone the body now reaches the bottom of the screen.',
     'The Pads page has one display: the song on top, the pad you last played under it with its waveform (drag its start and end), and the names and values of four knobs. Tap a knob’s name to choose what it turns.',
     'The display’s corner key switches between the pad’s sound and the mix: waveform, spectrum or scope.',
     'Pads show their name at the top and no drawing (turn drawings back on in Appearance). Import and Capture are in Edit › Pad.',
