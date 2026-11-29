@@ -97,6 +97,15 @@ function drawChop() {
   else sndCap(g, W, H, 'not chopped · pick how to slice it below', pad.tempo ? `${pad.tempo} → ${P.bpm} bpm` : '');
 }
 
+// a small fine-line drawing of how a way of chopping cuts a sound: lines on the hits of a beat, or evenly spaced
+function chopGlyph(by, div) {
+  const W = 96, H = 30, m = H / 2, hits = [0, .19, .31, .5, .62, .69, .81], lv = [1, .5, .8, .95, .45, .7, .55];
+  const amp = x => { let a = .04; hits.forEach((t, i) => { const d = x / W - t; if (d >= 0) a = Math.max(a, lv[i] * Math.exp(-d * 13)); }); return a * (m - 2); };   // a beat's outline: each hit, then dying away
+  let up = '', dn = ''; for (let x = 0; x <= W; x += 1) { const a = amp(x).toFixed(1); up += `${x ? 'L' : 'M'}${x} ${(m - a).toFixed(1)}`; dn = `L${x} ${(m + +a).toFixed(1)}` + dn; }
+  const xs = by === 't' ? hits.map(t => t * W) : Array.from({ length: div }, (_, i) => i * W / div);
+  return `<svg class="cgl" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${up}${dn}Z"/>${xs.map(x => `<line x1="${(x + .5).toFixed(1)}" y1="1" x2="${(x + .5).toFixed(1)}" y2="${H - 1}"/>`).join('')}</svg>`;
+}
+
 /* ----- the Chop page: the slices on the screen, how to slice on the keys, the picked slice on the knobs ----- */
 function chopBy(pi, by, div) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s) { toast('Load a sound first'); return; } const c0 = chopOf(pi);
   pushUndo('pad:' + pi); touchPad(pi);
@@ -116,7 +125,9 @@ function renderChopPage(w, pi, tabs) {
   // chopped: the slice's own knobs on top, and the slices to play as pads where the second row of knobs would be (Choke, Tempo and Stretch are in Tools)
   if (c) g.append(c.by === 'e' ? chopAmt(pi, 'div') : cellBtn('Slices', String(c.pts.length), () => openChopTools(pi)),
     c.by === 't' ? chopAmt(pi, 'sens') : selEl('Choke', ['Off', 'On'], () => c.choke ? 1 : 0, i => { pushUndo('pad:' + pi); c.choke = !!i; syncPad(pi); markDirty(); drawChop(); }), sliceKnob(pi, false), sliceKnob(pi, true));
-  else g.append(blankCell(), blankCell(), blankCell(), blankCell(), blankCell(), tempo, cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)), cellBtn('Tools', 'Open', () => openChopTools(pi)));
+  // not chopped: one row like the chopped page's: where in the sound to slice, and its tempo (Tools is on the keys)
+  else g.append(padParam(pi, 'start', { label: 'Start', step: .001, coarse: .01, big: .05, def: 0, fmt: v => (v * 100).toFixed(1) + '%', after: drawChop }),
+    padParam(pi, 'end', { label: 'End', step: .001, coarse: .01, big: .05, def: 1, fmt: v => (v * 100).toFixed(1) + '%', after: drawChop }), tempo, cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)));
   sndInst(w, pi, { tabs, body: [disp], grid: g });
   if (c) {   // the slices as pads, eight at a time (1–4 on the bottom row, like the Pads page), with the two banks' keys beside them
     const n = c.pts.length, bank = n > 8 ? clamp(Math.floor(UI.slice / 8), 0, 1) : 0, box = h('div', 'sndpads'), pads = h('div', 'spads'); box.dataset.bank = bank; box.style.setProperty('--pc', engCol(pi));
@@ -129,8 +140,14 @@ function renderChopPage(w, pi, tabs) {
       pads.append(b); }
     const bk = h('div', 'sbanks'); [['9–16', 1], ['1–8', 0]].forEach(([l, i]) => { const kb = btn(l, () => { if (Math.floor(UI.slice / 8) !== i) { UI.slice = Math.min(i * 8, n - 1); renderView(); } }, 'key sm lamp' + (bank === i ? ' on' : '')); kb.disabled = i === 1 && n <= 8; kb.setAttribute('aria-label', 'Slices ' + l); bk.append(kb); });
     box.append(pads, bk); w.append(box); }
+  else {   // not chopped: the three ways to slice it as big pads where the slices will be, each drawn the way it cuts
+    const box = h('div', 'sndpads chopgo'), pads = h('div', 'spads'); box.style.setProperty('--pc', engCol(pi));
+    for (const [by, div, label] of [['t', 0, 'By hits'], ['e', 8, 'Even 8'], ['e', 16, 'Even 16']]) {
+      const b = h('button', 'pad slp cgo', `<span class="pn">${by === 't' ? 'each hit' : div + ' equal'}</span>${chopGlyph(by, div)}<span class="nm">${label}</span>`);
+      b.setAttribute('aria-label', 'Chop ' + label); b.addEventListener('click', () => chopBy(pi, by, div || undefined)); pads.append(b); }
+    box.append(pads); w.append(box); }
   const on = (by, div) => !!c && c.by === by && (by !== 'e' || c.div === div);
-  sndKeys(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)], '|', ['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ...(c ? [['Tools ›', () => openChopTools(pi)]] : [])]);
+  sndKeys(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)], '|', ['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ['Tools ›', () => openChopTools(pi)]]);
   requestAnimationFrame(drawChop);
 }
 
