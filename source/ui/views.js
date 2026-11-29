@@ -12,9 +12,12 @@ const IC = {
 function renderPads(V) {
   const w = h('div', 'padsView'), top = h('div', 'toolbar');
   const ck = () => chopOf(UI.pad) ? 'Chop' : 'Keys';
-  if (UI.keys && chopOf(UI.pad)) top.append(btn('Chop', () => { UI.keys = false; renderView(); }, 'key sm on kbtn'));
-  else if (UI.keys) top.append(btn('Keys', () => { UI.keys = false; stopLatch(); renderView(); }, 'key sm on kbtn'), btn(IC.left, () => keysOct(-1), 'key sm ic'), btn(IC.right, () => keysOct(1), 'key sm ic'), btn(keysModeLabel(UI.pad) + ' ▾', () => openKeysSheet(UI.pad), 'key sm kmode'), rptKey());
-  else top.append(seg(['A', 'B', 'C', 'D'], UI.bank, i => { UI.bank = i; UI.pad = i * 16 + UI.pad % 16; renderView(); savePrefs(); }), h('i', 'tgap'), rptKey(), btn(ck(), () => { UI.keys = true; renderView(); }, 'key sm kbtn'));
+  // four columns over the pads' four: Repeat and the Keys (or Chop) key never move, whatever the pads are playing
+  if (UI.keys && chopOf(UI.pad)) top.append(h('i', 'tgap'), rptKey(), btn('Chop', () => { UI.keys = false; renderView(); }, 'key sm on kbtn'));
+  else if (UI.keys) { const oct = h('div', 'koct'); oct.append(btn(IC.left, () => keysOct(-1), 'key sm ic'), btn(IC.right, () => keysOct(1), 'key sm ic'));
+    const ml = keysModeLabel(UI.pad), mb = btn('', () => openKeysSheet(UI.pad), 'key sm kmode'); mb.innerHTML = `<span class="lg">${ml} ▾</span><span class="sh">${ml === '16 Levels' ? 'Levels' : ml} ▾</span>`;
+    top.append(oct, mb, rptKey(), btn('Keys', () => { UI.keys = false; stopLatch(); renderView(); }, 'key sm on kbtn')); }
+  else top.append(seg(['A', 'B', 'C', 'D'], UI.bank, i => { UI.bank = i; UI.pad = i * 16 + UI.pad % 16; renderView(); savePrefs(); }), rptKey(), btn(ck(), () => { UI.keys = true; renderView(); }, 'key sm kbtn'));
   // Import and Capture live in Edit › Pad; the picked pad's name and waveform are on the display above
   const grid = h('div', 'grid');
   for (const cell of padOrder(16)) { const pd = h('div', 'pad' + (PADHELD.has(cell) ? ' held' : '')); pd.dataset.cell = cell;
