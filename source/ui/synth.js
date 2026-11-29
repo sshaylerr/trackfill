@@ -292,7 +292,9 @@ function applyUserPreset(pi, u) {
   pushUndo('all'); const pad = P.pads[pi]; touchPad(pi); pad.src = 'synth'; pad.mode = 'gate'; pad.syn = normalizeSyn(JSON.parse(JSON.stringify(u.syn))); pad.syn.name = u.n; pad.syn.sig = patchSig(pad.syn);
   if (u.voice) pad.voice = u.voice; if (u.glide != null) pad.glide = u.glide; syncPad(pi); markDirty(); renderAll(); audition(pi);
 }
-function stepPreset(pi, d) { const L = presetList(pi), cur = synOf(pi).name, i = L.findIndex(x => x.n === cur); loadPresetEntry(pi, L[(i < 0 ? 0 : i + d + L.length) % L.length]); }
+function stepPreset(pi, d) { const L = presetList(pi), cur = synOf(pi).name, i = L.findIndex(x => x.n === cur), pr = L[(i < 0 ? 0 : i + d + L.length) % L.length];
+  const wt = pr.user ? pr.syn && pr.syn.wt : pr.wt, tk = wt ? [wt.a, wt.b].filter(Boolean) : [];   // a factory wavetable it needs is made off to the side first
+  if (typeof wtReady === 'function' && tk.some(k => k.startsWith('w:') && !WTPREP.has(k))) wtReady(tk).then(() => loadPresetEntry(pi, pr)); else loadPresetEntry(pi, pr); }
 function savePresetAs(pi, name) {
   const pad = P.pads[pi], S = synOf(pi); name = (name || '').trim().slice(0, 24); if (!name) { toast('Give the preset a name'); return false; }
   const ex = USER_PRESETS.findIndex(x => x.n === name), rec = { n: name, g: 'Yours', eng: S.eng || 'analog', voice: pad.voice, glide: pad.glide, syn: JSON.parse(JSON.stringify({ eng: S.eng, p: S.p, mods: S.mods, lfo: S.lfo, wt: S.wt, gr: S.gr })), t: Date.now() };

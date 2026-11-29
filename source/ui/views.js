@@ -106,6 +106,7 @@ function openChannelPicker() {
 let dispCv = null;
 const SND_PAGES = ['Sample', 'Chop', 'Amp', 'Filter', 'Mix'], PG = { SAMPLE: 0, CHOP: 1, AMP: 2, FILTER: 3, MIX: 4 };
 function renderSound(V) {
+  if (SB.on) { renderSoundBrowser(V); return; }   // the sound browser: its own page in the Sound page's display
   const pi = UI.pad, pad = P.pads[pi], C = P.chans[pi], w = h('div', 'soundView');
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
   const head = h('div', 'shead'), nm = h('input'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'NAME THIS PAD'; nm.setAttribute('aria-label', 'Pad name');
@@ -118,7 +119,7 @@ function renderSound(V) {
   if (UI.snd === PG.SAMPLE && pad.src === 'drum' && pad.drum) { renderDrumPage(w, pi, head, pages); V.append(w); return; }
   if (UI.snd === PG.CHOP) { const cw = chopView(pi), [cd, cp, cg] = [...cw.children]; cw.innerHTML = ''; cw.append(cp); sndInst(w, pi, { tabs: pages, body: [cd], after: [cw], grid: cg }); V.append(w); requestAnimationFrame(drawChop); return; }
   const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; bindWave(cv);
-  if (UI.snd === PG.SAMPLE) disp.append(btn(pad.sample ? 'Replace sample' : 'Load a sound', openLibrary, 'key sm dispKey'));   // the sound itself lives on the screen, next to its name
+  if (UI.snd === PG.SAMPLE) disp.append(btn(pad.sample ? 'Replace sample' : 'Load a sound', () => openSoundBrowser(pi), 'key sm dispKey'));   // the sound itself lives on the screen, next to its name
   const g = h('div', 'kgrid'), redraw = { after: () => drawDisp() };
   if (UI.snd === PG.SAMPLE) {
     g.append(padParam(pi, 'pitch', { label: 'Pitch', entry: ENTRY.st, min: -24, max: 24, step: 1, coarse: 1, big: 12, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' st' }),
