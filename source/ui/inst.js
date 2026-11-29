@@ -237,10 +237,9 @@ function synWant(pi, first) { const k = PDSYN.q.indexOf(pi); if (k >= 0) PDSYN.q
 function pdSynFor(pi) { const r = synRendered(pi); if (r) { PDSYN.last.set(pi, r); return r; } const old = PDSYN.last.get(pi);
   if (old) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => synWant(pi, true), 180); return old; }   // a knob is turning: keep the last drawing
   synWant(pi, true); return null; }
-async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
-  PDSYN.busy = true; const sig = pdSynSig(pi);
-  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
-    const sr = 16000, r = await renderOffline([{ scene: 0, reps: 1 }], 1.5, pi, null, { P: Q, sr, maxSec: 2.5 }), L = r.L, R = r.R || L;
+// what a pad's drawing needs from its render: the outline over time and a cycle pair every so often. Plain maths and nothing else, so the
+// render worker runs it too (it gets this function's own text) and only the small results come back.
+function synAnalyze(L, R, sr) { R = R || L;
     let end = L.length - 1; while (end > 0 && Math.abs(L[end]) < 1e-3 && Math.abs(R[end]) < 1e-3) end--; end = Math.max(Math.round(sr * .05), end + 1);
     const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
     for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
@@ -252,7 +251,13 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
     if (!per) per = Math.round(sr / 261.63);
     for (let f = 0; f < CF; f++) { let a = Math.floor(f / (CF - 1) * Math.max(0, end - 2 * per - 2)); for (let k = 0; k < per && a + 1 < end; k++, a++) if (m(a) <= 0 && m(a + 1) > 0) break;
       for (let i = 0; i < CN; i++) { const x = a + i / CN * 2 * per, k = Math.floor(x), fr = x - k; cyc[f * CN + i] = k + 1 < L.length ? (m(k) + (m(k + 1) - m(k)) * fr) / top : 0; } }
-    const res = { pi, pk, dur: end / sr, cyc, cf: CF, cn: CN, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
+    return { pk, dur: end / sr, cyc, cf: CF, cn: CN };
+}
+async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
+  PDSYN.busy = true; const sig = pdSynSig(pi);
+  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
+    const a = await renderPadArt(pi, Q, { order: [{ scene: 0, reps: 1 }], tail: 1.5, tap: pi, sr: 16000, maxSec: 2.5 });
+    const res = Object.assign({ pi, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }, a); SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
   } catch (e) { SYNR.set(sig, null); }
   PDSYN.busy = false;
   if (UI.view === 'pads') { if (UI.pad === pi) pdDraw(true); if (UI.padArt === true) refreshPadDots(); }
