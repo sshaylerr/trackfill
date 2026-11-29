@@ -1092,7 +1092,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .kgrid.ikg{grid-auto-rows:calc(var(--i-kz) + 6px);gap:2px 4px;--synrow:calc(var(--i-kz) + 6px)}
 .kgrid.ikg>.ik,.kgrid.ikg>.idet,.kgrid.ikg>.ipush,.kgrid.ikg>.iblank{display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;box-shadow:none;min-height:0}
 .kgrid.ikg>.iblank{visibility:hidden} .kgrid.ikg>.idet::before,.kgrid.ikg>.ipush::before{display:none}   /* the value row lives in the display: a choice sits on the same centre as a knob */
-.ik svg,.idet svg{width:var(--i-kz);height:var(--i-kz);overflow:visible;display:block}
+#view :is(.ik,.idet) .kw>svg,.ik svg,.idet svg{width:var(--i-kz);height:var(--i-kz);overflow:visible;display:block}   /* the scale, the cap and the svg are always one size, whatever older knob rules say */
 .ik .kr,.ik .kv{display:none}
 :is(.ik,.idet) .kt line{stroke:var(--i-tick);stroke-width:1.1;stroke-linecap:round}
 :is(.ik,.idet) .ksh{fill:rgba(0,0,0,.45)} :root[data-finish="silver"] :is(.ik,.idet) .ksh{fill:rgba(60,50,40,.22)}
@@ -2935,6 +2935,7 @@ const CHANGES = [
     'Drums, audio tracks and empty pads have their own pages too: the hit as a line with its pitch drop, the scene’s clips to pick from, and the ways to give an empty pad a sound.',
     'The top line of the display (scene, bar, tempo, menu) is the same on every page now.',
     'Pads fade out after a hit instead of switching off, pressed keys sit deeper in the panel, and the lights on the keys follow your screen colour.',
+    'The scale around the knobs on the Pads page sits on the panel again, with the cap turning inside it.',
     'Chop before slicing: three big pads show how By hits, Even 8 and Even 16 cut the sound, with Start and End on the knobs. The Sound screen now sits, shines and frames exactly like the other pages’, and the keys under it are no longer clipped.',
     'Every page’s screen is now the same at the top, line for line, and the sound browser scrolls under your finger and has a Close key.',
     'More room for the pads: Loop scene / Play song sits in the top line on every page, and the bank keys are the same height as the other pages’ keys.',
