@@ -255,6 +255,7 @@ struct Chan {
   float vol, pan, sa, sb, mute, cut, res;      // targets
   float cv, cp, ca, cb, cm, ccut, cres;        // smoothed
   float fz1[2], fz2[2];                        // pad filter state
+  i32 fmode;                                   // pad filter: 0 lowpass, 1 highpass, 2 bandpass, 3 off
   i32 out; u32 quiet, tail, oq, gap; Fx fx[NSLOTX];
   i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
 };
@@ -288,7 +289,7 @@ EX void tf_init(float sr) {
   for (i32 c = 0; c < NCH; c++) {
     Chan* C = &chs[c];
     C->vol = C->cv = 0.98f; C->pan = C->cp = 0; C->sa = C->ca = 0; C->sb = C->cb = 0; C->mute = C->cm = 1;
-    C->cut = C->ccut = 20000.f; C->res = C->cres = 0.707f; C->out = defaultOut(c); C->tail = (u32)(0.3f * SR); C->gap = (u32)(0.1f * SR); C->quiet = 0; C->oq = 0;
+    C->cut = C->ccut = 20000.f; C->res = C->cres = 0.707f; C->fmode = 0; C->out = defaultOut(c); C->tail = (u32)(0.3f * SR); C->gap = (u32)(0.1f * SR); C->quiet = 0; C->oq = 0;
     for (i32 s = 0; s < NSLOTX; s++) C->fx[s].type = -1; C->parA = C->parB = -1; C->pdg = C->pwg = C->pds = C->pws = 1.f; C->eqPost = 0; C->drv = C->cdrv = 0; C->cdx[0] = C->cdx[1] = C->cdy[0] = C->cdy[1] = 0; C->cei = C->ceo = 0; C->cmk = 1; C->chx[0] = C->chx[1] = C->chy[0] = C->chy[1] = 0; C->clp[0] = C->clp[1] = C->cbx[0] = C->cbx[1] = C->cby[0] = C->cby[1] = C->cbl[0] = C->cbl[1] = 0; C->ckind = 0;
   }
 }
@@ -311,7 +312,8 @@ EX void tf_ch_set(i32 c, i32 what, float v) {
     case 11: C->pdg = sane(v, 0.f, 4.f, 1.f); break;   // the parallel section: the untouched sound's level
     case 14: C->pwg = sane(v, 0.f, 4.f, 1.f); break;   // and the processed sound's
     case 12: C->parA = v >= 0.f && v < NSLOT ? (i32)v : -1; break;
-    case 13: C->parB = v >= 0.f && v < NSLOT ? (i32)v : -1; break;   // which console's character: 0 Clean, 1 Punchy, 2 Warm
+    case 13: C->parB = v >= 0.f && v < NSLOT ? (i32)v : -1; break;
+    case 15: C->fmode = v >= 2.5f ? 3 : v >= 1.5f ? 2 : v >= 0.5f ? 1 : 0; break;   // the pad filter's kind   // which console's character: 0 Clean, 1 Punchy, 2 Warm
   }
 }
 EX void tf_ch_route(i32 c, i32 o) { if (c >= 0 && c < NCH) chs[c].out = validOut(c, o); }
@@ -994,12 +996,14 @@ static void processChan(i32 c, i32 n) {
     C->cv = C->vol; C->cp = C->pan; C->ca = C->sa; C->cb = C->sb; C->cm = C->mute; awakeBits[c >> 5] &= ~(1u << (c & 31)); return;
   }
   awakeBits[c >> 5] |= 1u << (c & 31); dIn[c] = 1; keyZ[c] = 0;   // the effects write into the buffer from here on
-  if (c < NPAD) {   // pad filter (lowpass), off when fully open
-    C->ccut += (C->cut - C->ccut) * 0.3f; C->cres += (C->res - C->cres) * 0.3f;
-    if (C->ccut < 19000.f || C->cres > 0.75f) {
+  if (c < NPAD) {   // pad filter: lowpass (off when fully open), highpass, bandpass, or off
+    C->ccut += (C->cut - C->ccut) * 0.3f; C->cres += (C->res - C->cres) * 0.3f; const i32 fm = C->fmode;
+    if (fm == 1 || fm == 2 || (fm == 0 && (C->ccut < 19000.f || C->cres > 0.75f))) {
       float a1, a2, a3, k; svf_coef(C->ccut, C->cres, &a1, &a2, &a3, &k);
       SVF f; f.ic1[0] = C->fz1[0]; f.ic1[1] = C->fz1[1]; f.ic2[0] = C->fz2[0]; f.ic2[1] = C->fz2[1];
-      for (i32 i = 0; i < n; i++) { float lp, bp; svf_tick(&f, 0, L[i], a1, a2, a3, &lp, &bp); L[i] = lp; svf_tick(&f, 1, R[i], a1, a2, a3, &lp, &bp); R[i] = lp; }
+      if (fm == 0) for (i32 i = 0; i < n; i++) { float lp, bp; svf_tick(&f, 0, L[i], a1, a2, a3, &lp, &bp); L[i] = lp; svf_tick(&f, 1, R[i], a1, a2, a3, &lp, &bp); R[i] = lp; }
+      else if (fm == 1) for (i32 i = 0; i < n; i++) { float lp, bp, x = L[i]; svf_tick(&f, 0, x, a1, a2, a3, &lp, &bp); L[i] = x - k * bp - lp; x = R[i]; svf_tick(&f, 1, x, a1, a2, a3, &lp, &bp); R[i] = x - k * bp - lp; }
+      else for (i32 i = 0; i < n; i++) { float lp, bp; svf_tick(&f, 0, L[i], a1, a2, a3, &lp, &bp); L[i] = k * bp; svf_tick(&f, 1, R[i], a1, a2, a3, &lp, &bp); R[i] = k * bp; }
       C->fz1[0] = f.ic1[0]; C->fz1[1] = f.ic1[1]; C->fz2[0] = f.ic2[0]; C->fz2[1] = f.ic2[1];
     }
   }

@@ -76,22 +76,24 @@ function renderDrumPage(w, pi, head, pages) {
   } else for (const [id, label] of M.knobs) g.append(drumKnob(pi, id, label));
   g.append(T && T.x ? cellBtn('Knobs', lyView ? 'Layer' : 'Body', () => { UI.drumLy = lyView ? -1 : pi; renderView(); }) : cellBtn('Machine', DRUM_MACH_N[machOf(d)], () => openDrumMachines(pi)),
     cellBtn('More', d.key !== 'Free' ? 'Key: ' + d.key : 'Options', () => openDrumMore(pi)));
-  const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g }); requestAnimationFrame(drawDrumDisp);
+  const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g });
+  const mk = mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod];
+  sndKeys(w, [...Object.keys(DRUM_MODS).map(mk), '|', ['Kit ›', () => openKitBuilder(pi)]]); requestAnimationFrame(drawDrumDisp);
 }
+// the hit as one fine line in the engine's colour, its pitch falling (dashed) above it
 function drawDrumDisp() {
   const cv = drumCv; if (!cv || !cv.isConnected) return; const pi = UI.pad, pad = P.pads[pi], d = pad.drum; if (!d) return; const s = SAMPLES.get(pad.sample);
-  const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, r.height);
-  cv.parentNode.classList.toggle('gone', H < 34); if (H < 34) return;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); const col = PAD_COLORS[pad.color];
-  g.fillStyle = COL.line; for (let k = 1; k < 4; k++) g.fillRect(Math.round(W * k / 4), 0, 1, H); g.fillRect(0, Math.round(H / 2 + 8), W, 1);
-  if (s) { const pk = samplePeaks(s, W), mid = H / 2 + 8, a = (H - 30) * .46; g.fillStyle = col; for (let x = 0; x < W; x++) { const mn = pk[x * 2], mx = pk[x * 2 + 1]; g.fillRect(x, mid - mx * a, 1, Math.max(1, (mx - mn) * a)); }
-    const vv = drumVoice(d, { kit: kitOf(pi), key: P.key });
-    const TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
-    if (vv.tL > 0 && (d.mod === 'kick' || d.mod === 'perc' || d.mod === 'snare')) { const dur = s.frames / s.sr; g.beginPath();   // the tone's pitch over time
-      for (let x = 0; x <= W; x += 2) { const t = x / W * dur, f = LX ? layeredPitch(LX, vv, t) : vv.f0 * Math.pow(2, (vv.sw * Math.exp(-t / vv.swT) + vv.dr * (1 - Math.exp(-t / Math.max(.01, vv.tD)))) / 12), y = 22 + (1 - Math.log(Math.max(20, f) / 20) / Math.log(100)) * (H - 40); x ? g.lineTo(x, y) : g.moveTo(x, y); }
-      g.strokeStyle = COL.accent; g.lineWidth = 1.5; g.globalAlpha = .8; g.stroke(); g.globalAlpha = 1; }
-    g.fillStyle = COL.mute; g.font = `500 10.5px ${FONT_LCD}`; g.textBaseline = 'middle'; g.fillText(`${DRUM_MODS[d.mod].n} · ${drumTypeName(d.mod, d.type)}${machOf(d) !== 'Modern' ? ' · ' + DRUM_MACH_N[machOf(d)] : ''} · ${(s.frames / s.sr * 1000).toFixed(0)} ms` + (d.kit ? ' · in kit' : '') + (LX ? (vv.tL > 0 ? ' · body + layer' : ' · sample layer') : ''), 8, 12); }
+  const r = innerBox(cv.parentNode), H0 = Math.max(1, r.height); cv.parentNode.classList.toggle('gone', H0 < 34); if (H0 < 34) return;
+  const { g, W, H } = sndCanvas(cv), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'Making the drum…'); return; }
+  const n = W - 2 * SPX, top = 8, bot = H - 26, mid = top + (bot - top) * .56, A = (bot - top) * .42, pk = samplePeaks(s, n), dur = s.frames / s.sr;
+  g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
+  const pts = []; for (let x = 0; x < n; x++) { const mn = pk[x * 2], mx = pk[x * 2 + 1]; pts.push([SPX + x, mid - (Math.abs(mx) >= Math.abs(mn) ? mx : mn) * A]); } sLine(g, pts, acc, 1.4);
+  const vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
+  if (vv.tL > 0 && (d.mod === 'kick' || d.mod === 'perc' || d.mod === 'snare')) { const q = [];   // the tone's pitch over time
+    for (let x = 0; x <= n; x += 2) { const t = x / n * dur, f = LX ? layeredPitch(LX, vv, t) : vv.f0 * Math.pow(2, (vv.sw * Math.exp(-t / vv.swT) + vv.dr * (1 - Math.exp(-t / Math.max(.01, vv.tD)))) / 12); q.push([SPX + x, top + 4 + (1 - Math.log(Math.max(20, f) / 20) / Math.log(100)) * (mid - top - 8) * .9]); }
+    sLine(g, q, COL.ink, 1, .5, [3, 3]); }
+  const parts = { kick: 'click · drop · body', snare: 'body · wires', clap: 'claps · tail', hats: 'metal · noise', perc: 'strike · body' }[d.mod] || DRUM_MODS[d.mod].n;
+  sndCap(g, W, H, [parts, ...(machOf(d) !== 'Modern' ? [DRUM_MACH_N[machOf(d)]] : []), ...(d.kit ? ['in kit'] : []), ...(LX ? [vv.tL > 0 ? 'body + layer' : 'sample layer'] : [])], `${Math.round(dur * 1000)} ms${d.key && d.key !== 'Free' ? ' · tuned to ' + NOTE_NAMES[(((P.key || {}).root || 0) + (d.key === 'Fifth' ? 7 : 0)) % 12] : ''}`);
 }
 function setDrumType(pi, type) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); const nd = drumDefault(d.mod, type, d.seed); nd.kit = d.kit; nd.key = d.key; nd.locks = d.locks; nd.slots = d.slots;
   for (const id of d.locks) nd.k[id] = d.k[id]; pad.drum = nd; if (!pad.name || DRUM_TYPE_NAMES.has(pad.name)) pad.name = drumTypeName(d.mod, type).slice(0, 12); refreshDrum(pi); renderView(); audition(pi); }

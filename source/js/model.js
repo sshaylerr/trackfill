@@ -673,6 +673,7 @@ function normalize(p) {
     d.syn = d.syn ? SPN().normalizeSyn(d.syn) : null; d.drum = d.drum ? DRN().drumNormalize(d.drum) : null; d.src = d.src === 'synth' && d.syn ? 'synth' : d.src === 'drum' && d.drum ? 'drum' : d.src === 'audio' ? 'audio' : 'sample';
     d.choke = Math.max(0, Math.min(4, d.choke | 0));
     d.qk = Array.isArray(d.qk) && d.qk.length === 4 && d.qk.some(k => typeof k === 'string') ? d.qk.map(k => typeof k === 'string' && /^(p:[a-z]{2,8}|\.-?\d{1,2}\.-?\d{1,3})$/.test(k) ? k : null) : null;   // the Pads page's 4 knobs: what each turns, relative to the pad ('.-2.0', 'p:pitch'); null: the defaults
+    if (d.ft != null && !['hp', 'bp', 'off'].includes(d.ft)) delete d.ft;   // the filter's kind: missing is the lowpass
     d.fk = d.fk && typeof d.fk === 'object' && +d.fk.r >= 0 && +d.fk.r < 12 ? { r: +d.fk.r | 0, m: !!d.fk.m } : null;   // the sound's own key, from its file name
     d.gain = Math.max(-24, Math.min(24, +d.gain || 0)); d.norm = !!d.norm; d.ng = Math.max(0, Math.min(16, +d.ng || 1)); d.fin = Math.max(0, Math.min(10, +d.fin || 0)); d.fout = Math.max(0, Math.min(10, +d.fout || 0));   // non-destructive edits
     d.swg = d.swg == null || d.swg === '' ? null : clamp01(+d.swg); d.swq = [48, 24, 12].includes(+d.swq) ? +d.swq : null; d.tim = Math.max(-40, Math.min(40, +d.tim || 0));   // groove: own swing (null: the song's) and a timing offset in ms

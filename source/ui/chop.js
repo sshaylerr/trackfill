@@ -9,28 +9,6 @@ function sliceAt(c, f) { let k = -1; for (let i = 0; i < c.pts.length; i++) if (
 const msFrac = (s, ms) => ms / 1000 * s.sr / s.frames;
 function sliceRate(pad) { return Math.pow(2, (pad.pitch + pad.fine / 100) / 12) * (pad.tempo ? P.bpm / pad.tempo : 1); }
 
-function chopView(pi) {
-  const pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi), w = h('div', 'chopView');
-  const disp = chopWave(pi);
-  const pads = h('div', 'spads');
-  if (!s) pads.append(h('div', 'spempty', 'No sound on this pad yet. Load one on the Sample page.'));
-  else if (!c) pads.append(btn('Chop this sound', () => setChop(pi, true), 'btn chopgo'));
-  else for (const k of [8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]) {   // 1–8 on the bottom row, like the pads
-    const b = h('button', 'spad' + (k === UI.slice ? ' on' : ''), String(k + 1)); b.dataset.k = k; b.style.setProperty('--pc', sliceCol(k)); b.disabled = k >= c.pts.length;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); b._pd = Date.now(); b._tag = playSlice(pi, k); });
-    const up = () => { if (b._tag && P.pads[pi].mode !== 'one') send({ t: 'rel', tag: b._tag, rel: P.pads[pi].rel }); b._tag = 0; };
-    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
-    b.addEventListener('click', () => { if (Date.now() - (b._pd || 0) < 800) return; playSlice(pi, k, .25); });   // d-pad OK, keyboard
-    pads.append(b);
-  }
-  const tempo = makeCtl({ label: 'Tempo', key: pi + ':tempo', scope: 'pad:' + pi, min: 0, max: 300, step: .1, coarse: 1, big: 10, def: 0, fmt: v => v < 20 ? 'Off' : v.toFixed(1),
-    get: () => pad.tempo, set: v => { touchPad(pi); pad.tempo = v < 20 ? 0 : v; syncPad(pi); markDirty(); drawChop(); }, onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); } }, 'knob');
-  const g = h('div', 'kgrid');
-  if (c) g.append(selEl('Slice by', ['Transient', 'Equal', 'Manual'], () => CHOP_BY.indexOf(c.by), i => { pushUndo('pad:' + pi); touchPad(pi); c.by = CHOP_BY[i]; if (c.by !== 'm') rechop(pad, s); UI.slice = 0; syncPad(pi); markDirty(); renderView(); }),
-    c.by === 'm' ? cellBtn('Slices', String(c.pts.length), () => openChopTools(pi)) : chopAmt(pi, c.by === 't' ? 'sens' : 'div'), tempo, cellBtn('Tools', 'Open', () => openChopTools(pi)));
-  else g.append(tempo, cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)), cellBtn('Tools', 'Open', () => openChopTools(pi)), blankCell());
-  w.append(disp, pads, g); return w;
-}
 // the slice waveform: on the Sound view's Chop page, and above the pads when the Pads screen is in Chop mode
 function chopWave(pi) {
   const c = chopOf(pi); if (CV.pi !== pi) { CV.pi = pi; CV.a = 0; CV.b = 1; CV.ph = null; }
@@ -51,7 +29,9 @@ function chopLater(pi) { clearTimeout(chopT); chopT = setTimeout(() => { const p
   syncPad(pi); markDirty(); refreshSlicePads(); drawChop(); UI.regs.forEach(r => r.upd && r.upd()); updatePanel(); }, 90); }
 function setChop(pi, on) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s) { toast('Load a sound first'); return; }
   pushUndo('pad:' + pi); touchPad(pi); if (!pad.chop) { pad.chop = newChop(); rechop(pad, s); } pad.chop.on = on; UI.slice = 0; syncPad(pi); markDirty(); renderView(); }
-function refreshSlicePads() { const c = chopOf(UI.pad); document.querySelectorAll('.spad').forEach(b => { const k = +b.dataset.k; b.disabled = !c || k >= c.pts.length; b.classList.toggle('on', k === UI.slice); }); }
+function refreshSlicePads() { const c = chopOf(UI.pad), sp = document.querySelector('.sndpads'); if (sp && c && Math.floor(UI.slice / 8) !== +sp.dataset.bank) { renderView(); return; }   // a slice picked on the screen in the other bank brings that bank up
+  document.querySelectorAll('.spad, .slp').forEach(b => { const k = +b.dataset.k, off = !c || k >= c.pts.length; b.disabled = off; b.classList.toggle('empty', off); b.classList.toggle('on', k === UI.slice); b.classList.toggle('sel', k === UI.slice);
+    const nm = b.querySelector('.nm'); if (nm) { const pad = P.pads[UI.pad], sm = SAMPLES.get(pad.sample); nm.textContent = off || !sm ? '' : ((c.pts[k] - pad.start) * sm.frames / sm.sr).toFixed(2) + ' s'; } }); }
 
 /* ---------- playing, selecting, zooming ---------- */
 function playSlice(pi, k, gate) {
@@ -65,7 +45,7 @@ function selectSlice(k) { const c = chopOf(UI.pad); if (!c) return; UI.slice = c
 function slicePlayed(pi, k, delayMs) {
   if (!chopShown() || pi !== UI.pad) return; const pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi); if (!s || !c || k >= c.pts.length) return;
   const [a, b] = sliceRange(pad, k); CV.ph = { k, t0: performance.now() + delayMs, dur: (b - a) * s.frames / s.sr / sliceRate(pad) * 1000 };
-  const el = UI.view === 'pads' ? document.querySelector(`.grid .pad[data-cell="${k}"]`) : document.querySelector(`.spad[data-k="${k}"]`); if (el) { el.classList.add('hit'); clearTimeout(el._f); el._f = setTimeout(() => el.classList.remove('hit'), Math.max(90, delayMs + 90)); }
+  const el = UI.view === 'pads' ? document.querySelector(`.grid .pad[data-cell="${k}"]`) : document.querySelector(`.slp[data-k="${k}"], .spad[data-k="${k}"]`); if (el) { el.classList.add('hit'); clearTimeout(el._f); el._f = setTimeout(() => el.classList.remove('hit'), Math.max(90, delayMs + 90)); }
   if (!CV.raf) CV.raf = requestAnimationFrame(chopTick);
 }
 function chopTick() { CV.raf = 0; const ph = CV.ph; drawChop(); if (ph && performance.now() < ph.t0 + ph.dur) CV.raf = requestAnimationFrame(chopTick); else if (ph) { CV.ph = null; drawChop(); } }
@@ -88,36 +68,70 @@ function windowPeaks(s, a, b, W) {
 function drawChop() {
   const cv = CV.cv; if (!cv || !cv.isConnected || !chopShown()) return;
   const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), small = H < 96;
-  const OV_H = CV.ov = small ? 8 : 16, FOOT = small ? 0 : 15;   // short screens: thinner overview, no footer line
+  const zoomed = CV.b - CV.a < .999, OV_H = CV.ov = zoomed ? (small ? 8 : 14) : 0, FOOT = small ? 0 : 22;   // the overview strip only while zoomed in; the captions under it
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } CV.W = W; CV.H = H;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
-  const pi = UI.pad, pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi), sel = UI.slice;
-  const txt = (t, x, y, col = COL.mute, al = 'left', sz = 10.5) => { g.fillStyle = col; g.font = `500 ${sz}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x, y); g.textAlign = 'left'; };
-  if (!s) { txt('No sound on this pad', W / 2, H / 2, COL.dim, 'center', 10.5); return; }
-  // overview: the whole sound, slice colours, and the zoomed window
-  const opk = samplePeaks(s, W); g.fillStyle = COL.raised; g.fillRect(0, 0, W, OV_H);
-  for (let x = 0; x < W; x++) { const m = Math.max(-opk[x * 2], opk[x * 2 + 1]), k = c ? sliceAt(c, (x + .5) / W) : -1;
-    g.fillStyle = k >= 0 ? sliceCol(k) : COL.mute; g.globalAlpha = k === sel ? 1 : .55; g.fillRect(x, OV_H / 2 - m * (OV_H / 2 - 1), 1, Math.max(1, m * (OV_H - 2))); }
-  g.globalAlpha = 1; if (CV.b - CV.a < .999) { g.strokeStyle = COL.ink; g.lineWidth = 1; g.strokeRect(Math.round(CV.a * W) + .5, .5, Math.max(4, (CV.b - CV.a) * W) - 1, OV_H - 1); }
-  // main view
-  const top = OV_H + 3, bot = H - FOOT, mid = (top + bot) / 2, amp = (bot - top) / 2 * .9, span = CV.b - CV.a, X = f => (f - CV.a) / span * W, F = x => CV.a + x / W * span;
-  if (c) c.pts.forEach((v, k) => { const [a, b] = sliceRange(pad, k), x1 = X(a), x2 = X(b); if (x2 < 0 || x1 > W) return;
-    g.globalAlpha = k === sel ? .2 : .07; g.fillStyle = sliceCol(k); g.fillRect(x1, top, x2 - x1, bot - top); });
-  g.globalAlpha = 1; g.fillStyle = COL.line; g.fillRect(0, Math.round(mid), W, 1);
-  const wp = windowPeaks(s, CV.a, CV.b, W);
-  for (let x = 0; x < W; x++) { const k = c ? sliceAt(c, F(x + .5)) : -1; g.fillStyle = c ? (k >= 0 ? sliceCol(k) : COL.dim) : PAD_COLORS[pad.color]; g.globalAlpha = !c || k === sel ? 1 : .62;
-    const mn = wp[x * 2], mx = wp[x * 2 + 1]; g.fillRect(x, mid - mx * amp, 1, Math.max(1, (mx - mn) * amp)); }
-  g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.62)'; const xs = X(pad.start), xe = X(pad.end); if (xs > 0) g.fillRect(0, top, xs, bot - top); if (xe < W) g.fillRect(xe, top, W - xe, bot - top);
-  if (c) c.pts.forEach((v, k) => { const x = Math.round(X(v)); if (x < -20 || x > W) return; const on = k === sel, col = on ? COL.accent : sliceCol(k), tw = k >= 9 ? 19 : 13;
-    g.fillStyle = col; g.globalAlpha = on ? 1 : .8; g.fillRect(on ? x - 1 : x, top, on ? 2 : 1, bot - top); g.fillRect(x, top, tw, 13); g.globalAlpha = 1;
-    txt(String(k + 1), x + tw / 2, top + 7, '#111', 'center', 9.5);
-    if (on && NAV.held) { g.fillStyle = COL.accent; g.beginPath(); g.moveTo(x - 6, bot - 14); g.lineTo(x - 13, bot - 9); g.lineTo(x - 6, bot - 4); g.moveTo(x + 6, bot - 14); g.lineTo(x + 13, bot - 9); g.lineTo(x + 6, bot - 4); g.fill(); } });
+  const pi = UI.pad, pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi), sel = UI.slice, acc = engCol(pi);
+  const txt = (t, x, y, col = COL.mute, al = 'left', sz = 10.5) => vText(g, t, x, y, col, al, sz, 400);
+  if (!s) { txt('No sound on this pad', W / 2, H / 2, COL.dim, 'center', 11); return; }
+  if (zoomed) { const opk = samplePeaks(s, W); for (let x = 0; x < W; x++) { const m = Math.max(-opk[x * 2], opk[x * 2 + 1]), k = c ? sliceAt(c, (x + .5) / W) : -1;
+      g.fillStyle = k === sel && c ? acc : COL.ink; g.globalAlpha = k === sel && c ? .9 : .35; g.fillRect(x, OV_H / 2 - m * (OV_H / 2 - 1), 1, Math.max(1, m * (OV_H - 2))); }
+    g.globalAlpha = 1; g.strokeStyle = COL.ink; g.lineWidth = 1; g.strokeRect(Math.round(CV.a * W) + .5, .5, Math.max(4, (CV.b - CV.a) * W) - 1, OV_H - 1); }
+  // the sound as one outline, the slice lines in ink, the picked slice in colour
+  const top = OV_H + (zoomed ? 3 : 4), bot = H - FOOT - 2, mid = (top + 14 + bot) / 2, amp = (bot - top - 14) / 2 * .92, span = CV.b - CV.a, X = f => (f - CV.a) / span * W;
+  g.fillStyle = COL.line; g.fillRect(0, Math.round(mid), W, 1);
+  const wp = windowPeaks(s, CV.a, CV.b, W), Xi = i => i;
+  const [sa, sb] = c ? sliceRange(pad, sel) : [0, 0];
+  if (c) { const x1 = X(sa), x2 = X(sb); g.fillStyle = acc; g.globalAlpha = .07; g.fillRect(x1, top, x2 - x1, bot - top); g.globalAlpha = 1; }
+  sOutline(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, 1, c ? .42 : .55);
+  if (c) sOutline(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1.4, 1);
+  g.fillStyle = 'rgba(0,0,0,.55)'; const xs = X(pad.start), xe = X(pad.end); if (xs > 0) g.fillRect(0, top, xs, bot - top); if (xe < W) g.fillRect(xe, top, W - xe, bot - top);
+  if (c) c.pts.forEach((v, k) => { const x = Math.round(X(v)); if (x < -20 || x > W) return; const on = k === sel;
+    g.fillStyle = on ? acc : COL.ink; g.globalAlpha = on ? 1 : .45; g.fillRect(x - (on ? .5 : 0), top, on ? 1.5 : 1, bot - top); g.globalAlpha = 1;
+    txt(String(k + 1), x + 3, top + 7, on ? acc : COL.mute, 'left', 10);
+    if (on && NAV.held) { g.fillStyle = acc; g.beginPath(); g.moveTo(x - 6, bot - 14); g.lineTo(x - 13, bot - 9); g.lineTo(x - 6, bot - 4); g.moveTo(x + 6, bot - 14); g.lineTo(x + 13, bot - 9); g.lineTo(x + 6, bot - 4); g.fill(); } });
   const ph = CV.ph; if (ph && c) { const f = (performance.now() - ph.t0) / ph.dur; if (f >= 0 && f <= 1) { const [a, b] = sliceRange(pad, ph.k), x = X(a + (b - a) * f); g.fillStyle = COL.ink; g.fillRect(x - .75, top, 1.5, bot - top); } }
   if (!FOOT) return;
-  g.fillStyle = COL.raised; g.fillRect(0, bot, W, FOOT);
-  if (c) { const t = ((c.pts[sel] - pad.start) * s.frames / s.sr).toFixed(3); txt(`${sel + 1}/${c.pts.length} · ${t}s · ${({ t: 'transient', e: 'equal', m: 'manual' })[c.by]}${c.choke ? ' · choke' : ''}`, 6, bot + FOOT / 2, COL.ink); }
-  else txt('Chop is off', 6, bot + FOOT / 2, COL.mute);
-  txt(pad.tempo ? `${pad.tempo} → ${P.bpm} BPM` : 'Tempo off', W - 6, bot + FOOT / 2, pad.tempo ? COL.accent : COL.dim, 'right');
+  const by = c ? ({ t: 'by hits', e: 'even', m: 'moved by hand' })[c.by] : '', sec = v => ((v - pad.start) * s.frames / s.sr).toFixed(2) + ' s';
+  if (c) sndCap(g, W, H, [`${c.pts.length} slices`, by, ...(c.choke ? ['choke'] : []), ...(pad.tempo ? [`${pad.tempo} → ${P.bpm} bpm`] : [])], `slice ${sel + 1} · ${sec(sa)}`);
+  else sndCap(g, W, H, 'not chopped · pick how to slice it below', pad.tempo ? `${pad.tempo} → ${P.bpm} bpm` : '');
+}
+
+/* ----- the Chop page: the slices on the screen, how to slice on the keys, the picked slice on the knobs ----- */
+function chopBy(pi, by, div) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s) { toast('Load a sound first'); return; } const c0 = chopOf(pi);
+  pushUndo('pad:' + pi); touchPad(pi);
+  if (c0 && c0.by === by && (by !== 'e' || c0.div === div)) { pad.chop.on = false; }   // the lit key again: chop off (the slices are kept for next time)
+  else { if (!pad.chop) pad.chop = newChop(); const c = pad.chop; c.on = true; c.by = by; if (div) c.div = div; rechop(pad, s); UI.slice = 0; }
+  syncPad(pi); markDirty(); renderView(); }
+function sliceKnob(pi, end) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi);
+  const which = () => { const k = clamp(UI.slice, 0, c.pts.length - 1); return end ? (k + 1 < c.pts.length ? k + 1 : -1) : k; };   // -1: the last slice's end is the sound's End
+  return makeCtl({ label: end ? 'Slice end' : 'Slice start', key: pi + ':slice' + (end ? 'b' : 'a'), scope: 'pad:' + pi, min: 0, max: 1, step: .0002, coarse: .002, big: .02, def: 0,
+    fmt: v => ((v - pad.start) * s.frames / s.sr).toFixed(2) + ' s', get: () => { const j = which(); return j < 0 ? pad.end : c.pts[j]; },
+    set: v => { const j = which(); if (j < 0) { pad.end = clamp(v, c.pts[c.pts.length - 1] + msFrac(s, 2), 1); syncPad(pi); markDirty(); drawChop(); return; } UI.pad = pi; moveSlice(j, v, true); },
+    onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); touchPad(pi); }, onEnd: () => renderView() }, 'knob'); }
+function renderChopPage(w, pi, tabs) {
+  const pad = P.pads[pi], s = SAMPLES.get(pad.sample), c = chopOf(pi), disp = chopWave(pi), g = h('div', 'kgrid');
+  const tempo = makeCtl({ label: 'Tempo', key: pi + ':tempo', scope: 'pad:' + pi, min: 0, max: 300, step: .1, coarse: 1, big: 10, def: 0, fmt: v => v < 20 ? 'Off' : v.toFixed(1) + ' bpm',
+    get: () => pad.tempo, set: v => { touchPad(pi); pad.tempo = v < 20 ? 0 : v; syncPad(pi); markDirty(); drawChop(); }, onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); } }, 'knob');
+  // chopped: the slice's own knobs on top, and the slices to play as pads where the second row of knobs would be (Choke, Tempo and Stretch are in Tools)
+  if (c) g.append(c.by === 'e' ? chopAmt(pi, 'div') : cellBtn('Slices', String(c.pts.length), () => openChopTools(pi)),
+    c.by === 't' ? chopAmt(pi, 'sens') : selEl('Choke', ['Off', 'On'], () => c.choke ? 1 : 0, i => { pushUndo('pad:' + pi); c.choke = !!i; syncPad(pi); markDirty(); drawChop(); }), sliceKnob(pi, false), sliceKnob(pi, true));
+  else g.append(blankCell(), blankCell(), blankCell(), blankCell(), blankCell(), tempo, cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)), cellBtn('Tools', 'Open', () => openChopTools(pi)));
+  sndInst(w, pi, { tabs, body: [disp], grid: g });
+  if (c) {   // the slices as pads, eight at a time (1–4 on the bottom row, like the Pads page), with the two banks' keys beside them
+    const n = c.pts.length, bank = n > 8 ? clamp(Math.floor(UI.slice / 8), 0, 1) : 0, box = h('div', 'sndpads'), pads = h('div', 'spads'); box.dataset.bank = bank; box.style.setProperty('--pc', engCol(pi));
+    for (const j of [4, 5, 6, 7, 0, 1, 2, 3]) { const k = bank * 8 + j;
+      const off = k >= n, b = h('button', 'pad slp' + (k === UI.slice ? ' sel' : '') + (off ? ' empty' : ''), `<span class="pn">${k + 1}</span><span class="nm">${off ? '' : ((c.pts[k] - pad.start) * s.frames / s.sr).toFixed(2) + ' s'}</span>`); b.dataset.k = k; b.disabled = off;   // drawn like the Pads page's pads: number, then where the slice starts b.setAttribute('aria-label', 'Slice ' + (k + 1));
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b._pd = Date.now(); b._tag = playSlice(pi, k); });
+      const up = () => { if (b._tag && P.pads[pi].mode !== 'one') send({ t: 'rel', tag: b._tag, rel: P.pads[pi].rel }); b._tag = 0; };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      b.addEventListener('click', () => { if (Date.now() - (b._pd || 0) < 800) return; playSlice(pi, k, .25); });   // d-pad OK, keyboard
+      pads.append(b); }
+    const bk = h('div', 'sbanks'); [['9–16', 1], ['1–8', 0]].forEach(([l, i]) => { const kb = btn(l, () => { if (Math.floor(UI.slice / 8) !== i) { UI.slice = Math.min(i * 8, n - 1); renderView(); } }, 'key sm lamp' + (bank === i ? ' on' : '')); kb.disabled = i === 1 && n <= 8; kb.setAttribute('aria-label', 'Slices ' + l); bk.append(kb); });
+    box.append(pads, bk); w.append(box); }
+  const on = (by, div) => !!c && c.by === by && (by !== 'e' || c.div === div);
+  sndKeys(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)], '|', ['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ...(c ? [['Tools ›', () => openChopTools(pi)]] : [])]);
+  requestAnimationFrame(drawChop);
 }
 
 /* ---------- touch: tap a slice to play it, drag a marker to move it, drag the overview or the wave to scroll; two fingers zoom and scroll, like the timeline ---------- */
@@ -132,7 +146,7 @@ function bindChop(cv) {
       const [a, b] = [...ptrs.values()], span = CV.b - CV.a, cx = (a.x + b.x) / 2; CV.drag = null; CV.pinch = { dx0: Math.abs(a.x - b.x), w0: span, f0: CV.a + cx / CV.W * span }; return; }
     if (ptrs.size > 1 || CV.pinch) return;
     const { x, y } = p0, c = chopOf(UI.pad), span = CV.b - CV.a; let d = { id: e.pointerId, x0: x, a0: CV.a, moved: false, kind: 'tap' };
-    if (y < (CV.ov || OV_H) + 3) { d.kind = 'ov'; chopCenter(x / CV.W); }
+    if (CV.ov && y < CV.ov + 3) { d.kind = 'ov'; chopCenter(x / CV.W); }
     else if (c) { let best = 14, k = -1; c.pts.forEach((v, i) => { const dd = Math.abs((v - CV.a) / span * CV.W - x); if (dd < best) { best = dd; k = i; } });
       if (k >= 0) { d.kind = 'mk'; d.k = k; selectSlice(k); } }
     CV.drag = d; });
@@ -158,7 +172,7 @@ function chopCenter(f) { const span = CV.b - CV.a; CV.a = clamp(f - span / 2, 0,
 function moveSlice(k, f, absolute) {
   const pad = P.pads[UI.pad], c = pad.chop, s = SAMPLES.get(pad.sample), gap = msFrac(s, 2), n = c.pts.length;
   const lo = k > 0 ? c.pts[k - 1] + gap : 0, hi = k + 1 < n ? c.pts[k + 1] - gap : pad.end - gap;
-  c.pts[k] = clamp(absolute ? f : c.pts[k] + f, lo, Math.max(lo, hi)); c.by = 'm'; syncPad(UI.pad); markDirty(); drawChop(); updatePanel();
+  c.pts[k] = clamp(absolute ? f : c.pts[k] + f, lo, Math.max(lo, hi)); c.by = 'm'; syncPad(UI.pad); markDirty(); drawChop(); refreshSlicePads(); updatePanel();
 }
 
 /* ---------- d-pad on the waveform ---------- */
@@ -167,7 +181,7 @@ const chopCtl = {
   okOnDown: true,
   hasSel() { return !!this.c(); },
   sec() { const pad = P.pads[UI.pad], s = SAMPLES.get(pad.sample); return ((this.c().pts[UI.slice] - pad.start) * s.frames / s.sr).toFixed(3) + 's'; },
-  info() { const c = this.c(); if (!c) return 'Chop is off · tap Chop this sound below'; return `Slice ${UI.slice + 1}/${c.pts.length} · ${this.sec()} · ←→ pick · ↑↓ zoom · hold OK to move`; },
+  info() { const c = this.c(); if (!c) return 'Not chopped · By hits, Even 8 or Even 16 below'; return `Slice ${UI.slice + 1}/${c.pts.length} · ${this.sec()} · ←→ pick · ↑↓ zoom · hold OK to move`; },
   heldInfo() { return `Moving slice ${UI.slice + 1} · ${this.sec()} · ←→ ${UI.fine === 2 ? '0.1' : UI.fine ? '1' : '5'} ms, Shift 25 ms`; },
   hz(d, sh) { const c = this.c(); if (!c) return;
     if (NAV.held) { const s = SAMPLES.get(P.pads[UI.pad].sample); moveSlice(UI.slice, d * msFrac(s, UI.fine === 2 ? .1 : UI.fine ? 1 : sh ? 25 : 5)); chopShow(UI.slice); drawChop(); }

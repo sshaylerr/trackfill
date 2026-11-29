@@ -183,7 +183,8 @@ function audEnsure() { const x = audX(AED.cur); if (x < LABEL_W + 12 || x > AED.
 const AUD_PAGES = ['Clip', 'Stretch', 'Mix'];
 function renderAudioSound(w, pi, head) {
   UI.audPg = clamp(UI.audPg || 0, 0, AUD_PAGES.length - 1); const pages = seg(AUD_PAGES, UI.audPg, i => { UI.audPg = i; renderView(); }); pages.style.display = 'grid'; pages.style.gridTemplateColumns = `repeat(${AUD_PAGES.length},1fr)`; pages.querySelectorAll('.key').forEach(k => k.style.width = '100%');
-  const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; disp.append(btn('Import a recording', () => audImport(pi), 'key sm dispKey'));
+  if (UI.audPg === 2) { sndMixPage(w, pi, pages); return; }
+  const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; cv.setAttribute('aria-label', 'Clips in the scene'); bindAudioPic(cv, pi);
   const g = h('div', 'kgrid'), x = audSelInfo(pi), C = P.chans[pi], none = () => blankCell(), all = audClips(pi);
   const num = (label, k, o) => makeCtl(Object.assign({ label, key: 'aud:' + pi + ':' + k, get: () => { const y = audSelInfo(pi); return y ? y.c[k] : o.def; }, set: v => audSet(k, v), onStart: dpad => { if (!dpad) pushUndo('all'); } }, o), 'knob');
   if (UI.audPg === 0) {
@@ -200,18 +201,25 @@ function renderAudioSound(w, pi, head) {
     g.append(x ? selEl('Stretch', ['Off', 'Repitch', 'Clean'], () => ['off', 'repitch', 'clean'].indexOf(x.c.wm || 'off'), i => { pushUndo('all'); const wm = ['off', 'repitch', 'clean'][i]; if (wm !== 'off' && !(x.c.bpm > 0)) toast('Set the recording\'s tempo too'); audSet('wm', wm); renderView(); }) : none(),
       x ? num('Its tempo', 'bpm', { min: 0, max: 220, step: .1, coarse: 1, big: 10, def: 0, entry: ENTRY.bpm, fmt: v => v < 40 ? 'Not set' : (+v.toFixed(1)) + ' BPM' }) : none(),
       cellBtn('Speed', x && tfClipRate(P, x.c) !== 1 ? '×' + tfClipRate(P, x.c).toFixed(3) : 'As recorded', () => toast('Stretch follows your tempo (' + P.bpm + ' BPM)')), none(), none(), none(), none(), none());
-  } else {
-    for (let i = 0; i < 4; i++) g.append(keyParam(pi + '.-1.' + i, { label: STRIP[i].label }));
-    g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')), none(), cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
   }
-  sndInst(w, pi, { tabs: pages, body: [disp], grid: g }); requestAnimationFrame(drawDisp); }
-// the screen: the selected clip in its recording (the part the clip plays lit, fades drawn on it)
-function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), col = PAD_COLORS[P.pads[pi].color]; g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
-  const txt = (t, x0, y, c = COL.mute, al = 'left') => { g.fillStyle = c; g.font = `500 10.5px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x0, y); g.textAlign = 'left'; };
-  if (!x) { txt('No clips yet · import a recording, or place one in the Timeline', W / 2, H / 2, COL.dim, 'center'); return; }
-  const c = x.c, s = SAMPLES.get(c.s); if (!s) { txt('The recording is missing', W / 2, H / 2, COL.dim, 'center'); return; } const full = s.frames / s.sr, pk = audPeaks(c.s), mid = H / 2 + 6, amp = H / 2 - 18, X = t => t / full * W;
-  for (let px = 0; px < W; px++) { const t0 = px / W * full, t1 = (px + 1) / W * full; let m = 0; for (let k = Math.floor(t0 * 100); k <= Math.floor(t1 * 100) && k < pk.length; k++) if (pk[k] > m) m = pk[k]; const inC = t0 >= c.so && t0 <= c.so + c.d;
-    g.fillStyle = inC ? col : COL.dim; g.globalAlpha = inC ? .95 : .5; const hh = Math.max(.5, m / 255 * amp); g.fillRect(px, mid - hh, 1, hh * 2); } g.globalAlpha = 1;
-  const a = X(c.so), b = X(c.so + c.d); g.strokeStyle = COL.ink; g.lineWidth = 1.5; g.strokeRect(a + .5, 14, Math.max(1, b - a - 1), H - 16);
-  const L = c.d, fiw = c.fi / L * (b - a), fow = c.fo / L * (b - a); g.beginPath(); g.moveTo(a, H - 2); g.lineTo(a + fiw, 14); g.lineTo(b - fow, 14); g.lineTo(b, H - 2); g.strokeStyle = COL.accent; g.lineWidth = 1.2; g.stroke();
-  txt(`${s.name}${c.rev ? ' · reversed' : ''} · ${c.so.toFixed(2)}–${(c.so + c.d).toFixed(2)} s of ${full.toFixed(1)} s`, 8, 8); }
+  const tools = () => { if (UI.view !== 'seq') { UI.tl.mode = 'keys'; UI.tl.lane = 'notes'; UI.tl.target = null; } openEdit(); };
+  sndInst(w, pi, { tabs: pages, body: [disp], grid: g });
+  sndKeys(w, [['Import', () => audImport(pi)], ['Split', () => { audSplit(); renderView(); }], ['Duplicate', () => { audDuplicate(); renderView(); }], '|', ['Tools ›', tools]]); requestAnimationFrame(drawDisp); }
+// the screen: the scene the picked clip is in, its bars, and its clips as outlines; the picked one in colour. Tap a clip to pick it.
+const AUDPIC = { boxes: [] };
+function bindAudioPic(cv, pi) { cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = AUDPIC.boxes.find(q => x >= q.x0 - 4 && x <= q.x1 + 4);
+  if (b) { AED.sel = { si: b.si, c: b.c }; AED.cur = b.at; renderView(); } else audition(pi); }); }
+function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = engCol(pi), lay = audLayout(); AUDPIC.boxes = [];
+  if (!x) { sndEmpty(g, W, H, 'No clips yet · Import a recording, or place one in the Timeline'); return; }
+  const si = x.si, e = lay.find(q => q.scene === si); if (!e) { sndEmpty(g, W, H, 'This clip\'s scene is not in the song'); return; }
+  const sc = P.scenes[si], bars = sc.bars, top = 8, bot = H - 24, n = W - 2 * SPX, X = sec => SPX + n * (sec - e.at) / e.len, every = bars > 16 ? 4 : bars > 8 ? 2 : 1;
+  for (let b = 0; b <= bars; b++) { const bx = Math.round(X(e.at + audTickSec(si, b * BAR))); g.fillStyle = COL.line; g.fillRect(bx, top, 1, bot - top); if (b < bars && b % every === 0) vText(g, String(b + 1), bx + 4, top + 8, COL.mute, 'left', 10, 400); }
+  const clips = audClips(pi, lay).filter(q => q.si === si), y0 = top + 20, hh = Math.max(10, bot - y0 - 10);
+  clips.forEach(q => { const c = q.c, on = c === x.c, len = audLen(c), x0 = Math.max(SPX, X(q.at) + 2), x1 = Math.min(W - SPX, X(q.at + len) - 2), pk = audPeaks(c.s); if (x1 <= x0) return;
+    AUDPIC.boxes.push({ x0, x1, si, c, at: q.at }); g.strokeStyle = on ? acc : COL.line; g.lineWidth = 1; g.strokeRect(Math.round(x0) + .5, Math.round(y0) + .5, Math.round(x1 - x0), Math.round(hh));
+    if (!pk) return; const up = [], dn = [], mid = y0 + hh / 2, A = hh * .44;
+    for (let px = 0; px <= x1 - x0; px++) { const f = px / Math.max(1, x1 - x0), t = c.so + (c.rev ? 1 - f : f) * c.d, k = Math.floor(t * 100), m = (pk[k] || 0) / 255; up.push([x0 + px, mid - m * A]); dn.push([x0 + px, mid + m * A]); }
+    sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45);
+    if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
+  const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
+  sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`, 'tap one to pick it'], `clip ${k + 1} · bar ${bar}`); }

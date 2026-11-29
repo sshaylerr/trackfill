@@ -935,11 +935,11 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 #meter .cpu.hot{color:#E07A55}
 
 /* ---- the song display: where you are, tempo, the menu, Loop scene / Play song, the scenes filling in ---- */
-#deck{flex:none;border-radius:var(--i-rd);color:var(--ink);position:relative;overflow:hidden;padding:9px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'seg song song' 'sc sc sc';gap:7px 10px;align-items:center;
+#deck{flex:none;border-radius:var(--i-rd);color:var(--ink);position:relative;overflow:hidden;padding:9px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc';gap:7px 10px;align-items:center;
   background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);
   box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 #dhd,#dstrip{display:contents} #dhd .dpos{grid-area:pos} #bTempo{grid-area:tempo} #bMenu{grid-area:menu} #bLoop{grid-area:seg;justify-self:start} #dSong{grid-area:song;justify-self:end} #scenes{grid-area:sc;min-width:0}
-#deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'sc sc sc sc';padding:8px 12px 9px;gap:7px 9px} #deck.low #dSong{display:none} #deck.low .slot .mini{height:28px}
+#deck.low{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc';padding:8px 12px 9px;gap:6px 9px} #deck.low .slot .mini{height:28px}
 /* a short phone with the d-pad open: everything above the page gives up a few pixels so the page keeps its room */
 body.tight #app{gap:7px} body.tight #top,body.tight #top .tb,body.tight #meter{height:40px} body.tight #top .tb{padding-top:8px} body.tight :is(#top .tb){background-position:50% 5px,0 0!important}
 body.tight #meter{gap:4px} body.tight #tabs,body.tight #tabs button{height:42px} body.tight #tabs button{background-position:50% 5px,0 0!important;padding-top:7px}
@@ -1023,7 +1023,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 /* ---- the Sound page (phase 2): one display you read, big knobs under it you turn ---- */
 :root{--i-cap1:#57554F;--i-cap2:#3A3935;--i-cap3:#262522;--i-tick:rgba(236,231,220,.38);--i-ptr:#ECE7DC;--i-kz:64px}
 :root[data-finish="silver"]{--i-cap1:#FBFAF7;--i-cap2:#DDDAD3;--i-cap3:#B9B6AF;--i-tick:rgba(40,36,32,.42);--i-ptr:#2A2824}
-#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
+#deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sbpg .sd{padding-bottom:4px}
 .sbh{flex:none;padding:10px 14px 0} .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)} .sbs{font:400 11.5px/16px var(--font-ui);color:var(--mute);margin-top:1px}
@@ -1112,6 +1112,26 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 #view.cramp .oscab:not([data-v=gc]):not([data-v=sc]) .abcv{display:none} #view.cramp .oscab:is([data-v=gc],[data-v=sc]){flex:1 1 0!important} #view.cramp .oscab:is([data-v=oa]) .abln{display:none} #view.cramp .abpg .sdmap{row-gap:0!important;padding-top:2px!important;padding-bottom:2px!important} #view.cramp .soundView.abpg.ov-oa{--i-kz:28px} #view.cramp .soundView.abpg{--i-kz:38px} #view.cramp .soundView.abpg .nplate{display:none} #view.cramp .oscab{flex:none} #view.cramp .oscab .abln{padding-bottom:2px}
 .abpg:is(.ov-oa,.ov-op,.ov-gc,.ov-sc) .kgrid.ikg::before{display:none} .abpg:is(.ov-op,.ov-gc) .kgrid.ikg::after{display:none} .abpg.ov-oa .kgrid.ikg::after{top:calc(var(--synrow) * 3 + 4px)}
 .soundView .abkeys{display:flex;gap:6px;flex:none;margin-top:6px} .soundView .abkeys .key{flex:1;height:40px}
+/* round 6: the keys under the knobs on every pad's Sound page, the Mix picture's effect cards, the empty pad's tiles */
+.soundView .sndpads{display:flex;gap:6px;margin:8px 2px 0;flex:none;height:clamp(84px,19vh,160px)} .soundView .sndpads .spads{flex:1;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px} .soundView .sndpads .slp{-webkit-appearance:none;appearance:none;text-align:left;margin:0;height:auto;cursor:pointer} .soundView .sndpads .slp:disabled{cursor:default} .soundView .sndpads .slp .nm{font-variant-numeric:tabular-nums} #view.short .soundView .sndpads .slp{padding:5px 7px 10px} #view.short .soundView .sndpads .slp .nm{display:none} #view.short .soundView .sndpads .slp::after{top:7px} .soundView .sbanks{flex:0 0 auto;width:52px;display:flex;flex-direction:column;gap:7px} .soundView .sbanks .key{flex:1;min-height:0;height:auto;padding:0 2px;font-size:11px} #view.short .soundView .sndpads{height:clamp(64px,16vh,100px);margin-top:5px}
+.soundView .sndkeys .kgap{flex:0 0 4px} .soundView .sndkeys .key{min-width:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(13px,3.4vw)}
+.sd .mixpic{display:flex;flex-direction:column;position:relative;container-type:size} @container (max-height:96px){.mixpic .mixcap,.mixpic .mfx span{display:none} .mixpic .mixfx{padding:3px 0} .mfx.add{font-size:0} .mfx.add::after{content:'+';font-size:12px;line-height:1}} @container (max-height:64px){.mixpic .mixfx{visibility:hidden}}
+.mixpic .mixrow{flex:1;min-height:0;display:flex;gap:8px;padding:2px 10px 0}
+.mfx canvas{position:static!important;inset:auto!important} .mixpic .mixlw{flex:none;width:min(112px,28%);position:relative;min-width:0} .mixpic .mixl{cursor:pointer}
+.mixpic .mixfx{flex:1;min-width:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px;padding:6px 0 2px}
+.mfx{appearance:none;position:relative;min-height:0;min-width:0;border:1px solid var(--line);background:none;border-radius:2px;color:var(--mute);font:400 11px var(--font-ui);text-align:left;padding:5px 6px 4px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.mfx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none} .mfx:not(.off):not(.add) span{color:var(--ink)}
+.mfx{overflow:hidden} .mfx canvas{flex:1 1 0;min-height:0;height:0;width:100%;display:block;pointer-events:none}
+.mfx.off canvas{opacity:.45} .mfx.add{align-items:center;justify-content:center;border-style:dashed;border-color:rgba(236,231,220,.14)}
+.mfx:active,.mfx.cur{border-color:var(--ec)}
+.mixcap{flex:none;display:flex;justify-content:space-between;gap:12px;padding:3px 10px 7px;font:400 11px var(--font-ui);color:var(--mute)} .mixcap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mixcap span+span{flex:none}
+.sd .emptypg{display:flex;flex-direction:column;padding:8px 2px 0}
+.etiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.etile{appearance:none;text-align:left;background:rgba(236,231,220,.03);border:1px solid var(--line);border-radius:3px;padding:10px 12px 11px;display:flex;flex-direction:column;gap:4px;color:var(--ink);cursor:pointer;min-width:0}
+.etile b{font:500 min(15px,4vw) var(--font-ui)} .etile span{font:400 11px/1.35 var(--font-ui);color:var(--mute)} .etile:active{border-color:var(--ec)}
+.ecap{margin-top:auto;padding:10px 6px 8px;font:400 11px var(--font-ui);color:var(--mute)}
+.soundView.emptyPad .sd{flex:1}
+#view.short .etile span{display:none} #view.short .etile{padding:8px 10px}
 .abpg .kgrid.ikg{position:relative} .abpg .kgrid.ikg::before{content:"";position:absolute;left:50%;top:4px;height:calc(var(--synrow) * 2);width:1px;background:var(--i-tick);opacity:.6} .abpg .kgrid.ikg::after{content:"";position:absolute;left:12%;right:12%;top:calc(var(--synrow) * 2 + 3px);height:1px;background:var(--i-tick);opacity:.5}
 .soundView.mainpg{--i-kz:76px} #view.snug .soundView.mainpg{--i-kz:68px} #view.cramp .soundView.mainpg{--i-kz:58px} #view.short .soundView.mainpg{--i-kz:42px} #view.tiny .soundView.mainpg{--i-kz:36px}
 #view.cramp .sdmap{gap:3px 4px;padding:5px 0 6px} #view.cramp .sdmap .mc .kval,#view.cramp .sdmap .mc .sw>span{font-size:13.5px;line-height:16px} #view.cramp .sdmap .mc .klab{font-size:10.5px;line-height:12px}
@@ -1120,7 +1140,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 
 /* ---- the Pads page (phase 3): the picked pad joins the song display; 4 knobs under it ---- */
 #dpad{display:none;grid-area:pd;min-width:0;flex-direction:column}
-#deck.pads{grid-template-areas:'pos tempo menu' 'seg song song' 'sc sc sc' 'pd pd pd'} #deck.pads.low{grid-template-areas:'pos seg tempo menu' 'sc sc sc sc' 'pd pd pd pd'}
+#deck.pads{grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc' 'pd pd pd'} #deck.pads.low{grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc' 'pd pd pd'}
 #deck.pads #dpad{display:flex}
 .pdh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 0;flex:none;min-width:0}
 .pdsp .pdl{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto;height:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:left;color:var(--ink);overflow:hidden}
@@ -1157,10 +1177,15 @@ body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(
 :is(#deck,.sd) :is(b,span,i,small,button,.kval,.klab):not(#dBar,#dBar *,#dSong *){text-shadow:0 0 7px rgba(var(--ink-rgb),.45)}   /* the backlight: lit text glows a little in the screen's colour */
 html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
 /* the Sound page is one display (2026-11-28): the song's line (scene, bar, tempo, menu) is its first row and the song box goes away */
+/* the display's top line: the same on every page (scene · bars, tempo, menu, a hairline under it); only what's below changes */
+#dhd .dpos,#dhd #bTempo.dtempo,#dhd .dmenu{height:22px} #dhd .dpos b{font-size:15px;font-weight:600} #dhd .dpos span{font-size:11.5px} #dhd .dtempo b{font-size:15px} #dhd .dtempo small{font-size:11px}
+@media (max-height:740px){#deck.low{padding:6px 12px 6px;gap:4px 9px} #deck.low .slot .mini{height:24px} #deck.low #dhd .dpos,#deck.low #dhd #bTempo.dtempo,#deck.low #dhd .dmenu{height:20px}}   /* a short phone: the same lines, closer together */
+body.tight #deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'sc sc sc sc'} body.tight #deck.low #dSong,body.tight #deck.low #drule{display:none} body.tight #deck.pads.low{grid-template-areas:'pos seg tempo menu' 'sc sc sc sc' 'pd pd pd pd'}   /* the d-pad open on a short phone: every point counts, so the loop switch joins the top line */
+#drule{grid-area:rule;height:1px;background:var(--line);display:block} .sd .sdsong #drule{display:none} #deck.low #dSong{display:block}
 #deck.gone{display:none} .sd .sdsong{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:22px;margin:8px 12px 0;padding-bottom:6px;box-sizing:content-box;border-bottom:1px solid var(--line)} .sd .sdsong:empty{display:none}
 .sd .sdsong #dhd{display:flex;align-items:center;gap:8px;flex:1;min-width:0} .sd .sdsong #dhd .dpos{flex:1;height:22px;align-items:baseline}
-.sd .sdsong #dhd .dpos b{font-size:13px;font-weight:600} .sd .sdsong #dhd .dpos span{font-size:11px}
-.sd .sdsong #bTempo{height:22px} .sd .sdsong #bTempo b{font-size:13px} .sd .sdsong #bTempo small{font-size:11px} .sd .sdsong #bMenu{height:22px;width:22px}
+.sd .sdsong #dhd .dpos b{font-size:15px;font-weight:600} .sd .sdsong #dhd .dpos span{font-size:11.5px}
+.sd .sdsong #bTempo{height:22px} .sd .sdsong #bTempo b{font-size:15px} .sd .sdsong #bTempo small{font-size:11px} .sd .sdsong #bMenu{height:22px;width:22px}
 .sd .sdsong #note{left:0;top:0;height:22px;width:calc(100% - 90px)}
 /* engine colour (2026-11-28): the nameplate above the knobs, the pointers, the page tab's mark and modulation arcs */
 .soundView .nplate{display:flex;align-items:center;gap:8px;height:14px;flex:none;margin:2px 6px -2px;font:600 10.5px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--i-leg);opacity:.8}
@@ -1204,7 +1229,7 @@ html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glas
     <button class="tb ic" id="bPanel" aria-label="Precision controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   </header>
   <section id="deck" aria-label="Song">
-    <div id="dhd"><div class="dpos"><b id="dScene"></b><span id="dBar"></span></div><div id="note" role="status" aria-live="polite"></div><button class="dtempo" id="bTempo" aria-label="Tempo"><b>96</b><small>bpm</small></button><button class="dmenu" id="bMenu" aria-label="Project menu"><i></i><i></i><i></i></button></div>
+    <div id="dhd"><div class="dpos"><b id="dScene"></b><span id="dBar"></span></div><div id="note" role="status" aria-live="polite"></div><button class="dtempo" id="bTempo" aria-label="Tempo"><b>96</b><small>bpm</small></button><button class="dmenu" id="bMenu" aria-label="Project menu"><i></i><i></i><i></i></button></div><i id="drule" aria-hidden="true"></i>
     <div id="dstrip"><button class="dseg" id="bLoop" aria-label="Playback mode"></button><span id="dSong"></span></div>
     <nav id="scenes" aria-label="Scenes"></nav>
     <div id="dpad"></div>
@@ -2890,6 +2915,11 @@ const CHANGES = [
   ['2026-11-29', [
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
+    'Every Sound page is now drawn like the synths: fine lines with the part that matters in the engine’s colour, and a row of keys under the knobs for the page’s switches.',
+    'Samples: the sound as an outline between its ends, Chop with its slices always on screen and slice pads in two banks of eight, and Highpass, Bandpass and Off for the pad filter.',
+    'Mix shows the channel as one picture for every kind of pad: level, pan, sends, and its effects as cards you tap to open.',
+    'Drums, audio tracks and empty pads have their own pages too: the hit as a line with its pitch drop, the scene’s clips to pick from, and the ways to give an empty pad a sound.',
+    'The top line of the display (scene, bar, tempo, menu) is the same on every page now.',
   ]],
   ['2026-11-28', [
     'A new look: a machined body in Graphite or Silver, one dark glass display, and keys with small lamps.',

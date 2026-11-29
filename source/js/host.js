@@ -202,6 +202,7 @@ function tfTempoCum(P, si, sr) { const sc = P.scenes[si], pts = sc && sc.auto &&
 // an effect slot by number: the inserts (0–7), then the console's channel EQ (8) and bus compressor (9), which exist only while the project has a console
 const tfConsoleOn = P => !!P && !!P.console && P.console !== 'none';
 function tfSlotFx(P, C, s) { return s < TF.NSLOT ? C.fx[s] : !tfConsoleOn(P) ? null : s === TF.NSLOT ? C.eq || null : s === TF.NSLOT + 1 ? C.bus || null : null; }
+const TF_FT = ['lp', 'hp', 'bp', 'off'];   // a pad's filter: lowpass (the default), highpass, bandpass, off
 function tfBase(P, k) {
   const { c, s, i } = tfParseKey(k), C = P.chans[c]; if (!C) return null;
   if (s === -4) return tfTempoV(P.bpm);
@@ -463,6 +464,7 @@ class TFHost {
     if (this.frozen(i)) { this.ex.tf_ch_set(i, 5, 20000); this.ex.tf_ch_set(i, 6, 0.707); }
     else { this.applyKey(i + '.-2.0', p.cut); this.applyKey(i + '.-2.1', p.res); }
     this.applyKey(i + '.-2.2', p.bend == null ? .5 : p.bend);
+    this.ex.tf_ch_set(i, 15, this.frozen(i) ? 3 : TF_FT.indexOf(p.ft) > 0 ? TF_FT.indexOf(p.ft) : 0);   // the filter's kind (a frozen pad has it in its render)
     this.syncChan(i);
     this.syncSynth(i);
   }
