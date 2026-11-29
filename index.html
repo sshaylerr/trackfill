@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-jwWbf0a9GgxeVoce9NWWgFH73XIiiXtFWkUZA/um2tA=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-igj7RAuAVz7cpAuzXS/93/jcDafc4V/6VVlv3WaAsOA=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1112,11 +1112,16 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .soundView.abpg{--i-kz:46px} #view.short .soundView.abpg{--i-kz:36px} #view.tiny .soundView.abpg{--i-kz:30px}
 .oscab{flex:1 1 0;min-height:0;display:flex;margin:8px 12px 0;gap:0}
 .oscab .abcol{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 10px} .oscab .abcol:first-child{padding-left:0;border-right:1px solid var(--line)} .oscab .abcol:last-child{padding-right:0}
+.oscab .abtt{background:none;border:0;box-shadow:none;padding:0;height:auto;color:var(--ink);font:500 15px var(--font-ui);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .oscab .abtt .car{font-size:11px;color:var(--mute)}
+.oscab .abcol+.abcol:not(:last-child){border-right:1px solid var(--line)} .oscab .abcol:not(:first-child):not(:last-child){padding:0 8px}
+.oscab[data-v=op] .abcol,.oscab[data-v=oa] .abcol{padding:0 6px} .oscab[data-v=op] .abtt,.oscab[data-v=oa] .abtt{font-size:13px} .oscab[data-v=op] .abln,.oscab[data-v=oa] .abln{flex-wrap:wrap;justify-content:flex-start;gap:0 6px} .oscab[data-v=op] .abk,.oscab[data-v=oa] .abk{font-size:10.5px}
+.oscab:is([data-v=gc],[data-v=sc]) .abcol{padding:0;border:0}
 .oscab .abhd{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex:none} .oscab .abhd b{font:500 15px var(--font-ui);color:var(--ink)}
 .oscab .abtab{background:none;border:0;box-shadow:none;padding:0;height:auto;color:var(--ink);font:400 12px var(--font-ui);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oscab .abcv{flex:1 1 0;min-height:24px;position:relative;margin:4px 0} .oscab .abcv canvas{position:absolute;inset:0;width:100%;height:100%}
 .oscab .abln{display:flex;justify-content:space-between;gap:4px;flex:none;padding-bottom:6px} .oscab .abk{background:none;border:0;box-shadow:none;padding:0;height:20px;color:var(--mute);font:400 11px var(--font-ui);white-space:nowrap} .oscab .abk i{font-style:normal;color:var(--ink)}
-#view.cramp .oscab .abcv{display:none} #view.cramp .soundView.abpg{--i-kz:38px} #view.cramp .soundView.abpg .nplate{display:none} #view.cramp .oscab{flex:none} #view.cramp .oscab .abln{padding-bottom:2px}
+#view.cramp .oscab:not([data-v=gc]):not([data-v=sc]) .abcv{display:none} #view.cramp .oscab:is([data-v=gc],[data-v=sc]){flex:1 1 0!important} #view.cramp .oscab:is([data-v=oa]) .abln{display:none} #view.cramp .abpg .sdmap{row-gap:0!important;padding-top:2px!important;padding-bottom:2px!important} #view.cramp .soundView.abpg.ov-oa{--i-kz:28px} #view.cramp .soundView.abpg{--i-kz:38px} #view.cramp .soundView.abpg .nplate{display:none} #view.cramp .oscab{flex:none} #view.cramp .oscab .abln{padding-bottom:2px}
+.abpg:is(.ov-oa,.ov-op,.ov-gc,.ov-sc) .kgrid.ikg::before{display:none} .abpg:is(.ov-op,.ov-gc) .kgrid.ikg::after{display:none} .abpg.ov-oa .kgrid.ikg::after{top:calc(var(--synrow) * 3 + 4px)}
 .soundView .abkeys{display:flex;gap:6px;flex:none;margin-top:6px} .soundView .abkeys .key{flex:1;height:40px}
 .abpg .kgrid.ikg{position:relative} .abpg .kgrid.ikg::before{content:"";position:absolute;left:50%;top:4px;height:calc(var(--synrow) * 2);width:1px;background:var(--i-tick);opacity:.6} .abpg .kgrid.ikg::after{content:"";position:absolute;left:12%;right:12%;top:calc(var(--synrow) * 2 + 3px);height:1px;background:var(--i-tick);opacity:.5}
 .soundView.mainpg{--i-kz:76px} #view.snug .soundView.mainpg{--i-kz:68px} #view.cramp .soundView.mainpg{--i-kz:58px} #view.short .soundView.mainpg{--i-kz:42px} #view.tiny .soundView.mainpg{--i-kz:36px}
@@ -8988,8 +8993,9 @@ const SYN_PAGES = [
   { n: 'LFO', tabs: [['l1', 'LFO 1'], ['l2', 'LFO 2'], ['l3', 'LFO 3'], ['l4', 'LFO 4'], ['mc', 'Macros']] },
   { n: 'Mix', tabs: [['mx', 'Channel']] }];
 // FM swaps the Osc page for its own: the algorithm overview, one tab per operator (tone or envelope view), and Voice
-const SYN_OSC_PAGE = SYN_PAGES[0], SYN_FM_PAGE = { n: 'FM', tabs: [['fa', 'Algo'], ['f1', 'Op 1'], ['f2', 'Op 2'], ['f3', 'Op 3'], ['f4', 'Op 4'], ['fp', 'Phase'], ['vo', 'Voice']] };
-const SYN_X_PAGE = { n: 'Sweep', tabs: [['xs', 'Sweep'], ['xn', 'Noise'], ['xo', 'Tone'], ['xh', 'Hit'], ['xz', 'Size']] }, SYN_IN_PAGE = { n: 'Instrument', tabs: [['in', 'Instrument'], ['sv', 'Voice']] }, SYN_SU_PAGE = { n: 'Sub', tabs: [['su', 'Sub'], ['sh', 'Harmonics'], ['s8', '808'], ['sv', 'Voice']] }, SYN_WT_PAGE = { n: 'Osc', tabs: [['ab', 'Osc A · B'], ['wp', 'Phase'], ['vo', 'Voice']] }, SYN_GR_PAGE = { n: 'Grains', tabs: [['gr', 'Grains'], ['g2', 'More'], ['vo', 'Voice']] };
+SYN_PAGES[0].tabs = [['oa', 'Osc 1 · 2 · 3'], ['o1', 'Osc 1', 'h'], ['o2', 'Osc 2', 'h'], ['o3', 'Osc 3', 'h'], ['ph', 'Phase'], ['vo', 'Voice']];
+const SYN_OSC_PAGE = SYN_PAGES[0], SYN_FM_PAGE = { n: 'FM', tabs: [['op', 'Operators'], ['fa', 'Algo'], ['f1', 'Op 1', 'h'], ['f2', 'Op 2', 'h'], ['f3', 'Op 3', 'h'], ['f4', 'Op 4', 'h'], ['fp', 'Phase'], ['vo', 'Voice']] };
+const SYN_X_PAGE = { n: 'Sweep', tabs: [['xs', 'Sweep'], ['xn', 'Noise'], ['xo', 'Tone'], ['xh', 'Hit'], ['xz', 'Size']] }, SYN_IN_PAGE = { n: 'Instrument', tabs: [['in', 'Instrument'], ['sv', 'Voice']] }, SYN_SU_PAGE = { n: 'Sub', tabs: [['sc', 'Sub'], ['su', 'Tone'], ['sh', 'Harmonics'], ['s8', '808'], ['sv', 'Voice']] }, SYN_WT_PAGE = { n: 'Osc', tabs: [['ab', 'Osc A · B'], ['wp', 'Phase'], ['vo', 'Voice']] }, SYN_GR_PAGE = { n: 'Grains', tabs: [['gc', 'Grains'], ['gr', 'Source', 'h'], ['g2', 'More', 'h'], ['vo', 'Voice']] };
 const engOf = pi => { const S = P.pads[pi] && P.pads[pi].syn; return S ? S.eng || 'analog' : 'analog'; };
 const isFmPad = pi => engOf(pi) === 'fm', isWtPad = pi => engOf(pi) === 'wt', isGrPad = pi => engOf(pi) === 'gr', isSuPad = pi => engOf(pi) === 'sub', isInPad = pi => engOf(pi) === 'ins', isXPad = pi => engOf(pi) === 'sfx';
 const SYN_ALL_PAGES = SYN_PAGES.slice();
@@ -9011,6 +9017,8 @@ const SYN_CELLS = {
   mc: ['m1', 'm2', 'm3', 'm4'],
   xs: ['xsm', 'xs@', 'xdi', 'xsc', 'xlv', 'xpl', 'xtt'], xn: ['xnl', 'xnf', 'xbf', 'xbt', 'xbq', 'xnc'], xo: ['xol', 'xwv', 'xpf', 'xpt', 'xmo', 'xmr', 'xma', 'xru'], xh: ['xhl', 'xht', 'xhn', 'xhd', 'xhw'], xz: ['xsz', 'xsp', 'xdr', 'xgr', 'pit', 'gan', 'vel', '#poly'],
   in: ['#ins', 'ioc', 'ise', 'ifi', 'ist', 'ivt', 'ilo', 'iwd'], su: ['sul', 'suo', 'sus', 'sup', 'sxo', 'sdm', 'sdr', 'sto'], sh: ['sh2', 'sh3', 'sh4', 'sh5', 'shm', 'sho', 'sht', 'shw'],
+  oa: ['o1s', 'o2s', 'o3s', 'o1l', 'o2l', 'o3l', 'o1p', 'o2p', 'o3p', 'uni', 'det', 'spr', 'dri'], op: ['f1c', 'f2c', 'f3c', 'f4c', 'f1l', 'f2l', 'f3l', 'f4l', 'f1d', 'f2d', 'f3d', 'f4d'],
+  gc: ['gpo', 'gsp', 'gsz', 'gde', 'gps', 'gst', 'gsh', 'gsc'], sc: ['suo', 'sto', 'sdr', 'sxo', 'sh2', 'sh3', 'sh4', 'sh5', 'spa', 'spt', 'ckl', 'ckt'],
   ab: ['wap', 'wax', 'wbp', 'wbx', 'wal', 'was', 'wbl', 'wbs', 'uni', 'det', 'spr', 'rph'],
   s8: ['spa', 'spt', 'spc', '#glide', 'ckl', 'ckt', '#bendr'], sv: ['pit', 'gan', 'vel', '#voices', '#follow', '#bendr'], gr: ['#grsrc', 'gpo', 'gsc', 'gsz', 'gde', 'gsp', 'gps', 'gst'], g2: ['gmo', 'gsh', 'grv', 'gtl', 'gkt'], wa: ['#tableA', 'wap', 'wal', 'wao', 'was', 'waf', 'waw', 'wax'], wb: ['#tableB', 'wbp', 'wbl', 'wbo', 'wbs', 'wbf', 'wbw', 'wbx'], fa: ['alg', 'fmd', 'ffb', 'f1l', 'f2l', 'f3l', 'f4l'] };
 for (let k = 1; k <= 4; k++) SYN_CELLS['l' + k] = ['l' + k + 'y', 'l' + k + '@', 'l' + k + 'm', 'l' + k + 'o', 'l' + k + 'p', '#shape', '#snap'];
@@ -9035,6 +9043,10 @@ const SYN_LAY = {
   sh: { rows: [['sh2', 'sh3', 'sh4', 'sh5'], ['shm', 'sho', 'sht', 'shw']] }, s8: { k: [['spa', 'spt', 'spc'], ['ckl', 'ckt', '#glide']], s: [['#bendr']] },
   sv: { k: [['pit', 'gan'], ['vel', '#voices']], s: [['#follow', '#bendr']] },
   gr: { rows: [['gpo', 'gsc', 'gsz', '#grsrc'], ['gde', 'gsp', 'gps', 'gst']] }, g2: { k: [['gsh'], ['grv']], s: [['gmo', 'gtl'], ['gkt']] },
+  oa: { rows: [['o1s', 'o2s', 'o3s'], ['o1l', 'o2l', 'o3l'], ['o1p', 'o2p', 'o3p'], ['uni', 'det', 'spr', 'dri']] },
+  op: { rows: [['f1c', 'f2c', 'f3c', 'f4c'], ['f1l', 'f2l', 'f3l', 'f4l'], ['f1d', 'f2d', 'f3d', 'f4d']] }, ope: { rows: [['f1a', 'f2a', 'f3a', 'f4a'], ['f1d', 'f2d', 'f3d', 'f4d'], ['f1r', 'f2r', 'f3r', 'f4r']] },
+  gc: { rows: [['gpo', 'gsp', 'gsz', 'gde'], ['gps', 'gst', 'gsh', 'gsc']] },
+  sc: { rows: [['suo', 'sto', 'sdr', 'sxo'], ['sh2', 'sh3', 'sh4', 'sh5'], ['spa', 'spt', 'ckl', 'ckt']] },
   ab: { rows: [['wap', 'wax', 'wbp', 'wbx'], ['wal', 'was', 'wbl', 'wbs'], ['uni', 'det', 'spr', 'rph']] },
   wa: { k: [['wap', 'wal', 'wao'], ['was', 'waf', 'wax']], s: [['#tableA', 'waw']] }, wb: { k: [['wbp', 'wbl', 'wbo'], ['wbs', 'wbf', 'wbx']], s: [['#tableB', 'wbw']] },
   fa: { rows: [['fmd', 'ffb', 'alg'], ['f1l', 'f2l', 'f3l', 'f4l']] } };
@@ -9046,6 +9058,7 @@ SYN_LAY.m_sfx = { rows: [['xs@', 'xbf', 'xbt', 'xbq'], ['xsz', 'xsp', 'xdr', 'ga
 const SYN_MAIN_PAGES = {}; for (const e of Object.keys(SYN_MAIN_PIC)) SYN_MAIN_PAGES[e] = { n: 'Main', tabs: [['m_' + e, 'Main']] };
 function synLay(tab) { const l = /^l(\d)$/.exec(tab); if (l) { const k = 'l' + l[1]; return { k: [[k + '@'], [k + 'p', k + 'o']], s: [[k + 'y', k + 'm'], ['#shape', '#snap']] }; }
   if (/^f\d$/.test(tab)) { const f = tab; return SYN_ST.opv ? { rows: [[f + 'a', f + 'd', f + 's', f + 'r'], [f + 'l', f + 'z', f + 'x', '#opv']] } : { rows: [[f + 'c', f + 'f', f + 'l', f + 'm'], [f + 't', f + 'q', f + 'w', '#opv']] }; }
+  if (tab === 'op' && SYN_ST.opv) return SYN_LAY.ope;
   return SYN_LAY[tab] || { rows: [] }; }
 // where each control goes on the 8-column grid (every control spans two columns, so a short row can sit half a control in): [id, column, row, rows spanned]
 function synPlace(tab) { const L = synLay(tab), out = [];
@@ -9198,7 +9211,7 @@ function renderSynthSound(w, pi, head) {
   const dev = h('div', 'dev synDev'), sk = null; dev.dataset.eng = eng.id;   // the parts are built here and set in place by sndInst (ui/inst.js)
   const mb = UI.map ? mapInst(pi) : null;
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
-  const tabs = h('div', 'keys synTabs'); for (const [id, l] of pg.tabs) { const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
+  const tabs = h('div', 'keys synTabs'); for (const [id, l, hid] of pg.tabs) { if (hid) continue; const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
   if (pg.n === 'Main') tabs.innerHTML = '';
   if (pg.n === 'Filter' || pg.n === 'Mix') { tabs.innerHTML = ''; tabs.append(h('div', 'lcdbox synInfo', pg.n === 'Filter' ? 'Filter · ' + esc(synOf(pi).p.flt ?? 'Ladder') + ' · after the oscillators' : 'Channel · level, pan, sends and effects')); }
   dev.append(tabs); const cats = (SKINS[engOf(pi)] || {}).cats && tab === 'in' ? insCats(pi) : null; if (cats) dev.append(cats);
@@ -9211,17 +9224,18 @@ function renderSynthSound(w, pi, head) {
     for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)); el.dataset.col = i; g.append(el); }
     g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')),
       cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cellBtn('Preset', synOf(pi).name || 'Init', () => openSynthSource(pi)));
-  } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = `repeat(${tab === 'ab' ? 3 : 2}, var(--synrow))`;   // always two rows, so every page is the same height
+  } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = `repeat(${Math.max(2, (synLay(tab).rows || []).length)}, var(--synrow))`;   // always two rows, so every page is the same height
     place.sort((x, y) => x[2] - y[2] || x[1] - y[1]).forEach(([id, c, r, span]) => { const el = synCtl(pi, id); el.style.gridColumn = c + ' / span 2'; el.style.gridRow = r + ' / span ' + span; if (span > 1) el.classList.add('span2'); el.dataset.col = (c - 1) >> 1; g.append(el); }); }
   } finally { CTL_SKIN = null; }
   g.addEventListener('pointerdown', e => { if (!UI.map) return; const c = e.target.closest('[data-syn]'); if (!c) return; e.preventDefault(); e.stopPropagation(); mapPick(pi, c.dataset.syn); }, true);
   g.addEventListener('click', e => { if (UI.map && e.target.closest('[data-syn]')) { e.stopPropagation(); e.preventDefault(); } }, true);
-  let abk = null; if (tab === 'ab') { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
+  let abk = null; if (SYN_OSCV[tab]) { w.classList.add('abpg', 'ov-' + tab); abk = oscKeys(pi, tab); }
+  if (tab === 'ab') { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
     const tog = (lab, id, offV, onDef) => { const S = synOf(pi), on = (S.p[id] ?? TFSYN_ID[id].d) !== offV; return btn(lab, () => { pushUndo('pad:' + pi); const cur = S.p[id] ?? TFSYN_ID[id].d; if (cur !== offV) { mem[id] = cur; synSet(pi, id, offV); } else synSet(pi, id, mem[id] ?? onDef); syncPad(pi); renderView(); }, 'key sm lamp' + (on ? ' on' : '')); };
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); requestAnimationFrame(drawSynDisp);
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
 function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
@@ -9289,7 +9303,7 @@ function openPresetBrowser(pi) {
 /* ----- the screen ----- */
 // each engine's screen has its own palette and typeface (ui/skins.js): the drawings below read COL and FONT_LCD, so they're lent the screen's for the draw;
 // a glowing screen gets a soft glow on everything, a pixel screen draws at one point per pixel and is shown blocky
-function drawSynDisp() { if (UI.view === 'sound' && synOf(UI.pad) && isWtPad(UI.pad) && synTab() === 'ab') return drawWtAB(); const cv = synCv; if (!cv || !cv.isConnected) return; const S = synOf(UI.pad); if (!S) return;
+function drawSynDisp() { if (UI.view === 'sound' && synOf(UI.pad) && isWtPad(UI.pad) && synTab() === 'ab') return drawWtAB(); if (UI.view === 'sound' && synOf(UI.pad) && SYN_OSCV[synTab()]) return drawOscView(); const cv = synCv; if (!cv || !cv.isConnected) return; const S = synOf(UI.pad); if (!S) return;
   const sk = synSkin(UI.pad), sc = sk && sk.screen; if (!sc) return drawSynDisp0(cv, null);
   const keep = [COL, FONT_LCD]; COL = Object.assign({}, COL, { bg: sc.bg, ink: sc.ink, mute: sc.mute, dim: sc.dim, line: sc.line, accent: sc.accent }); FONT_LCD = sc.font;
   try { drawSynDisp0(cv, sc); } finally { COL = keep[0]; FONT_LCD = keep[1]; } }
@@ -9678,6 +9692,62 @@ function drawWtAB() { const pi = UI.pad, S = synOf(pi); if (!S) return; const co
     g.beginPath(); for (let i = 0; i <= 120; i++) { const k = Math.floor(i / 120 * (len - 1)), y = A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr, px = 4 + i / 120 * (W - 8), py = H / 2 - y * H * .4; i ? g.lineTo(px, py) : g.moveTo(px, py); }
     g.strokeStyle = lv < .001 ? COL.dim : o === 'a' ? col : COL.ink; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
     g.fillStyle = COL.dim; g.font = `400 9.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(lv < .001 ? 'off' : `frame ${1 + Math.round(fi)} of ${t.F}`, W - 2, H - 1); g.textAlign = 'left'; }); }
+/* ----- the Osc pages of the other engines, in the same frame as Wavetable's: the parts side by side (or one window), controls grouped under them, keys that turn parts on and off ----- */
+const anaWave = (w, ph, pw) => { ph -= Math.floor(ph); switch (w) { case 'Sine': return Math.sin(ph * 2 * Math.PI); case 'Triangle': return ph < .5 ? 4 * ph - 1 : 3 - 4 * ph; case 'Saw': return 2 * ph - 1; case 'Square': return ph < .5 ? 1 : -1; default: return ph < pw ? 1 : -1; } };
+const synV = (pi, id) => { const S = synOf(pi); return S.p[id] ?? TFSYN_ID[id].d; };
+// a line item under a part: a choice steps on tap, a value opens the number entry
+function oscItem(pi, lab, id) { const el = synCtl(pi, id), kv = el.querySelector('.kval'), sw = el.querySelector('.sw'), val = kv ? kv.textContent : sw ? sw.textContent : String(synV(pi, id));
+  return btn(`${lab} <i>${esc(val)}</i>`, () => { if (el.classList.contains('selr')) { el.click(); renderView(); } else if (el._reg && el._reg.type) el._reg.type(); }, 'abk'); }
+function oscCol(pi, title, right, onTitle, onRight, line, draw) { const c = h('div', 'abcol'), hd = h('div', 'abhd'), tb = btn(esc(title) + (onTitle ? ' <span class="car">›</span>' : ''), onTitle || (() => {}), 'abtt');
+  hd.append(tb, right != null ? btn(esc(right) + (onRight ? ' ›' : ''), onRight || (() => {}), 'abtab') : h('span')); const cvw = h('div', 'abcv'), cv = h('canvas'); cv._dw = draw; cvw.append(cv); const ln = h('div', 'abln'); line.forEach(x => ln.append(x)); c.append(hd, cvw, ln); return c; }
+const goTab = id => () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); };
+const SYN_OSCV = {
+  oa: pi => [1, 2, 3].map(k => oscCol(pi, 'Osc ' + k, null, goTab('o' + k), null,
+    [oscItem(pi, '', 'o' + k + 'w'), oscItem(pi, 'Oct', 'o' + k + 'o'), k === 1 ? oscItem(pi, 'Fine', 'o1f') : k === 2 ? oscItem(pi, 'Sync', 'o2y') : oscItem(pi, '', 'o3x')],
+    (g, W, H, col) => { const on = k === 1 || synV(pi, 'o' + k + 'l') > .0005, w = synV(pi, 'o' + k + 'w'), pw = synV(pi, 'o' + k + 'p'); g.beginPath(); for (let i = 0; i <= 160; i++) { const x = i / 160, y = H / 2 - anaWave(w, x * 2, pw) * H * .36; i ? g.lineTo(4 + x * (W - 8), y) : g.moveTo(4 + x * (W - 8), y); } g.strokeStyle = !on ? COL.dim : k === 1 ? col : COL.ink; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke(); if (!on) foot(g, W, H, 'off'); })),
+  op: pi => { const al = TF_ALGS.find(a => a[0] === synV(pi, 'alg')) || TF_ALGS[0], tg = [0, al[1], al[2], al[3]], car = al[4];
+    return [1, 2, 3, 4].map(k => { const f = 'f' + k, feeds = [0, 1, 2, 3].filter(t => (tg[k - 1] >> t) & 1).map(t => '→ ' + (t + 1)), heard = (car >> (k - 1)) & 1, rat = synV(pi, f + 'c') + synV(pi, f + 'f');
+      return oscCol(pi, 'Op ' + k, '×' + (Math.round(rat * 100) / 100), goTab(f), null, [oscItem(pi, '', f + 'w'), h('span', 'abk', `<i>${heard ? 'Carrier' : feeds.join(' ') || '—'}</i>`)],
+        (g, W, H, col) => { const lv = synV(pi, f + 'l'), r = Math.max(.5, Math.min(12, rat)); g.beginPath(); for (let i = 0; i <= 200; i++) { const x = i / 200, y = H / 2 - fmWave(synV(pi, f + 'w'), x * r) * H * .36 * (.25 + .75 * lv); i ? g.lineTo(4 + x * (W - 8), y) : g.moveTo(4 + x * (W - 8), y); }
+          g.strokeStyle = lv < .001 ? COL.dim : heard ? col : COL.ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke(); if (lv < .001) foot(g, W, H, 'off'); }); }); },
+  gc: pi => { const S = synOf(pi), k = S.gr && S.gr.src; return [oscCol(pi, k ? soundName(k) : 'No source', null, () => openGrainSource(pi), null, [oscItem(pi, 'Mode', 'gmo'), oscItem(pi, 'Tempo lock', 'gtl'), oscItem(pi, 'Reverse', 'grv')], (g, W, H, col, cv) => drawGrainCloud(g, W, H, col, pi, cv))]; },
+  sc: pi => [oscCol(pi, NOTE_NAMES[0] + (3 + synV(pi, 'suo')) + ' · ' + (130.8128 * Math.pow(2, synV(pi, 'suo'))).toFixed(1) + ' Hz', null, null, null, [oscItem(pi, 'Shape', 'sus'), oscItem(pi, 'Odd / even', 'sho'), oscItem(pi, 'Tilt', 'sht')], (g, W, H, col) => drawSubCone(g, W, H, col, pi))]
+};
+function foot(g, W, H, t) { g.fillStyle = COL.dim; g.font = `400 9.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(t, W - 2, H - 1); g.textAlign = 'left'; }
+function oscView(pi, tab) { const box = h('div', 'oscab'); box.dataset.v = tab; SYN_OSCV[tab](pi).forEach(c => box.append(c)); if (tab === 'gc') { const cv = box.querySelector('canvas'); cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); } return box; }
+function drawOscView() { const pi = UI.pad, col = (ENG_COL[engOf(pi)] || [0, COL.accent])[1];
+  document.querySelectorAll('.oscab canvas').forEach(cv => { if (!cv._dw) return; const r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 8) return;
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1); cv._dw(g, W, H, col, cv); }); }
+// on/off keys: off puts the part's amount to zero (or its off value); on brings back what it had
+function oscKeys(pi, tab) { const kr = h('div', 'abkeys'), S = synOf(pi), mem = OSC_MEM.get(S) || {}; OSC_MEM.set(S, mem);
+  const tog = (lab, id, offV, onDef) => { const on = synV(pi, id) !== offV; return btn(lab, () => { pushUndo('pad:' + pi); const cur = synV(pi, id); if (cur !== offV) { mem[id] = cur; synSet(pi, id, offV); } else synSet(pi, id, mem[id] ?? onDef); syncPad(pi); renderView(); }, 'key sm lamp' + (on ? ' on' : '')); };
+  if (tab === 'oa') kr.append(tog('Osc 1', 'o1l', 0, .8), tog('Osc 2', 'o2l', 0, .6), tog('Osc 3', 'o3l', 0, .4), tog('Unison', 'uni', 1, 4));
+  if (tab === 'op') { for (let k = 1; k <= 4; k++) kr.append(tog('Op ' + k, 'f' + k + 'l', 0, .7)); kr.append(btn('Env', () => { SYN_ST.opv = SYN_ST.opv ? 0 : 1; renderView(); }, 'key sm lamp' + (SYN_ST.opv ? ' on' : ''))); }
+  if (tab === 'gc') kr.append(tog('Scan', 'gsc', 0, .1), tog('Reverse', 'grv', 0, 1), tog('Tempo lock', 'gtl', 'Off', '1/16'), tog('Key track', 'gkt', 'Off', 'On'));
+  if (tab === 'sc') kr.append(tog('Harmonics', 'shm', 0, .5), tog('Drop', 'spa', 0, 12), tog('Click', 'ckl', 0, .3));
+  return kr; }
+// Granular in one window: the source in hairlines, the grain window in colour, and the grains as dots (spread by Spray, lifted by Pitch spread, as many as Density, as wide as Size)
+function drawGrainCloud(g, W, H, col, pi, cv) { const S = synOf(pi), k = S.gr && S.gr.src; g.clearRect(0, 0, W, H); if (!k) { foot(g, W, H, 'tap the name to pick a source'); return; }
+  if (!SAMPLES.get(k) && k.startsWith('b:')) buildBuiltin(k.slice(2)); const N = Math.max(32, Math.min(300, Math.floor(W / 3))), pk = grPeaks(k, N); if (!pk) { foot(g, W, H, 'loading…'); return; }
+  const mid = H * .55, amp = H * .3; g.fillStyle = COL.ink; for (let i = 0; i < N; i++) { const a = Math.max(.5, pk.r[i] * amp); g.globalAlpha = .3; g.fillRect(Math.round(i / N * W), mid - a, 1, a * 2); } g.globalAlpha = 1;
+  const sm = SAMPLES.get(k), dur = sm ? sm.frames / sm.sr : 1, pos = synV(pi, 'gpo'), sp = synV(pi, 'gsp') * .5 / dur, sz = synV(pi, 'gsz') / dur, den = synV(pi, 'gde'), ps = synV(pi, 'gps'), x = pos * W;
+  g.fillStyle = col; g.globalAlpha = .12; g.fillRect(x, 4, Math.max(2, (sp + sz) * W), H - 8); g.globalAlpha = 1; g.fillRect(x - 1, 4, 2, H - 8);
+  let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }, n = Math.round(Math.min(60, 6 + den * .8)), rad = Math.max(1.2, Math.min(4, 1 + sz * W * .08));
+  for (let i = 0; i < n; i++) { const gx = x + rnd() * Math.max(W * .05, sp * W) + rnd() * Math.max(4, sz * W), gy = mid - (rnd() - .5) * 2 * Math.min(1, ps / 12) * H * .38 - (rnd() - .5) * H * .28; g.beginPath(); g.arc(gx, gy, i ? rad : rad + .8, 0, 7); g.fillStyle = i ? COL.ink : col; g.globalAlpha = i ? .75 : 1; g.fill(); } g.globalAlpha = 1;
+  foot(g, W, H, `${Math.round(den)} grains a second · ${Math.round(synV(pi, 'gsz') * 1000)} ms each`); }
+// Sub as a cone: one cycle wrapped around a circle. The pure sine is a perfect ring; drive and harmonics push the edge into lobes. Drawn from the settings, so it moves as soon as a knob does
+function drawSubCone(g, W, H, col, pi) { g.clearRect(0, 0, W, H); const v = id => synV(pi, id), sh = v('sus'), amt = v('shm'), oe = v('sho'), tilt = v('sht'), drv = v('sdr');
+  const amps = [1]; for (let k = 2; k <= 10; k++) { let a = 0; if (k & 1) { const tri = ((k >> 1) & 1 ? -1 : 1) / (k * k), sq = 1 / k; a = sh <= .5 ? tri * sh * 2 : tri * (2 - sh * 2) + sq * (sh * 2 - 1); } if (k <= 5) a += v('sh' + k) * .6; a *= amt * ((k & 1) ? 1 - oe : 1 + oe) * Math.pow(k / 2, tilt * 1.5); amps.push(a); }
+  const raw = t => amps.reduce((s, a, i) => s + a * Math.sin((i + 1) * t), 0), D = 1 + drv * 6, f = t => Math.tanh(D * raw(t)) / Math.tanh(D);
+  const cx = W * .42, cy = H / 2, R = Math.min(W * .3, H * .3);
+  g.strokeStyle = COL.line; g.lineWidth = 1; for (let r = 1; r <= 3; r++) { g.beginPath(); g.arc(cx, cy, R * r / 2.2, 0, 7); g.stroke(); }
+  g.beginPath(); g.arc(cx, cy, R, 0, 7); g.strokeStyle = COL.ink; g.globalAlpha = .35; g.stroke(); g.globalAlpha = 1;
+  for (let q = 5; q >= 0; q--) { g.beginPath(); for (let i = 0; i <= 360; i++) { const t = i / 360 * 2 * Math.PI, d = f(t) - Math.sin(t), r = R * (1 + .55 * d * (1 - q * .15)); i ? g.lineTo(cx + Math.cos(t - Math.PI / 2) * r, cy + Math.sin(t - Math.PI / 2) * r) : g.moveTo(cx + Math.cos(t - Math.PI / 2) * r, cy + Math.sin(t - Math.PI / 2) * r); } g.closePath(); g.strokeStyle = q ? COL.ink : col; g.globalAlpha = q ? .16 : 1; g.lineWidth = q ? 1 : 2.2; g.stroke(); g.globalAlpha = 1; }
+  // the harmonics it ends up with, as a small comb on the right
+  const N = 256, mags = []; for (let k = 1; k <= 8; k++) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const t = i / N * 2 * Math.PI, y = f(t); re += y * Math.cos(k * t); im += y * Math.sin(k * t); } mags.push(Math.hypot(re, im) * 2 / N); }
+  const bx = W * .78, bw = W * .2, by = H - 16, bh = H * .5; mags.forEach((m, k) => { const db = Math.max(0, 1 + Math.log10(Math.max(1e-6, m / Math.max(1e-4, mags[0]))) / 3), x = Math.round(bx + k * bw / 8); g.fillStyle = k ? COL.ink : col; g.globalAlpha = k ? .65 : 1; g.fillRect(x, by - db * bh, k ? 1 : 2, Math.max(1, db * bh)); }); g.globalAlpha = 1;
+  g.fillStyle = COL.line; g.fillRect(bx - 2, by, bw, 1);
+  const added = mags.slice(1).reduce((a, m) => a + m * m, 0) / Math.max(1e-8, mags[0] * mags[0]); foot(g, W, H, added < .002 ? 'pure: a perfect ring' : `harmonics add ${Math.round(Math.sqrt(added) * 100)}%`); }
 function setTable(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touchPad(pi); S.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, S.wt || {}, { [o]: key }); syncPad(pi); markDirty(); renderView(); audition(pi); }
 const tableKeysAll = () => WT_NAMES.map(n => 'w:' + n).concat([...SAMPLES.values()].filter(x => x.wt).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id));
 // a table change without redrawing the page (so a tap or the d-pad can keep stepping)
@@ -11062,6 +11132,8 @@ const CHANGES = [
     'Every synth opens on Main: its picture over the 8 controls you reach for most. Sub and Noise now sit on the Osc page.',
     'Wavetable draws its table as stacked waves, the frame playing in colour; drag up or down on it to scan. Analog draws a scope, FM its algorithm with each operator’s wave, Sub its cycle over the pure sine with a comb of harmonics, Instrument its sample with Start, the loop and the key zones. Synth drawings are in the engine’s colour.',
     'Wavetable’s Osc page shows Osc A and Osc B side by side, each with its table, the cycle it plays and its warp, octave and fine, then Unison. Keys turn Osc A, Osc B and Unison on and off. Drag a cycle up or down to move through its table.',
+    'Analog, FM, Granular and Sub get their own Osc pages: the three oscillators or four operators side by side, Granular’s grains as dots over its source, and Sub drawn as a cone that changes shape with drive and harmonics. Keys turn each part on and off; tap a part’s name for its full page.',
+    'Fixed: a synth screen could stay blank for a moment when its page opened.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
     'The screens look like backlit glass: a black border under it, a crisp reflection and a soft glow on what they show.',
     'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
