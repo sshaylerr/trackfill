@@ -863,7 +863,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
   --i-body1:#33312E; --i-body2:#282725; --i-leg:rgba(236,231,220,.84); --i-legsh:0 -1px 0 rgba(0,0,0,.5);
   --i-key1:#3D3C38; --i-key2:#31302D; --i-keyedge:rgba(0,0,0,.6); --i-keyhi:rgba(255,255,255,.085); --i-keysh:rgba(0,0,0,.42);
   --i-pad1:#383733; --i-pad2:#2D2C29; --i-tint1:rgba(56,55,51,.86); --i-tint2:rgba(45,44,41,.9); --i-padhi:rgba(255,255,255,.07); --i-padedge:rgba(0,0,0,.6);
-  --i-bezel:rgba(255,255,255,.07); --i-lampoff:rgba(0,0,0,.45); --i-lampon:#F6F0E2; --i-lampglow:rgba(255,240,215,.55);
+  --i-bezel:rgba(255,255,255,.07); --i-lampoff:rgba(0,0,0,.45); --i-lampon:#F6F0E2; --i-lampglow:rgba(255,240,215,.55); --i-press1:#2B2A27; --i-press2:#35342F; --i-presssh:rgba(0,0,0,.5); --i-presslo:rgba(255,255,255,.05);
   --i-kn1:#4B4945; --i-kn2:#36352F; --i-knf1:#5C5A55; --i-knf2:#383733; --i-knline:#F1EBDF;
   --i-r:5px; --i-rd:7px; --i-rs:4px;
   /* the glass */
@@ -879,7 +879,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
   --i-body1:#DCD9D2; --i-body2:#CBC8C1; --i-leg:rgba(36,35,32,.86); --i-legsh:0 1px 0 rgba(255,255,255,.65);
   --i-key1:#EEEBE5; --i-key2:#DCD9D2; --i-keyedge:rgba(70,64,58,.38); --i-keyhi:rgba(255,255,255,.9); --i-keysh:rgba(60,50,40,.22);
   --i-pad1:#E6E3DD; --i-pad2:#D5D2CB; --i-tint1:rgba(230,227,221,.82); --i-tint2:rgba(213,210,203,.86); --i-padhi:rgba(255,255,255,.85); --i-padedge:rgba(70,64,58,.32);
-  --i-bezel:rgba(255,255,255,.85); --i-lampoff:rgba(45,40,35,.42); --i-lampon:#FFF1D8; --i-lampglow:rgba(255,190,120,.75);
+  --i-bezel:rgba(255,255,255,.85); --i-lampoff:rgba(45,40,35,.42); --i-lampon:#FFF1D8; --i-lampglow:rgba(255,190,120,.75); --i-press1:#D2CFC8; --i-press2:#E2DFD8; --i-presssh:rgba(60,50,40,.28); --i-presslo:rgba(255,255,255,.7);
   --i-kn1:#CFCCC6; --i-kn2:#AEABA5; --i-knf1:#F4F2EE; --i-knf2:#C6C3BC; --i-knline:#2A2926;
   --on1:#F8F6F1; --on2:#E6E3DC; --edge:rgba(70,64,58,.38);
 }
@@ -903,8 +903,9 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 .key.warn:not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *),.btn.warn:not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *){color:#D9553B;text-shadow:none}
 /* the lamp slit on the bigger keys (the transport, the page keys): dark when off, lit when on */
 :is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key){background-image:linear-gradient(var(--i-lampoff),var(--i-lampoff)),radial-gradient(130% 95% at 50% 25%,var(--i-key1),var(--i-key2))!important;background-size:13px 3px,100% 100%!important;background-position:50% 7px,0 0!important;background-repeat:no-repeat!important}
-:is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key).on{background-image:linear-gradient(var(--i-lampon),var(--i-lampon)),radial-gradient(130% 95% at 50% 25%,var(--on1),var(--on2))!important;box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 0 var(--i-keyhi),0 2px 3px var(--i-keysh),inset 0 -12px 18px -14px var(--i-lampglow)}
-:root[data-finish="silver"] :is(#tabs button,#top .tb,.key.lamp).on{background-image:linear-gradient(#E5552F,#E5552F),radial-gradient(130% 95% at 50% 25%,var(--on1),var(--on2))!important}
+:is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key).on{--lamp:var(--i-lampink,var(--i-lampon));background-image:linear-gradient(var(--lamp),var(--lamp)),radial-gradient(16px 9px at 50% 8.5px,color-mix(in srgb,var(--lamp) 30%,transparent),transparent),linear-gradient(180deg,var(--i-press1),var(--i-press2))!important;background-size:13px 3px,100% 100%,100% 100%!important;background-position:50% 7px,0 0,0 0!important;
+  box-shadow:0 0 0 1px var(--i-keyedge),inset 0 2px 5px var(--i-presssh),inset 0 -1px 0 var(--i-presslo),0 1px 1px var(--i-keysh)}   /* a latched key sits pushed in: its face in shadow at the top, a short drop below, and the lamp lit in the screen's colour with a little halo round it */
+:root[data-finish="silver"] :is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key).on{--lamp:var(--i-lampink,#E5552F)}
 
 /* ---- the top row: Play, Record, the output meter, Undo, Edit, the d-pad ---- */
 #top{height:46px;gap:6px}
@@ -1001,6 +1002,9 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .pad.sel{box-shadow:0 0 0 1px var(--i-padedge),0 0 0 2.5px var(--i-leg),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh)} .pad.sel .pn{color:var(--i-leg);opacity:.9}
 .pad.hit,.pad.held{transform:translateY(1px);background:radial-gradient(120% 110% at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.22)),var(--pc);box-shadow:0 0 0 1px var(--i-padedge),inset 0 1px 0 rgba(255,255,255,.15),0 1px 2px var(--i-keysh)}
 .pad.hit .nm,.pad.held .nm,.pad.hit .pn,.pad.held .pn{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);opacity:1}
+.pad>.pf{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 110% at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.22)),var(--pc);opacity:0;transition:opacity .24s cubic-bezier(.3,0,.4,1)}
+.pad.hit>.pf,.pad.held>.pf{opacity:1;transition:none} .pad .nm,.pad .pn{transition:color .24s}   /* a hit lights at once and lets go over a quarter second, like a lamp cooling */
+.pad.hit .nm,.pad.held .nm,.pad.hit .pn,.pad.held .pn{transition:none}
 .pad.hit::after,.pad.held::after{background:#fff;opacity:.85;box-shadow:none}
 body[data-pads] .pad:not(.empty):not(.hit):not(.held){filter:none}
 body[data-pads="tint"] .pad:not(.empty):not(.hit):not(.held){background:radial-gradient(130% 100% at 50% 15%,var(--i-tint1),var(--i-tint2)),var(--pc)}
@@ -1426,10 +1430,10 @@ const BODY_VARS = ['body', 'body2', 'keyhi', 'keylo', 'glow'], SCR_VARS = ['bg',
 const SCR_INKS = [['white', 'White', '#ECE7DC'], ['amber', 'Amber', '#FFB85C'], ['green', 'Green', '#9EEFA6'], ['teal', 'Teal', '#6FE3D3'], ['ice', 'Ice', '#A8D4FF'], ['rose', 'Rose', '#FF9A8A']];
 const scrInkOk = v => typeof v === 'string' && (SCR_INKS.some(x => x[0] === v) || /^#[0-9a-f]{6}$/i.test(v));
 const scrInkHex = v => (SCR_INKS.find(x => x[0] === v) || [0, 0, /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#ECE7DC'])[2];
-function scrInkApply(root) { const hex = scrInkHex(UI.scrInk), st = root.style, keys = ['--ink', '--ink-rgb', '--mute', '--dim'];
+function scrInkApply(root) { const hex = scrInkHex(UI.scrInk), st = root.style, keys = ['--ink', '--ink-rgb', '--mute', '--dim', '--i-lampink'];
   if (hex.toUpperCase() === '#ECE7DC') { keys.forEach(k => st.removeProperty(k)); return; }
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), bg = [19, 19, 18], mix = p => '#' + c.map((v, i) => Math.round(v * p + bg[i] * (1 - p)).toString(16).padStart(2, '0')).join('');
-  st.setProperty('--ink', hex); st.setProperty('--ink-rgb', c.join(',')); st.setProperty('--mute', mix(.58)); st.setProperty('--dim', mix(.32)); }
+  st.setProperty('--ink', hex); st.setProperty('--i-lampink', hex); st.setProperty('--ink-rgb', c.join(',')); st.setProperty('--mute', mix(.58)); st.setProperty('--dim', mix(.32)); }
 function applyTheme() {   // one body in two finishes (the old colour themes are retired; an old project's choice is simply ignored)
   const root = document.documentElement, silver = UI.finish === 'silver'; root.dataset.finish = silver ? 'silver' : ''; root.dataset.theme = ''; scrInkApply(root);
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
@@ -2160,7 +2164,7 @@ function refreshPadDots() {
       pd.classList.toggle('sel', UI.pad === pi); pd.classList.toggle('has', !!(sc.notes[pi] && sc.notes[pi].length)); pd.classList.toggle('frz', !!p.frz); }
     const p = P.pads[pi]; pd.style.setProperty('--pc', chop ? sliceCol(cell) : PAD_COLORS[p.color]); if (chop) pd.classList.toggle('sel', cell === UI.slice); pd.classList.toggle('empty', !padUsed(p) || (chop && cell >= chop.pts.length)); pd.classList.toggle('cursor', UI.panel && UI.keys && cell === UI.keyCell);
     pd.classList.toggle('klatch', !!(kc && ((KEYS.latch && KEYS.latch.pi === pi && KEYS.latch.cell === cell) || (KEYS.arpN && KEYS.arpN.pi === pi && !KEYS.arpN.held.size && !kc.chord && KEYS.arpN.notes.some(x => x.semi === kc.semi))))); pd.classList.toggle('kroot', !!(kc && kc.root)); pd.classList.toggle('kout', !!(kc && kc.out)); pd.classList.toggle('kchord', !!(kc && kc.chord)); pd.classList.toggle('kprog', !!(kc && kc.prog)); if (kc && kc.none) pd.classList.add('empty');
-    const html = `<span class="pn">${chop ? cell + 1 : pn != null ? esc(pn) : padLabel(pi)}</span><span class="nm">${esc(name)}</span>`; if (pd._h !== html) { pd.innerHTML = html; pd._h = html; pd._art = null; NMFIT.add(pd); }
+    const html = `<i class="pf"></i><span class="pn">${chop ? cell + 1 : pn != null ? esc(pn) : padLabel(pi)}</span><span class="nm">${esc(name)}</span>`; if (pd._h !== html) { pd.innerHTML = html; pd._h = html; pd._art = null; NMFIT.add(pd); }
     padArtWant(pd, chop ? -1 : pi); }); if (NMFIT.size && !nmRaf) nmRaf = requestAnimationFrame(nmFitRun);
   const sel = document.querySelector('.padsSel'); if (sel) { const p = P.pads[UI.pad]; sel.textContent = chop ? `Chop · ${p.name || padLabel(UI.pad)} · ${chop.pts.length} slices` : UI.keys ? keysStatus(UI.pad) : `${padLabel(UI.pad)} · ${p.name || 'Empty'}`; if (p.name && !chop && !UI.keys) sel.dataset.alt = p.name; else delete sel.dataset.alt; fitFonts(sel); }
   if (UI.strip && UI.panel) refreshStrip();
@@ -2930,6 +2934,7 @@ const CHANGES = [
     'Mix shows the channel as one picture for every kind of pad: level, pan, sends, and its effects as cards you tap to open.',
     'Drums, audio tracks and empty pads have their own pages too: the hit as a line with its pitch drop, the scene’s clips to pick from, and the ways to give an empty pad a sound.',
     'The top line of the display (scene, bar, tempo, menu) is the same on every page now.',
+    'Pads fade out after a hit instead of switching off, pressed keys sit deeper in the panel, and the lights on the keys follow your screen colour.',
     'Chop before slicing: three big pads show how By hits, Even 8 and Even 16 cut the sound, with Start and End on the knobs. The Sound screen now sits, shines and frames exactly like the other pages’, and the keys under it are no longer clipped.',
     'Every page’s screen is now the same at the top, line for line, and the sound browser scrolls under your finger and has a Close key.',
     'More room for the pads: Loop scene / Play song sits in the top line on every page, and the bank keys are the same height as the other pages’ keys.',

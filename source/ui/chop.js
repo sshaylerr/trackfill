@@ -132,7 +132,7 @@ function renderChopPage(w, pi, tabs) {
   if (c) {   // the slices as pads, eight at a time (1–4 on the bottom row, like the Pads page), with the two banks' keys beside them
     const n = c.pts.length, bank = n > 8 ? clamp(Math.floor(UI.slice / 8), 0, 1) : 0, box = h('div', 'sndpads'), pads = h('div', 'spads'); box.dataset.bank = bank; box.style.setProperty('--pc', engCol(pi));
     for (const j of [4, 5, 6, 7, 0, 1, 2, 3]) { const k = bank * 8 + j;
-      const off = k >= n, b = h('button', 'pad slp' + (k === UI.slice ? ' sel' : '') + (off ? ' empty' : ''), `<span class="pn">${k + 1}</span><span class="nm">${off ? '' : ((c.pts[k] - pad.start) * s.frames / s.sr).toFixed(2) + ' s'}</span>`); b.dataset.k = k; b.disabled = off;   // drawn like the Pads page's pads: number, then where the slice starts b.setAttribute('aria-label', 'Slice ' + (k + 1));
+      const off = k >= n, b = h('button', 'pad slp' + (k === UI.slice ? ' sel' : '') + (off ? ' empty' : ''), `<i class="pf"></i><span class="pn">${k + 1}</span><span class="nm">${off ? '' : ((c.pts[k] - pad.start) * s.frames / s.sr).toFixed(2) + ' s'}</span>`); b.dataset.k = k; b.disabled = off;   // drawn like the Pads page's pads: number, then where the slice starts b.setAttribute('aria-label', 'Slice ' + (k + 1));
       b.addEventListener('pointerdown', e => { e.preventDefault(); b._pd = Date.now(); b._tag = playSlice(pi, k); });
       const up = () => { if (b._tag && P.pads[pi].mode !== 'one') send({ t: 'rel', tag: b._tag, rel: P.pads[pi].rel }); b._tag = 0; };
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
