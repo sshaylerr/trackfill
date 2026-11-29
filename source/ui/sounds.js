@@ -78,7 +78,9 @@ function renderSoundBrowser(V) {
   if (SB.pi !== UI.pad) { sbRestore(); SB.pi = UI.pad; SB.sel = null; }   // another pad picked from the strip: the browser follows it
   const pi = SB.pi, w = h('div', 'soundView inst sbpg'), sd = h('div', 'sd'), all = sbItems();
   w.style.setProperty('--ec', '#B9B3A6');
-  const hd = h('div', 'sbh'); hd.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`));
+  // the way back sits where Browse was tapped, so the same spot opens and closes it; the sound on the pad is left as it was
+  const hd = h('div', 'sbh'), ht = h('div', 'sbht'), done = btn('Close', () => { sbClose(); renderView(); }, 'tk sbx'); done.setAttribute('aria-label', 'Close the sound browser');
+  ht.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`)); hd.append(ht, done);
   const sr = h('div', 'sbq'), q = h('input', 'sbin'); q.type = 'search'; q.placeholder = `Search ${all.length} sounds` + (V.clientWidth > 380 ? ' and your samples' : ''); q.value = SB.q; q.setAttribute('aria-label', 'Search sounds');
   const imp = btn('Import', () => { sbClose(); pickAudio(pi); }, 'tk'); sr.append(q, imp);
   const fl = h('div', 'sbf'), list = h('div', 'sblist');

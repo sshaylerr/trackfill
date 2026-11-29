@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-egHCRuyH+SBs/JSHoGrUEqhNSDHlM2r1xldfkj4gWPw=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-+ll6p0cRAy+SRuy5KY9VrK9NIME24voiV0LP4tI/xMY=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -966,10 +966,10 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 
 /* ---- the song display: where you are, tempo, the menu, Loop scene / Play song, the scenes filling in ---- */
 #deck{flex:none;border-radius:var(--i-rd);color:var(--ink);position:relative;overflow:hidden;padding:9px 12px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc';gap:7px 10px;align-items:center;
-  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 44px),var(--bg);
+  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%) top/100% 139px no-repeat,var(--bg);
   box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 #dhd,#dstrip{display:contents} #dhd .dpos{grid-area:pos} #bTempo{grid-area:tempo} #bMenu{grid-area:menu} #bLoop{grid-area:seg;justify-self:start} #dSong{grid-area:song;justify-self:end} #scenes{grid-area:sc;min-width:0}
-#deck.low{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc';padding:8px 12px 9px;gap:6px 9px} #deck.low .slot .mini{height:28px}
+#deck.low{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule' 'seg song song' 'sc sc sc';padding:9px 12px 9px;gap:6px 10px} #deck.low .slot .mini{height:28px} #deck.low.plow{padding:9px 12px 10px;gap:7px 10px} #deck.low.plow .slot .mini{height:36px}   /* on a tall phone the Pads page's deck is the other pages' deck, line for line */
 /* a short phone with the d-pad open: everything above the page gives up a few pixels so the page keeps its room */
 body.tight #app{gap:7px} body.tight #top,body.tight #top .tb,body.tight #meter{height:40px} body.tight #top .tb{padding-top:8px} body.tight :is(#top .tb){background-position:50% 5px,0 0!important}
 body.tight #meter{gap:4px} body.tight #tabs,body.tight #tabs button{height:42px} body.tight #tabs button{background-position:50% 5px,0 0!important;padding-top:7px}
@@ -991,7 +991,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 /* nothing on the switch can clip: Safari gives a button its own padding and box, so the switch sizes to its words and rounds its own ends */
 #deck #bLoop.dseg{-webkit-appearance:none;appearance:none;padding:0;margin:0;min-width:max-content;width:max-content;max-width:none;height:auto;min-height:22px;overflow:visible;flex-shrink:0;align-items:stretch}
 #deck #bLoop.dseg i{flex:none;line-height:22px;min-height:22px;justify-content:center}
-@media (max-width:400px){#deck.low #bLoop.dseg i{padding:0 7px;font-size:11px} #deck.low #dBar{display:none}}   /* a small phone: the scene's name keeps its room */
+@media (max-width:400px){#deck.low:not(.plow) #bLoop.dseg i{padding:0 7px;font-size:11px} body.tight #dBar{display:none}}   /* a small phone: the scene's name keeps its room */
 #deck #bLoop.dseg i:first-child{border-radius:var(--i-rs) 0 0 var(--i-rs)} #deck #bLoop.dseg i:last-child{border-radius:0 var(--i-rs) var(--i-rs) 0}
 #dSong{font-size:11.5px;color:var(--mute);white-space:nowrap} #dSong b{color:var(--ink);font-weight:500}
 #scenes{height:auto;gap:6px;padding:2px;margin:-2px}   /* room for the picked scene's ring inside the scroller */
@@ -1056,7 +1056,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 #deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu' 'rule rule rule';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sbpg .sd{padding-bottom:4px}
-.sbh{flex:none;padding:10px 14px 0} .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)} .sbs{font:400 11.5px/16px var(--font-ui);color:var(--mute);margin-top:1px}
+.sbh{flex:none;padding:10px 14px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px} .sbht{min-width:0} .sbh .sbx{flex:none;margin-top:1px} .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)} .sbs{font:400 11.5px/16px var(--font-ui);color:var(--mute);margin-top:1px}
 .sbq{flex:none;display:flex;gap:8px;align-items:center;margin:10px 14px 0} .sbq .tk{height:34px}
 .sd input.sbin{flex:1;min-width:0;height:34px;border:0;border-radius:4px;background:rgba(var(--ink-rgb),.07);box-shadow:none;padding:0 12px;font:400 13.5px var(--font-ui);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
 .sd input.sbin::placeholder{color:var(--mute)} .sd input.sbin::-webkit-search-decoration{display:none}
@@ -1075,7 +1075,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sbkeys{flex:none;display:flex;gap:6px;align-items:center} .sbkeys .key{flex:1;height:46px;min-width:0} .sbkeys .sbld{flex:1.6} .sbkeys .sbsep{flex:none;width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 #view.cramp .sbt{font-size:20px;line-height:24px} #view.cramp .sbli{height:44px} #view.cramp .sbq{margin-top:8px} #view.cramp .sbkeys .key{height:40px}
 .sd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:var(--i-rd);color:var(--ink);overflow:hidden;position:relative;
-  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 44px),var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
+  background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%) top/100% 139px no-repeat,var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 .sdh{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 0;flex:none}
 .sdl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 .sd input.sdn{height:28px;width:100%;min-width:0;background:none;border:0;box-shadow:none;padding:0;font:500 22px/28px var(--font-ui);color:var(--ink);border-radius:0;outline:0}
@@ -1207,6 +1207,7 @@ body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(
 :is(#deck,.sd,#meter)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 31%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}
+:is(#deck,.sd)::after{background-size:100% 139px;background-repeat:no-repeat}   /* the glass's reflection is the same on every page's screen, however tall the screen is */
 :is(#deck,.sd) :is(b,span,i,small,button,.kval,.klab):not(#dBar,#dBar *,#dSong *){text-shadow:0 0 7px rgba(var(--ink-rgb),.45)}   /* the backlight: lit text glows a little in the screen's colour */
 html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
 /* the Sound page is one display (2026-11-28): the song's line (scene, bar, tempo, menu) is its first row and the song box goes away */
@@ -1215,14 +1216,13 @@ html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glas
 @media (max-height:740px){#deck.low{padding:6px 12px 6px;gap:4px 9px} #deck.low .slot .mini{height:24px} #deck.low #dhd .dpos,#deck.low #dhd #bTempo.dtempo,#deck.low #dhd .dmenu{height:20px}}   /* a short phone: the same lines, closer together */
 body.tight #deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'sc sc sc sc'} body.tight #deck.low #dSong,body.tight #deck.low #drule{display:none} body.tight #deck.pads.low{grid-template-areas:'pos seg tempo menu' 'sc sc sc sc' 'pd pd pd pd'}   /* the d-pad open on a short phone: every point counts, so the loop switch joins the top line */
 #drule{grid-area:rule;height:1px;background:var(--line);display:block} .sd .sdsong #drule{display:none} #deck.low #dSong{display:block}
-#deck.gone{display:none} .sd .sdsong{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:22px;margin:9px 12px 0;padding-bottom:6px;box-sizing:content-box;border-bottom:1px solid var(--line)} .sd .sdsong:empty{display:none}
+#deck.gone{display:none} .sd .sdsong{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:22px;margin:9px 12px 0;padding-bottom:7px;box-sizing:content-box;border-bottom:1px solid var(--line)} .sd .sdsong:empty{display:none}
 .sd .sdsong #dhd{display:flex;align-items:center;gap:10px;flex:1;min-width:0} .sd .sdsong #dhd .dpos{flex:1;height:22px;align-items:baseline}
 .sd .sdsong #dhd .dpos b{font-size:15px;font-weight:600} .sd .sdsong #dhd .dpos span{font-size:11.5px}
 .sd .sdsong #bTempo{height:22px} .sd .sdsong #bTempo b{font-size:15px} .sd .sdsong #bTempo small{font-size:11px} .sd .sdsong #bMenu{height:22px}
 .sd .sdsong #note{left:0;top:0;height:22px;width:calc(100% - 90px)}
 /* the Sound screen's song line follows the deck's own sizes: on a short phone the same tighter lines, on a narrow one the bar count gives the scene's name its room */
-@media (max-height:740px){body:has(#deck.low) .sd .sdsong{margin-top:6px;height:20px} body:has(#deck.low) .sd .sdsong #dhd{gap:9px} body:has(#deck.low) .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:20px}}
-@media (max-width:400px){body:has(#deck.low) .sd #dBar{display:none}}
+body:has(#deck.low) .sd .sdsong{padding-bottom:6px} @media (max-height:740px){body:has(#deck.low) .sd .sdsong{margin-top:6px;height:20px;padding-bottom:4px} body:has(#deck.low) .sd .sdsong #dhd{gap:9px} body:has(#deck.low) .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:20px}}
 body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{gap:9px} body.tight .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:22px}
 /* engine colour (2026-11-28): the nameplate above the knobs, the pointers, the page tab's mark and modulation arcs */
 .soundView .nplate{display:flex;align-items:center;gap:8px;height:14px;flex:none;margin:2px 6px -2px;font:600 10.5px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--i-leg);opacity:.8}
@@ -1231,7 +1231,7 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view.short .soundView .nplate{display:none}
 .soundView[data-eng] :is(.ik,.idet) .ki{stroke:var(--ec)!important} .soundView[data-eng] .sdtabs button.on::after{background:var(--ec)} .soundView[data-eng] .km{stroke:var(--ec)!important}
 .soundView[data-eng] .sdmap .mc.modded .klab::before{background:var(--ec)}
-#view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .soundView{padding-bottom:4px} #view:has(>.soundView){padding-top:0} .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
+#view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .soundView{padding-bottom:4px} #view:has(>.soundView){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode */
@@ -11582,7 +11582,9 @@ function renderSoundBrowser(V) {
   if (SB.pi !== UI.pad) { sbRestore(); SB.pi = UI.pad; SB.sel = null; }   // another pad picked from the strip: the browser follows it
   const pi = SB.pi, w = h('div', 'soundView inst sbpg'), sd = h('div', 'sd'), all = sbItems();
   w.style.setProperty('--ec', '#B9B3A6');
-  const hd = h('div', 'sbh'); hd.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`));
+  // the way back sits where Browse was tapped, so the same spot opens and closes it; the sound on the pad is left as it was
+  const hd = h('div', 'sbh'), ht = h('div', 'sbht'), done = btn('Close', () => { sbClose(); renderView(); }, 'tk sbx'); done.setAttribute('aria-label', 'Close the sound browser');
+  ht.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`)); hd.append(ht, done);
   const sr = h('div', 'sbq'), q = h('input', 'sbin'); q.type = 'search'; q.placeholder = `Search ${all.length} sounds` + (V.clientWidth > 380 ? ' and your samples' : ''); q.value = SB.q; q.setAttribute('aria-label', 'Search sounds');
   const imp = btn('Import', () => { sbClose(); pickAudio(pi); }, 'tk'); sr.append(q, imp);
   const fl = h('div', 'sbf'), list = h('div', 'sblist');
@@ -11823,6 +11825,7 @@ const CHANGES = [
     'Drums, audio tracks and empty pads have their own pages too: the hit as a line with its pitch drop, the scene’s clips to pick from, and the ways to give an empty pad a sound.',
     'The top line of the display (scene, bar, tempo, menu) is the same on every page now.',
     'Chop before slicing: three big pads show how By hits, Even 8 and Even 16 cut the sound, with Start and End on the knobs. The Sound screen now sits, shines and frames exactly like the other pages’, and the keys under it are no longer clipped.',
+    'Every page’s screen is now the same at the top, line for line, and the sound browser scrolls under your finger and has a Close key.',
   ]],
   ['2026-11-28', [
     'A new look: a machined body in Graphite or Silver, one dark glass display, and keys with small lamps.',
@@ -12206,7 +12209,7 @@ function refreshStrip() {
 }
 function toggleStrip() { UI.strip = !UI.strip; $('#panel').classList.toggle('padsOn', UI.strip); $('#pStrip').textContent = UI.strip ? 'D-pad' : 'Pads'; if (UI.strip) refreshStrip(); else updatePanel(); savePrefs(); }
 // the song display and the rows around it get more compact on short phones and with the d-pad open (set at once, so nothing settles a frame later)
-function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); }
+function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); }
 function togglePanel() {
   UI.panel = !UI.panel; $('#panel').hidden = !UI.panel; deckFit(); if (INFO.el) noteDone(); $('#bPanel').classList.toggle('on', UI.panel);
   if (!UI.panel) { if (NAV.mode === 'edit') navEndEdit(true); NAV.mode = 'nav'; if (NAV.el) NAV.el.classList.remove('nf', 'ne'); if (UI.view === 'seq') drawTL(); else drawChop(); updatePanel(); }
@@ -12357,7 +12360,7 @@ $('#bTempo').onclick = openTempo; $('#bUndo').onclick = undo; $('#bEdit').onclic
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b._held) { b._held = false; return; } if (b.dataset.v === 'mix' && UI.view === 'mix' && UI.mixMode && UI.mixMode !== 'faders') UI.mixMode = 'faders'; setView(b.dataset.v); });   // Mixer again, from a console's EQ or Comp: back to the faders
 document.addEventListener('pointerdown', ensureAudio, true);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .fxPanel')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .fxPanel, .sblist')) e.preventDefault(); }, { passive: false });   // the sound browser's list scrolls under the finger too
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 document.addEventListener('touchend', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow(); if (T.playing) stop(); if (mediaTag) mediaTag.pause(); } });
