@@ -1025,6 +1025,25 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 :root[data-finish="silver"]{--i-cap1:#FBFAF7;--i-cap2:#DDDAD3;--i-cap3:#B9B6AF;--i-tick:rgba(40,36,32,.42);--i-ptr:#2A2824}
 #deck.min{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'pos tempo menu';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
+.sbpg .sd{padding-bottom:4px}
+.sbh{flex:none;padding:10px 14px 0} .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)} .sbs{font:400 11.5px/16px var(--font-ui);color:var(--mute);margin-top:1px}
+.sbq{flex:none;display:flex;gap:8px;align-items:center;margin:10px 14px 0} .sbq .tk{height:34px}
+.sd input.sbin{flex:1;min-width:0;height:34px;border:0;border-radius:4px;background:rgba(var(--ink-rgb),.07);box-shadow:none;padding:0 12px;font:400 13.5px var(--font-ui);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
+.sd input.sbin::placeholder{color:var(--mute)} .sd input.sbin::-webkit-search-decoration{display:none}
+.sbf{flex:none;display:flex;justify-content:space-between;gap:0;padding:8px 8px 4px;overflow:hidden;white-space:nowrap} .sbf button{flex:none;height:28px;padding:0 min(6px,.9vw);border:0;background:none;box-shadow:none;font:400 min(13px,3.3vw) var(--font-ui);color:var(--mute);border-radius:4px;min-width:0}
+.sbf button.on{color:var(--ink);font-weight:500}
+.sblist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:28px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)} .sblist::-webkit-scrollbar{display:none}
+.sbsec{font:400 11px var(--font-ui);color:var(--mute);padding:8px 14px 2px;letter-spacing:.3px;text-transform:uppercase}
+.sbli{display:flex;align-items:center;gap:12px;height:50px;margin:0 14px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sbli .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rc)}
+.sbtx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column} .sbtx b{font:500 15px/19px var(--font-ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sbtx span{font:400 11.5px/15px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sbtx .sdot{margin:0 3px;width:2px;height:2px;background:var(--mute)}
+.sbli canvas.sbw{flex:none;width:70px;height:24px}
+.sbli .st{flex:none;width:28px;height:36px;padding:0;margin-right:-6px;border:0;background:none;box-shadow:none;color:var(--dim);font-size:13px;min-width:0} .sbli .st.on{color:var(--ink)}
+.sbli.sel{background:rgba(var(--ink-rgb),.07);margin:0 6px;padding:0 8px;border-radius:4px;border-bottom-color:transparent}
+.sbli .pb{position:absolute;left:8px;bottom:3px;height:2px;width:0;max-width:calc(100% - 16px);background:var(--ink);display:none} .sbli.sel .pb{display:block}
+.sbnone{padding:18px 14px;color:var(--mute);font:400 13px/18px var(--font-ui)}
+.sbkeys{flex:none;display:flex;gap:6px;align-items:center} .sbkeys .key{flex:1;height:46px;min-width:0} .sbkeys .sbld{flex:1.6} .sbkeys .sbsep{flex:none;width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
+#view.cramp .sbt{font-size:20px;line-height:24px} #view.cramp .sbli{height:44px} #view.cramp .sbq{margin-top:8px} #view.cramp .sbkeys .key{height:40px}
 .sd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:var(--i-rd);color:var(--ink);overflow:hidden;position:relative;
   background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%),var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 .sdh{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 0;flex:none}
@@ -1257,6 +1276,7 @@ html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glas
 'use strict';
 /* ================= build-time payloads ================= */
 const WASM_BYTES = (() => { const s = atob("@WASM_B64@"), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; })();
+const WT_SRC = "@WT_SRC@";   // the wavetable maths, for the render worker
 const HOST_SRC = "@HOST_SRC@", WORKLET_SRC = HOST_SRC + `
 class TFProc extends AudioWorkletProcessor {
   constructor(o) { super();
@@ -1564,7 +1584,8 @@ let saveTimer = 0;
 function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); syncKey(); }
 // the song's key, for effects that play in it (the Resonator): sent whenever it changes
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
-function saveNow() { clearTimeout(saveTimer); if (P) { projSave(); abTouched(); } }
+function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
+  if (P) { projSave(); abTouched(); } }
 function savePrefs() { DB.put('kv', 'ui', { follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
 
 /* ================= undo (scoped: only the part that changed is stored) ================= */
@@ -1581,7 +1602,7 @@ function scopeSet(sc, v) { const [k, i] = sc.split(':'), n = +i;
     case 'song': Object.assign(P, v); syncSong(); break; default: P = v; P.pads.forEach((_, j) => reviveRenders(j)); syncProject(); } }
 function pushUndo(scope = 'all') { UNDO.push({ scope, data: JSON.stringify(scopeGet(scope)) }); if (UNDO.length > 200) UNDO.shift(); REDO.length = 0; ugKey = null; }
 function undoGroup(k, scope) { const n = Date.now(); if (k !== ugKey || n - ugTime > 1500) { pushUndo(scope); ugKey = k; } ugTime = n; }
-function applyHistory(from, to, label) { if (!from.length) { toast('Nothing to ' + label); return; } const e = from.pop();
+function applyHistory(from, to, label) { if (typeof sbRestore === 'function') sbRestore(); if (!from.length) { toast('Nothing to ' + label); return; } const e = from.pop();
   to.push({ scope: e.scope, data: JSON.stringify(scopeGet(e.scope)) }); scopeSet(e.scope, JSON.parse(e.data));
   UI.tl.sel = null; UI.tl.selPt = -1; markDirty(); renderAll(); hint(label === 'undo' ? 'Undone' : 'Redone'); }
 const undo = () => { REC.saved = -1; applyHistory(UNDO, REDO, 'undo'); }, redo = () => applyHistory(REDO, UNDO, 'redo');
@@ -1622,7 +1643,8 @@ function upFlush(keys) { if (!UPQ.jobs.length || !ENG.node) return 0; let by = 0
 // the current scene's sounds to the front of the queue
 function upPrefer(si) { const want = sceneNeeds(si); UPQ.jobs.sort((a, b) => (want.has(upKey(b)) ? 1 : 0) - (want.has(upKey(a)) ? 1 : 0)); }
 // what a pad needs in the engine to sound: its sample (or stretched render), a granular source, an instrument, wavetables
-function padNeeds(pi, out = new Set()) { const p = P.pads[pi]; if (!p) return out; if (p.sample) out.add(p.sample); if (p.stx) out.add(p.stx); const g = grSrc(p); if (g) out.add(g); const i = insOf(p); if (i) out.add(i);
+function padNeeds(pi, out = new Set()) { return padNeedsOf(P.pads[pi], out); }
+function padNeedsOf(p, out = new Set()) { if (!p) return out; if (p.sample) out.add(p.sample); if (p.stx) out.add(p.stx); const g = grSrc(p); if (g) out.add(g); const i = insOf(p); if (i) out.add(i);
   if (p.src === 'synth' && p.syn && p.syn.eng === 'wt' && p.syn.wt) { if (p.syn.wt.a) out.add('T' + p.syn.wt.a); if (p.syn.wt.b) out.add('T' + p.syn.wt.b); } if (p.frz) for (const k in p.frz) out.add(p.frz[k]); if (p.nv) for (const k in p.nv) out.add(p.nv[k]); return out; }
 function sceneNeeds(si) { const out = new Set(), sc = P.scenes[si]; if (sc) for (const k in sc.notes) if (sc.notes[k].length) padNeeds(+k, out); return out; }
 /* Engine memory: sounds and wavetables go into the engine when something needs them, and come out again once nothing does, so trying
@@ -1764,11 +1786,13 @@ const RENDW = { w: null, bad: false, id: 0, cb: new Map(), sent: new Map() };
 function rendWorker() {
   if (RENDW.w || RENDW.bad) return RENDW.w;
   try {
-    const src = HOST_SRC + '\n' + synAnalyze.toString() + `
+    const src = HOST_SRC + '\n' + WT_SRC + '\n' + synAnalyze.toString() + `
 const HAVE = { s: new Map(), t: new Map(), z: new Map() };
 const pick = (m, keys) => { const o = new Map(); for (const k of keys) { const v = m.get(k); if (v) o.set(k, v); } return o; };
+const fact = k => { if (!HAVE.t.has(k) && k.startsWith('w:')) { const r = tfWtFactoryRaw(k.slice(2)); HAVE.t.set(k, tfWtPrepare(r.raw, r.F)); } return HAVE.t.get(k); };   // factory tables: made here, never on the page
 onmessage = async e => { const d = e.data;
-  try { if (d.clear) for (const k in HAVE) HAVE[k].clear();
+  if (d.wt) { try { const t = fact(d.wt), c = { F: t.F, lv: t.lv.map(a => a.slice()), fund: t.fund.slice() }; postMessage({ id: d.id, a: c }, [...c.lv.map(a => a.buffer), c.fund.buffer]); } catch (err) { postMessage({ id: d.id, err: String(err && err.message || err) }); } return; }
+  try { if (d.clear) for (const k in HAVE) HAVE[k].clear(); for (const k of d.tk) fact(k);
     for (const [k, v] of d.s) HAVE.s.set(k, v); for (const [k, v] of d.t) HAVE.t.set(k, v); for (const [k, v] of d.z) HAVE.z.set(k, v);
     const r = await tfRenderOffline(d.mod, d.P, pick(HAVE.s, d.sk), Object.assign({}, d.opts, { tables: pick(HAVE.t, d.tk), zones: pick(HAVE.z, d.zk) }));
     const a = synAnalyze(r.L, r.R, r.sr); postMessage({ id: d.id, a }, [a.pk.buffer, a.cyc.buffer]);
@@ -1780,8 +1804,17 @@ onmessage = async e => { const d = e.data;
   } catch (e) { RENDW.bad = true; }
   return RENDW.w;
 }
+// factory wavetables, made in the worker: the page gets them ready-made before a sound that uses them plays (each took up to a fifth of a
+// second of the page's time on a laptop, far more on a phone). Without a worker, they're made here as before.
+const WTWANT = new Map();
+function wtReady(keys) { const ps = [];
+  for (const k of keys) { if (!k || !k.startsWith('w:') || WTPREP.has(k)) continue; let pr = WTWANT.get(k);
+    if (!pr) { const w = rendWorker(); if (!w) { tableFor(k); continue; } const id = ++RENDW.id;
+      pr = new Promise(ok => { RENDW.cb.set(id, [t => { if (!WTPREP.has(k)) WTPREP.set(k, t); WTWANT.delete(k); ok(); }, () => { WTWANT.delete(k); tableFor(k); ok(); }]); w.postMessage({ id, wt: k }); }); WTWANT.set(k, pr); }
+    ps.push(pr); }
+  return Promise.all(ps); }
 async function renderPadArt(pi, Q, o) {
-  const p = Q.pads[pi], need = padNeeds(pi), sk = new Set(), tk = [...tableKeys([p])], zk = [];
+  const p = Q.pads[pi], need = padNeedsOf(p), sk = new Set(), tk = [...tableKeys([p])], zk = [];
   for (const k of need) if (SAMPLES.has(k)) sk.add(k);
   for (const k of tk) if (!k.startsWith('w:') && SAMPLES.has(k)) sk.add(k);
   const ik = insOf(p); if (ik) zk.push(ik);
@@ -1794,7 +1827,7 @@ async function renderPadArt(pi, Q, o) {
   const fresh = (kind, k, v) => { const id = kind + k; if (!v || RENDW.sent.get(id) === v) return false; RENDW.sent.set(id, v); return true; };
   const s = [], t = [], z = [];
   for (const k of sk) { const v = SAMPLES.get(k); if (fresh('s', k, v)) s.push([k, { data: v.data, frames: v.frames, ch: v.ch, sr: v.sr }]); }
-  for (const k of tk) { const v = tableFor(k); if (fresh('t', k, v)) t.push([k, { F: v.F, lv: v.lv, fund: v.fund }]); }
+  for (const k of tk) { if (k.startsWith('w:')) continue; const v = tableFor(k); if (fresh('t', k, v)) t.push([k, { F: v.F, lv: v.lv, fund: v.fund }]); }   // factory tables the worker makes itself
   for (const k of zk) { const v = insZones(k); if (v && fresh('z', k, JSON.stringify(v))) z.push([k, v]); }
   const mod = await getModule(), id = ++RENDW.id;
   return new Promise((ok, no) => { RENDW.cb.set(id, [ok, no]);
@@ -1967,7 +2000,7 @@ function keyMeta(key) {
 
 /* ================= rendering ================= */
 function renderAll() { renderScenes(); renderView(); updateTransport(); updatePanel(); }
-function setView(v) { if (UI.entry) UI.entry.close(); if (UI.sheet && v !== UI.view) closeSheet();   // a menu belongs to the page it was opened on: changing page closes it
+function setView(v) { if (UI.entry) UI.entry.close(); if (typeof SB !== 'undefined' && SB.on) sbClose(); if (UI.sheet && v !== UI.view) closeSheet();   // a menu belongs to the page it was opened on: changing page closes it
   if (v !== UI.view) UI.map = null;   // Map mode belongs to the synth page: leaving it ends it, so knobs never stay stuck picking
   navReset(); UI.view = v; renderView(); savePrefs(); }
 function renderView() {
@@ -2855,6 +2888,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
   ]],
   ['2026-11-28', [
@@ -3188,7 +3222,8 @@ function navBack() {
   if (UI.swapFrom != null) { UI.swapFrom = null; refreshPadDots(); toast('Swap cancelled'); return; }
   if (NAV.mode === 'canvas') { if (!canvasCtl().back()) { NAV.mode = 'nav'; NAV.el && NAV.el.classList.remove('ne'); canvasDraw(); } return; }
   if (NAV.mode === 'edit') { navEndEdit(false); return; }
-  if (UI.sheet) { if (UI.sheetBack) UI.sheetBack(); else closeSheet(); }
+  if (UI.sheet) { if (UI.sheetBack) UI.sheetBack(); else closeSheet(); return; }
+  if (typeof SB !== 'undefined' && SB.on) { sbClose(); renderView(); }   // Back leaves the sound browser, the pad as it was
 }
 const shiftDup = () => UI.shift && !UI.sheet && UI.view === 'seq' && UI.tl.lane === 'notes';
 function navDelOnly() { if (NAV.mode === 'canvas') canvasCtl().del(); else toast('Nothing here to delete'); }

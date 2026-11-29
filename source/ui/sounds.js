@@ -1,0 +1,152 @@
+/* ---------- The sound browser (the round 4 mockup's "Sounds" page) ----------
+   Every sound in one list on the Sound page's display: all the engines' presets, yours, your samples and the built-in packs.
+   Search across them, narrow to a kind (Bass, Lead, Pad, Keys, Drums, FX) or your favorites. Each row: the engine's colour, the
+   name, what it is, a small drawing of how it sounds, and a star.
+   With Preview on, tapping a row plays it on the pad straight away (the pad wears it for now); Load into keeps it, with one undo step.
+   Leaving any other way puts the pad back exactly as it was. */
+const SB = { on: false, pi: 0, q: '', cat: 'All', sel: null, hear: true, fav: new Set(), keep: null, waves: new Map(), wq: [], busy: false, top: 0 };
+const SB_CATS = ['All', 'Bass', 'Lead', 'Pad', 'Keys', 'Drums', 'FX', 'Favorites'];
+async function sbLoad() { try { const v = await DB.get('kv', 'sndFav'); if (Array.isArray(v)) SB.fav = new Set(v.filter(k => typeof k === 'string')); } catch (e) {} }
+function sbSaveFav() { DB.put('kv', 'sndFav', [...SB.fav]); }
+if (typeof DB !== 'undefined') setTimeout(sbLoad, 0);
+
+// what kind of sound a preset is, from its group, and its name where the group says less
+function sbCat(g, n) { const N = n.toLowerCase(), G = g.toLowerCase();
+  if (/future bass|chord/.test(N)) return 'Keys';
+  if (/bass/.test(N)) return 'Bass';
+  if (/laser|zap|pew|woop|siren|alarm/.test(N)) return 'FX';
+  if (/kick|snare|metal hit|timpani/.test(N)) return 'Drums';
+  if (/impact|cymbal|swell/.test(N) && /hits/.test(G)) return 'FX';
+  if (/stab|pluck|organ|chord/.test(N) && !/pad/.test(G)) return 'Keys';
+  if (/drums/.test(G)) return 'Drums';
+  if (/lead/.test(G)) return 'Lead';
+  if (/pad|texture|stretch/.test(G)) return 'Pad';
+  if (/key|pluck|stab|bell|melodic|hits/.test(G)) return 'Keys';
+  if (/bass|growl|808|sub|drop|drum & bass/.test(G)) return 'Bass';
+  return 'FX'; }
+// the style it belongs to: drum & bass first (the songs this is made for), then everything else
+const sbStyle = g => /dnb|drum & bass/i.test(g) ? 'Drum & bass' : 'Other styles';
+// a third word, where the group says something the kind doesn't: "growl", "808", "risers"
+function sbWord(g, cat) { const w = g.replace(/^DnB( · |\s)?/i, '').toLowerCase(); return !w || w === 'drum & bass' || w.startsWith(cat.toLowerCase()) || cat.toLowerCase().startsWith(w.replace(/s$/, '')) ? '' : w.replace(/ and /, ' & '); }
+function sbSampleCat(n) { const N = n.toLowerCase(); return /bass|sub|reese|808/.test(N) ? 'Bass' : /pad|atmos|choir|string/.test(N) ? 'Pad' : /lead/.test(N) ? 'Lead' : /key|piano|chord|stab|pluck|organ/.test(N) ? 'Keys' : /riser|fx|sweep|impact|noise|vinyl/.test(N) ? 'FX' : 'Drums'; }
+
+const SB_LISTS = () => [['analog', SYN_PRESETS], ['fm', FM_PRESETS], ['wt', WT_PRESETS], ['gr', GR_PRESETS], ['sub', SU_PRESETS], ['ins', IN_PRESETS], ['sfx', SFX_PRESETS]];
+function sbItems() {
+  const out = [], first = P.pads[SB.pi] && P.pads[SB.pi].src === 'synth' && P.pads[SB.pi].syn ? engOf(SB.pi) : null;
+  for (const u of USER_PRESETS) { const eng = u.eng || 'analog', cat = sbSampleCat(u.n); out.push({ key: 'u:' + u.n, kind: 'user', pr: Object.assign({ user: true }, u), name: u.n, eng, cat, sec: 'Yours', tag: [ENG_COL[eng][0], 'yours'] }); }
+  for (const s of SAMPLES.values()) if (!s.builtin && !s.frz && !s.wt && !s.drum && !s.x && !s.ins && !s.aud && !(s.id || '').startsWith('b:')) out.push({ key: 's:' + s.id, kind: 'sample', id: s.id, name: s.name, eng: 'sample', cat: sbSampleCat(s.name), sec: 'Yours', tag: ['Sample', (s.frames / s.sr).toFixed(1) + ' s'], added: s.added || 0 });
+  const lists = SB_LISTS().sort((a, b) => (b[0] === first) - (a[0] === first));   // the pad's own engine first
+  for (const sec of ['Drum & bass', 'Other styles']) for (const [eng, L] of lists) for (const pr of L) { if (sbStyle(pr.g) !== sec) continue; const cat = sbCat(pr.g, pr.n), w = sbWord(pr.g, cat);
+    out.push({ key: 'p:' + eng + ':' + pr.n, kind: 'preset', pr, name: pr.n, eng, cat, sec, tag: [ENG_COL[eng][0], cat.toLowerCase(), w].filter(Boolean) }); }
+  for (const [title, keys] of PACKS) for (const k of keys) { const kit = ALL_BUILTINS.find(x => x[0] === k); if (!kit) continue; const name = kit[1].replace(/ \((classic|jungle)\)$/, '');
+    out.push({ key: 's:b:' + k, kind: 'sample', id: 'b:' + k, kit, name, eng: 'sample', cat: sbSampleCat(name), sec: title, tag: ['Sample', kit[3] === 'loop' ? 'loop' : 'hit'] }); }
+  return out; }
+function sbFilter(all) { const words = SB.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return all.filter(x => (SB.cat === 'All' || (SB.cat === 'Favorites' ? SB.fav.has(x.key) : x.cat === SB.cat)) && words.every(w => (x.name + ' ' + x.tag.join(' ') + ' ' + x.cat + ' ' + x.sec).toLowerCase().includes(w))); }
+const sbCol = x => (ENG_COL[x.eng] || ENG_COL.sample)[1];
+
+/* ----- trying a sound on the pad, and putting the pad back ----- */
+// the edit functions do their usual work, but leave no undo step, no save and no page rebuild behind: this is only a try
+function sbQuiet(fn) { const a = pushUndo, b = renderAll, c = markDirty; pushUndo = () => {}; renderAll = () => {}; markDirty = () => {}; try { fn(); } finally { pushUndo = a; renderAll = b; markDirty = c; } }
+function sbTry(x) { const pi = SB.pi, pad = P.pads[pi], C = P.chans[pi];
+  if (!SB.keep) SB.keep = { pad: JSON.stringify(pad), fx: JSON.stringify(C.fx), pfx: C.pfx };
+  sbQuiet(() => x.kind === 'user' ? applyUserPreset(pi, x.pr) : applySynthPreset(pi, x.pr)); }
+function sbRestore() { if (!SB.keep) return; const k = SB.keep, pi = SB.pi, pad = P.pads[pi], C = P.chans[pi]; SB.keep = null;
+  for (const f of Object.keys(pad)) delete pad[f]; Object.assign(pad, JSON.parse(k.pad));
+  if (JSON.stringify(C.fx) !== k.fx) { C.fx = JSON.parse(k.fx); C.pfx = k.pfx; syncChan(pi); }
+  syncPad(pi); }
+function sbHear(x) { if (!x) return; ensureAudio();
+  if (x.kind === 'sample') { if (x.kit) buildBuiltin(x.kit[0]); previewSample(x.id); const s = SAMPLES.get(x.id); sbRun(s ? Math.min(4, s.frames / s.sr) : 1); return; }
+  if (P.pads[SB.pi].frz) { toast('This pad is frozen: load a sound to hear it here'); return; }
+  const go = () => { if (SB.sel !== x || !SB.on) return; sbTry(x); const w = SB.waves.get(x.key); sbRun(w ? Math.max(.3, w.dur) : 1); };
+  const tk = sbTables(x); if (tk.some(k => !WTPREP.has(k))) wtReady(tk).then(go); else go(); }   // a wavetable it needs is made off to the side first
+const sbTables = x => { const wt = x.kind === 'preset' ? x.pr.wt : x.kind === 'user' && x.pr.syn ? x.pr.syn.wt : null; return wt ? [wt.a, wt.b].filter(k => k && k.startsWith('w:')) : []; };
+// the playing row's line runs along under it for as long as the sound lasts
+function sbRun(sec) { const r = document.querySelector('.sbli.sel .pb'); if (!r) return; r.style.transition = 'none'; r.style.width = '0'; void r.offsetWidth; r.style.opacity = '1'; r.style.transition = `width ${sec.toFixed(2)}s linear`; r.style.width = '100%';
+  clearTimeout(SB.runT); SB.runT = setTimeout(() => { if (r.isConnected) { r.style.transition = 'opacity .4s'; r.style.opacity = '0'; } }, sec * 1000 + 150); }   // gone once the sound is
+
+/* ----- the page ----- */
+function openSoundBrowser(pi = UI.pad) { closeSheet(); SB.on = true; SB.pi = pi; SB.sel = null; SB.top = 0; if (UI.view !== 'sound') { navReset(); UI.view = 'sound'; } renderView(); }
+function sbClose(keepSel) { if (!SB.on) return; if (!keepSel) sbRestore(); SB.on = false; SB.sel = null; }
+function sbLoadSel() { const x = SB.sel; if (!x) { toast('Pick a sound first'); return; } const pi = SB.pi; sbRestore();
+  if (x.kind === 'sample') { pushUndo('pad:' + pi); touchPad(pi); if (x.kit) buildBuiltin(x.kit[0]); const pad = P.pads[pi];
+    Object.assign(pad, { src: 'sample', sample: x.id, name: x.name.slice(0, 12), start: 0, end: 1, reverse: false }, x.kit ? Object.assign({ mode: x.kit[3], rel: x.kit[4] }, JUNGLE_PAD[x.kit[0]] || {}) : {}); syncPad(pi); markDirty(); audition(pi); }
+  else loadPresetEntry(pi, x.pr);
+  sbClose(true); UI.snd = 0; renderAll(); hint(`${x.name} loaded into ${padLabel(pi)}`); }
+
+function renderSoundBrowser(V) {
+  if (SB.pi !== UI.pad) { sbRestore(); SB.pi = UI.pad; SB.sel = null; }   // another pad picked from the strip: the browser follows it
+  const pi = SB.pi, w = h('div', 'soundView inst sbpg'), sd = h('div', 'sd'), all = sbItems();
+  w.style.setProperty('--ec', '#B9B3A6');
+  const hd = h('div', 'sbh'); hd.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`));
+  const sr = h('div', 'sbq'), q = h('input', 'sbin'); q.type = 'search'; q.placeholder = `Search ${all.length} sounds` + (V.clientWidth > 380 ? ' and your samples' : ''); q.value = SB.q; q.setAttribute('aria-label', 'Search sounds');
+  const imp = btn('Import', () => { sbClose(); pickAudio(pi); }, 'tk'); sr.append(q, imp);
+  const fl = h('div', 'sbf'), list = h('div', 'sblist');
+  for (const c of SB_CATS) { const b = btn(c, () => { SB.cat = c; SB.top = 0; fl.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); fill(); }, c === SB.cat ? 'on' : ''); fl.append(b); }
+  // the rows a screen shows go in at once, the rest just after, a batch a frame, so the page opens without a wait
+  let gen = 0; const fill = () => { list.innerHTML = ''; const xs = sbFilter(all), my = ++gen; let sec = null, i = 0;
+    const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(h('div', 'sbsec', esc(sec))); } f.append(sbRow(x)); } list.append(f); };
+    const more = () => { if (my !== gen || !list.isConnected) return; put(40); if (i < xs.length) requestAnimationFrame(more); else if (SB.top) list.scrollTop = SB.top; };
+    put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more);
+    if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites yet: pick a sound and tap Favorite, or tap its star.' : 'No sounds match.'));
+    list.scrollTop = SB.top; let j = 0; for (const x of xs) { if (j++ > 2) break; wtReady(sbTables(x)); } };   // the first sounds' wavetables get ready too
+  q.oninput = () => { SB.q = q.value; SB.top = 0; fill(); };
+  list.addEventListener('scroll', () => { SB.top = list.scrollTop; }, { passive: true });
+  sd.append(h('div', 'sdsong'), hd, sr, fl, list); fill();
+  // the keys under the display, as drawn: Preview (lamp), Favorite, and Load into
+  const kr = h('div', 'sbkeys'), hear = btn('Preview', () => { SB.hear = !SB.hear; hear.classList.toggle('on', SB.hear); if (!SB.hear) sbRestore(); }, 'key lamp' + (SB.hear ? ' on' : ''));
+  const fav = btn('Favorite', () => { const x = SB.sel; if (!x) { toast('Pick a sound first'); return; } sbFav(x); }, 'key lamp sbfavk' + (SB.sel && SB.fav.has(SB.sel.key) ? ' on' : ''));
+  const ld = btn(`Load into ${padLabel(pi)}`, sbLoadSel, 'key sbld');
+  kr.append(hear, fav, h('i', 'sbsep'), ld); w.append(sd, kr); V.append(w);
+  requestAnimationFrame(() => { list.scrollTop = SB.top; const s = list.querySelector('.sbli.sel'); if (s && !SB.top) s.scrollIntoView({ block: 'nearest' }); });
+}
+function sbFav(x) { if (SB.fav.has(x.key)) SB.fav.delete(x.key); else SB.fav.add(x.key); sbSaveFav();
+  document.querySelectorAll('.sbli').forEach(r => { if (r._x === x) r.querySelector('.st').classList.toggle('on', SB.fav.has(x.key)), r.querySelector('.st').textContent = SB.fav.has(x.key) ? '★' : '☆'; });
+  const k = document.querySelector('.sbfavk'); if (k) k.classList.toggle('on', !!SB.sel && SB.fav.has(SB.sel.key)); }
+function sbRow(x) { const r = h('div', 'sbli' + (SB.sel && SB.sel.key === x.key ? ' sel' : '')); r._x = x; r.style.setProperty('--rc', sbCol(x));
+  const cv = h('canvas', 'sbw'); cv.width = 140; cv.height = 48; cv._x = x;
+  const st = btn(SB.fav.has(x.key) ? '★' : '☆', e => { e.stopPropagation(); sbFav(x); }, 'st' + (SB.fav.has(x.key) ? ' on' : '')); st.setAttribute('aria-label', 'Favorite ' + x.name);
+  r.append(h('i', 'dot'), h('div', 'sbtx', `<b>${esc(x.name)}</b><span>${x.tag.map(esc).join('<i class="sdot">·</i>')}</span>`), cv, st, h('i', 'pb'));
+  r.onclick = () => { document.querySelectorAll('.sbli.sel').forEach(o => { o.classList.remove('sel'); const pb = o.querySelector('.pb'); pb.style.transition = 'none'; pb.style.width = '0'; }); r.classList.add('sel'); SB.sel = x;
+    const k = document.querySelector('.sbfavk'); if (k) k.classList.toggle('on', SB.fav.has(x.key)); haptic(); if (SB.hear) sbHear(x);
+    let n = r.nextElementSibling, j = 0; while (n && j < 2) { if (n._x) { wtReady(sbTables(n._x)); j++; } n = n.nextElementSibling; } };   // the next sounds down get their tables ready too
+  if (sbSeen) sbSeen.observe(cv); else sbWant(cv);
+  return r; }
+
+/* ----- each row's drawing: the sound itself, rendered off to the side (the pads' drawings do the same), one at a time, kept ----- */
+const sbSeen = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { sbSeen.unobserve(e.target); sbWant(e.target); } }, { rootMargin: '120px' }) : null;
+function sbWant(cv) { const x = cv._x; if (!SB.waves.has(x.key)) { const bk = typeof SB_BAKED !== 'undefined' && SB_BAKED[x.key];
+    if (bk && bk[0] === sbBakeSig(x)) SB.waves.set(x.key, { bars: Uint8Array.from(bk[2].match(/../g), v => parseInt(v, 16)), dur: bk[1] / 100 });   // the factory sounds' drawings come with the app
+    else if (x.kind === 'sample') { const s = SAMPLES.get(x.id); if (s) SB.waves.set(x.key, sbFromSample(s)); } }
+  if (SB.waves.has(x.key) || x.kind === 'sample') { sbDraw(cv, SB.waves.get(x.key)); return; }
+  sbDraw(cv, null); SB.wq.push(cv); if (!SB.busy) setTimeout(sbPump, 60); }
+// a preset's text, boiled down: a drawing made for an older version of a preset isn't used
+const sbHash = pr => { const j = JSON.stringify(pr); let k = 0; for (let i = 0; i < j.length; i++) k = (k * 31 + j.charCodeAt(i)) | 0; return (k >>> 0).toString(36); };
+const SB_BARS = 28;
+const sbBakeSig = x => x.kit ? sbHash(String(builtinVer(x.kit[0]))) : x.kind === 'preset' ? sbHash(x.pr) : '';   // what a made-ahead drawing must match
+function sbBars(pk) { const m = pk.length / 2, out = new Uint8Array(SB_BARS);
+  for (let i = 0; i < SB_BARS; i++) { let v = 0; const a = Math.floor(i * m / SB_BARS), b = Math.max(a + 1, Math.floor((i + 1) * m / SB_BARS)); for (let k = a; k < b; k++) v = Math.max(v, -pk[k * 2], pk[k * 2 + 1]); out[i] = Math.round(Math.min(1, v) * 255); }
+  return out; }
+function sbFromSample(s) { const n = 300, pk = new Float32Array(n * 2), N = Math.min(s.frames, s.sr * 4), ch = s.ch || 1; let top = 1e-6;
+  for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * N / n), b = Math.max(a + 1, Math.floor((i + 1) * N / n)), st = Math.max(1, Math.floor((b - a) / 64));
+    for (let k = a; k < b; k += st) { const v = s.data[k * ch] / 32768; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
+  for (let i = 0; i < pk.length; i++) pk[i] /= top; return { bars: sbBars(pk), dur: N / s.sr }; }
+// one preset, played offline on the pad's channel (in the render worker), boiled down to its bars
+async function sbRender(x, pi = SB.pi) { const pad = JSON.parse(JSON.stringify(P.pads[pi])), pr = x.pr;
+  Object.assign(pad, { src: 'synth', mode: 'gate', frz: null, syn: x.kind === 'user' ? normalizeSyn(JSON.parse(JSON.stringify(pr.syn))) : synPatch(pr) }); if (pr.voice) pad.voice = pr.voice;
+  const ik = insOf(pad); if (ik && !SAMPLES.has(ik)) { const s = insSample(ik); if (s) SAMPLES.set(ik, s); }
+  const gs = grSrc(pad); if (gs && gs.startsWith('b:')) buildBuiltin(gs.slice(2));
+  const chans = P.chans.slice(); chans[pi] = Object.assign({}, P.chans[pi], { fx: (pr.fx || []).map(fxFromSpec) });
+  const pads = P.pads.slice(); pads[pi] = pad; const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } });
+  const a = await renderPadArt(pi, Object.assign({}, P, { pads, chans, scenes: [sc] }), { order: [{ scene: 0, reps: 1 }], tail: 1.5, tap: pi, sr: 16000, maxSec: 2.5 });
+  return { bars: sbBars(a.pk), dur: a.dur }; }
+async function sbPump() { if (SB.busy) return; let cv = null; while (SB.wq.length) { const c = SB.wq.shift(); if (c.isConnected && !SB.waves.has(c._x.key)) { cv = c; break; } if (c.isConnected) sbDraw(c, SB.waves.get(c._x.key)); } if (!cv) return;
+  SB.busy = true; const x = cv._x;
+  try { SB.waves.set(x.key, await sbRender(x)); } catch (e) { SB.waves.set(x.key, null); }
+  SB.busy = false; document.querySelectorAll('canvas.sbw').forEach(c => { if (c._x.key === x.key) sbDraw(c, SB.waves.get(x.key)); });
+  if (SB.wq.length) setTimeout(sbPump, 16); }
+// bars, like the mockup: the loudest point in each slice of the sound, in the engine's colour
+function sbDraw(cv, wv) { const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = SB_BARS, bw = W / n, col = sbCol(cv._x);
+  g.clearRect(0, 0, W, H); g.fillStyle = col;
+  if (!wv || !wv.bars) { g.globalAlpha = .25; for (let i = 0; i < n; i++) g.fillRect(Math.round(i * bw + bw * .3), H / 2 - 1, Math.max(2, Math.round(bw * .4)), 2); g.globalAlpha = 1; return; }
+  for (let i = 0; i < n; i++) { const bh = Math.max(2, wv.bars[i] / 255 * (H - 4)); g.fillRect(Math.round(i * bw + bw * .3), Math.round((H - bh) / 2), Math.max(2, Math.round(bw * .42)), Math.round(bh)); } }
