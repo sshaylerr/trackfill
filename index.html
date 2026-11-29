@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-igj7RAuAVz7cpAuzXS/93/jcDafc4V/6VVlv3WaAsOA=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-JiWJSD2kI2Jv6NSawoJ4abw4QEZBo3BKIa2EO/WYp3s=' 'sha256-dcw+VbOGiaFjjnd69/prHdgXLd6kfX6QrjY/cY8VIlk=' 'sha256-6+DEOsMIQ+n+2v9m/4FyZsdt18cbL22LUj5mX1IIeMo=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4974,6 +4974,51 @@ async function renderOffline(order, tail, tap, onProgress, opts = {}) {
   const tables = new Map(); for (const k of tableKeys()) { const t = tableFor(k); if (t) tables.set(k, t); }
   const zones = new Map(); for (const p of (opts.P || P).pads) { const k = insOf(p); if (k && !zones.has(k)) { const z = insZones(k); if (z) { zones.set(k, z); const s = SAMPLES.get(k); if (s) samples.set(k, s); } } }   // instruments need their zones too
   return tfRenderOffline(mod, opts.P || P, samples, { sr: opts.sr || 48000, order, tail, tap, onProgress, tables, stem: opts.stem, maxSec: opts.maxSec, time: opts.time, zones });
+}
+/* A pad's drawing, rendered off to the side. Rendering a note offline is real engine work (a fresh engine, the project, the pad's sounds),
+   and done on the page it held up the screen and the hands for a moment each time: knob turns and taps hitched while the pads' faces
+   were being made. Here it runs in a worker of its own, so the page only posts the job and draws the small result. The worker keeps
+   the sounds it has been given (by key, sent again only when they change), so a pad's sounds cross over once, not on every render.
+   Only what this pad plays is sent. If a worker can't be made, the same render runs on the page as before. */
+const RENDW = { w: null, bad: false, id: 0, cb: new Map(), sent: new Map() };
+function rendWorker() {
+  if (RENDW.w || RENDW.bad) return RENDW.w;
+  try {
+    const src = HOST_SRC + '\n' + synAnalyze.toString() + `
+const HAVE = { s: new Map(), t: new Map(), z: new Map() };
+const pick = (m, keys) => { const o = new Map(); for (const k of keys) { const v = m.get(k); if (v) o.set(k, v); } return o; };
+onmessage = async e => { const d = e.data;
+  try { if (d.clear) for (const k in HAVE) HAVE[k].clear();
+    for (const [k, v] of d.s) HAVE.s.set(k, v); for (const [k, v] of d.t) HAVE.t.set(k, v); for (const [k, v] of d.z) HAVE.z.set(k, v);
+    const r = await tfRenderOffline(d.mod, d.P, pick(HAVE.s, d.sk), Object.assign({}, d.opts, { tables: pick(HAVE.t, d.tk), zones: pick(HAVE.z, d.zk) }));
+    const a = synAnalyze(r.L, r.R, r.sr); postMessage({ id: d.id, a }, [a.pk.buffer, a.cyc.buffer]);
+  } catch (err) { postMessage({ id: d.id, err: String(err && err.message || err) }); } };`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => { const d = e.data, f = RENDW.cb.get(d.id); if (!f) return; RENDW.cb.delete(d.id); d.err ? f[1](new Error(d.err)) : f[0](d.a); };
+    w.onerror = e => { e.preventDefault && e.preventDefault(); RENDW.bad = true; RENDW.w = null; for (const [, f] of RENDW.cb) f[1](new Error('worker')); RENDW.cb.clear(); };
+    RENDW.w = w;
+  } catch (e) { RENDW.bad = true; }
+  return RENDW.w;
+}
+async function renderPadArt(pi, Q, o) {
+  const p = Q.pads[pi], need = padNeeds(pi), sk = new Set(), tk = [...tableKeys([p])], zk = [];
+  for (const k of need) if (SAMPLES.has(k)) sk.add(k);
+  for (const k of tk) if (!k.startsWith('w:') && SAMPLES.has(k)) sk.add(k);
+  const ik = insOf(p); if (ik) zk.push(ik);
+  const opts = { sr: o.sr, order: o.order, tail: o.tail, tap: o.tap, maxSec: o.maxSec };
+  const w = rendWorker();
+  if (!w) { const samples = new Map(), tables = new Map(), zones = new Map();
+    for (const k of sk) samples.set(k, SAMPLES.get(k)); for (const k of tk) { const t = tableFor(k); if (t) tables.set(k, t); } for (const k of zk) { const z = insZones(k); if (z) zones.set(k, z); }
+    const r = await tfRenderOffline(await getModule(), Q, samples, Object.assign(opts, { tables, zones })); return synAnalyze(r.L, r.R, r.sr); }
+  let clear = false; if (RENDW.sent.size > 48) { RENDW.sent.clear(); clear = true; }   // the worker's copies stay small: past a few dozen sounds it starts over
+  const fresh = (kind, k, v) => { const id = kind + k; if (!v || RENDW.sent.get(id) === v) return false; RENDW.sent.set(id, v); return true; };
+  const s = [], t = [], z = [];
+  for (const k of sk) { const v = SAMPLES.get(k); if (fresh('s', k, v)) s.push([k, { data: v.data, frames: v.frames, ch: v.ch, sr: v.sr }]); }
+  for (const k of tk) { const v = tableFor(k); if (fresh('t', k, v)) t.push([k, { F: v.F, lv: v.lv, fund: v.fund }]); }
+  for (const k of zk) { const v = insZones(k); if (v && fresh('z', k, JSON.stringify(v))) z.push([k, v]); }
+  const mod = await getModule(), id = ++RENDW.id;
+  return new Promise((ok, no) => { RENDW.cb.set(id, [ok, no]);
+    try { w.postMessage({ id, mod, P: Q, sk: [...sk], tk, zk, s, t, z, clear, opts }); } catch (e) { RENDW.cb.delete(id); RENDW.sent.clear(); no(e); } });
 }
 function audition(pi, semi = 0) { if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
 function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensureSample(id, true); send({ t: 'preview', key: id }); }
@@ -10878,10 +10923,9 @@ function synWant(pi, first) { const k = PDSYN.q.indexOf(pi); if (k >= 0) PDSYN.q
 function pdSynFor(pi) { const r = synRendered(pi); if (r) { PDSYN.last.set(pi, r); return r; } const old = PDSYN.last.get(pi);
   if (old) { clearTimeout(PDSYN.tm); PDSYN.tm = setTimeout(() => synWant(pi, true), 180); return old; }   // a knob is turning: keep the last drawing
   synWant(pi, true); return null; }
-async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
-  PDSYN.busy = true; const sig = pdSynSig(pi);
-  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
-    const sr = 16000, r = await renderOffline([{ scene: 0, reps: 1 }], 1.5, pi, null, { P: Q, sr, maxSec: 2.5 }), L = r.L, R = r.R || L;
+// what a pad's drawing needs from its render: the outline over time and a cycle pair every so often. Plain maths and nothing else, so the
+// render worker runs it too (it gets this function's own text) and only the small results come back.
+function synAnalyze(L, R, sr) { R = R || L;
     let end = L.length - 1; while (end > 0 && Math.abs(L[end]) < 1e-3 && Math.abs(R[end]) < 1e-3) end--; end = Math.max(Math.round(sr * .05), end + 1);
     const n = 600, pk = new Float32Array(n * 2); let top = 1e-6;
     for (let i = 0; i < n; i++) { let lo = 0, hi = 0; const a = Math.floor(i * end / n), b = Math.max(a + 1, Math.floor((i + 1) * end / n)); for (let k = a; k < b; k++) { const v = (L[k] + R[k]) * .5; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
@@ -10893,7 +10937,13 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
     if (!per) per = Math.round(sr / 261.63);
     for (let f = 0; f < CF; f++) { let a = Math.floor(f / (CF - 1) * Math.max(0, end - 2 * per - 2)); for (let k = 0; k < per && a + 1 < end; k++, a++) if (m(a) <= 0 && m(a + 1) > 0) break;
       for (let i = 0; i < CN; i++) { const x = a + i / CN * 2 * per, k = Math.floor(x), fr = x - k; cyc[f * CN + i] = k + 1 < L.length ? (m(k) + (m(k + 1) - m(k)) * fr) / top : 0; } }
-    const res = { pi, pk, dur: end / sr, cyc, cf: CF, cn: CN, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }; SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
+    return { pk, dur: end / sr, cyc, cf: CF, cn: CN };
+}
+async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
+  PDSYN.busy = true; const sig = pdSynSig(pi);
+  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
+    const a = await renderPadArt(pi, Q, { order: [{ scene: 0, reps: 1 }], tail: 1.5, tap: pi, sr: 16000, maxSec: 2.5 });
+    const res = Object.assign({ pi, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }, a); SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
   } catch (e) { SYNR.set(sig, null); }
   PDSYN.busy = false;
   if (UI.view === 'pads') { if (UI.pad === pi) pdDraw(true); if (UI.padArt === true) refreshPadDots(); }
@@ -11114,6 +11164,9 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-11-29', [
+    'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
+  ]],
   ['2026-11-28', [
     'A new look: a machined body in Graphite or Silver, one dark glass display, and keys with small lamps.',
     'The output meter now sits in the top row on every page. Tap it for the master analyzer.',

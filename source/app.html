@@ -1755,6 +1755,51 @@ async function renderOffline(order, tail, tap, onProgress, opts = {}) {
   const zones = new Map(); for (const p of (opts.P || P).pads) { const k = insOf(p); if (k && !zones.has(k)) { const z = insZones(k); if (z) { zones.set(k, z); const s = SAMPLES.get(k); if (s) samples.set(k, s); } } }   // instruments need their zones too
   return tfRenderOffline(mod, opts.P || P, samples, { sr: opts.sr || 48000, order, tail, tap, onProgress, tables, stem: opts.stem, maxSec: opts.maxSec, time: opts.time, zones });
 }
+/* A pad's drawing, rendered off to the side. Rendering a note offline is real engine work (a fresh engine, the project, the pad's sounds),
+   and done on the page it held up the screen and the hands for a moment each time: knob turns and taps hitched while the pads' faces
+   were being made. Here it runs in a worker of its own, so the page only posts the job and draws the small result. The worker keeps
+   the sounds it has been given (by key, sent again only when they change), so a pad's sounds cross over once, not on every render.
+   Only what this pad plays is sent. If a worker can't be made, the same render runs on the page as before. */
+const RENDW = { w: null, bad: false, id: 0, cb: new Map(), sent: new Map() };
+function rendWorker() {
+  if (RENDW.w || RENDW.bad) return RENDW.w;
+  try {
+    const src = HOST_SRC + '\n' + synAnalyze.toString() + `
+const HAVE = { s: new Map(), t: new Map(), z: new Map() };
+const pick = (m, keys) => { const o = new Map(); for (const k of keys) { const v = m.get(k); if (v) o.set(k, v); } return o; };
+onmessage = async e => { const d = e.data;
+  try { if (d.clear) for (const k in HAVE) HAVE[k].clear();
+    for (const [k, v] of d.s) HAVE.s.set(k, v); for (const [k, v] of d.t) HAVE.t.set(k, v); for (const [k, v] of d.z) HAVE.z.set(k, v);
+    const r = await tfRenderOffline(d.mod, d.P, pick(HAVE.s, d.sk), Object.assign({}, d.opts, { tables: pick(HAVE.t, d.tk), zones: pick(HAVE.z, d.zk) }));
+    const a = synAnalyze(r.L, r.R, r.sr); postMessage({ id: d.id, a }, [a.pk.buffer, a.cyc.buffer]);
+  } catch (err) { postMessage({ id: d.id, err: String(err && err.message || err) }); } };`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => { const d = e.data, f = RENDW.cb.get(d.id); if (!f) return; RENDW.cb.delete(d.id); d.err ? f[1](new Error(d.err)) : f[0](d.a); };
+    w.onerror = e => { e.preventDefault && e.preventDefault(); RENDW.bad = true; RENDW.w = null; for (const [, f] of RENDW.cb) f[1](new Error('worker')); RENDW.cb.clear(); };
+    RENDW.w = w;
+  } catch (e) { RENDW.bad = true; }
+  return RENDW.w;
+}
+async function renderPadArt(pi, Q, o) {
+  const p = Q.pads[pi], need = padNeeds(pi), sk = new Set(), tk = [...tableKeys([p])], zk = [];
+  for (const k of need) if (SAMPLES.has(k)) sk.add(k);
+  for (const k of tk) if (!k.startsWith('w:') && SAMPLES.has(k)) sk.add(k);
+  const ik = insOf(p); if (ik) zk.push(ik);
+  const opts = { sr: o.sr, order: o.order, tail: o.tail, tap: o.tap, maxSec: o.maxSec };
+  const w = rendWorker();
+  if (!w) { const samples = new Map(), tables = new Map(), zones = new Map();
+    for (const k of sk) samples.set(k, SAMPLES.get(k)); for (const k of tk) { const t = tableFor(k); if (t) tables.set(k, t); } for (const k of zk) { const z = insZones(k); if (z) zones.set(k, z); }
+    const r = await tfRenderOffline(await getModule(), Q, samples, Object.assign(opts, { tables, zones })); return synAnalyze(r.L, r.R, r.sr); }
+  let clear = false; if (RENDW.sent.size > 48) { RENDW.sent.clear(); clear = true; }   // the worker's copies stay small: past a few dozen sounds it starts over
+  const fresh = (kind, k, v) => { const id = kind + k; if (!v || RENDW.sent.get(id) === v) return false; RENDW.sent.set(id, v); return true; };
+  const s = [], t = [], z = [];
+  for (const k of sk) { const v = SAMPLES.get(k); if (fresh('s', k, v)) s.push([k, { data: v.data, frames: v.frames, ch: v.ch, sr: v.sr }]); }
+  for (const k of tk) { const v = tableFor(k); if (fresh('t', k, v)) t.push([k, { F: v.F, lv: v.lv, fund: v.fund }]); }
+  for (const k of zk) { const v = insZones(k); if (v && fresh('z', k, JSON.stringify(v))) z.push([k, v]); }
+  const mod = await getModule(), id = ++RENDW.id;
+  return new Promise((ok, no) => { RENDW.cb.set(id, [ok, no]);
+    try { w.postMessage({ id, mod, P: Q, sk: [...sk], tk, zk, s, t, z, clear, opts }); } catch (e) { RENDW.cb.delete(id); RENDW.sent.clear(); no(e); } });
+}
 function audition(pi, semi = 0) { if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
 function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensureSample(id, true); send({ t: 'preview', key: id }); }
 
@@ -2809,6 +2854,9 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-11-29', [
+    'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
+  ]],
   ['2026-11-28', [
     'A new look: a machined body in Graphite or Silver, one dark glass display, and keys with small lamps.',
     'The output meter now sits in the top row on every page. Tap it for the master analyzer.',
