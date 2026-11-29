@@ -1079,6 +1079,16 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .kgrid.ikg :is(.klab,.kval,.sw){display:none}
 .soundView.inst>.chopView{flex:none;min-height:0}
 #view.snug{--i-kz:58px} #view.cramp{--i-kz:50px} #view.short{--i-kz:42px} #view.tiny{--i-kz:36px}
+.soundView.abpg{--i-kz:46px} #view.short .soundView.abpg{--i-kz:36px} #view.tiny .soundView.abpg{--i-kz:30px}
+.oscab{flex:1 1 0;min-height:0;display:flex;margin:8px 12px 0;gap:0}
+.oscab .abcol{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 10px} .oscab .abcol:first-child{padding-left:0;border-right:1px solid var(--line)} .oscab .abcol:last-child{padding-right:0}
+.oscab .abhd{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex:none} .oscab .abhd b{font:500 15px var(--font-ui);color:var(--ink)}
+.oscab .abtab{background:none;border:0;box-shadow:none;padding:0;height:auto;color:var(--ink);font:400 12px var(--font-ui);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oscab .abcv{flex:1 1 0;min-height:24px;position:relative;margin:4px 0} .oscab .abcv canvas{position:absolute;inset:0;width:100%;height:100%}
+.oscab .abln{display:flex;justify-content:space-between;gap:4px;flex:none;padding-bottom:6px} .oscab .abk{background:none;border:0;box-shadow:none;padding:0;height:20px;color:var(--mute);font:400 11px var(--font-ui);white-space:nowrap} .oscab .abk i{font-style:normal;color:var(--ink)}
+#view.cramp .oscab .abcv{display:none} #view.cramp .soundView.abpg{--i-kz:38px} #view.cramp .soundView.abpg .nplate{display:none} #view.cramp .oscab{flex:none} #view.cramp .oscab .abln{padding-bottom:2px}
+.soundView .abkeys{display:flex;gap:6px;flex:none;margin-top:6px} .soundView .abkeys .key{flex:1;height:40px}
+.abpg .kgrid.ikg{position:relative} .abpg .kgrid.ikg::before{content:"";position:absolute;left:50%;top:4px;height:calc(var(--synrow) * 2);width:1px;background:var(--i-tick);opacity:.6} .abpg .kgrid.ikg::after{content:"";position:absolute;left:12%;right:12%;top:calc(var(--synrow) * 2 + 3px);height:1px;background:var(--i-tick);opacity:.5}
 .soundView.mainpg{--i-kz:76px} #view.snug .soundView.mainpg{--i-kz:68px} #view.cramp .soundView.mainpg{--i-kz:58px} #view.short .soundView.mainpg{--i-kz:42px} #view.tiny .soundView.mainpg{--i-kz:36px}
 #view.cramp .sdmap{gap:3px 4px;padding:5px 0 6px} #view.cramp .sdmap .mc .kval,#view.cramp .sdmap .mc .sw>span{font-size:13.5px;line-height:16px} #view.cramp .sdmap .mc .klab{font-size:10.5px;line-height:12px}
 #view.cramp .sdh{padding-top:7px} #view.cramp .sd input.sdn{font-size:19px;height:24px} #view.cramp .sdtabs{padding-top:5px} #view.cramp .sdtabs button{height:24px}
@@ -2811,6 +2821,7 @@ const CHANGES = [
     'Under the sound’s name: its engine, the pad and the preset’s category. Tap the engine to change it, or to pick a sample, drum or audio track.',
     'Every synth opens on Main: its picture over the 8 controls you reach for most. Sub and Noise now sit on the Osc page.',
     'Wavetable draws its table as stacked waves, the frame playing in colour; drag up or down on it to scan. Analog draws a scope, FM its algorithm with each operator’s wave, Sub its cycle over the pure sine with a comb of harmonics, Instrument its sample with Start, the loop and the key zones. Synth drawings are in the engine’s colour.',
+    'Wavetable’s Osc page shows Osc A and Osc B side by side, each with its table, the cycle it plays and its warp, octave and fine, then Unison. Keys turn Osc A, Osc B and Unison on and off. Drag a cycle up or down to move through its table.',
     'Synth pads draw their real sound faster, on the Pads display and on the pads themselves.',
     'The screens look like backlit glass: a black border under it, a crisp reflection and a soft glow on what they show.',
     'Screen colour (Appearance): white, amber, green, teal, ice, rose or your own, in either finish.',
