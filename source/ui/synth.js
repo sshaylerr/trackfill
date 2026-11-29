@@ -229,7 +229,11 @@ function renderSynthSound(w, pi, head) {
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
   const tabs = h('div', 'keys synTabs'); for (const [id, l, hid] of pg.tabs) { if (hid) continue; const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
   if (pg.n === 'Main') tabs.innerHTML = '';
-  if (pg.n === 'Filter' || pg.n === 'Mix') { tabs.innerHTML = ''; tabs.append(h('div', 'lcdbox synInfo', pg.n === 'Filter' ? 'Filter · ' + esc(synOf(pi).p.flt ?? 'Ladder') + ' · after the oscillators' : 'Channel · level, pan, sends and effects')); }
+  let tabKeys = null;   // Env, LFO and Sweep pick their part on lamp keys under the knobs; Filter's keys switch it and pick its model
+  if (pg.n === 'Env' || pg.n === 'LFO' || pg.n === 'Sweep') { tabKeys = pg.tabs.filter(t => !t[2]).map(([id, l]) => [l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, id === tab]); tabs.innerHTML = ''; }
+  if (pg.n === 'Filter') { tabs.innerHTML = ''; const S = synOf(pi), m = S.p.flt ?? 'Ladder', mem = OSC_MEM.get(S) || {}; OSC_MEM.set(S, mem);
+    tabKeys = [['On', () => { pushUndo('pad:' + pi); if (m !== 'Off') { mem.flt = m; synSet(pi, 'flt', 'Off'); } else synSet(pi, 'flt', mem.flt || 'Ladder'); syncPad(pi); renderView(); }, m !== 'Off'], [(m === 'Off' ? mem.flt || 'Ladder' : m) + ' ›', () => openFltModel(pi)]]; }
+  if (tab === 'mx') { sndMixPage(w, pi, dev.querySelector('.synPages'), { synth: true, inst: { kind: 'synth' } }); return; }
   dev.append(tabs); const cats = (SKINS[engOf(pi)] || {}).cats && tab === 'in' ? insCats(pi) : null; if (cats) dev.append(cats);
   const disp = h('div', 'scr disp' + (sk && sk.screen.pixel ? ' pix' : '')), cv = h('canvas', tab[0] === 'l' && tab !== 'l' ? 'navc' : ''); disp.append(cv); synCv = cv;
   if (/^l\d$/.test(tab)) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'LFO shape'); cv._ctl = lfoCtl; cv._draw = drawSynDisp; bindLfo(cv, lfoSynSrc(pi)); }
@@ -251,8 +255,10 @@ function renderSynthSound(w, pi, head) {
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndKeys(w, tabKeys); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
+function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
+  openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
 function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
 function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
 
@@ -391,26 +397,28 @@ function drawSynDisp1(cv, sc) {
     return;
   }
   if (tab === 'fl') {   // approximate response of the chosen model
-    grid(); const t = v('flt'), fc = v('cut'), res = v('res'), shp = v('shp'), fx = f => Math.log(f / 20) / Math.log(1000) * W, yv = db => H * .25 + (-db / 48) * H * .7;
-    const mag = f => { const w = f / fc;
+    const t = v('flt'), fc = v('cut'), res = v('res'), shp = v('shp'), fx = f => Math.log(f / 20) / Math.log(1000) * W, yv = db => H * .25 + (-db / 48) * H * .7, bot = H - 26;
+    const mag = (f, fcc = fc) => { const w = f / fcc;
       switch (t) {
         case 'Off': return 0;
         case 'Clean': { const k = 2 - 1.96 * res, den = Math.hypot(1 - w * w, k * w), lp = 1 / den, bp = k * w / den, hp = w * w / den, m = shp < .5 ? lp + (bp - lp) * shp * 2 : bp + (hp - bp) * (shp - .5) * 2; return 20 * Math.log10(m + 1e-6); }
         case 'Clean 24': { const st = k => { const den = Math.hypot(1 - w * w, k * w); return [1 / den, k * w / den, w * w / den]; }, a = st(1.848), b = st(.765 - .755 * Math.pow(res, .75)), mo = q => shp < .5 ? q[0] + (q[1] - q[0]) * shp * 2 : q[1] + (q[2] - q[1]) * (shp - .5) * 2;
           b[1] *= .765 / (.765 - .755 * Math.pow(res, .75)); return 20 * Math.log10(mo(a) * mo(b) + 1e-6); }
-        case 'Notch': { const k = 1.6 * (1 - .9 * res), r = Math.pow(2, shp), n = q => Math.abs(1 - q * q) / Math.hypot(1 - q * q, k * q); return 20 * Math.log10(n(f / (fc / r)) * n(f / (fc * r)) + 1e-6); }
-        case 'Phaser': { const r = Math.pow(2, .35 + shp * 1.2), ph = q => -2 * Math.atan2(1.2 * q, 1 - q * q), p = ph(f / (fc / r)) + ph(f / (fc * r)), fb = res * .9;
+        case 'Notch': { const k = 1.6 * (1 - .9 * res), r = Math.pow(2, shp), n = q => Math.abs(1 - q * q) / Math.hypot(1 - q * q, k * q); return 20 * Math.log10(n(f / (fcc / r)) * n(f / (fcc * r)) + 1e-6); }
+        case 'Phaser': { const r = Math.pow(2, .35 + shp * 1.2), ph = q => -2 * Math.atan2(1.2 * q, 1 - q * q), p = ph(f / (fcc / r)) + ph(f / (fcc * r)), fb = res * .9;
           const re = Math.cos(p), im = Math.sin(p), dr = 1 - fb * re, di = -fb * im, yr = (re * dr + im * di) / (dr * dr + di * di), yi = (im * dr - re * di) / (dr * dr + di * di); return 20 * Math.log10(Math.hypot(1 + yr, yi) * .5 + 1e-6); }
         case 'Formant': { const V = [[800, 1150, 2900], [350, 2000, 2800], [270, 2140, 2950], [450, 800, 2830], [325, 700, 2700]], vv = shp * 3.999, vi = Math.floor(vv), vf = vv - vi; let m = 0;
-          for (let k = 0; k < 3; k++) { const q = (V[vi][k] + (V[vi + 1][k] - V[vi][k]) * vf) * fc / 1000, Q = 3 + res * 15, r = f / q; m += [1, .5, .25][k] / Math.hypot(1, Q * (r - 1 / r)); } return 20 * Math.log10(m + 1e-6); }
-        case 'Comb': { const d = 1 / fc, fb = res * .97 * (shp > .5 ? -1 : 1); return 20 * Math.log10(Math.abs(1 + Math.cos(2 * Math.PI * f * d)) * .5 / Math.abs(1 - fb * Math.cos(2 * Math.PI * f * d)) + 1e-6) * .5; }
+          for (let k = 0; k < 3; k++) { const q = (V[vi][k] + (V[vi + 1][k] - V[vi][k]) * vf) * fcc / 1000, Q = 3 + res * 15, r = f / q; m += [1, .5, .25][k] / Math.hypot(1, Q * (r - 1 / r)); } return 20 * Math.log10(m + 1e-6); }
+        case 'Comb': { const d = 1 / fcc, fb = res * .97 * (shp > .5 ? -1 : 1); return 20 * Math.log10(Math.abs(1 + Math.cos(2 * Math.PI * f * d)) * .5 / Math.abs(1 - fb * Math.cos(2 * Math.PI * f * d)) + 1e-6) * .5; }
         default: { const poles = t === 'Diode' ? 3 : t === 'Screamer' ? 2 : 4 - 2 * shp, lp = 1 / Math.pow(1 + w * w, poles / 2), bump = 1 + res * 3.2 * Math.exp(-Math.pow(Math.log(w), 2) * 10);
           const hp = t === 'Screamer' && shp > .5 ? w * w / Math.sqrt(1 + w * w * w * w) : 1; return 20 * Math.log10(lp * bump * (t === 'Screamer' && shp > .5 ? hp / Math.max(lp, 1e-6) * lp : 1) + 1e-6); } } };
-    line(x => Math.max(2, Math.min(H - 2, yv(mag(20 * Math.pow(1000, x))))));
-    if (t !== 'Off') { g.fillStyle = COL.accent; g.fillRect(fx(fc) - 1, 0, 2, H); }
+    const fen = v('fen'); if (t !== 'Off' && Math.abs(fen) > .02) for (let k = 8; k >= 1; k--) { const fk = Math.max(20, Math.min(20000, fc * Math.pow(2, fen * 6 * k / 8))); g.globalAlpha = .14 + .025 * (8 - k); line(x => Math.max(2, Math.min(bot, yv(mag(20 * Math.pow(1000, x), fk)))), COL.ink, 1); g.globalAlpha = 1; }   // where Env 2 takes it: a faint ridge
+    g.fillStyle = COL.line; g.fillRect(0, bot, W, 1);
+    line(x => Math.max(2, Math.min(bot, yv(mag(20 * Math.pow(1000, x))))));
+    if (t !== 'Off') { g.fillStyle = COL.ink; g.beginPath(); g.arc(fx(fc), Math.max(4, Math.min(bot, yv(mag(fc)))), 4, 0, 7); g.fill(); }
     const sw = t === 'Clean' || t === 'Clean 24' ? (shp < .2 ? 'low-pass' : shp < .4 ? 'low/band' : shp < .6 ? 'band-pass' : shp < .8 ? 'band/high' : 'high-pass') : t === 'Ladder' ? (shp < .5 ? '24 dB' : '12 dB') : t === 'Screamer' ? (shp < .5 ? 'low-pass' : 'high-pass')
       : t === 'Formant' ? 'vowel ' + 'AEIOU'[Math.min(4, Math.round(shp * 4))] : t === 'Comb' ? (shp > .5 ? 'hollow' : 'tuned') : t === 'Notch' ? (shp < .01 ? 'one notch' : `±${shp.toFixed(1)} oct`) : t === 'Phaser' ? `spread ${Math.round(shp * 100)}%` : `squelch ${Math.round(shp * 100)}%`;
-    txt(t === 'Off' ? 'Filter off · drive still works' : `${t} · ${hzStr(fc)} · res ${Math.round(res * 100)}% · ${sw}`, 8, 12); return;
+    sndCap(g, W, H, t === 'Off' ? ['filter off', 'drive still works'] : [t, hzStr(fc), sw, 'after the oscillators'], t !== 'Off' && Math.abs(fen) > .02 ? 'Env 2 sweeps it' : ''); return;
   }
   if (/^e[a23]$/.test(tab)) {   // the envelope with its curves
     const e = tab === 'ea' ? 'a' : tab[1], A = v(e + 'a'), D = v(e + 'd'), Sus = v(e + 's'), R = v(e + 'r'), ca = v(e + 'c') * .85, ck = v(e + 'k') * .85, hold = Math.max(.15, (A + D) * .35), tot = A + D + hold + R;
@@ -419,13 +427,17 @@ function drawSynDisp1(cv, sc) {
       for (let c = 0; c < 4; c++) { const o = c * cy, f = c ? Sus : 0; for (let i = 1; i <= 30; i++) g.lineTo(X(o + A * i / 30), Y(f + (1 - f) * tfCurve(i / 30, ca))); for (let i = 1; i <= 30; i++) g.lineTo(X(o + A + D * i / 30), Y(1 + (Sus - 1) * tfCurve(i / 30, ck))); }
       g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); g.lineTo(X(cy * 4), Y(0)); g.lineTo(X(0), Y(0)); g.globalAlpha = .12; g.fillStyle = col; g.fill(); g.globalAlpha = 1;
       txt(`${tab === 'ea' ? 'Amp' : 'Env ' + e} · Loop every ${envLoopRate(S, e)} · A ${Math.round(A / cy * 100)}% · D ${Math.round(D / cy * 100)}% · S ${Math.round(Sus * 100)}%`, 8, 12); return; }
-    const X = t => 10 + (W - 20) * t / tot, Y = y => H - 12 - (H - 40) * y; grid(); g.beginPath(); g.moveTo(X(0), Y(0));
-    for (let i = 1; i <= 40; i++) g.lineTo(X(A * i / 40), Y(tfCurve(i / 40, ca)));
-    for (let i = 1; i <= 40; i++) g.lineTo(X(A + D * i / 40), Y(1 + (Sus - 1) * tfCurve(i / 40, ck)));
-    g.lineTo(X(A + D + hold), Y(Sus)); for (let i = 1; i <= 40; i++) g.lineTo(X(A + D + hold + R * i / 40), Y(Sus * (1 - tfCurve(i / 40, ck))));
-    g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); g.lineTo(X(0), Y(0)); g.globalAlpha = .12; g.fillStyle = col; g.fill(); g.globalAlpha = 1;
+    // the picked envelope in colour, the other two as fine lines behind it, all on one time scale
+    const env = q => { const a = v(q + 'a'), d = v(q + 'd'), su = v(q + 's'), r = v(q + 'r'), c1 = v(q + 'c') * .85, c2 = v(q + 'k') * .85, hd = Math.max(.15, (a + d) * .35); return { a, d, su, r, c1, c2, hd, tot: a + d + hd + r }; };
+    const others = ['a', '2', '3'].filter(q => q !== e), tmax = Math.max(tot, ...others.map(q => env(q).tot)), bot = H - 26;
+    const X = t => 12 + (W - 24) * t / tmax, Y = y => bot - (bot - 16) * y;
+    const path = E => { const p = [[X(0), Y(0)]]; for (let i = 1; i <= 40; i++) p.push([X(E.a * i / 40), Y(tfCurve(i / 40, E.c1))]); for (let i = 1; i <= 40; i++) p.push([X(E.a + E.d * i / 40), Y(1 + (E.su - 1) * tfCurve(i / 40, E.c2))]);
+      p.push([X(E.a + E.d + E.hd), Y(E.su)]); for (let i = 1; i <= 40; i++) p.push([X(E.a + E.d + E.hd + E.r * i / 40), Y(E.su * (1 - tfCurve(i / 40, E.c2)))]); return p; };
+    g.fillStyle = COL.line; g.fillRect(12, Math.round(bot), W - 24, 1);
+    others.forEach((q, k) => { const E = env(q), p = path(E); sLine(g, p, COL.ink, 1, .35); const at = p[Math.min(p.length - 1, k ? 95 : 50)]; vText(g, q === 'a' ? 'Amp' : 'Env ' + q, Math.min(W - 40, at[0] + 6), Math.max(12, at[1] - 8), COL.mute, 'left', 10, 400); });
+    const me = path({ a: A, d: D, su: Sus, r: R, c1: ca, c2: ck, hd: hold }); sLine(g, me, col, 2); [[A, 1], [A + D, Sus], [A + D + hold, Sus]].forEach(([t, y]) => sDot(g, X(t), Y(y)));
     const ts = x => { if (v(e + 'y') === 'Sync') { const k = tfEnvDiv(x); if (k >= 0) return TF_ENV_DIVS[k][0]; } return secStr(x); };
-    txt(`${tab === 'ea' ? 'Amp' : 'Env ' + e} · A ${ts(A)} · D ${ts(D)} · S ${Math.round(Sus * 100)}% · R ${ts(R)}${v(e + 'm') !== 'Normal' ? ' · ' + v(e + 'm') : ''}`, 8, 12); return;
+    sndCap(g, W, H, [`${tab === 'ea' ? 'Amp' : 'Env ' + e} · A ${ts(A)} · D ${ts(D)} · S ${Math.round(Sus * 100)}% · R ${ts(R)}`, ...(v(e + 'm') !== 'Normal' ? [v(e + 'm')] : [])], others.map(q => q === 'a' ? 'Amp' : 'Env ' + q).join(' · ') + ' behind'); return;
   }
   if (tab === 'mc') { grid(); const routes = (S.mods || []).filter(m => m.s >= 12);
     [1, 2, 3, 4].forEach((k, i) => { const y = 18 + i * (H - 24) / 4, val = v('m' + k), mine = routes.filter(m => m.s === 11 + k);
@@ -435,6 +447,7 @@ function drawSynDisp1(cv, sc) {
   if (/^l\d$/.test(tab)) {   // the drawn LFO: points, curves, and the grid when snapping
     const k = +tab[1] - 1, pts = S.lfo[k], T = tfLfoTable(pts), X = x => 8 + (W - 16) * x, Y = y => 24 + (H - 34) * (1 - y);
     g.fillStyle = COL.line; const sn = [0, 4, 8, 16][SYN_ST.snap]; if (sn) for (let i = 1; i < sn; i++) g.fillRect(Math.round(X(i / sn)), 0, 1, H); g.fillRect(0, Math.round(Y(.5)), W, 1);
+    [0, 1, 2, 3].filter(j => j !== k && S.lfo[j] && JSON.stringify(S.lfo[j]) !== JSON.stringify(pts)).forEach(j => { const T2 = tfLfoTable(S.lfo[j]), p = []; for (let i = 0; i <= 128; i++) p.push([X(i / 128), Y((T2[(i * 2) & 255] + 1) / 2)]); sLine(g, p, COL.ink, 1, .28); const lx = .2 + .25 * j; vText(g, 'LFO ' + (j + 1), X(lx) + 4, Y((T2[Math.round(lx * 255)] + 1) / 2) - 8, COL.mute, 'left', 10, 400); });   // the other three, faint behind
     g.beginPath(); for (let i = 0; i <= 256; i++) { const y = (T[i & 255] + 1) / 2; i ? g.lineTo(X(i / 256), Y(y)) : g.moveTo(X(0), Y(y)); } g.strokeStyle = col; g.lineWidth = 2; g.stroke();
     pts.forEach((q, i) => { g.beginPath(); g.arc(X(q.x), Y(q.y), i === LFOED.sel ? 6.5 : 4.5, 0, 7); g.fillStyle = i === LFOED.sel ? COL.accent : COL.ink; g.fill(); });
     const uses = (S.mods || []).filter(m => m.s === 3 + k); txt(`LFO ${k + 1} · ${(S.p['l' + (k + 1) + 'y'] ?? 'Sync') === 'Sync' ? (S.p['l' + (k + 1) + 'd'] ?? '1/4') : hzStr(S.p['l' + (k + 1) + 'r'] ?? 2)} · ` + (uses.length ? '→ ' + uses.map(m => (mapTgt(pi, m.d) || { l: m.d }).l).join(', ') : 'not mapped yet (use Map)'), 8, 11, uses.length ? COL.mute : COL.dim);

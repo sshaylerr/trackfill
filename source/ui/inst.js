@@ -56,9 +56,9 @@ function sndHeadInst(pi, kind) {
   const sub = h('div', 'sds'), pv = btn('‹', () => go(-1), 'sdk ar'), nx = btn('›', () => go(1), 'sdk ar'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
   const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
   const eb = btn(dot + esc(ec[0]) + ' <span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en'); eb.setAttribute('aria-label', 'Engine or sound source');
-  sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
+  if (kind === 'empty') { nm.placeholder = 'Empty pad'; sub.append(pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx, h('span', 'sdcat', '<span class="sdot">·</span>nothing on it yet')); }
+  else sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
   if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
-  if (kind === 'drum') { const d = pad.drum; sub.append(h('span', 'sdot', '·'), btn(esc(DRUM_MODS[d.mod].n) + ' <span class="car">▾</span>', () => openDrumModules(pi), 'sdk')); }
   L.append(nm, sub); hd.append(L, R);
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
@@ -69,10 +69,11 @@ function sndHeadInst(pi, kind) {
     nav.append(btn('‹', () => stepPreset(pi, -1), 'tk ar'), btn(`<span>${esc(S.name || 'Init')}</span>${changed ? '<i>edited</i>' : at >= 0 ? `<i>${at + 1} of ${L2.length}</i>` : ''}`, () => openSoundBrowser(pi), 'tk pn'), btn('›', () => stepPreset(pi, 1), 'tk ar'));
     nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset'); R.append(keys, nav); }
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
-    keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'));
+    keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const sub2 = [machOf(d) !== 'Modern' ? DRUM_MACH_N[machOf(d)] : '', d.kit ? 'kit' : ''].filter(Boolean).join(' · '), nav = h('div', 'pnav');
     nav.append(btn('‹', () => step(-1), 'tk ar'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span>${sub2 ? '<i>' + esc(sub2) + '</i>' : ''}`, () => openDrumTypes(pi), 'tk pn'), btn('›', () => step(1), 'tk ar'));
     R.append(keys, nav); }
+  else if (kind !== 'empty') { keys.append(pad.src === 'audio' ? btn('Import', () => audImport(pi), 'tk') : btn('Browse', () => openSoundBrowser(pi), 'tk')); R.append(keys); }
   return hd;
 }
 
@@ -81,7 +82,7 @@ function sdTabs(el, cls = 'sdtabs') { if (!el) return null; el.className = cls; 
 
 /* put a Sound page together: o = { kind, tabs, sub, body: [nodes in the display], after: [nodes between the display and the knobs], grid } */
 function sndInst(w, pi, o) {
-  w.classList.add('inst'); const sd = h('div', 'sd'), map = h('div', 'sdmap');
+  w.classList.add('inst'); const sd = h('div', 'sd'), map = h('div', 'sdmap'); if (!o.kind && P.pads[pi].src === 'drum' && P.pads[pi].drum) o.kind = 'drum';   // a drum's every page carries its header
   sd.append(h('div', 'sdsong'), sndHeadInst(pi, o.kind)); if (o.tabs) sd.append(sdTabs(o.tabs));   // first, the song's line (scene, bar, tempo, menu): one display, as drawn
   if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else row.append(sdTabs(x, 'sdseg')); }); if (row.childNodes.length) sd.append(row); }
   if (o.top) o.top.forEach(r => sd.append(r));
@@ -94,7 +95,7 @@ function sndInst(w, pi, o) {
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
 // tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.
-const ENG_COL = { analog: ['Analog', '#D98A3D'], fm: ['FM', '#9A86D0'], wt: ['Wavetable', '#43ADA5'], gr: ['Granular', '#86AD55'], sub: ['Sub', '#C95E4E'], ins: ['Instrument', '#BFA064'], sfx: ['FX', '#5F93CC'], drum: ['Drum', '#C7846A'], sample: ['Sampler', '#B9B3A6'], audio: ['Audio track', '#B9B3A6'] };
+const ENG_COL = { analog: ['Analog', '#D98A3D'], fm: ['FM', '#9A86D0'], wt: ['Wavetable', '#43ADA5'], gr: ['Granular', '#86AD55'], sub: ['Sub', '#C95E4E'], ins: ['Instrument', '#BFA064'], sfx: ['FX', '#5F93CC'], drum: ['Drum', '#C7846A'], sample: ['Sampler', '#C9839B'], audio: ['Audio track', '#C9839B'] };
 function sndEngine(pi, kind) { const p = P.pads[pi]; return kind === 'synth' || (p.src === 'synth' && p.syn) ? (synOf(pi).eng || 'analog') : p.src === 'drum' ? 'drum' : p.src === 'audio' ? 'audio' : 'sample'; }
 
 /* the pad strip: hold the Pads key (or tap the pad's number in the display) to pick another pad without leaving the page */

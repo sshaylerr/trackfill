@@ -11,7 +11,7 @@ const lin2dbJS = v => v > 1e-6 ? 20 * Math.log10(v) : -120;
 function scopeWant() {
   let ch = -1, fc = -1, fs = -1;
   if (SCOPE.sheet >= 0) ch = SCOPE.sheet;
-  else if (UI.view === 'sound' && UI.snd === PG.MIX) ch = UI.pad;
+  else if (UI.view === 'sound' && (mixPicShown() || UI.snd === PG.MIX && P.pads[UI.pad].src !== 'synth')) ch = UI.pad;
   else if (UI.view === 'mix' && conOn() && UI.mixMode === 'bus') { fc = hasBusComp(UI.mixSel) ? UI.mixSel : MASTER; fs = NSLOTS + 1; }   // the console's gain reduction meter
   else if (UI.view === 'fx' && P.chans[UI.fxCh].fx[UI.fxSlot]) { fc = UI.fxCh; fs = UI.fxSlot; const t = P.chans[fc].fx[fs].type; if (t === FX_TYPES.EQ || t === FX_TYPES.FILTER) ch = fc; }
   let full = SCOPE.sheet >= 0 ? anMask() : 0; const mini = ch < 0 && fc < 0 && UI.view === 'pads' && padScopeShown(), md = padScopeMode(); if (mini) { ch = MASTER; full = md === 'wave' ? 8 : 0; }   // the pad page's little display: the mix, only what its view needs
