@@ -2977,6 +2977,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
     'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove). The line of sources scrolls under your finger.',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
