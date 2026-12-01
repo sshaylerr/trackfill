@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-FHx+XIpapjBW897dFKbzNk9+LbWRcijuxjgBOZPdbTI=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-v3iLAtfwmms6XrFuQjVU6YsisIqupM5zS1BOADK7ZsY=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1272,7 +1272,7 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode: the page stays put; one line of sources takes the place of the line under the name, the same height */
 .sdh.maph{flex-wrap:wrap;row-gap:4px} #view.cramp .sdh.maph{row-gap:6px} #view.short .sdh.maph{row-gap:4px} .sdh.maph .sdl{flex:1 1 0} .sdh.maph .sdr{align-self:center}
-.sd .mstrip{flex:0 0 calc(100% + 24px);display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;height:26px;scroll-padding:0 12px}
+.sd .mstrip{flex:0 0 calc(100% + 24px);display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;height:26px;scroll-padding:0 12px;touch-action:pan-x;overscroll-behavior-x:contain}
 .sd .mstrip::-webkit-scrollbar{display:none}
 .sd .mstrip .mch{flex:none;height:26px;padding:0 10px 0 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
 .sd .mstrip .mch i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--sc)} .sd .mstrip .mch.used{color:var(--ink)}
@@ -11842,7 +11842,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
-    'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove).',
+    'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove). The line of sources scrolls under your finger.',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
     'Every Sound page is now drawn like the synths: fine lines with the part that matters in the engine’s colour, and a row of keys under the knobs for the page’s switches.',
@@ -12394,7 +12394,7 @@ $('#bTempo').onclick = openTempo; $('#bUndo').onclick = undo; $('#bEdit').onclic
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b._held) { b._held = false; return; } if (b.dataset.v === 'mix' && UI.view === 'mix' && UI.mixMode && UI.mixMode !== 'faders') UI.mixMode = 'faders'; setView(b.dataset.v); });   // Mixer again, from a console's EQ or Comp: back to the faders
 document.addEventListener('pointerdown', ensureAudio, true);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .fxPanel, .sblist')) e.preventDefault(); }, { passive: false });   // the sound browser's list scrolls under the finger too
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .fxPanel, .sblist, .mstrip')) e.preventDefault(); }, { passive: false });   // the sound browser's list and Map's line of sources scroll under the finger too
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 document.addEventListener('touchend', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow(); if (T.playing) stop(); if (mediaTag) mediaTag.pause(); } });
