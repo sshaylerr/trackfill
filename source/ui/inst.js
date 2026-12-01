@@ -32,7 +32,7 @@ function pushUndoFor(el) { if (UI.view === 'sound') pushUndo('pad:' + UI.pad); }
 // every control's name and value move up into the display, in the knob's own column and row
 function ikMap(g, map) {
   map.className = 'sdmap' + (g.classList.contains('k8') ? ' k8' : ''); map.innerHTML = '';
-  const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded', 'maptgt', 'msel']) mc.classList.toggle(c, el.classList.contains(c)); } });
+  const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded']) mc.classList.toggle(c, el.classList.contains(c)); } });
   for (const el of [...g.children]) {
     const mc = h('div', 'mc'); mc.style.gridColumn = el.style.gridColumn; mc.style.gridRow = el.style.gridRow; map.append(mc);
     if (el.classList.contains('knob') && !el.classList.contains('blank')) { ikDress(el); const lab = el.querySelector('.klab'), val = el.querySelector('.kval');
@@ -40,7 +40,7 @@ function ikMap(g, map) {
     else if (el.classList.contains('selr')) { const lab = el.querySelector('.klab'), sw = el.querySelector('.sw'); if (lab) mc.append(lab); if (sw) mc.append(sw); ikChoice(el);
       mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); }
     else { el.classList.add('iblank'); mc.classList.add('empty'); continue; }
-    el._mc = mc; for (const c of ['modded', 'maptgt', 'msel']) mc.classList.toggle(c, el.classList.contains(c));
+    el._mc = mc; for (const c of ['modded']) mc.classList.toggle(c, el.classList.contains(c));
     mirror.observe(el, { attributes: true, attributeFilter: ['class'] });
   }
   g.classList.add('ikg');
@@ -63,11 +63,12 @@ function sndHeadInst(pi, kind) {
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
     keys.append(btn('Save', () => textSheet('Save this sound as a preset', S.name && S.name !== 'Init' ? S.name : '', v => { if (savePresetAs(pi, v)) renderView(); }), 'tk'),
-      btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'tk' + (UI.map ? ' on' : '')), btn('Browse', () => openSoundBrowser(pi), 'tk'));
+      btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'tk' + (UI.map ? ' on' : '')), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     if ((SKINS[engOf(pi)] || {}).play) { const pb = btn('Play', () => audition(pi), 'tk'); pb.setAttribute('aria-label', 'Play the sound'); keys.append(pb); }
     const L2 = presetList(pi), at = L2.findIndex(x => x.n === S.name), nav = h('div', 'pnav');
     nav.append(btn('‹', () => stepPreset(pi, -1), 'tk ar'), btn(`<span>${esc(S.name || 'Init')}</span>${changed ? '<i>edited</i>' : at >= 0 ? `<i>${at + 1} of ${L2.length}</i>` : ''}`, () => openSoundBrowser(pi), 'tk pn'), btn('›', () => stepPreset(pi, 1), 'tk ar'));
-    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset'); R.append(keys, nav); }
+    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
+    if (UI.map) { R.append(keys); sub.remove(); hd.classList.add('maph'); hd.append(mapStrip(pi)); } else R.append(keys, nav); }
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
     keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const sub2 = [machOf(d) !== 'Modern' ? DRUM_MACH_N[machOf(d)] : '', d.kit ? 'kit' : ''].filter(Boolean).join(' · '), nav = h('div', 'pnav');
@@ -88,10 +89,9 @@ function sndInst(w, pi, o) {
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
   if (o.grid) { sd.append(h('div', 'sdrule'), map); ikMap(o.grid, map); }
-  if (o.grid2) { const m2 = h('div', 'sdmap'); sd.append(m2); ikMap(o.grid2, m2); m2.classList.add('mamap'); for (const el of o.grid2.children) if (el._mc && el._src) el._mc.style.setProperty('--sc', el._src); }
-  if (o.map) { o.map.fill(o.grid); sd.classList.add('mapping'); }
+  if (o.map) sd.classList.add('mapping');
   const id = sndEngine(pi, o.kind), ec = ENG_COL[id]; if (ec) { w.style.setProperty('--ec', ec[1]); w.dataset.eng = id; }
-  w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); } if (o.grid2) w.append(o.grid2);
+  w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); }
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
 // tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.
@@ -109,46 +109,18 @@ function openPadStrip() {
     draw(); card.append(top, grid); });
 }
 
-/* ---------- Map mode, as drawn: the control that moves on top, what moves it in the display, how much on the knobs under it ----------
-   Tap a control (on the knobs or in the display) to pick it. The source chips add a source to it, or pick one it already has;
-   hold a chip to arm it, then tap controls to connect it to each. The top knobs are the picked control's row of the page,
-   the bottom knobs its up to four amounts. Curve, Via opens the selected connection's curve, its Via source, and Remove. */
+/* ---------- Map mode: the page stays as it is; one line of sources takes the place of the line under the name ----------
+   Light a source, then turn any knob: you set how far that source moves it (the knob's own setting stays put). Tap a value in the
+   display for that control's connections: amount, curve, Via, remove. Tap the lit source again to turn knobs normally. */
 const MAP_CHIPS = [0, 1, 2, 3, 4, 5, 6, 11, 7, 8, 9, 10, 16, 12, 13, 14, 15];
-function mapInst(pi) {
-  const M = UI.map, S = synOf(pi), t = mapTgt(pi, M.target), rs = t ? routesFor(pi, M.target) : [];
-  const line = h('div', 'mline'), chips = h('div', 'mchips');
-  const head = h('div', 'mhead'); line.append(head);
-  if (t) { const cv = rs.length ? `moved by ${rs.length} of 4` : 'tap a source to move it'; head.innerHTML = `<b>${esc(t.l)}</b><span class="mval"></span><span>${cv}</span>`;
-    if (M.route >= 0 && S.mods[M.route]) line.append(btn('Curve, Via ›', () => openRouteMore(pi, M.route), 'tk')); }
-  else head.innerHTML = M.armed >= 0 ? `<b>${esc(TF_SRC[M.armed])}</b><span>tap controls to connect it · tap it again to stop</span>` : '<b>Map</b><span>tap a control to pick what moves</span>';
-  const add = s => { if (!t) { M.armed = M.armed === s ? -1 : s; renderView(); return; }
-    const ex = S.mods.findIndex(q => q.d === M.target && q.s === s); if (ex >= 0) { M.route = ex; renderView(); return; }
-    if (rs.length >= 4) { toast('A control takes up to four sources'); return; }
-    pushUndo('pad:' + pi); S.mods.push({ s, d: M.target, a: .25, c: 0 }); M.route = S.mods.length - 1; syncPad(pi); markDirty(); renderView(); };
-  for (const s of MAP_CHIPS) { const on = rs.some(([q]) => q.s === s) || M.armed === s, b = btn(`<i style="background:${SRC_COL(s)}"></i>${esc(SRC_SHORT[s])}`, null, 'tk' + (on ? ' on' : '') + (M.armed === s ? ' armed' : ''));
-    let tm = 0, held = false; b.addEventListener('pointerdown', () => { held = false; clearTimeout(tm); tm = setTimeout(() => { held = true; haptic(); M.target = null; M.route = -1; M.armed = M.armed === s ? -1 : s; renderView(); }, 450); });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(tm));
-    b.onclick = () => { if (held) { held = false; return; } add(s); }; b.setAttribute('aria-label', TF_SRC[s]); chips.append(b); }
-  if (P.chans[pi].fx.length) chips.append(btn('<i style="background:#6A8BA8"></i>Effects', () => openFxTargets(pi), 'tk'));
-  // the amounts: one knob per connection, then a key to add the next
-  const ga = h('div', 'kgrid mamts');
-  for (let k = 0; k < 4; k++) { const r = rs[k];
-    if (r) { const [q, i] = r, el = makeCtl({ label: SRC_SHORT[q.s], min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, key: 'map:' + pi + ':' + i, scope: 'pad:' + pi,
-        fmt: x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + '%', get: () => q.a,
-        set: x => { q.a = x; syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi); },
-        onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); if (M.route !== i) { M.route = i; ga.querySelectorAll('.msel').forEach(x => x.classList.remove('msel')); el.classList.add('msel'); } },
-        onTap: () => { if (M.route !== i) { M.route = i; renderView(); } } }, 'knob');
-      el._src = SRC_COL(q.s); if (M.route === i) el.classList.add('msel'); ga.append(el); }
-    else if (t && k === rs.length) ga.append(cellBtn('Source ' + (k + 1), '+ add', () => openSourcePicker(pi)));
-    else ga.append(blankCell()); }
-  return { top: [line, chips], amts: ga,
-    fill: g => { const tg = M.target && g.querySelector(`[data-syn="${CSS.escape(M.target)}"]`), v = line.querySelector('.mval'); if (v && tg && tg._reg) v.textContent = tg._reg.valText();
-      // the top knobs: the picked control's row of the page (or the first row)
-      const rowOf = el => { const m = /^(\d+)(?:\s*\/\s*span\s*(\d+))?/.exec(el.style.gridRow || ''); return m ? [+m[1], +m[1] + (+(m[2] || 1)) - 1] : [1, 1]; };
-      const show = tg ? rowOf(tg)[0] : 1; g.style.gridTemplateRows = 'var(--synrow)';
-      for (const el of [...g.children]) { const [a, b] = rowOf(el), inRow = show >= a && show <= b; if (el._mc) el._mc.classList.toggle('off', !inRow);
-        if (inRow) el.style.gridRow = '1'; else el.classList.add('mhide');
-        if (el._mc && el.dataset.syn) el._mc.onclick = () => mapPick(pi, el.dataset.syn); } } };
+function mapStrip(pi) {
+  const M = UI.map, S = synOf(pi), st = h('div', 'mstrip');
+  for (const s of MAP_CHIPS) { const used = (S.mods || []).some(m => m.s === s), b = btn(`<i></i>${esc(SRC_SHORT[s])}`, () => { M.src = M.src === s ? -1 : s; renderView(); }, 'tk mch' + (M.src === s ? ' on' : '') + (used ? ' used' : ''));
+    b.style.setProperty('--sc', SRC_COL(s)); b.setAttribute('aria-label', TF_SRC[s]); b.setAttribute('aria-pressed', M.src === s ? 'true' : 'false'); st.append(b); }
+  if (P.chans[pi].fx.length) st.append(btn('Effects ›', () => openFxTargets(pi), 'tk mch mfx'));
+  st.addEventListener('scroll', () => { M.sx = st.scrollLeft; }, { passive: true });
+  requestAnimationFrame(() => { if (!st.isConnected) return; if (M.sx) st.scrollLeft = M.sx; const on = st.querySelector('.on'); if (on && (on.offsetLeft < st.scrollLeft || on.offsetLeft + on.offsetWidth > st.scrollLeft + st.clientWidth)) st.scrollLeft = on.offsetLeft - 12; });
+  return st;
 }
 
 /* ---------- the Pads page (phase 3): the selected pad on a display, 4 knobs you choose, and note repeat ----------

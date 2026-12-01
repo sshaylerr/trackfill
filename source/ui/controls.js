@@ -56,7 +56,8 @@ function makeCtl(o, kind) {
   let d = null, lastTap = 0;
   // hold still on a control that takes typing (o.entry): it lights and ticks; let go and a box opens with the keyboard (iOS only opens it on a release)
   const lpOff = () => { if (d) { clearTimeout(d.lp); if (d.ready) { d.ready = false; el.classList.remove('typeready'); } } };
-  el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, x0: e.clientX, v: o.get(), drag: false, swipe: false, id: e.pointerId, g: kind === 'knob' ? psStart(el, e) : null };
+  const MOD = () => !!(o.mod && o.mod.on());   // Map mode with a source lit: the knob sets how much that source moves it, and its own value stays put
+  el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, x0: e.clientX, v: MOD() ? o.mod.get() : o.get(), mod: MOD(), drag: false, swipe: false, id: e.pointerId, g: kind === 'knob' ? psStart(el, e) : null };
     if (o.entry) { const dd = d; d.lp = setTimeout(() => { if (d === dd && !dd.drag && !dd.swipe && !(dd.g && dd.g.mode === 'scroll')) { dd.ready = true; el.classList.add('typeready'); haptic(); } }, 450); } if (kind !== 'bar') { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} } });
   el.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -65,9 +66,10 @@ function makeCtl(o, kind) {
     if (!d.drag && d.g) { const m = psMove(d.g, e); if (m !== 'ctl') { if (m === 'scroll') lpOff(); return; } }   // a quick vertical start: the page scrolls, the knob stays put
     if (!d.drag) { if (o.onSwipe && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { d.swipe = true; return; }
       const go = kind === 'bar' ? (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) : o.onSwipe ? Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx) : Math.hypot(dx, dy) > 4; if (!go) return;
-      lpOff(); d.drag = true; d.x = e.clientX; d.y = e.clientY; if (kind === 'bar') { try { el.setPointerCapture(e.pointerId); } catch (_) {} } el.classList.add('drag'); o.onStart && o.onStart(); return; }
+      lpOff(); d.drag = true; d.x = e.clientX; d.y = e.clientY; if (kind === 'bar') { try { el.setPointerCapture(e.pointerId); } catch (_) {} } el.classList.add('drag'); if (d.mod) o.mod.start(); else o.onStart && o.onStart(); return; }
     const fine = UI.fine === 2 ? .04 : UI.fine ? .12 : 1, ex = e.clientX - d.x, ey = e.clientY - d.y;
     const frac = kind === 'bar' ? ex / (track.clientWidth || 100) : kind === 'knob' ? (o.onSwipe ? -ey : ex - ey) / 180 : kind === 'num' ? -ey / 160 : -ey / Math.max(40, (track.clientHeight || 100) - 16);
+    if (d.mod) { o.mod.set(clamp(Math.round((d.v + frac * 2 * fine) * 100) / 100, -1, 1)); return; }
     const nv = d.v + frac * (mx - mn) * fine; setV(o.dragStep && !UI.fine ? Math.round(nv / o.dragStep) * o.dragStep : nv);   // dragStep: whole values by touch (Fine or the d-pad for the in-betweens)
   });
   const end = e => { if (!d) return;
@@ -75,15 +77,15 @@ function makeCtl(o, kind) {
     lpOff();
     if (d.g && d.g.mode === 'scroll') { psEnd(d.g); d = null; return; }
     if (d.swipe) { const ex = e.clientX - d.x0; if (e.type === 'pointerup' && Math.abs(ex) > 40) o.onSwipe(ex < 0 ? 1 : -1); d = null; return; }
-    if (d.drag) { el.classList.remove('drag'); o.onEnd && o.onEnd(); }
+    if (d.drag) { el.classList.remove('drag'); if (d.mod) o.mod.end(); else o.onEnd && o.onEnd(); }
     else if (e.type === 'pointerup') { const n = Date.now();
-      if (o.onTap) o.onTap();
-      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } lastTap = n; }
+      if (o.onTap && !d.mod) o.onTap();
+      if (n - lastTap < 320) { if (d.mod) { o.mod.start(); o.mod.set(0); o.mod.end(); } else { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } } lastTap = n; }
     d = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   const reg = { el, label: o.label, valText: () => o.fmt(o.get()), upd, edit: true, get: o.get, setv: setV,
     begin: () => { o.onStart && o.onStart(); }, finish: () => { o.onEnd && o.onEnd(); }, step: (dir, sh) => setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)),
-    adjust: (dir, sh) => { if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)); o.onEnd && o.onEnd(); },
+    adjust: (dir, sh) => { if (MOD()) { o.mod.start(); o.mod.set(clamp(Math.round((o.mod.get() + dir * (UI.fine ? .01 : sh ? .2 : .05)) * 100) / 100, -1, 1)); o.mod.end(); return; } if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)); o.onEnd && o.onEnd(); },
     reset: () => { o.scope && pushUndo(o.scope); o.onStart && o.onStart(true); setV(o.def); o.onEnd && o.onEnd(); },
     type: o.entry ? () => openEntry(o, setV) : null };
   UI.regs.push(reg); el._reg = reg; upd(); el._upd = upd; return el;

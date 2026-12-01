@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-NpQc71oOi4hnRcAgljnRzcu8S/KtbW4Sl06QfKDaJcU=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-Tvb0shfQbJ3IayrLPcFxqtN1JecqvxCwlTsMPdn9xVk=' 'sha256-FHx+XIpapjBW897dFKbzNk9+LbWRcijuxjgBOZPdbTI=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -137,7 +137,6 @@ body{font-variant-numeric:tabular-nums}
 .mapAmt{flex:1;min-width:0;height:100%} .mapAmt .prow{font-size:11px} .mapRow .key.mx{color:var(--rec)}
 .knob .km{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.95}
 .synGrid .modded .klab::after,.dev .modded .klab::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:1px}
-.synGrid .maptgt{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
 /* ---------- synth faceplates (ui/skins.js): each engine its own instrument. Shapes are shared; only looks differ ---------- */
 .synDev>.synPages{height:28px} .synDev>.synPages .key{height:28px}
 .engKey{flex-direction:column;gap:1px;align-items:flex-start} .engKey small{font-size:7.5px;line-height:1;letter-spacing:.24em;text-transform:uppercase;opacity:.75;white-space:nowrap;display:block} .engKey .car{position:absolute;opacity:0}
@@ -1145,7 +1144,6 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sdmap .mc .klab{font:400 11.5px/14px var(--font-ui);color:var(--mute);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdmap .mc .kval,.sdmap .mc .sw,.sdmap .mc .sw>span{font:500 15px/18px var(--font-ui);color:var(--ink);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;width:auto;min-height:0;display:block}
 .sdmap .mc.nf{box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.5)} .sdmap .mc.ne,.sdmap .mc.drag{background:rgba(var(--ink-rgb),.1)} .sdmap .mc.ne .kval,.sdmap .mc.drag .kval{color:#fff}
-.sdmap .mc.maptgt{background:var(--ink)} .sdmap .mc.maptgt .klab,.sdmap .mc.maptgt .kval,.sdmap .mc.maptgt .sw>span{color:var(--bg)}
 .sdmap .mc.modded .klab::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#E5552F;margin-right:4px;vertical-align:1px}
 /* the knobs: a printed scale, a shadow, a turned cap and its pointer */
 .kgrid.ikg{grid-auto-rows:calc(var(--i-kz) + 6px);gap:2px 4px;--synrow:calc(var(--i-kz) + 6px)}
@@ -1272,21 +1270,20 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .soundView{padding-bottom:4px} #view:has(>.soundView){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
-/* Map mode */
-.sd .mline{display:flex;align-items:center;gap:8px;padding:10px 12px 0;flex:none;min-width:0}
-.sd .mhead{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
-.sd .mhead b{font:500 16px var(--font-ui);color:var(--ink)} .sd .mhead span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis} .sd .mhead .mval{color:var(--ink)}
-.sd .mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px 12px 0;flex:none}
-.sd .mchips .tk{height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--mute);overflow:hidden}
-.sd .mchips .tk i{width:6px;height:6px;border-radius:50%;flex:none}
-.sd .mchips .tk.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.75)}
-.sd .mchips .tk.armed{background:var(--ink);color:var(--bg)}
-.sd.mapping .sdmap:not(.mamap){padding-bottom:4px} .sdmap .mc.off{opacity:.45}
-.sdmap.mamap{padding-top:2px} .sdmap.mamap .mc .klab::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sc,transparent);margin-right:4px;vertical-align:1px}
-.sdmap.mamap .mc.msel{box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.6)}
-.kgrid.ikg>.mhide{display:none!important} .kgrid.ikg>:is(.maptgt,.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.kgrid.ikg>.maptgt svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
-.kgrid.mamts.ikg .msel svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
+/* Map mode: the page stays put; one line of sources takes the place of the line under the name, the same height */
+.sdh.maph{flex-wrap:wrap;row-gap:4px} #view.cramp .sdh.maph{row-gap:6px} #view.short .sdh.maph{row-gap:4px} .sdh.maph .sdl{flex:1 1 0} .sdh.maph .sdr{align-self:center}
+.sd .mstrip{flex:0 0 calc(100% + 24px);display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;height:26px;scroll-padding:0 12px}
+.sd .mstrip::-webkit-scrollbar{display:none}
+.sd .mstrip .mch{flex:none;height:26px;padding:0 10px 0 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.sd .mstrip .mch i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--sc)} .sd .mstrip .mch.used{color:var(--ink)}
+.sd .mstrip .mch.on{background:var(--sc);color:#141210;font-weight:500;box-shadow:none} .sd .mstrip .mch.on i{background:rgba(20,18,16,.6)}
+.sd .mstrip .mfx{color:var(--ink)}
+.sd.mapping .sdmap .mc .mamt{font:500 10.5px/12px var(--font-ui);height:12px;margin-top:-1px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abpg .sd.mapping .sdmap .mc .mamt:empty{display:none} .abpg .sd.mapping .sdmap{row-gap:1px!important}
+#view.short .sd.mapping .sdmap .mc .mamt{font-size:10px;line-height:11px;height:11px}
+.kgrid.ikg>:is(.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#sheet .card .ccurve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px} #sheet .card .ccurve>.btn{height:34px;min-height:34px;justify-content:center;padding:0 4px} #sheet .card .cvia{margin-left:auto;color:var(--mute)}
+#sheet .sec.csec{display:flex;align-items:center;gap:7px;color:var(--ink)} #sheet .sec.csec .sdot{width:7px;height:7px;border-radius:50%;flex:none}
 
 </style>
 <style>html,body{margin:0;height:100%}</style>
@@ -5317,7 +5314,8 @@ function makeCtl(o, kind) {
   let d = null, lastTap = 0;
   // hold still on a control that takes typing (o.entry): it lights and ticks; let go and a box opens with the keyboard (iOS only opens it on a release)
   const lpOff = () => { if (d) { clearTimeout(d.lp); if (d.ready) { d.ready = false; el.classList.remove('typeready'); } } };
-  el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, x0: e.clientX, v: o.get(), drag: false, swipe: false, id: e.pointerId, g: kind === 'knob' ? psStart(el, e) : null };
+  const MOD = () => !!(o.mod && o.mod.on());   // Map mode with a source lit: the knob sets how much that source moves it, and its own value stays put
+  el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, x0: e.clientX, v: MOD() ? o.mod.get() : o.get(), mod: MOD(), drag: false, swipe: false, id: e.pointerId, g: kind === 'knob' ? psStart(el, e) : null };
     if (o.entry) { const dd = d; d.lp = setTimeout(() => { if (d === dd && !dd.drag && !dd.swipe && !(dd.g && dd.g.mode === 'scroll')) { dd.ready = true; el.classList.add('typeready'); haptic(); } }, 450); } if (kind !== 'bar') { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {} } });
   el.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -5326,9 +5324,10 @@ function makeCtl(o, kind) {
     if (!d.drag && d.g) { const m = psMove(d.g, e); if (m !== 'ctl') { if (m === 'scroll') lpOff(); return; } }   // a quick vertical start: the page scrolls, the knob stays put
     if (!d.drag) { if (o.onSwipe && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { d.swipe = true; return; }
       const go = kind === 'bar' ? (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) : o.onSwipe ? Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx) : Math.hypot(dx, dy) > 4; if (!go) return;
-      lpOff(); d.drag = true; d.x = e.clientX; d.y = e.clientY; if (kind === 'bar') { try { el.setPointerCapture(e.pointerId); } catch (_) {} } el.classList.add('drag'); o.onStart && o.onStart(); return; }
+      lpOff(); d.drag = true; d.x = e.clientX; d.y = e.clientY; if (kind === 'bar') { try { el.setPointerCapture(e.pointerId); } catch (_) {} } el.classList.add('drag'); if (d.mod) o.mod.start(); else o.onStart && o.onStart(); return; }
     const fine = UI.fine === 2 ? .04 : UI.fine ? .12 : 1, ex = e.clientX - d.x, ey = e.clientY - d.y;
     const frac = kind === 'bar' ? ex / (track.clientWidth || 100) : kind === 'knob' ? (o.onSwipe ? -ey : ex - ey) / 180 : kind === 'num' ? -ey / 160 : -ey / Math.max(40, (track.clientHeight || 100) - 16);
+    if (d.mod) { o.mod.set(clamp(Math.round((d.v + frac * 2 * fine) * 100) / 100, -1, 1)); return; }
     const nv = d.v + frac * (mx - mn) * fine; setV(o.dragStep && !UI.fine ? Math.round(nv / o.dragStep) * o.dragStep : nv);   // dragStep: whole values by touch (Fine or the d-pad for the in-betweens)
   });
   const end = e => { if (!d) return;
@@ -5336,15 +5335,15 @@ function makeCtl(o, kind) {
     lpOff();
     if (d.g && d.g.mode === 'scroll') { psEnd(d.g); d = null; return; }
     if (d.swipe) { const ex = e.clientX - d.x0; if (e.type === 'pointerup' && Math.abs(ex) > 40) o.onSwipe(ex < 0 ? 1 : -1); d = null; return; }
-    if (d.drag) { el.classList.remove('drag'); o.onEnd && o.onEnd(); }
+    if (d.drag) { el.classList.remove('drag'); if (d.mod) o.mod.end(); else o.onEnd && o.onEnd(); }
     else if (e.type === 'pointerup') { const n = Date.now();
-      if (o.onTap) o.onTap();
-      if (n - lastTap < 320) { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } lastTap = n; }
+      if (o.onTap && !d.mod) o.onTap();
+      if (n - lastTap < 320) { if (d.mod) { o.mod.start(); o.mod.set(0); o.mod.end(); } else { o.onStart && o.onStart(); setV(o.def); o.onEnd && o.onEnd(); hint(o.label + ' reset'); } } lastTap = n; }
     d = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   const reg = { el, label: o.label, valText: () => o.fmt(o.get()), upd, edit: true, get: o.get, setv: setV,
     begin: () => { o.onStart && o.onStart(); }, finish: () => { o.onEnd && o.onEnd(); }, step: (dir, sh) => setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)),
-    adjust: (dir, sh) => { if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)); o.onEnd && o.onEnd(); },
+    adjust: (dir, sh) => { if (MOD()) { o.mod.start(); o.mod.set(clamp(Math.round((o.mod.get() + dir * (UI.fine ? .01 : sh ? .2 : .05)) * 100) / 100, -1, 1)); o.mod.end(); return; } if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)); o.onEnd && o.onEnd(); },
     reset: () => { o.scope && pushUndo(o.scope); o.onStart && o.onStart(true); setV(o.def); o.onEnd && o.onEnd(); },
     type: o.entry ? () => openEntry(o, setV) : null };
   UI.regs.push(reg); el._reg = reg; upd(); el._upd = upd; return el;
@@ -9316,7 +9315,8 @@ function synCtl(pi, id) {
       key: 'syn:' + pi + ':' + id, scope: 'pad:' + pi, skin: sk && sk.knob, fmt: n => { const v = tfSynPhys(p, n); const lr = envLoopRate(S, id[0]); if (/^[a23][ad]$/.test(id) && lr) { const o = S.p[id[0] + (id[1] === 'a' ? 'd' : 'a')] ?? TFSYN_ID[id[0] + (id[1] === 'a' ? 'd' : 'a')].d; return Math.round(v / (v + o) * 100) + '%'; }   // a share of the cycle
         if (/^[a23][adr]$/.test(id) && S.p[id[0] + 'y'] === 'Sync') { const k = tfEnvDiv(v); if (k >= 0) return TF_ENV_DIVS[k][0]; } return synFmt(p, v); },
       get: () => tfSynNorm(p, cur()), set: n => { let v = tfSynPhys(p, n); if (intish) v = Math.round(v); synSet(pi, id, v); if (T.playing && T.rec) recAuto(pi + '.-3.' + p.i, tfSynNorm(p, v)); },
-      onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); send({ t: 'live', key: pi + '.-3.' + p.i, on: true }); }, onEnd: () => { send({ t: 'live', key: pi + '.-3.' + p.i, on: false }); UI.autoRec = null; } }, 'knob');
+      onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); send({ t: 'live', key: pi + '.-3.' + p.i, on: true }); }, onEnd: () => { send({ t: 'live', key: pi + '.-3.' + p.i, on: false }); UI.autoRec = null; },
+      mod: { on: () => !!(UI.map && UI.map.src >= 0), get: () => { const m = mapRoute(pi, id, UI.map.src); return m ? m.a : 0; }, set: a => mapSet(pi, id, UI.map.src, a), start: () => pushUndo('pad:' + pi), end: () => mapTidy(pi, id) } }, 'knob');
   }
   const SHORT = { 'Noise → filter': 'Noise → flt', 'Sub → filter': 'Sub → flt' }, kl = el.querySelector('.klab'); if (kl && SHORT[kl.textContent]) kl.dataset.alt = SHORT[kl.textContent];   // cramped: the short name
   el.dataset.syn = id; return el;
@@ -9366,7 +9366,6 @@ function renderSynthSound(w, pi, head) {
   synEngPages(pi); const pad = P.pads[pi], pg = SYN_PAGES[SYN_ST.pg], tab = synTab(), eng = SYN_ENGINES.find(e => e.id === (synOf(pi).eng || 'analog')) || SYN_ENGINES[0];
   // the faceplate: engine logo and selector, then tabs, screen and controls (page keys and the Map bar sit above it)
   const dev = h('div', 'dev synDev'), sk = null; dev.dataset.eng = eng.id;   // the parts are built here and set in place by sndInst (ui/inst.js)
-  const mb = UI.map ? mapInst(pi) : null;
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
   const tabs = h('div', 'keys synTabs'); for (const [id, l, hid] of pg.tabs) { if (hid) continue; const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
   if (pg.n === 'Main') tabs.innerHTML = '';
@@ -9388,20 +9387,18 @@ function renderSynthSound(w, pi, head) {
   } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = `repeat(${Math.max(2, (synLay(tab).rows || []).length)}, var(--synrow))`;   // always two rows, so every page is the same height
     place.sort((x, y) => x[2] - y[2] || x[1] - y[1]).forEach(([id, c, r, span]) => { const el = synCtl(pi, id); el.style.gridColumn = c + ' / span 2'; el.style.gridRow = r + ' / span ' + span; if (span > 1) el.classList.add('span2'); el.dataset.col = (c - 1) >> 1; g.append(el); }); }
   } finally { CTL_SKIN = null; }
-  g.addEventListener('pointerdown', e => { if (!UI.map) return; const c = e.target.closest('[data-syn]'); if (!c) return; e.preventDefault(); e.stopPropagation(); mapPick(pi, c.dataset.syn); }, true);
-  g.addEventListener('click', e => { if (UI.map && e.target.closest('[data-syn]')) { e.stopPropagation(); e.preventDefault(); } }, true);
   let abk = null; if (SYN_OSCV[tab]) { w.classList.add('abpg', 'ov-' + tab); abk = oscKeys(pi, tab); }
   if (tab === 'ab') { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
     const tog = (lab, id, offV, onDef) => { const S = synOf(pi), on = (S.p[id] ?? TFSYN_ID[id].d) !== offV; return btn(lab, () => { pushUndo('pad:' + pi); const cur = S.p[id] ?? TFSYN_ID[id].d; if (cur !== offV) { mem[id] = cur; synSet(pi, id, offV); } else synSet(pi, id, mem[id] ?? onDef); syncPad(pi); renderView(); }, 'key sm lamp' + (on ? ' on' : '')); };
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndKeys(w, tabKeys); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndKeys(w, tabKeys); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
 function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
-function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
+function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
 
 /* ----- source and presets ----- */
 function applySynthPreset(pi, pr) {
@@ -9767,7 +9764,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
 }
 // drag up and down the stack to move through the table (Osc A on Main and on its own tab, Osc B on its tab)
 function bindWtScan(cv, pi, o, full) { let d = false; const set = e => { const r = cv.getBoundingClientRect(), f = (e.clientY - r.top) / r.height, y = clamp(full ? f : (f - .14) / .66, 0, 1); synSet(pi, 'w' + o + 'p', y); };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = true; set(e); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = true; set(e); });
   cv.addEventListener('pointermove', e => { if (d) set(e); }); const up = () => { if (d) { d = false; renderView(); } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
 // Main's picture for the engines without a table: the sound itself over time, drawn like the wavetable stack (early at the back, the tail at the front); the loudest moment in colour
 const SYN_MAIN_RIDGE = {};   // (Sub and Instrument keep their own pictures until theirs are drawn)
@@ -9982,7 +9979,7 @@ const grCtl = { hasSel() { return false; }, info() { return 'Grains · ←→ po
   left() { this.nudge('gpo', -1); }, right() { this.nudge('gpo', 1); }, up() { this.nudge('gsp', 1); }, down() { this.nudge('gsp', -1); }, ok() {}, back() { return false; }, del() {} };
 function bindGrain(cv, pi) {
   let d = null; const set = e => { const r = cv.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); synSet(pi, 'gpo', x); if (d.moved) synSet(pi, 'gsp', y); };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = { y0: e.clientY, moved: false }; set(e); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = { y0: e.clientY, moved: false }; set(e); });
   cv.addEventListener('pointermove', e => { if (!d) return; if (Math.abs(e.clientY - d.y0) > 12) d.moved = true; set(e); });
   const up = () => { d = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
 function openGrainSource(pi) {
@@ -10005,7 +10002,7 @@ const lfoSynSrc = pi => ({ pts: () => lfoPts(pi), changed: () => lfoChanged(pi),
 function bindLfo(cv, srcOrPi) {
   const src = typeof srcOrPi === 'number' ? lfoSynSrc(srcOrPi) : srcOrPi; LFOED.src = src;
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1), y: clamp(1 - (e.clientY - r.top - (src.top || 10)) / (r.height - (src.pad || 26)), 0, 1), r }; };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} LFOED.src = src;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} LFOED.src = src;
     const pts = src.pts(), p = pos(e), W = p.r.width - 16, H = p.r.height - (src.pad || 26); let hit = -1, best = 18;
     pts.forEach((q, i) => { const d = Math.hypot((q.x - p.x) * W, (q.y - p.y) * H); if (d < best) { best = d; hit = i; } });
     src.undo(); const now = Date.now();
@@ -10047,77 +10044,82 @@ function openLfoShapes(pi, k) {
 function mapTgt(pi, id) { if (!id) return null; if (TFSYN_ID[id]) return TFSYN_ID[id]; const t = tfFxTarget(id), f = t && P.chans[pi].fx[t.s], ps = f && fxParams(f);
   return ps && ps[t.i] ? { l: FX_DEFS[f.type].short + ' ' + ps[t.i].n.toLowerCase(), fx: true } : null; }
 function routesFor(pi, id) { return (synOf(pi).mods || []).map((m, i) => [m, i]).filter(([m]) => m.d === id); }
-function mapPick(pi, id) {
-  const M = UI.map, S = synOf(pi); if (!M || !mapTgt(pi, id)) return;
-  if (M.armed >= 0) {   // source first: connect the armed source to every control you tap
-    if (!routesFor(pi, id).some(([m]) => m.s === M.armed)) { if (routesFor(pi, id).length >= 4) { toast('A control takes up to four sources'); return; } pushUndo('pad:' + pi); S.mods.push({ s: M.armed, d: id, a: .25, c: 0 }); syncPad(pi); markDirty(); }
-    M.target = id; M.route = S.mods.findIndex(m => m.d === id && m.s === M.armed); renderView(); return; }
-  M.target = id; const rs = routesFor(pi, id); M.route = rs.length ? rs[rs.length - 1][1] : -1; renderView();
-}
+function mapPick(pi, id) { if (UI.map && mapTgt(pi, id)) openConn(pi, id); }   // the d-pad's OK, and an effect setting picked from its list
 const SRC_SHORT = ['Amp', 'Env 2', 'Env 3', 'LFO 1', 'LFO 2', 'LFO 3', 'LFO 4', 'Vel', 'Note', 'Rand', 'Alt', 'Osc 3', 'M1', 'M2', 'M3', 'M4', 'Bend'];
-// Map bar (two fixed rows, nothing scrolls): ① the control and the selected connection's amount ② its connections and +
-function mapBar(pi) {
-  const M = UI.map, S = synOf(pi), bar = { querySelector: s => r2.querySelector(s) }, r1 = h('div', 'mapRow'), r2 = h('div', 'mapRow');
-  const t = mapTgt(pi, M.target), m = t && M.route >= 0 ? S.mods[M.route] : null;
-  r1.append(h('div', 'lcdbox mapLab', t ? esc(t.l) : M.armed >= 0 ? esc(SRC_SHORT[M.armed]) + ' →' : 'Map'));
-  if (m) { const amt = paramEl({ label: TF_SRC[m.s], min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, fmt: x => (x > 0 ? '+' : '') + Math.round(x * 100) + '%', noFocus: true,
-      get: () => m.a, set: x => { m.a = x; syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi); const c = bar.querySelector('.mchip.on b'); if (c) c.textContent = (x > 0 ? '+' : '') + Math.round(x * 100) + '%'; }, onStart: () => pushUndo('pad:' + pi) });
-    amt.classList.add('mapAmt'); r1.append(amt); }
-  else r1.append(h('div', 'mapHint', t ? 'Tap + to add a source' : M.armed >= 0 ? 'Tap controls to connect ' + esc(TF_SRC[M.armed]) : 'Tap a control to modulate it'));
-  r1.append(btn('Done', () => { UI.map = null; renderView(); }, 'key sm mdone'));
-  if (t) { for (const [q, i] of routesFor(pi, M.target)) r2.append(btn(`<i style="background:${SRC_COL(q.s)}"></i>${esc(SRC_SHORT[q.s])} <b>${q.a > 0 ? '+' : ''}${Math.round(q.a * 100)}%</b>`,
-      () => { if (M.route === i) openRouteMore(pi, i); else { M.route = i; renderView(); } }, 'key sm mchip' + (M.route === i ? ' on' : '')));
-    if (routesFor(pi, M.target).length < 4) r2.append(btn('+', () => openSourcePicker(pi), 'key sm madd'));
-  }
-  else r2.append(btn(M.armed >= 0 ? 'Source: ' + esc(TF_SRC[M.armed]) : 'Pick a source first…', () => openSourcePicker(pi), 'key sm madd' + (M.armed >= 0 ? ' on' : '')));
-  if (!t && P.chans[pi].fx.length) r2.append(btn('Effects…', () => openFxTargets(pi), 'key sm madd'));   // the pad's own effects can be modulated too
-  return [r1, r2];   // row 1 takes the page keys' place, row 2 the faceplate's logo line, so the layout barely moves
+const mapPct = a => (a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(Math.round(a * 100)) + '%';
+function mapRoute(pi, id, s) { return (synOf(pi).mods || []).find(m => m.d === id && m.s === s); }
+// a lit source's amount on a control: a connection is made when it moves off zero (up to four on a control); one left at zero goes when you let go
+function mapSet(pi, id, s, a) {
+  const S = synOf(pi); S.mods = S.mods || []; const m = mapRoute(pi, id, s);
+  if (m) m.a = a; else if (a) { if (routesFor(pi, id).length >= 4) { hint('A control takes up to four sources'); return; } S.mods.push({ s, d: id, a, c: 0 }); } else return;
+  touchPad(pi); syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi);
 }
+function mapTidy(pi, id) { const S = synOf(pi), n = (S.mods || []).length; if (!n) return; S.mods = S.mods.filter(m => m.d !== id || m.a); if (S.mods.length !== n) { syncPad(pi); markDirty(); } paintMods(document.querySelector('.synGrid'), pi); }
 // the pad's insert effects and their settings as map targets (settings with a fixed set of choices are left out); a dot marks one already modulated
 function openFxTargets(pi) {
-  const M = UI.map, S = synOf(pi), C = P.chans[pi];
+  const S = synOf(pi), C = P.chans[pi];
   openSheet('Modulate an effect', card => { const st = h('div', 'stack');
     C.fx.forEach((f, s) => { const d = FX_DEFS[f.type], md = f.mode ? d.modes[f.mode].n : '', ps = fxParams(f);
       st.append(h('div', 'sec', `${s + 1} · ${esc(d.name)}${md ? ' · ' + esc(md) : ''}`)); const g = h('div', 'g3');
-      ps.forEach((p, i) => { if (p.opts) return; const id = `fx:${s}:${i}`, used = (S.mods || []).some(m => m.d === id);
-        g.append(btn(`${used ? '<i class="sdot" style="background:' + SRC_COL((S.mods.find(m => m.d === id) || {}).s || 0) + '"></i>' : ''}${esc(p.n)}`, () => { closeSheet(); mapPick(pi, id); }, 'btn srcbtn' + (M.target === id ? ' on' : ''))); });
+      ps.forEach((p, i) => { if (p.opts) return; const id = `fx:${s}:${i}`, used = (S.mods || []).find(m => m.d === id);
+        g.append(btn(`${used ? '<i class="sdot" style="background:' + SRC_COL(used.s) + '"></i>' : ''}${esc(p.n)}`, () => { closeSheet(); openConn(pi, id); }, 'btn srcbtn')); });
       st.append(g); });
     card.append(st); });
 }
-// every source in one sheet, grouped and coloured (no scrolling rows); with no control picked it arms the source instead
-function openSourcePicker(pi) {
-  const M = UI.map, S = synOf(pi), t = M.target;
-  openSheet(t ? 'Modulate ' + mapTgt(pi, t).l + ' with…' : 'Pick a source', card => { const st = h('div', 'stack');
+// every source in one sheet, grouped and coloured: lights one (no control given) or adds it to a control
+function openSourcePicker(pi, id, done) {
+  const M = UI.map || (UI.map = { src: -1 }), S = synOf(pi);
+  openSheet(id ? 'Add a source · ' + mapTgt(pi, id).l : 'Light a source', card => { const st = h('div', 'stack');
     for (const [title, ids] of [['Envelopes', [0, 1, 2]], ['LFOs', [3, 4, 5, 6, 11]], ['Playing', [7, 8, 9, 10, 16]], ['Macros', [12, 13, 14, 15]]]) {
       st.append(h('div', 'sec', title)); const g = h('div', 'g3');
-      for (const s of ids) { const used = t && routesFor(pi, t).some(([q]) => q.s === s);
+      for (const s of ids) { const on = id ? !!mapRoute(pi, id, s) : M.src === s;
         g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(TF_SRC[s])}`, () => { closeSheet();
-          if (t) { const ex = S.mods.findIndex(q => q.d === t && q.s === s); if (ex >= 0) M.route = ex; else { pushUndo('pad:' + pi); S.mods.push({ s, d: t, a: .25, c: 0 }); M.route = S.mods.length - 1; syncPad(pi); markDirty(); } }
-          else M.armed = M.armed === s ? -1 : s; renderView(); }, 'btn srcbtn' + (used || M.armed === s ? ' on' : ''))); }
+          if (id) { if (!mapRoute(pi, id, s)) { pushUndo('pad:' + pi); S.mods = S.mods || []; S.mods.push({ s, d: id, a: .25, c: 0 }); syncPad(pi); markDirty(); } if (done) done(); else renderView(); }
+          else { M.src = M.src === s ? -1 : s; renderView(); } }, 'btn srcbtn' + (on ? ' on' : ''))); }
       st.append(g); }
-    st.append(''); card.append(st); });
+    card.append(st); });
 }
-function openRouteMore(pi, ri) {
-  const S = synOf(pi), m = S.mods[ri]; if (!m) return;
-  openSheet(`${TF_SRC[m.s]} → ${(mapTgt(pi, m.d) || { l: '?' }).l}`, card => { const st = h('div', 'stack');
-    st.append(h('div', 'sec', 'Response curve')); let g = h('div', 'g4');
-    ['Linear', 'Exponential', 'Log', 'S-curve'].forEach((n, c) => g.append(btn(n, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + ((m.c || 0) === c ? ' on' : '')))); st.append(g);
-    st.append(h('div', 'sec', 'Via: scale this by another source')); g = h('div', 'g4');
-    g.append(btn('None', () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + (m.v == null ? ' on' : '')));
-    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(btn(esc(n), () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + (m.v === s ? ' on' : ''))); });
-    st.append(g);
-    const rm = h('div', 'g2'); rm.append(btn('Remove connection', () => { pushUndo('pad:' + pi); S.mods.splice(ri, 1); if (UI.map) UI.map.route = -1; syncPad(pi); markDirty(); closeSheet(); }, 'btn warn')); st.append(rm); card.append(st); });
+/* a control's connections, as drawn: for each source its amount, curve, Via and Remove; then Add a source */
+function openConn(pi, id) {
+  const t = mapTgt(pi, id); if (!t) return; const S = synOf(pi);
+  const names = () => routesFor(pi, id).map(([m]) => SRC_SHORT[m.s]).join(', ');
+  openSheet(t.l + ' · ' + (names() ? 'moved by ' + names() : 'nothing moves it'), card => {
+    const st = h('div', 'stack'), sub = () => { const sm = card.querySelector('.shtt small'); if (sm) sm.textContent = names() ? 'moved by ' + names() : 'nothing moves it'; };
+    const draw = () => { st.innerHTML = ''; const rs = routesFor(pi, id);
+      for (const [m] of rs) {
+        const sec = h('div', 'sec csec', `<i class="sdot" style="background:${SRC_COL(m.s)}"></i>${esc(TF_SRC[m.s])}`); st.append(sec);
+        const amt = paramEl({ label: 'Amount', min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, fmt: mapPct, noFocus: true,
+          get: () => m.a, set: x => { m.a = x; syncPad(pi); markDirty(); }, onStart: () => pushUndo('pad:' + pi) }); st.append(amt);
+        const g = h('div', 'g4 hrow ccurve'); ['Linear', 'Exp', 'Log', 'S-curve'].forEach((n, c) => g.append(btn(n, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); draw(); }, 'btn' + ((m.c || 0) === c ? ' on' : '')))); st.append(g);
+        const r = h('div', 'g2');
+        r.append(btn('Via <span class="cvia">' + (m.v == null ? 'None' : esc(TF_SRC[m.v])) + ' ›</span>', () => openVia(pi, id, m), 'btn'),
+          btn('Remove ' + esc(SRC_SHORT[m.s]), () => { pushUndo('pad:' + pi); S.mods.splice(S.mods.indexOf(m), 1); if (UI.map && UI.map.src === m.s) UI.map.src = -1; syncPad(pi); markDirty(); draw(); sub(); }, 'btn warn'));
+        st.append(r); }
+      if (rs.length < 4) { const a = h('div', 'g2'); a.append(btn(rs.length ? 'Add a source' : 'Pick a source', () => openSourcePicker(pi, id, () => openConn(pi, id)), 'btn')); st.append(a); }
+      if (card.isConnected) fitFonts(card); };
+    draw(); card.append(st); }, () => renderView());
 }
-// rings on modulated knobs: the range the modulation can reach, in the first source's colour
+// Via: scale a connection by another source
+function openVia(pi, id, m) {
+  openSheet('Via · ' + TF_SRC[m.s] + ' → ' + mapTgt(pi, id).l, card => { const st = h('div', 'stack'), g = h('div', 'g3');
+    g.append(btn('None', () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn' + (m.v == null ? ' on' : '')));
+    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(n)}`, () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn srcbtn' + (m.v === s ? ' on' : ''))); });
+    st.append(g); card.append(st); });
+}
+// arcs on modulated knobs: the range the modulation can reach. With a source lit, only that source's, in its colour;
+// in Map mode the display also prints the amount under each value ("LFO 1 +35%")
 function paintMods(g, pi) {
-  if (!g) return; const S = synOf(pi); if (!S) return;
-  g.querySelectorAll('[data-syn]').forEach(el => { const id = el.dataset.syn, rs = (S.mods || []).filter(m => m.d === id), svg = el.querySelector('svg');
-    el.classList.toggle('modded', rs.length > 0); el.classList.toggle('maptgt', !!(UI.map && UI.map.target === id));
+  if (!g) return; const S = synOf(pi); if (!S) return; const M = UI.map, lit = M && M.src >= 0 ? M.src : -1;
+  g.querySelectorAll('[data-syn]').forEach(el => { const id = el.dataset.syn, all = (S.mods || []).filter(m => m.d === id), rs = lit >= 0 ? all.filter(m => m.s === lit) : all, svg = el.querySelector('svg');
+    el.classList.toggle('modded', all.length > 0);
+    if (M && el._mc && el.classList.contains('knob')) { let ln = el._mc.querySelector('.mamt'); if (!ln) { ln = h('div', 'mamt'); el._mc.append(ln); }
+      const m = lit >= 0 ? rs[0] : all[0]; ln.textContent = m ? SRC_SHORT[m.s] + ' ' + mapPct(m.a) + (lit < 0 && all.length > 1 ? ' +' + (all.length - 1) : '') : ''; ln.style.color = m ? SRC_COL(m.s) : ''; }
     const old = el.querySelector('.km'); if (old) old.remove(); if (!rs.length || !svg || !el.classList.contains('knob')) return;
-    const p = TFSYN_ID[id], base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
+    const p = TFSYN_ID[id]; if (!p) return; const base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
     const lo = clamp(base + neg, 0, 1), hi = clamp(base + pos, 0, 1), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('class', 'km'); c.setAttribute('cx', 24); c.setAttribute('cy', 24); c.setAttribute('r', 23); c.setAttribute('pathLength', 100); c.setAttribute('transform', 'rotate(135 24 24)');
-    c.style.stroke = SRC_COL(rs[0].s); c.style.strokeDasharray = `${Math.max(.6, (hi - lo) * 75)} 100`; c.style.strokeDashoffset = String(-lo * 75); svg.prepend(c); });
+    c.style.stroke = SRC_COL(rs[0].s); if (lit >= 0) c.style.setProperty('stroke', SRC_COL(lit), 'important');
+    c.style.strokeDasharray = `${Math.max(.6, (hi - lo) * 75)} 100`; c.style.strokeDashoffset = String(-lo * 75); svg.prepend(c); });
 }
 
 /* ----- Follow: this pad plays the notes of the pads you pick (of notes that start together, the lowest) ----- */
@@ -10855,7 +10857,7 @@ function pushUndoFor(el) { if (UI.view === 'sound') pushUndo('pad:' + UI.pad); }
 // every control's name and value move up into the display, in the knob's own column and row
 function ikMap(g, map) {
   map.className = 'sdmap' + (g.classList.contains('k8') ? ' k8' : ''); map.innerHTML = '';
-  const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded', 'maptgt', 'msel']) mc.classList.toggle(c, el.classList.contains(c)); } });
+  const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded']) mc.classList.toggle(c, el.classList.contains(c)); } });
   for (const el of [...g.children]) {
     const mc = h('div', 'mc'); mc.style.gridColumn = el.style.gridColumn; mc.style.gridRow = el.style.gridRow; map.append(mc);
     if (el.classList.contains('knob') && !el.classList.contains('blank')) { ikDress(el); const lab = el.querySelector('.klab'), val = el.querySelector('.kval');
@@ -10863,7 +10865,7 @@ function ikMap(g, map) {
     else if (el.classList.contains('selr')) { const lab = el.querySelector('.klab'), sw = el.querySelector('.sw'); if (lab) mc.append(lab); if (sw) mc.append(sw); ikChoice(el);
       mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); }
     else { el.classList.add('iblank'); mc.classList.add('empty'); continue; }
-    el._mc = mc; for (const c of ['modded', 'maptgt', 'msel']) mc.classList.toggle(c, el.classList.contains(c));
+    el._mc = mc; for (const c of ['modded']) mc.classList.toggle(c, el.classList.contains(c));
     mirror.observe(el, { attributes: true, attributeFilter: ['class'] });
   }
   g.classList.add('ikg');
@@ -10886,11 +10888,12 @@ function sndHeadInst(pi, kind) {
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
     keys.append(btn('Save', () => textSheet('Save this sound as a preset', S.name && S.name !== 'Init' ? S.name : '', v => { if (savePresetAs(pi, v)) renderView(); }), 'tk'),
-      btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'tk' + (UI.map ? ' on' : '')), btn('Browse', () => openSoundBrowser(pi), 'tk'));
+      btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'tk' + (UI.map ? ' on' : '')), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     if ((SKINS[engOf(pi)] || {}).play) { const pb = btn('Play', () => audition(pi), 'tk'); pb.setAttribute('aria-label', 'Play the sound'); keys.append(pb); }
     const L2 = presetList(pi), at = L2.findIndex(x => x.n === S.name), nav = h('div', 'pnav');
     nav.append(btn('‹', () => stepPreset(pi, -1), 'tk ar'), btn(`<span>${esc(S.name || 'Init')}</span>${changed ? '<i>edited</i>' : at >= 0 ? `<i>${at + 1} of ${L2.length}</i>` : ''}`, () => openSoundBrowser(pi), 'tk pn'), btn('›', () => stepPreset(pi, 1), 'tk ar'));
-    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset'); R.append(keys, nav); }
+    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
+    if (UI.map) { R.append(keys); sub.remove(); hd.classList.add('maph'); hd.append(mapStrip(pi)); } else R.append(keys, nav); }
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
     keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const sub2 = [machOf(d) !== 'Modern' ? DRUM_MACH_N[machOf(d)] : '', d.kit ? 'kit' : ''].filter(Boolean).join(' · '), nav = h('div', 'pnav');
@@ -10911,10 +10914,9 @@ function sndInst(w, pi, o) {
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
   if (o.grid) { sd.append(h('div', 'sdrule'), map); ikMap(o.grid, map); }
-  if (o.grid2) { const m2 = h('div', 'sdmap'); sd.append(m2); ikMap(o.grid2, m2); m2.classList.add('mamap'); for (const el of o.grid2.children) if (el._mc && el._src) el._mc.style.setProperty('--sc', el._src); }
-  if (o.map) { o.map.fill(o.grid); sd.classList.add('mapping'); }
+  if (o.map) sd.classList.add('mapping');
   const id = sndEngine(pi, o.kind), ec = ENG_COL[id]; if (ec) { w.style.setProperty('--ec', ec[1]); w.dataset.eng = id; }
-  w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); } if (o.grid2) w.append(o.grid2);
+  w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); }
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
 // tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.
@@ -10932,46 +10934,18 @@ function openPadStrip() {
     draw(); card.append(top, grid); });
 }
 
-/* ---------- Map mode, as drawn: the control that moves on top, what moves it in the display, how much on the knobs under it ----------
-   Tap a control (on the knobs or in the display) to pick it. The source chips add a source to it, or pick one it already has;
-   hold a chip to arm it, then tap controls to connect it to each. The top knobs are the picked control's row of the page,
-   the bottom knobs its up to four amounts. Curve, Via opens the selected connection's curve, its Via source, and Remove. */
+/* ---------- Map mode: the page stays as it is; one line of sources takes the place of the line under the name ----------
+   Light a source, then turn any knob: you set how far that source moves it (the knob's own setting stays put). Tap a value in the
+   display for that control's connections: amount, curve, Via, remove. Tap the lit source again to turn knobs normally. */
 const MAP_CHIPS = [0, 1, 2, 3, 4, 5, 6, 11, 7, 8, 9, 10, 16, 12, 13, 14, 15];
-function mapInst(pi) {
-  const M = UI.map, S = synOf(pi), t = mapTgt(pi, M.target), rs = t ? routesFor(pi, M.target) : [];
-  const line = h('div', 'mline'), chips = h('div', 'mchips');
-  const head = h('div', 'mhead'); line.append(head);
-  if (t) { const cv = rs.length ? `moved by ${rs.length} of 4` : 'tap a source to move it'; head.innerHTML = `<b>${esc(t.l)}</b><span class="mval"></span><span>${cv}</span>`;
-    if (M.route >= 0 && S.mods[M.route]) line.append(btn('Curve, Via ›', () => openRouteMore(pi, M.route), 'tk')); }
-  else head.innerHTML = M.armed >= 0 ? `<b>${esc(TF_SRC[M.armed])}</b><span>tap controls to connect it · tap it again to stop</span>` : '<b>Map</b><span>tap a control to pick what moves</span>';
-  const add = s => { if (!t) { M.armed = M.armed === s ? -1 : s; renderView(); return; }
-    const ex = S.mods.findIndex(q => q.d === M.target && q.s === s); if (ex >= 0) { M.route = ex; renderView(); return; }
-    if (rs.length >= 4) { toast('A control takes up to four sources'); return; }
-    pushUndo('pad:' + pi); S.mods.push({ s, d: M.target, a: .25, c: 0 }); M.route = S.mods.length - 1; syncPad(pi); markDirty(); renderView(); };
-  for (const s of MAP_CHIPS) { const on = rs.some(([q]) => q.s === s) || M.armed === s, b = btn(`<i style="background:${SRC_COL(s)}"></i>${esc(SRC_SHORT[s])}`, null, 'tk' + (on ? ' on' : '') + (M.armed === s ? ' armed' : ''));
-    let tm = 0, held = false; b.addEventListener('pointerdown', () => { held = false; clearTimeout(tm); tm = setTimeout(() => { held = true; haptic(); M.target = null; M.route = -1; M.armed = M.armed === s ? -1 : s; renderView(); }, 450); });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(tm));
-    b.onclick = () => { if (held) { held = false; return; } add(s); }; b.setAttribute('aria-label', TF_SRC[s]); chips.append(b); }
-  if (P.chans[pi].fx.length) chips.append(btn('<i style="background:#6A8BA8"></i>Effects', () => openFxTargets(pi), 'tk'));
-  // the amounts: one knob per connection, then a key to add the next
-  const ga = h('div', 'kgrid mamts');
-  for (let k = 0; k < 4; k++) { const r = rs[k];
-    if (r) { const [q, i] = r, el = makeCtl({ label: SRC_SHORT[q.s], min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, key: 'map:' + pi + ':' + i, scope: 'pad:' + pi,
-        fmt: x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Math.round(x * 100)) + '%', get: () => q.a,
-        set: x => { q.a = x; syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi); },
-        onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); if (M.route !== i) { M.route = i; ga.querySelectorAll('.msel').forEach(x => x.classList.remove('msel')); el.classList.add('msel'); } },
-        onTap: () => { if (M.route !== i) { M.route = i; renderView(); } } }, 'knob');
-      el._src = SRC_COL(q.s); if (M.route === i) el.classList.add('msel'); ga.append(el); }
-    else if (t && k === rs.length) ga.append(cellBtn('Source ' + (k + 1), '+ add', () => openSourcePicker(pi)));
-    else ga.append(blankCell()); }
-  return { top: [line, chips], amts: ga,
-    fill: g => { const tg = M.target && g.querySelector(`[data-syn="${CSS.escape(M.target)}"]`), v = line.querySelector('.mval'); if (v && tg && tg._reg) v.textContent = tg._reg.valText();
-      // the top knobs: the picked control's row of the page (or the first row)
-      const rowOf = el => { const m = /^(\d+)(?:\s*\/\s*span\s*(\d+))?/.exec(el.style.gridRow || ''); return m ? [+m[1], +m[1] + (+(m[2] || 1)) - 1] : [1, 1]; };
-      const show = tg ? rowOf(tg)[0] : 1; g.style.gridTemplateRows = 'var(--synrow)';
-      for (const el of [...g.children]) { const [a, b] = rowOf(el), inRow = show >= a && show <= b; if (el._mc) el._mc.classList.toggle('off', !inRow);
-        if (inRow) el.style.gridRow = '1'; else el.classList.add('mhide');
-        if (el._mc && el.dataset.syn) el._mc.onclick = () => mapPick(pi, el.dataset.syn); } } };
+function mapStrip(pi) {
+  const M = UI.map, S = synOf(pi), st = h('div', 'mstrip');
+  for (const s of MAP_CHIPS) { const used = (S.mods || []).some(m => m.s === s), b = btn(`<i></i>${esc(SRC_SHORT[s])}`, () => { M.src = M.src === s ? -1 : s; renderView(); }, 'tk mch' + (M.src === s ? ' on' : '') + (used ? ' used' : ''));
+    b.style.setProperty('--sc', SRC_COL(s)); b.setAttribute('aria-label', TF_SRC[s]); b.setAttribute('aria-pressed', M.src === s ? 'true' : 'false'); st.append(b); }
+  if (P.chans[pi].fx.length) st.append(btn('Effects ›', () => openFxTargets(pi), 'tk mch mfx'));
+  st.addEventListener('scroll', () => { M.sx = st.scrollLeft; }, { passive: true });
+  requestAnimationFrame(() => { if (!st.isConnected) return; if (M.sx) st.scrollLeft = M.sx; const on = st.querySelector('.on'); if (on && (on.offsetLeft < st.scrollLeft || on.offsetLeft + on.offsetWidth > st.scrollLeft + st.clientWidth)) st.scrollLeft = on.offsetLeft - 12; });
+  return st;
 }
 
 /* ---------- the Pads page (phase 3): the selected pad on a display, 4 knobs you choose, and note repeat ----------
@@ -11868,6 +11842,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove).',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
     'Every Sound page is now drawn like the synths: fine lines with the part that matters in the engine’s colour, and a row of keys under the knobs for the page’s switches.',
