@@ -38,7 +38,7 @@ function drawSamplePic(g, W, H, pi) {
   if (pad.fout > 0) sLine(g, [[xe - Math.min(xe - xs, pad.fout / dur * n), top + 4], [xe, bot]], acc, 1, .7);
   if (pad.mode === 'loop') { const xl = F(clamp(pad.loopS, pad.start, pad.end)); g.fillStyle = COL.ink; g.globalAlpha = .5; g.fillRect(Math.round(xl), top + 18, 1, bot - top - 18); g.globalAlpha = 1; vText(g, 'loop', xl + 4, top + 24, COL.mute, 'left', 10.5, 400); }
   for (const [x, d] of [[xs, 1], [xe, -1]]) { g.fillStyle = COL.ink; g.fillRect(x - .6, top, 1.2, bot - top); g.beginPath(); g.moveTo(x, top); g.lineTo(x + 7 * d, top); g.lineTo(x, top + 7); g.fill(); }
-  sndCap(g, W, H, [`${dur.toFixed(2)} s`, s.ch === 2 ? 'stereo' : 'mono', ...(pad.reverse ? ['reversed'] : []), ...(pad.fk ? [fkName(pad.fk)] : []), ...(pad.tempo > 0 || (pad.wm && pad.wm !== 'Repitch') ? [stretchLabel(pad)] : []), (s.sr / 1000).toFixed(1).replace('.0', '') + ' kHz'], 'drag the ends');
+  sndCap(g, W, H, [`${dur.toFixed(2)} s`, s.ch === 2 ? 'stereo' : 'mono', ...(pad.reverse ? ['reversed'] : []), ...(pad.fk ? [fkName(pad.fk)] : []), ...(pad.tempo > 0 || (pad.wm && pad.wm !== 'Repitch') ? [stretchLabel(pad)] : []), (s.sr / 1000).toFixed(1).replace('.0', '') + ' kHz']);
 }
 
 /* ----- Amp: the envelope as one line in colour over the trimmed sound's faint outline ----- */
@@ -78,10 +78,10 @@ function drawFiltPic(g, W, H, pi) {
   g.fillStyle = COL.line; for (const f of [100, 1000, 10000]) g.fillRect(Math.round(fx(f)), top, 1, bot - top); g.fillRect(SPX, Math.round(Y0), n, 1);
   for (const [f, l] of [[100, '100'], [1000, '1k'], [10000, '10k']]) vText(g, l, fx(f) + 4, bot - 7, COL.dim, 'left', 10, 400);
   if (s) { const sp = sndSpectrum(s, pad.start, pad.end), pts = []; for (let k = 0; k < sp.length; k++) pts.push([SPX + n * (k + .5) / sp.length, Math.min(bot, Y(-8 + sp[k] * .55))]); sLine(g, pts, COL.ink, 1, .4); }
-  if (ft === 'off') { sLine(g, [[SPX, Y0], [SPX + n, Y0]], acc, 2, .5); sndCap(g, W, H, 'filter off · the sound passes untouched', ''); return; }
+  if (ft === 'off') { sLine(g, [[SPX, Y0], [SPX + n, Y0]], acc, 2, .5); sndCap(g, W, H, 'filter off', ''); return; }
   const pts = []; for (let x = 0; x <= n; x += 2) { const f = 20 * Math.pow(1000, x / n); pts.push([SPX + x, Math.min(bot, Y(clamp(padFiltDb(pad, f), -60, 30)))]); } sLine(g, pts, acc, 2);
   const fc = 20 * Math.pow(1000, pad.cut); sDot(g, fx(fc), Math.min(bot, Y(clamp(padFiltDb(pad, fc), -60, 30))), 4);
-  sndCap(g, W, H, [FT_N[ft].toLowerCase() + ' 12 dB', s ? 'the sound behind it' : ''].filter(Boolean), 'drag to move');
+  sndCap(g, W, H, FT_N[ft].toLowerCase() + ' 12 dB', '');
 }
 // the filter's kind, from its keys; the cutoff moves somewhere useful when it would silence the sound (a highpass fully up)
 function setPadFt(pi, ft) { const pad = P.pads[pi], was = padFt(pad); if (was === ft) return; pushUndo('pad:' + pi); touchPad(pi);

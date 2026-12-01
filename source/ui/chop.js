@@ -94,7 +94,7 @@ function drawChop() {
   if (!FOOT) return;
   const by = c ? ({ t: 'by hits', e: 'even', m: 'moved by hand' })[c.by] : '', sec = v => ((v - pad.start) * s.frames / s.sr).toFixed(2) + ' s';
   if (c) sndCap(g, W, H, [`${c.pts.length} slices`, by, ...(c.choke ? ['choke'] : []), ...(pad.tempo ? [`${pad.tempo} → ${P.bpm} bpm`] : [])], `slice ${sel + 1} · ${sec(sa)}`);
-  else sndCap(g, W, H, 'not chopped · pick how to slice it below', pad.tempo ? `${pad.tempo} → ${P.bpm} bpm` : '');
+  else sndCap(g, W, H, 'not chopped', pad.tempo ? `${pad.tempo} → ${P.bpm} bpm` : '');
 }
 
 // a small fine-line drawing of how a way of chopping cuts a sound: lines on the hits of a beat, or evenly spaced

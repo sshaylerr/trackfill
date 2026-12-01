@@ -222,4 +222,4 @@ function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = e
     sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45);
     if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
   const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
-  sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`, 'tap one to pick it'], `clip ${k + 1} · bar ${bar}`); }
+  sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`], `clip ${k + 1} · bar ${bar}`); }

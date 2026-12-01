@@ -486,7 +486,7 @@ function openFilterLfo(c, s) { const f = P.chans[c].fx[s]; if (!f) return;
     cv._ctl = lfoCtl; cv._draw = draw; cv.setAttribute('aria-label', 'LFO shape');
     bindLfo(cv, { pts: () => f.lfo, changed: () => { syncChan(c); markDirty(); draw(); }, draw, undo: () => pushUndo('chan:' + c), snap: x => Math.round(x * 32) / 32 });
     const l = h('div', 'list'); for (const n in FX_LFO_SHAPES) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b></div>`; li.onclick = () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); draw(); }; l.append(li); }
-    card.append(box, h('p', 'note', 'Drag points; tap a line to add one; double-tap to remove.'), h('div', 'sec', 'Shapes'), l); requestAnimationFrame(draw); }); }
+    card.append(box, h('div', 'sec', 'Shapes'), l); requestAnimationFrame(draw); }); }
 function openFxShapes(c, s) { const f = P.chans[c].fx[s];
   openSheet('Shaper shape', card => { const l = h('div', 'list');
     for (const n in FX_LFO_SHAPES) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b></div>`; li.onclick = () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); closeSheet(); }; l.append(li); }
