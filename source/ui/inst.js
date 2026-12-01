@@ -267,12 +267,13 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
   if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'Audio track · its clips are on the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
   pdPeaks(g, samplePeaks(s, 600), 600, W, H, col, p.reverse);
+  const ch = chopOf(d._pi); if (ch) { g.fillStyle = COL.ink; g.globalAlpha = .4; ch.pts.forEach((v, k) => { if (k) g.fillRect(Math.round(v * W), 0, 1, H); }); g.globalAlpha = 1; }   // a chopped pad: its slices as fine lines
   const xs = Math.round(p.start * W), xe = Math.round(p.end * W); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, xs, H); g.fillRect(xe, 0, W - xe, H);
   g.fillStyle = COL.ink; g.fillRect(xs - 1, 0, 2, H); g.fillRect(xe - 1, 0, 2, H);
   if (p.start > 0 || p.end < 1) { const dur = s.frames / s.sr, t = pdTime(p.start, dur) + ' – ' + pdTime(p.end, dur); g.font = `400 10.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; const tw = g.measureText(t).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(W - tw - 8, H - 15, tw + 8, 15); g.fillStyle = COL.mute; g.fillText(t, W - 4, H - 2); } }   // the trimmed part's times, only once it's trimmed
@@ -306,16 +307,25 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 const PDPH = { on: null, raf: 0 };
 function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
   const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
-  if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
+  if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song, cyc: synAmpCycle(p.syn) }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
   if (!s || !qkHasPad(p)) return;
+  const c = chopOf(pi); if (c) { const k = clamp(Math.round(semi), 0, c.pts.length - 1), [a, b] = sliceRange(p, k);   // a chopped pad: the note is a slice number, and the playhead runs over that slice only
+    PDPH.on = { pi, t0: now, rate: sliceRate(p), dur: s.frames / s.sr, held: p.mode === 'gate' && !song, a, b }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }
   const rate = Math.pow(2, (p.pitch + p.fine / 100 + semi) / 12) * (p.tempo > 0 ? P.bpm / p.tempo : 1), dur = s.frames / s.sr;
   PDPH.on = { pi, t0: now, rate, dur, held: p.mode !== 'one' }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); }
+// a looping amp envelope's cycle in seconds (as the engine times it: Sync rounds to note values, a Rate makes the whole cycle one), or 0
+function synAmpCycle(S) { const v = id => S.p[id] ?? TFSYN_ID[id].d; if (v('am') !== 'Loop') return 0;
+  const beat = 60 / P.bpm, rate = v('al'), sync = x => { const k = tfEnvDiv(x); return k < 0 ? x : TF_ENV_DIVS[k][1] * beat; };
+  if (rate && rate !== 'Free') { const d = TF_ENV_DIVS.find(x => x[0] === rate); return d ? d[1] * beat : 0; }
+  const A = v('aa'), D = v('ad'); return v('ay') === 'Sync' ? sync(A) + sync(D) : A + D; }
 function pdPhStop(pi) { const o = PDPH.on; if (o && o.pi === pi && o.held && !o.done) { o.done = true; o.up = performance.now(); } }
 function pdPhTick() { PDPH.raf = 0; const o = PDPH.on, el = document.querySelector('.pdw .pdph'); if (!o || !el || UI.pad !== o.pi) { if (el) el.style.opacity = 0; PDPH.on = null; return; }
   const p = P.pads[o.pi], W = el.parentNode.clientWidth;
-  if (o.syn) { const r = o.syn, now = performance.now(), off = r.off * 1000, sec = (!o.held ? now - o.t0 : o.done ? Math.min(o.up - o.t0, off) + (now - o.up) : Math.min(now - o.t0, off)) / 1000, f = sec / r.dur;   // held past the rendered note: it waits there, and plays on through the release once let go
+  if (o.syn) { const r = o.syn, now = performance.now(), off = r.off * 1000, cy = o.cyc * 1000, loop = o.held && cy > 20 && cy < off;   // a looping envelope starts its attack again every cycle while held, and so does the playhead
+    const sec = (!o.held ? now - o.t0 : loop ? (o.done ? (o.up - o.t0 < cy ? o.up - o.t0 : off) + (now - o.up) : (now - o.t0) % cy) : o.done ? Math.min(o.up - o.t0, off) + (now - o.up) : Math.min(now - o.t0, off)) / 1000, f = sec / r.dur;   // let go after it looped: on into the release, where the drawing has it   // held past the rendered note: it waits there, and plays on through the release once let go
     if (f >= 1) { el.style.opacity = 0; PDPH.on = null; return; } el.style.transform = `translateX(${(f * W).toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); return; }
   const t = (performance.now() - o.t0) / 1000 * o.rate / o.dur;   // fraction of the whole sample played
-  let f = p.start + t; if (p.mode === 'loop' && !o.done) { const a = clamp(p.loopS, p.start, p.end), L = Math.max(.001, p.end - a); if (f > p.end) f = a + ((f - a) % L); }
-  if (f >= p.end || (o.done && p.mode !== 'one')) { el.style.opacity = 0; PDPH.on = null; return; }
-  const x = (p.reverse ? 1 - f + p.start - (1 - p.end) : f) * W; el.style.transform = `translateX(${x.toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); }
+  const s0 = o.a != null ? o.a : p.start, s1 = o.b != null ? o.b : p.end;
+  let f = s0 + t; if (p.mode === 'loop' && !o.done && o.a == null) { const a = clamp(p.loopS, p.start, p.end), L = Math.max(.001, p.end - a); if (f > p.end) f = a + ((f - a) % L); }
+  if (f >= s1 || (o.done && p.mode !== 'one')) { el.style.opacity = 0; PDPH.on = null; return; }
+  const x = (p.reverse ? s1 - (f - s0) : f) * W; el.style.transform = `translateX(${x.toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); }

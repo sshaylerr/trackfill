@@ -50,7 +50,7 @@ function makeCtl(o, kind) {
     el.innerHTML = '<div class="prow"><span class="plab"></span><span class="pval lcd"></span></div><div class="ptrack"><div class="pfill"></div></div>';
     track = el.querySelector('.ptrack'); const val = el.querySelector('.pval'), fill = el.querySelector('.pfill'); el.querySelector('.plab').textContent = o.label;
     upd = () => { const v = o.get(), f = (v - mn) / (mx - mn); val.textContent = o.fmt(v);
-      if (o.bipolar) { fill.style.left = (Math.min(f, .5) * 100) + '%'; fill.style.width = (Math.abs(f - .5) * 100) + '%'; } else { fill.style.left = '0'; fill.style.width = (f * 100) + '%'; } };
+      if (o.bipolar) { fill.style.left = (Math.min(f, .5) * 100) + '%'; fill.style.width = (Math.abs(f - .5) * 100) + '%'; fill.classList.toggle('neg', f < .5); } else { fill.style.left = '0'; fill.style.width = (f * 100) + '%'; } };
   }
   const setV = v => { v = q(v); if (v !== o.get()) { o.set(v); upd(); if (UI.panel) updatePanel(); } };
   let d = null, lastTap = 0;

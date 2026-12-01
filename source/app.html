@@ -912,7 +912,8 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 #top .tb{height:46px;padding-top:9px;flex:none}
 #top .tb svg{width:16px;height:16px}
 #bPlay,#bRec{width:50px!important;min-width:50px!important}
-#bPlay svg{width:14px;height:14px}
+#bPlay svg{width:14px;height:14px} #bPlay{position:relative} #bPlay::before{content:"";position:absolute;left:50%;top:7px;width:13px;height:3px;margin-left:-6.5px;border-radius:1px;background:#E5552F;box-shadow:0 0 7px rgba(229,85,47,.85);opacity:0;pointer-events:none}
+#bPlay.panic::before{animation:panicLamp 1.2s steps(1,end) forwards} @keyframes panicLamp{0%{opacity:1}25%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}
 #bPlay.on{color:var(--i-leg)} #bPlay.on::after,#bRec.on::after,#bRec.armed::after{display:none}
 #top #bRec,#top #bRec.on,#top #bRec.armed{color:rgba(255,238,226,.95);text-shadow:none;background-image:linear-gradient(rgba(70,15,5,.45),rgba(70,15,5,.45)),radial-gradient(130% 95% at 50% 25%,#D4532F,#B9452A)!important;box-shadow:0 0 0 1px rgba(90,25,10,.55),inset 0 1px 0 rgba(255,255,255,.22),0 2px 3px var(--i-keysh)!important}
 #bRec svg{width:13px;height:13px}
@@ -1014,7 +1015,33 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .pad.hit .pw,.pad.held .pw{opacity:.35}
 .grid.noart .pad .pw{display:none}   /* pads too short for a drawing under the name (set from the pads' own height) */
 .pad .nm,.pad .pn{z-index:1}
-.pad.kroot .pn,.pad.klatch .pn,.pad.kprog .pn{color:#E5552F;opacity:1} .pad.kprog::before{border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--i-leg) 30%,transparent)}   /* the progression's own row: a fine printed line round the pad, not a red one */
+.pad.kroot .pn,.pad.klatch .pn,.pad.kprog .pn{color:#E5552F;opacity:1}
+/* ---------- menus (sheets) on a screen, drawn like the sound browser (2026-12-01): the same glass, title, rows, section names and
+   screen buttons, in the screen's own colour. Keys under a menu are the panel's; everything in it is on the display. ---------- */
+#sheet{background:var(--i-body2);border-radius:var(--i-rd)}
+#sheet .card{background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%) top/100% 139px no-repeat,var(--bg);border:0;border-radius:var(--i-rd);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel);color:var(--ink);padding:0 14px 28px}
+#sheet .shTitle{background:var(--bg);border-bottom:0;height:auto;min-height:52px;margin:0 -14px 4px;padding:10px 14px 6px;align-items:center;gap:10px}
+#sheet .shtt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column} #sheet .shTitle .shBack+.shtt{flex:1 1 auto} #sheet .shTitle span{font:500 23px/28px var(--font-ui);letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #sheet .shtt small{font:400 11.5px/16px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px} #sheet .shTitle .clipline{font-size:15px;color:var(--mute)}
+#sheet .shTitle .btn,#sheet .card .btn{height:30px;min-height:30px;padding:0 10px;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink)!important;text-shadow:none;text-transform:none;letter-spacing:0;font:500 13px var(--font-ui);transform:none}
+#sheet .card .btn:active{background:rgba(var(--ink-rgb),.08)}
+#sheet .card .btn.on{background:var(--ink);color:var(--bg)!important;box-shadow:none} #sheet .card .btn:disabled{opacity:.35}
+#sheet .card .hrow>.btn,#sheet .card .g6>.btn,#sheet .card .edg>.btn,#sheet .card .edtabs>.btn{height:36px;min-height:36px}
+#sheet .card .sec{font:400 11px var(--font-ui);letter-spacing:.3px;text-transform:uppercase;color:var(--mute);margin:14px 0 2px}
+#sheet .card :is(.g2,.g3,.g4):not(.hrow),#sheet .card .list{border-top:0}
+#sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn,#sheet .card .stack>.btn,#sheet .card>.btn,#sheet .card .lrow,#sheet .card .li{height:50px;min-height:50px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;font:500 15px var(--font-ui);color:var(--ink)!important;padding:0;justify-content:flex-start;text-align:left}
+#sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn.on,#sheet .card .stack>.btn.on,#sheet .card .lrow.on,#sheet .card .li.on{background:rgba(var(--ink-rgb),.07);color:var(--ink)!important;margin:0 -8px;padding:0 8px;border-radius:4px;border-bottom-color:transparent;width:calc(100% + 16px)}
+#sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn.on::after,#sheet .card .stack>.btn.on::after,#sheet .card .lrow.on::after{display:none}
+#sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn:active,#sheet .card .stack>.btn:active{background:rgba(var(--ink-rgb),.05)}
+#sheet .card .btn.warn,#sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn.warn,#sheet .card .stack>.btn.warn{color:#E5552F!important} #sheet .edg>.btn.hot:not(:disabled){color:var(--ink)!important}
+#sheet .card .lsub,#sheet .card .btn .lsub{color:var(--mute)} #sheet .card .li.on b{color:var(--ink)} #sheet .card .note{color:var(--mute)}
+#sheet .card .btn.prow{padding:7px 0} #sheet .card .btn.prow.on{padding:7px 8px}
+#sheet .card .param{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0 12px} #sheet .card .param .plab{font:500 15px var(--font-ui);color:var(--ink)} #sheet .card .param .pval{font:400 13px var(--font-ui);color:var(--mute)}
+#sheet .card .param .ptrack{height:2px;border-radius:1px;background:rgba(var(--ink-rgb),.18);margin-top:12px;overflow:visible} #sheet .card .param .pfill{background:var(--ink);border-radius:1px} #sheet .card .param .pfill::after{content:"";position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+#sheet .card .param .pfill.neg::after{right:auto;left:-5px} #sheet .card .param.drag{border-color:var(--line)} #sheet .card .param.drag .pval{color:var(--ink)}
+#sheet .card :is(.lcdbox,.edview,input){border-color:var(--line)}
+.pad.kout{background:radial-gradient(130% 100% at 50% 15%,color-mix(in srgb,var(--i-pad1) 72%,#000),color-mix(in srgb,var(--i-pad2) 72%,#000))} .pad.kout .nm,.pad.kout .pn{color:var(--i-leg);opacity:.5}   /* notes outside the key: the same pad a shade deeper, like the black keys of a piano */
+:root[data-finish="silver"] .pad.kout{background:radial-gradient(130% 100% at 50% 15%,color-mix(in srgb,var(--i-pad1) 84%,#000),color-mix(in srgb,var(--i-pad2) 84%,#000))}
+ .pad.kprog::before{border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--i-leg) 30%,transparent)}   /* the progression's own row: a fine printed line round the pad, not a red one */
 /* the pad's face, as drawn: its name at the top, its sound in a strip along the bottom, never on top of each other.
    The pad's number shows on an empty pad and in Keys and Chop, where it says something; the picked pad's number is on the display. */
 .padsView:not(.chopping) .pad:not(.kp) .nm{font-size:13px;line-height:15px;max-height:30px;position:absolute;top:9px;left:10px;right:24px;-webkit-line-clamp:2;overflow-wrap:break-word} .padsView:not(.chopping) .pad:not(.kp) .pn::after{display:none} .pad .nm.fit{font-size:11px!important;line-height:12px!important;max-height:36px!important;-webkit-line-clamp:3!important;letter-spacing:-.02em;overflow-wrap:anywhere;right:20px!important} #view.tiny .pad .nm.fit{font-size:10px!important;line-height:11px!important;max-height:33px!important}
@@ -1183,14 +1210,14 @@ html[data-pdwave="off"] .pdw{display:none}
    layer of its own (nothing under it repaints it); what's drawn on the screen keeps its colours. */
 #meter{position:relative}
 .scrsw{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0 4px} .scrc{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);position:relative;cursor:pointer;flex:none}
-.scrc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c)} .scrc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 2px var(--ink)} #sheet .shTitle .btn{color:var(--i-leg)!important} .scrc.own::after{background:var(--c)} .scrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.scrc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c)} .scrc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 2px var(--ink)} #sheet .shTitle .btn{color:var(--ink)!important} .scrc.own::after{background:var(--c)} .scrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(data-sleep);position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font:500 11.5px/1.15 var(--font-ui);color:var(--ink);text-align:center}
-:is(#deck,.sd,#meter)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
+:is(#deck,.sd,#meter,#sheet)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 31%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}
-:is(#deck,.sd)::after{background-size:100% 139px;background-repeat:no-repeat}   /* the glass's reflection is the same on every page's screen, however tall the screen is */
+:is(#deck,.sd,#sheet)::after{background-size:100% 139px;background-repeat:no-repeat}   /* the glass's reflection is the same on every page's screen, however tall the screen is */
 :is(#deck,.sd) :is(b,span,i,small,button,.kval,.klab):not(#dBar,#dBar *,#dSong *){text-shadow:0 0 7px rgba(var(--ink-rgb),.45)}   /* the backlight: lit text glows a little in the screen's colour */
-html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
+html[data-glass="off"] :is(#deck,.sd,#meter,#sheet)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
 /* the Sound page is one display (2026-11-28): the song's line (scene, bar, tempo, menu) is its first row and the song box goes away */
 /* the display's top line: the same on every page (scene · bars, tempo, menu, a hairline under it); only what's below changes */
 #dhd .dpos,#dhd #bTempo.dtempo,#dhd .dmenu{height:22px} #dhd .dpos b{font-size:15px;font-weight:600} #dhd .dpos span{font-size:11.5px} #dhd .dtempo b{font-size:15px} #dhd .dtempo small{font-size:11px}
@@ -1374,7 +1401,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text that doesn't fit its box: a little smaller (down to 85%), else the narrow face at its size (shrunk again if it must, never below 9 px);
 // then a shorter form if it has one (data-alt), or two lines for a name in a mixer strip; past that, the ellipsis
-const FIT_SEL = '.lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .chip, .pls > b, .ctape';
+const FIT_SEL = '.lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .chip, .pls > b, .ctape';
 function fitFonts(root) { if (!root) return; const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)], fz = el => parseFloat(getComputedStyle(el).fontSize);
   for (const el of els) if (el.style.fontSize || el.classList.contains('nar') || el.classList.contains('two')) { el.style.fontSize = ''; el.classList.remove('two', 'nar'); }
   const RG = document.createRange(), over = list => list.filter(el => { const w = el.clientWidth; if (!w || el.scrollWidth < w) return false;   // all reads, then all writes: one layout per round
@@ -1908,7 +1935,7 @@ const rangeStr = (a, b) => a % BAR || b % BAR ? `from ${posStr(a).split('.').sli
 // the click: off, only while recording is armed, or always. It plays on the engine's clock, so it is sample-accurate, and never reaches exports.
 function sendClick() { send({ t: 'click', on: UI.click === 'always' || (UI.click === 'rec' && T.rec), vol: UI.clickVol }); $('#bTempo').classList.toggle('clk', UI.click === 'always' || (UI.click === 'rec' && T.rec)); }
 function stop() { T.playing = false; if (T.rec) { T.rec = false; sendClick(); } send({ t: 'stop' }); for (const k in HELD) delete HELD[k]; updateTransport(); updatePlayingSlot(null); if (UI.view === 'seq') drawTL(); }
-function panic(msg) { T.playing = false; send({ t: 'panic' }); KEYS.latch = null; KEYS.arpN = null; for (const k in HELD) delete HELD[k]; METER.l = METER.r = 0; METER.clip = false; drawMeter(); updateTransport(); updatePlayingSlot(null); toast(msg || 'Panic: all sound stopped and effect tails cleared'); }
+function panic(msg) { T.playing = false; send({ t: 'panic' }); KEYS.latch = null; KEYS.arpN = null; for (const k in HELD) delete HELD[k]; METER.l = METER.r = 0; METER.clip = false; drawMeter(); updateTransport(); updatePlayingSlot(null); if (msg) toast(msg); const pb = $('#bPlay'); pb.classList.remove('panic'); void pb.offsetWidth; pb.classList.add('panic'); clearTimeout(panic.tm); panic.tm = setTimeout(() => pb.classList.remove('panic'), 1300); }   // no popup: the play key's lamp blinks red twice
 /* The audio clock as heard: the moment leaving the speaker right now, on the context's clock. The output timestamp pairs a moment the
    speaker played with the page's own clock, so it runs smooth and true between audio blocks (the context's clock on the page steps, and on
    some phones lags); without it, the context's clock less its reported latency. Everything that shows sound (playhead, lit notes, pad
@@ -2194,7 +2221,7 @@ function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now) { FLASH.de
 // sequenced notes light the pads; for a chopped pad the slice number comes along (k), so its slice lights and the playhead runs
 function flashPad(pi, k = -1) {
   if (k >= 0 && chopShown()) { slicePlayed(pi, k, Math.max(0, ((ctx && (ctx.outputLatency || ctx.baseLatency)) || 0) * 1000 - 10)); return; }
-  if (UI.view !== 'pads') return; if (k < 0 && pi === UI.pad) pdPlay(pi, 0, true);
+  if (UI.view !== 'pads') return; if (pi === UI.pad && (k < 0 || !UI.keys)) pdPlay(pi, Math.max(0, k), true);   // a chopped pad's slice runs its own stretch of the drawing
   if (UI.keys) { if (k >= 0 && pi === UI.pad && padChop()) flashCell(k); return; }
   if (Math.floor(pi / 16) === UI.bank) flashCell(pi % 16); }
 let tagSeq = 1;
@@ -2254,7 +2281,7 @@ function padDown(cell, hk = cell) {   // hk: the key this press is held under (t
   else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); toast('Swap cancelled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
   else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; requestAnimationFrame(() => { refreshPadDots(); updatePanel(); }); } }   // screen updates wait until the note is sent
   const pad = P.pads[pi]; flash(cell); if (pad && pad.src === 'audio') { toast('Audio track: its clips play with the song (Timeline › Keys edits them)'); return hk; }
-  if (!hasSound(pad)) { if (!UI.keys) toast('Empty pad. Tap Import, or load a sound in the Sound tab.'); return hk; }
+  if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad. Tap Import, or load a sound in the Sound tab.'); return hk; }   // on the Pads page the display already says so
   const tag = tagSeq++; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi));   // still on its way to the engine: send it now, before the note
   if (kc && !kc.chord && !chop && kxOf(pi).arp) {   // arpeggiator on single notes: every note held on this pad joins one pattern (one note just repeats)
     const kx = kxOf(pi), A = KEYS.arpN, vel = kc.vel != null ? kc.vel : .9, fresh = !A || A.pi !== pi || !A.held.size;
@@ -2780,7 +2807,7 @@ function openSheet(title, build, onClose) { const from = UI.justClosed && UI.jus
   if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } UI.sheetClose = onClose || null; navReset(); const S = $('#sheet'), card = S.querySelector('.card'); card.innerHTML = ''; const hd = h('div', 'shTitle');
   UI.sheetCur = { title, build, onClose, back: from }; UI.sheetBack = from ? () => { const b = from; closeSheet(); UI.justClosed = b.back; openSheet(b.title, b.build, b.onClose); } : null;
   if (from) { const bk = btn('‹ Back', UI.sheetBack, 'btn sm shBack'); bk.setAttribute('aria-label', 'Back to ' + from.title); hd.append(bk); }
-  const tt = h('span', '', esc(title)); if (title.includes(' · ')) tt.dataset.alt = title.slice(title.indexOf(' · ') + 3);   // "Analyzer · A01 Kick": cramped, the detail alone
+  const cut = title.indexOf(' · '), tt = h('div', 'shtt'); tt.append(h('span', '', esc(cut > 0 ? title.slice(0, cut) : title))); if (cut > 0) tt.append(h('small', '', esc(title.slice(cut + 3))));   // "Keys · Hoover": the name, and what it's for underneath, like the sound browser
   hd.append(tt, btn('Close', closeSheet, 'btn sm')); card.append(hd); build(card); S.hidden = false; UI.sheet = true; placeSheet(); fitFonts(card); card.scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
 function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; renderScenes(); renderView(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
@@ -2941,6 +2968,7 @@ const CHANGES = [
     'Pads fade out after a hit instead of switching off, pressed keys sit deeper in the panel, and the lights on the keys follow your screen colour.',
     'The scale around the knobs on the Pads page sits on the panel again, with the cap turning inside it.',
     'Keys: the top row lines up with the pads and Keys stays on the right, the mode key follows the Keys sheet, and small phones show each note or chord on one clear line.',
+    'Menus look like the sound browser, out-of-key pads are a shade deeper, the playhead follows looping synth envelopes and chop slices, and Panic blinks the play key red instead of a popup.',
     'Chop before slicing: three big pads show how By hits, Even 8 and Even 16 cut the sound, with Start and End on the knobs. The Sound screen now sits, shines and frames exactly like the other pages’, and the keys under it are no longer clipped.',
     'Every page’s screen is now the same at the top, line for line, and the sound browser scrolls under your finger and has a Close key.',
     'More room for the pads: Loop scene / Play song sits in the top line on every page, and the bank keys are the same height as the other pages’ keys.',
