@@ -117,7 +117,7 @@ function mapStrip(pi) {
   const M = UI.map, S = synOf(pi), st = h('div', 'mstrip');
   for (const s of MAP_CHIPS) { const used = (S.mods || []).some(m => m.s === s), b = btn(`<i></i>${esc(SRC_SHORT[s])}`, () => { M.src = M.src === s ? -1 : s; renderView(); }, 'tk mch' + (M.src === s ? ' on' : '') + (used ? ' used' : ''));
     b.style.setProperty('--sc', SRC_COL(s)); b.setAttribute('aria-label', TF_SRC[s]); b.setAttribute('aria-pressed', M.src === s ? 'true' : 'false'); st.append(b); }
-  if (P.chans[pi].fx.length) st.append(btn('Effects ›', () => openFxTargets(pi), 'tk mch mfx'));
+  if (P.chans[pi].fx.length) st.append(btn('Effects<svg class="chev" viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg>', () => openFxTargets(pi), 'tk mch mfxk'));
   st.addEventListener('scroll', () => { M.sx = st.scrollLeft; }, { passive: true });
   requestAnimationFrame(() => { if (!st.isConnected) return; if (M.sx) st.scrollLeft = M.sx; const on = st.querySelector('.on'); if (on && (on.offsetLeft < st.scrollLeft || on.offsetLeft + on.offsetWidth > st.scrollLeft + st.clientWidth)) st.scrollLeft = on.offsetLeft - 12; });
   return st;
