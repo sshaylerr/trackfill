@@ -107,7 +107,6 @@ body{font-variant-numeric:tabular-nums}
 .mapAmt{flex:1;min-width:0;height:100%} .mapAmt .prow{font-size:11px} .mapRow .key.mx{color:var(--rec)}
 .knob .km{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.95}
 .synGrid .modded .klab::after,.dev .modded .klab::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:1px}
-.synGrid .maptgt{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
 /* ---------- synth faceplates (ui/skins.js): each engine its own instrument. Shapes are shared; only looks differ ---------- */
 .synDev>.synPages{height:28px} .synDev>.synPages .key{height:28px}
 .engKey{flex-direction:column;gap:1px;align-items:flex-start} .engKey small{font-size:7.5px;line-height:1;letter-spacing:.24em;text-transform:uppercase;opacity:.75;white-space:nowrap;display:block} .engKey .car{position:absolute;opacity:0}
@@ -1115,7 +1114,6 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .sdmap .mc .klab{font:400 11.5px/14px var(--font-ui);color:var(--mute);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdmap .mc .kval,.sdmap .mc .sw,.sdmap .mc .sw>span{font:500 15px/18px var(--font-ui);color:var(--ink);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;width:auto;min-height:0;display:block}
 .sdmap .mc.nf{box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.5)} .sdmap .mc.ne,.sdmap .mc.drag{background:rgba(var(--ink-rgb),.1)} .sdmap .mc.ne .kval,.sdmap .mc.drag .kval{color:#fff}
-.sdmap .mc.maptgt{background:var(--ink)} .sdmap .mc.maptgt .klab,.sdmap .mc.maptgt .kval,.sdmap .mc.maptgt .sw>span{color:var(--bg)}
 .sdmap .mc.modded .klab::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#E5552F;margin-right:4px;vertical-align:1px}
 /* the knobs: a printed scale, a shadow, a turned cap and its pointer */
 .kgrid.ikg{grid-auto-rows:calc(var(--i-kz) + 6px);gap:2px 4px;--synrow:calc(var(--i-kz) + 6px)}
@@ -1242,21 +1240,20 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view:has(>:is(.padsView,.soundView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .soundView{padding-bottom:4px} #view:has(>.soundView){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
-/* Map mode */
-.sd .mline{display:flex;align-items:center;gap:8px;padding:10px 12px 0;flex:none;min-width:0}
-.sd .mhead{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
-.sd .mhead b{font:500 16px var(--font-ui);color:var(--ink)} .sd .mhead span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis} .sd .mhead .mval{color:var(--ink)}
-.sd .mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px 12px 0;flex:none}
-.sd .mchips .tk{height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:11.5px;color:var(--mute);overflow:hidden}
-.sd .mchips .tk i{width:6px;height:6px;border-radius:50%;flex:none}
-.sd .mchips .tk.on{background:none;color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.75)}
-.sd .mchips .tk.armed{background:var(--ink);color:var(--bg)}
-.sd.mapping .sdmap:not(.mamap){padding-bottom:4px} .sdmap .mc.off{opacity:.45}
-.sdmap.mamap{padding-top:2px} .sdmap.mamap .mc .klab::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sc,transparent);margin-right:4px;vertical-align:1px}
-.sdmap.mamap .mc.msel{box-shadow:inset 0 0 0 1.3px rgba(var(--ink-rgb),.6)}
-.kgrid.ikg>.mhide{display:none!important} .kgrid.ikg>:is(.maptgt,.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
-.kgrid.ikg>.maptgt svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
-.kgrid.mamts.ikg .msel svg .kb{stroke:var(--i-ptr);stroke-width:1.2}
+/* Map mode: the page stays put; one line of sources takes the place of the line under the name, the same height */
+.sdh.maph{flex-wrap:wrap;row-gap:4px} #view.cramp .sdh.maph{row-gap:6px} #view.short .sdh.maph{row-gap:4px} .sdh.maph .sdl{flex:1 1 0} .sdh.maph .sdr{align-self:center}
+.sd .mstrip{flex:0 0 calc(100% + 24px);display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;height:26px;scroll-padding:0 12px}
+.sd .mstrip::-webkit-scrollbar{display:none}
+.sd .mstrip .mch{flex:none;height:26px;padding:0 10px 0 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.sd .mstrip .mch i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--sc)} .sd .mstrip .mch.used{color:var(--ink)}
+.sd .mstrip .mch.on{background:var(--sc);color:#141210;font-weight:500;box-shadow:none} .sd .mstrip .mch.on i{background:rgba(20,18,16,.6)}
+.sd .mstrip .mfx{color:var(--ink)}
+.sd.mapping .sdmap .mc .mamt{font:500 10.5px/12px var(--font-ui);height:12px;margin-top:-1px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abpg .sd.mapping .sdmap .mc .mamt:empty{display:none} .abpg .sd.mapping .sdmap{row-gap:1px!important}
+#view.short .sd.mapping .sdmap .mc .mamt{font-size:10px;line-height:11px;height:11px}
+.kgrid.ikg>:is(.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#sheet .card .ccurve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px} #sheet .card .ccurve>.btn{height:34px;min-height:34px;justify-content:center;padding:0 4px} #sheet .card .cvia{margin-left:auto;color:var(--mute)}
+#sheet .sec.csec{display:flex;align-items:center;gap:7px;color:var(--ink)} #sheet .sec.csec .sdot{width:7px;height:7px;border-radius:50%;flex:none}
 
 </style>
 
@@ -2958,6 +2955,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove).',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',
     'Every Sound page is now drawn like the synths: fine lines with the part that matters in the engine’s colour, and a row of keys under the knobs for the page’s switches.',

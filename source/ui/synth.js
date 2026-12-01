@@ -175,7 +175,8 @@ function synCtl(pi, id) {
       key: 'syn:' + pi + ':' + id, scope: 'pad:' + pi, skin: sk && sk.knob, fmt: n => { const v = tfSynPhys(p, n); const lr = envLoopRate(S, id[0]); if (/^[a23][ad]$/.test(id) && lr) { const o = S.p[id[0] + (id[1] === 'a' ? 'd' : 'a')] ?? TFSYN_ID[id[0] + (id[1] === 'a' ? 'd' : 'a')].d; return Math.round(v / (v + o) * 100) + '%'; }   // a share of the cycle
         if (/^[a23][adr]$/.test(id) && S.p[id[0] + 'y'] === 'Sync') { const k = tfEnvDiv(v); if (k >= 0) return TF_ENV_DIVS[k][0]; } return synFmt(p, v); },
       get: () => tfSynNorm(p, cur()), set: n => { let v = tfSynPhys(p, n); if (intish) v = Math.round(v); synSet(pi, id, v); if (T.playing && T.rec) recAuto(pi + '.-3.' + p.i, tfSynNorm(p, v)); },
-      onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); send({ t: 'live', key: pi + '.-3.' + p.i, on: true }); }, onEnd: () => { send({ t: 'live', key: pi + '.-3.' + p.i, on: false }); UI.autoRec = null; } }, 'knob');
+      onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); send({ t: 'live', key: pi + '.-3.' + p.i, on: true }); }, onEnd: () => { send({ t: 'live', key: pi + '.-3.' + p.i, on: false }); UI.autoRec = null; },
+      mod: { on: () => !!(UI.map && UI.map.src >= 0), get: () => { const m = mapRoute(pi, id, UI.map.src); return m ? m.a : 0; }, set: a => mapSet(pi, id, UI.map.src, a), start: () => pushUndo('pad:' + pi), end: () => mapTidy(pi, id) } }, 'knob');
   }
   const SHORT = { 'Noise → filter': 'Noise → flt', 'Sub → filter': 'Sub → flt' }, kl = el.querySelector('.klab'); if (kl && SHORT[kl.textContent]) kl.dataset.alt = SHORT[kl.textContent];   // cramped: the short name
   el.dataset.syn = id; return el;
@@ -225,7 +226,6 @@ function renderSynthSound(w, pi, head) {
   synEngPages(pi); const pad = P.pads[pi], pg = SYN_PAGES[SYN_ST.pg], tab = synTab(), eng = SYN_ENGINES.find(e => e.id === (synOf(pi).eng || 'analog')) || SYN_ENGINES[0];
   // the faceplate: engine logo and selector, then tabs, screen and controls (page keys and the Map bar sit above it)
   const dev = h('div', 'dev synDev'), sk = null; dev.dataset.eng = eng.id;   // the parts are built here and set in place by sndInst (ui/inst.js)
-  const mb = UI.map ? mapInst(pi) : null;
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
   const tabs = h('div', 'keys synTabs'); for (const [id, l, hid] of pg.tabs) { if (hid) continue; const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
   if (pg.n === 'Main') tabs.innerHTML = '';
@@ -247,20 +247,18 @@ function renderSynthSound(w, pi, head) {
   } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = `repeat(${Math.max(2, (synLay(tab).rows || []).length)}, var(--synrow))`;   // always two rows, so every page is the same height
     place.sort((x, y) => x[2] - y[2] || x[1] - y[1]).forEach(([id, c, r, span]) => { const el = synCtl(pi, id); el.style.gridColumn = c + ' / span 2'; el.style.gridRow = r + ' / span ' + span; if (span > 1) el.classList.add('span2'); el.dataset.col = (c - 1) >> 1; g.append(el); }); }
   } finally { CTL_SKIN = null; }
-  g.addEventListener('pointerdown', e => { if (!UI.map) return; const c = e.target.closest('[data-syn]'); if (!c) return; e.preventDefault(); e.stopPropagation(); mapPick(pi, c.dataset.syn); }, true);
-  g.addEventListener('click', e => { if (UI.map && e.target.closest('[data-syn]')) { e.stopPropagation(); e.preventDefault(); } }, true);
   let abk = null; if (SYN_OSCV[tab]) { w.classList.add('abpg', 'ov-' + tab); abk = oscKeys(pi, tab); }
   if (tab === 'ab') { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
     const tog = (lab, id, offV, onDef) => { const S = synOf(pi), on = (S.p[id] ?? TFSYN_ID[id].d) !== offV; return btn(lab, () => { pushUndo('pad:' + pi); const cur = S.p[id] ?? TFSYN_ID[id].d; if (cur !== offV) { mem[id] = cur; synSet(pi, id, offV); } else synSet(pi, id, mem[id] ?? onDef); syncPad(pi); renderView(); }, 'key sm lamp' + (on ? ' on' : '')); };
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], top: mb ? mb.top : null, body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, grid2: mb ? mb.amts : null, map: mb }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndKeys(w, tabKeys); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndKeys(w, tabKeys); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
 function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
-function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { target: null, route: -1, armed: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
+function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
 
 /* ----- source and presets ----- */
 function applySynthPreset(pi, pr) {
@@ -626,7 +624,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
 }
 // drag up and down the stack to move through the table (Osc A on Main and on its own tab, Osc B on its tab)
 function bindWtScan(cv, pi, o, full) { let d = false; const set = e => { const r = cv.getBoundingClientRect(), f = (e.clientY - r.top) / r.height, y = clamp(full ? f : (f - .14) / .66, 0, 1); synSet(pi, 'w' + o + 'p', y); };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = true; set(e); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = true; set(e); });
   cv.addEventListener('pointermove', e => { if (d) set(e); }); const up = () => { if (d) { d = false; renderView(); } }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
 // Main's picture for the engines without a table: the sound itself over time, drawn like the wavetable stack (early at the back, the tail at the front); the loudest moment in colour
 const SYN_MAIN_RIDGE = {};   // (Sub and Instrument keep their own pictures until theirs are drawn)
@@ -841,7 +839,7 @@ const grCtl = { hasSel() { return false; }, info() { return 'Grains · ←→ po
   left() { this.nudge('gpo', -1); }, right() { this.nudge('gpo', 1); }, up() { this.nudge('gsp', 1); }, down() { this.nudge('gsp', -1); }, ok() {}, back() { return false; }, del() {} };
 function bindGrain(cv, pi) {
   let d = null; const set = e => { const r = cv.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); synSet(pi, 'gpo', x); if (d.moved) synSet(pi, 'gsp', y); };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = { y0: e.clientY, moved: false }; set(e); });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} pushUndo('pad:' + pi); d = { y0: e.clientY, moved: false }; set(e); });
   cv.addEventListener('pointermove', e => { if (!d) return; if (Math.abs(e.clientY - d.y0) > 12) d.moved = true; set(e); });
   const up = () => { d = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
 function openGrainSource(pi) {
@@ -864,7 +862,7 @@ const lfoSynSrc = pi => ({ pts: () => lfoPts(pi), changed: () => lfoChanged(pi),
 function bindLfo(cv, srcOrPi) {
   const src = typeof srcOrPi === 'number' ? lfoSynSrc(srcOrPi) : srcOrPi; LFOED.src = src;
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1), y: clamp(1 - (e.clientY - r.top - (src.top || 10)) / (r.height - (src.pad || 26)), 0, 1), r }; };
-  cv.addEventListener('pointerdown', e => { if (UI.map) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} LFOED.src = src;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} LFOED.src = src;
     const pts = src.pts(), p = pos(e), W = p.r.width - 16, H = p.r.height - (src.pad || 26); let hit = -1, best = 18;
     pts.forEach((q, i) => { const d = Math.hypot((q.x - p.x) * W, (q.y - p.y) * H); if (d < best) { best = d; hit = i; } });
     src.undo(); const now = Date.now();
@@ -906,77 +904,82 @@ function openLfoShapes(pi, k) {
 function mapTgt(pi, id) { if (!id) return null; if (TFSYN_ID[id]) return TFSYN_ID[id]; const t = tfFxTarget(id), f = t && P.chans[pi].fx[t.s], ps = f && fxParams(f);
   return ps && ps[t.i] ? { l: FX_DEFS[f.type].short + ' ' + ps[t.i].n.toLowerCase(), fx: true } : null; }
 function routesFor(pi, id) { return (synOf(pi).mods || []).map((m, i) => [m, i]).filter(([m]) => m.d === id); }
-function mapPick(pi, id) {
-  const M = UI.map, S = synOf(pi); if (!M || !mapTgt(pi, id)) return;
-  if (M.armed >= 0) {   // source first: connect the armed source to every control you tap
-    if (!routesFor(pi, id).some(([m]) => m.s === M.armed)) { if (routesFor(pi, id).length >= 4) { toast('A control takes up to four sources'); return; } pushUndo('pad:' + pi); S.mods.push({ s: M.armed, d: id, a: .25, c: 0 }); syncPad(pi); markDirty(); }
-    M.target = id; M.route = S.mods.findIndex(m => m.d === id && m.s === M.armed); renderView(); return; }
-  M.target = id; const rs = routesFor(pi, id); M.route = rs.length ? rs[rs.length - 1][1] : -1; renderView();
-}
+function mapPick(pi, id) { if (UI.map && mapTgt(pi, id)) openConn(pi, id); }   // the d-pad's OK, and an effect setting picked from its list
 const SRC_SHORT = ['Amp', 'Env 2', 'Env 3', 'LFO 1', 'LFO 2', 'LFO 3', 'LFO 4', 'Vel', 'Note', 'Rand', 'Alt', 'Osc 3', 'M1', 'M2', 'M3', 'M4', 'Bend'];
-// Map bar (two fixed rows, nothing scrolls): ① the control and the selected connection's amount ② its connections and +
-function mapBar(pi) {
-  const M = UI.map, S = synOf(pi), bar = { querySelector: s => r2.querySelector(s) }, r1 = h('div', 'mapRow'), r2 = h('div', 'mapRow');
-  const t = mapTgt(pi, M.target), m = t && M.route >= 0 ? S.mods[M.route] : null;
-  r1.append(h('div', 'lcdbox mapLab', t ? esc(t.l) : M.armed >= 0 ? esc(SRC_SHORT[M.armed]) + ' →' : 'Map'));
-  if (m) { const amt = paramEl({ label: TF_SRC[m.s], min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, fmt: x => (x > 0 ? '+' : '') + Math.round(x * 100) + '%', noFocus: true,
-      get: () => m.a, set: x => { m.a = x; syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi); const c = bar.querySelector('.mchip.on b'); if (c) c.textContent = (x > 0 ? '+' : '') + Math.round(x * 100) + '%'; }, onStart: () => pushUndo('pad:' + pi) });
-    amt.classList.add('mapAmt'); r1.append(amt); }
-  else r1.append(h('div', 'mapHint', t ? 'Tap + to add a source' : M.armed >= 0 ? 'Tap controls to connect ' + esc(TF_SRC[M.armed]) : 'Tap a control to modulate it'));
-  r1.append(btn('Done', () => { UI.map = null; renderView(); }, 'key sm mdone'));
-  if (t) { for (const [q, i] of routesFor(pi, M.target)) r2.append(btn(`<i style="background:${SRC_COL(q.s)}"></i>${esc(SRC_SHORT[q.s])} <b>${q.a > 0 ? '+' : ''}${Math.round(q.a * 100)}%</b>`,
-      () => { if (M.route === i) openRouteMore(pi, i); else { M.route = i; renderView(); } }, 'key sm mchip' + (M.route === i ? ' on' : '')));
-    if (routesFor(pi, M.target).length < 4) r2.append(btn('+', () => openSourcePicker(pi), 'key sm madd'));
-  }
-  else r2.append(btn(M.armed >= 0 ? 'Source: ' + esc(TF_SRC[M.armed]) : 'Pick a source first…', () => openSourcePicker(pi), 'key sm madd' + (M.armed >= 0 ? ' on' : '')));
-  if (!t && P.chans[pi].fx.length) r2.append(btn('Effects…', () => openFxTargets(pi), 'key sm madd'));   // the pad's own effects can be modulated too
-  return [r1, r2];   // row 1 takes the page keys' place, row 2 the faceplate's logo line, so the layout barely moves
+const mapPct = a => (a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(Math.round(a * 100)) + '%';
+function mapRoute(pi, id, s) { return (synOf(pi).mods || []).find(m => m.d === id && m.s === s); }
+// a lit source's amount on a control: a connection is made when it moves off zero (up to four on a control); one left at zero goes when you let go
+function mapSet(pi, id, s, a) {
+  const S = synOf(pi); S.mods = S.mods || []; const m = mapRoute(pi, id, s);
+  if (m) m.a = a; else if (a) { if (routesFor(pi, id).length >= 4) { hint('A control takes up to four sources'); return; } S.mods.push({ s, d: id, a, c: 0 }); } else return;
+  touchPad(pi); syncPad(pi); markDirty(); paintMods(document.querySelector('.synGrid'), pi);
 }
+function mapTidy(pi, id) { const S = synOf(pi), n = (S.mods || []).length; if (!n) return; S.mods = S.mods.filter(m => m.d !== id || m.a); if (S.mods.length !== n) { syncPad(pi); markDirty(); } paintMods(document.querySelector('.synGrid'), pi); }
 // the pad's insert effects and their settings as map targets (settings with a fixed set of choices are left out); a dot marks one already modulated
 function openFxTargets(pi) {
-  const M = UI.map, S = synOf(pi), C = P.chans[pi];
+  const S = synOf(pi), C = P.chans[pi];
   openSheet('Modulate an effect', card => { const st = h('div', 'stack');
     C.fx.forEach((f, s) => { const d = FX_DEFS[f.type], md = f.mode ? d.modes[f.mode].n : '', ps = fxParams(f);
       st.append(h('div', 'sec', `${s + 1} · ${esc(d.name)}${md ? ' · ' + esc(md) : ''}`)); const g = h('div', 'g3');
-      ps.forEach((p, i) => { if (p.opts) return; const id = `fx:${s}:${i}`, used = (S.mods || []).some(m => m.d === id);
-        g.append(btn(`${used ? '<i class="sdot" style="background:' + SRC_COL((S.mods.find(m => m.d === id) || {}).s || 0) + '"></i>' : ''}${esc(p.n)}`, () => { closeSheet(); mapPick(pi, id); }, 'btn srcbtn' + (M.target === id ? ' on' : ''))); });
+      ps.forEach((p, i) => { if (p.opts) return; const id = `fx:${s}:${i}`, used = (S.mods || []).find(m => m.d === id);
+        g.append(btn(`${used ? '<i class="sdot" style="background:' + SRC_COL(used.s) + '"></i>' : ''}${esc(p.n)}`, () => { closeSheet(); openConn(pi, id); }, 'btn srcbtn')); });
       st.append(g); });
     card.append(st); });
 }
-// every source in one sheet, grouped and coloured (no scrolling rows); with no control picked it arms the source instead
-function openSourcePicker(pi) {
-  const M = UI.map, S = synOf(pi), t = M.target;
-  openSheet(t ? 'Modulate ' + mapTgt(pi, t).l + ' with…' : 'Pick a source', card => { const st = h('div', 'stack');
+// every source in one sheet, grouped and coloured: lights one (no control given) or adds it to a control
+function openSourcePicker(pi, id, done) {
+  const M = UI.map || (UI.map = { src: -1 }), S = synOf(pi);
+  openSheet(id ? 'Add a source · ' + mapTgt(pi, id).l : 'Light a source', card => { const st = h('div', 'stack');
     for (const [title, ids] of [['Envelopes', [0, 1, 2]], ['LFOs', [3, 4, 5, 6, 11]], ['Playing', [7, 8, 9, 10, 16]], ['Macros', [12, 13, 14, 15]]]) {
       st.append(h('div', 'sec', title)); const g = h('div', 'g3');
-      for (const s of ids) { const used = t && routesFor(pi, t).some(([q]) => q.s === s);
+      for (const s of ids) { const on = id ? !!mapRoute(pi, id, s) : M.src === s;
         g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(TF_SRC[s])}`, () => { closeSheet();
-          if (t) { const ex = S.mods.findIndex(q => q.d === t && q.s === s); if (ex >= 0) M.route = ex; else { pushUndo('pad:' + pi); S.mods.push({ s, d: t, a: .25, c: 0 }); M.route = S.mods.length - 1; syncPad(pi); markDirty(); } }
-          else M.armed = M.armed === s ? -1 : s; renderView(); }, 'btn srcbtn' + (used || M.armed === s ? ' on' : ''))); }
+          if (id) { if (!mapRoute(pi, id, s)) { pushUndo('pad:' + pi); S.mods = S.mods || []; S.mods.push({ s, d: id, a: .25, c: 0 }); syncPad(pi); markDirty(); } if (done) done(); else renderView(); }
+          else { M.src = M.src === s ? -1 : s; renderView(); } }, 'btn srcbtn' + (on ? ' on' : ''))); }
       st.append(g); }
-    st.append(''); card.append(st); });
+    card.append(st); });
 }
-function openRouteMore(pi, ri) {
-  const S = synOf(pi), m = S.mods[ri]; if (!m) return;
-  openSheet(`${TF_SRC[m.s]} → ${(mapTgt(pi, m.d) || { l: '?' }).l}`, card => { const st = h('div', 'stack');
-    st.append(h('div', 'sec', 'Response curve')); let g = h('div', 'g4');
-    ['Linear', 'Exponential', 'Log', 'S-curve'].forEach((n, c) => g.append(btn(n, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + ((m.c || 0) === c ? ' on' : '')))); st.append(g);
-    st.append(h('div', 'sec', 'Via: scale this by another source')); g = h('div', 'g4');
-    g.append(btn('None', () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + (m.v == null ? ' on' : '')));
-    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(btn(esc(n), () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openRouteMore(pi, ri); }, 'btn' + (m.v === s ? ' on' : ''))); });
-    st.append(g);
-    const rm = h('div', 'g2'); rm.append(btn('Remove connection', () => { pushUndo('pad:' + pi); S.mods.splice(ri, 1); if (UI.map) UI.map.route = -1; syncPad(pi); markDirty(); closeSheet(); }, 'btn warn')); st.append(rm); card.append(st); });
+/* a control's connections, as drawn: for each source its amount, curve, Via and Remove; then Add a source */
+function openConn(pi, id) {
+  const t = mapTgt(pi, id); if (!t) return; const S = synOf(pi);
+  const names = () => routesFor(pi, id).map(([m]) => SRC_SHORT[m.s]).join(', ');
+  openSheet(t.l + ' · ' + (names() ? 'moved by ' + names() : 'nothing moves it'), card => {
+    const st = h('div', 'stack'), sub = () => { const sm = card.querySelector('.shtt small'); if (sm) sm.textContent = names() ? 'moved by ' + names() : 'nothing moves it'; };
+    const draw = () => { st.innerHTML = ''; const rs = routesFor(pi, id);
+      for (const [m] of rs) {
+        const sec = h('div', 'sec csec', `<i class="sdot" style="background:${SRC_COL(m.s)}"></i>${esc(TF_SRC[m.s])}`); st.append(sec);
+        const amt = paramEl({ label: 'Amount', min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, fmt: mapPct, noFocus: true,
+          get: () => m.a, set: x => { m.a = x; syncPad(pi); markDirty(); }, onStart: () => pushUndo('pad:' + pi) }); st.append(amt);
+        const g = h('div', 'g4 hrow ccurve'); ['Linear', 'Exp', 'Log', 'S-curve'].forEach((n, c) => g.append(btn(n, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); draw(); }, 'btn' + ((m.c || 0) === c ? ' on' : '')))); st.append(g);
+        const r = h('div', 'g2');
+        r.append(btn('Via <span class="cvia">' + (m.v == null ? 'None' : esc(TF_SRC[m.v])) + ' ›</span>', () => openVia(pi, id, m), 'btn'),
+          btn('Remove ' + esc(SRC_SHORT[m.s]), () => { pushUndo('pad:' + pi); S.mods.splice(S.mods.indexOf(m), 1); if (UI.map && UI.map.src === m.s) UI.map.src = -1; syncPad(pi); markDirty(); draw(); sub(); }, 'btn warn'));
+        st.append(r); }
+      if (rs.length < 4) { const a = h('div', 'g2'); a.append(btn(rs.length ? 'Add a source' : 'Pick a source', () => openSourcePicker(pi, id, () => openConn(pi, id)), 'btn')); st.append(a); }
+      if (card.isConnected) fitFonts(card); };
+    draw(); card.append(st); }, () => renderView());
 }
-// rings on modulated knobs: the range the modulation can reach, in the first source's colour
+// Via: scale a connection by another source
+function openVia(pi, id, m) {
+  openSheet('Via · ' + TF_SRC[m.s] + ' → ' + mapTgt(pi, id).l, card => { const st = h('div', 'stack'), g = h('div', 'g3');
+    g.append(btn('None', () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn' + (m.v == null ? ' on' : '')));
+    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(n)}`, () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn srcbtn' + (m.v === s ? ' on' : ''))); });
+    st.append(g); card.append(st); });
+}
+// arcs on modulated knobs: the range the modulation can reach. With a source lit, only that source's, in its colour;
+// in Map mode the display also prints the amount under each value ("LFO 1 +35%")
 function paintMods(g, pi) {
-  if (!g) return; const S = synOf(pi); if (!S) return;
-  g.querySelectorAll('[data-syn]').forEach(el => { const id = el.dataset.syn, rs = (S.mods || []).filter(m => m.d === id), svg = el.querySelector('svg');
-    el.classList.toggle('modded', rs.length > 0); el.classList.toggle('maptgt', !!(UI.map && UI.map.target === id));
+  if (!g) return; const S = synOf(pi); if (!S) return; const M = UI.map, lit = M && M.src >= 0 ? M.src : -1;
+  g.querySelectorAll('[data-syn]').forEach(el => { const id = el.dataset.syn, all = (S.mods || []).filter(m => m.d === id), rs = lit >= 0 ? all.filter(m => m.s === lit) : all, svg = el.querySelector('svg');
+    el.classList.toggle('modded', all.length > 0);
+    if (M && el._mc && el.classList.contains('knob')) { let ln = el._mc.querySelector('.mamt'); if (!ln) { ln = h('div', 'mamt'); el._mc.append(ln); }
+      const m = lit >= 0 ? rs[0] : all[0]; ln.textContent = m ? SRC_SHORT[m.s] + ' ' + mapPct(m.a) + (lit < 0 && all.length > 1 ? ' +' + (all.length - 1) : '') : ''; ln.style.color = m ? SRC_COL(m.s) : ''; }
     const old = el.querySelector('.km'); if (old) old.remove(); if (!rs.length || !svg || !el.classList.contains('knob')) return;
-    const p = TFSYN_ID[id], base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
+    const p = TFSYN_ID[id]; if (!p) return; const base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
     const lo = clamp(base + neg, 0, 1), hi = clamp(base + pos, 0, 1), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('class', 'km'); c.setAttribute('cx', 24); c.setAttribute('cy', 24); c.setAttribute('r', 23); c.setAttribute('pathLength', 100); c.setAttribute('transform', 'rotate(135 24 24)');
-    c.style.stroke = SRC_COL(rs[0].s); c.style.strokeDasharray = `${Math.max(.6, (hi - lo) * 75)} 100`; c.style.strokeDashoffset = String(-lo * 75); svg.prepend(c); });
+    c.style.stroke = SRC_COL(rs[0].s); if (lit >= 0) c.style.setProperty('stroke', SRC_COL(lit), 'important');
+    c.style.strokeDasharray = `${Math.max(.6, (hi - lo) * 75)} 100`; c.style.strokeDashoffset = String(-lo * 75); svg.prepend(c); });
 }
 
 /* ----- Follow: this pad plays the notes of the pads you pick (of notes that start together, the lowest) ----- */
