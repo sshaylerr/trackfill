@@ -158,7 +158,7 @@ function renderSound(V) {
 function setMode(pi, m) { const pad = P.pads[pi]; if (pad.mode === m) return; pushUndo('pad:' + pi); touchPad(pi); pad.mode = m; syncPad(pi); markDirty(); renderView(); }
 // Mix, the same for every kind of pad: the strip as a picture with its effects as cards, the channel's controls on the knobs
 function sndMixPage(w, pi, tabs, o = {}) { const C = P.chans[pi], pad = P.pads[pi], g = h('div', 'kgrid' + (o.synth ? ' synGrid' : ''));
-  for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, { label: STRIP[i].label }); el.dataset.col = i; g.append(el); }
+  for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, { label: STRIP[i].label, after: () => drawMixLeft() }); el.dataset.col = i; g.append(el); }   // the picture follows the knobs
   g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? String(C.fx.length) : 'None', () => openFxAt(pi, 0)),
     cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }),
     o.synth ? cellBtn('Preset', synOf(pi).name || 'Init', () => openSoundBrowser(pi)) : cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
