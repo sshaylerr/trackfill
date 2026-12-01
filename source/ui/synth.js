@@ -418,7 +418,7 @@ function drawSynDisp1(cv, sc) {
     if (t !== 'Off') { g.fillStyle = COL.ink; g.beginPath(); g.arc(fx(fc), Math.max(4, Math.min(bot, yv(mag(fc)))), 4, 0, 7); g.fill(); }
     const sw = t === 'Clean' || t === 'Clean 24' ? (shp < .2 ? 'low-pass' : shp < .4 ? 'low/band' : shp < .6 ? 'band-pass' : shp < .8 ? 'band/high' : 'high-pass') : t === 'Ladder' ? (shp < .5 ? '24 dB' : '12 dB') : t === 'Screamer' ? (shp < .5 ? 'low-pass' : 'high-pass')
       : t === 'Formant' ? 'vowel ' + 'AEIOU'[Math.min(4, Math.round(shp * 4))] : t === 'Comb' ? (shp > .5 ? 'hollow' : 'tuned') : t === 'Notch' ? (shp < .01 ? 'one notch' : `±${shp.toFixed(1)} oct`) : t === 'Phaser' ? `spread ${Math.round(shp * 100)}%` : `squelch ${Math.round(shp * 100)}%`;
-    sndCap(g, W, H, t === 'Off' ? ['filter off', 'drive still works'] : [t, hzStr(fc), sw, 'after the oscillators'], t !== 'Off' && Math.abs(fen) > .02 ? 'Env 2 sweeps it' : ''); return;
+    sndCap(g, W, H, t === 'Off' ? ['filter off'] : [t, hzStr(fc), sw], t !== 'Off' && Math.abs(fen) > .02 ? 'Env 2 → cutoff' : ''); return;
   }
   if (/^e[a23]$/.test(tab)) {   // the envelope with its curves
     const e = tab === 'ea' ? 'a' : tab[1], A = v(e + 'a'), D = v(e + 'd'), Sus = v(e + 's'), R = v(e + 'r'), ca = v(e + 'c') * .85, ck = v(e + 'k') * .85, hold = Math.max(.15, (A + D) * .35), tot = A + D + hold + R;
@@ -437,7 +437,7 @@ function drawSynDisp1(cv, sc) {
     others.forEach((q, k) => { const E = env(q), p = path(E); sLine(g, p, COL.ink, 1, .35); const at = p[Math.min(p.length - 1, k ? 95 : 50)]; vText(g, q === 'a' ? 'Amp' : 'Env ' + q, Math.min(W - 40, at[0] + 6), Math.max(12, at[1] - 8), COL.mute, 'left', 10, 400); });
     const me = path({ a: A, d: D, su: Sus, r: R, c1: ca, c2: ck, hd: hold }); sLine(g, me, col, 2); [[A, 1], [A + D, Sus], [A + D + hold, Sus]].forEach(([t, y]) => sDot(g, X(t), Y(y)));
     const ts = x => { if (v(e + 'y') === 'Sync') { const k = tfEnvDiv(x); if (k >= 0) return TF_ENV_DIVS[k][0]; } return secStr(x); };
-    sndCap(g, W, H, [`${tab === 'ea' ? 'Amp' : 'Env ' + e} · A ${ts(A)} · D ${ts(D)} · S ${Math.round(Sus * 100)}% · R ${ts(R)}`, ...(v(e + 'm') !== 'Normal' ? [v(e + 'm')] : [])], others.map(q => q === 'a' ? 'Amp' : 'Env ' + q).join(' · ') + ' behind'); return;
+    sndCap(g, W, H, [`${tab === 'ea' ? 'Amp' : 'Env ' + e} · A ${ts(A)} · D ${ts(D)} · S ${Math.round(Sus * 100)}% · R ${ts(R)}`, ...(v(e + 'm') !== 'Normal' ? [v(e + 'm')] : [])]); return;
   }
   if (tab === 'mc') { grid(); const routes = (S.mods || []).filter(m => m.s >= 12);
     [1, 2, 3, 4].forEach((k, i) => { const y = 18 + i * (H - 24) / 4, val = v('m' + k), mine = routes.filter(m => m.s === 11 + k);
@@ -454,7 +454,7 @@ function drawSynDisp1(cv, sc) {
     if (NAV.mode === 'canvas' && NAV.el === cv) { g.strokeStyle = COL.accent; g.setLineDash([4, 3]); g.strokeRect(1.5, 1.5, W - 3, H - 3); g.setLineDash([]); }
     return;
   }
-  txt('Channel: level, pan, sends, output and effects', 8, 12);
+  txt('Channel', 8, 12);
 }
 
 /* ----- FM screens: the algorithm (who feeds whom, coloured by mode, brightness = level) and one operator's tone and envelope ----- */
@@ -622,7 +622,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
     draw(r / Math.max(1, rows - 1) * (t.F - 1), top + r * span / Math.max(1, rows - 1), COL.ink, .48, 1); }
   if (!drawn) draw(pos * (t.F - 1), top + cur * span / Math.max(1, rows - 1), col, off ? .4 : 1, 2);
   txt(`Osc ${o.toUpperCase()} · ${tableName(key)} · frame ${1 + Math.round(pos * (t.F - 1))} of ${t.F}` + ((S.p['w' + o + 'h'] ?? 'Keep') === 'Remove' ? ' · no fundamental' : '') + (off ? ' · off: raise Level' : ''), 8, cap, off ? COL.dim : COL.mute);
-  txt('drag to scan', W - 8, cap, COL.dim, 'right');
+ 
 }
 // drag up and down the stack to move through the table (Osc A on Main and on its own tab, Osc B on its tab)
 function bindWtScan(cv, pi, o, full) { let d = false; const set = e => { const r = cv.getBoundingClientRect(), f = (e.clientY - r.top) / r.height, y = clamp(full ? f : (f - .14) / .66, 0, 1); synSet(pi, 'w' + o + 'p', y); };
@@ -637,7 +637,7 @@ function drawSoundRidge(g, W, H, txt, col, pi) { const r = pdSynFor(pi), cap = H
   for (let f = 0; f < F; f++) { const oy = top + f * span / (F - 1), y = i => oy - r.cyc[f * N + i] * amp * (.5 + .5 * Math.sin(Math.PI * i / (N - 1)));
     g.beginPath(); for (let i = 0; i < N; i++) { const x = X0 + i / (N - 1) * XW; i ? g.lineTo(x, y(i)) : g.moveTo(x, y(i)); } g.lineTo(X0 + XW, H); g.lineTo(X0, H); g.closePath(); g.fillStyle = COL.bg; g.fill();
     g.beginPath(); for (let i = 0; i < N; i++) { const x = X0 + i / (N - 1) * XW; i ? g.lineTo(x, y(i)) : g.moveTo(x, y(i)); } g.globalAlpha = f === hot ? 1 : .48; g.strokeStyle = f === hot ? col : COL.ink; g.lineWidth = f === hot ? 2 : 1; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1; }
-  txt(`${(SYN_ENGINES.find(e => e.id === engOf(pi)) || {}).n || 'Synth'} · the sound over ${r.dur < 1 ? Math.round(r.dur * 1000) + ' ms' : r.dur.toFixed(1) + ' s'}`, 8, cap); txt('attack at the back', W - 8, cap, COL.dim, 'right'); }
+  txt(`${(SYN_ENGINES.find(e => e.id === engOf(pi)) || {}).n || 'Synth'} · ${r.dur < 1 ? Math.round(r.dur * 1000) + ' ms' : r.dur.toFixed(1) + ' s'}`, 8, cap); }
 // Analog's Main picture: a scope. The oscillators' mix as a bright trace, with the faint traces drift and detune leave behind it (like phosphor), over a scope's graticule
 function drawAnalogScope(g, W, H, v, txt, col, wave) {
   const oscs = [1, 2, 3].map(k => ({ w: v('o' + k + 'w'), r: Math.pow(2, v('o' + k + 'o') + v('o' + k + 's') / 12), l: k === 1 ? Math.max(v('o1l'), .0001) : k === 3 && v('o3x') === 'LFO' ? 0 : v('o' + k + 'l'), pw: v('o' + k + 'p') }));
@@ -672,7 +672,7 @@ function drawFmMain(g, W, H, v, txt, col, pi) {
   g.fillStyle = COL.line; g.fillRect(10, Math.round(oy), W - 20, 1);
   const r = pdSynFor(pi); if (r && r.cyc) { let hot = 0, hv = 0; for (let f = 0; f < r.cf; f++) { let e = 0; for (let i = 0; i < r.cn; i++) e = Math.max(e, Math.abs(r.cyc[f * r.cn + i])); if (e > hv) { hv = e; hot = f; } }
     const sc = (outH / 2 - 2) / Math.max(.05, hv); g.beginPath(); for (let i = 0; i < r.cn; i++) { const x = 10 + i / (r.cn - 1) * (W - 20), y = oy - r.cyc[hot * r.cn + i] * sc; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = col; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke(); }
-  txt(`${al[0]} · depth ${Math.round(v('fmd') * 100)}%` + (v('ffb') > .001 ? ` · feedback ${Math.round(v('ffb') * 100)}%` : ''), 8, 11); txt('what you hear', W - 8, H - 8, COL.dim, 'right'); }
+  txt(`${al[0]} · depth ${Math.round(v('fmd') * 100)}%` + (v('ffb') > .001 ? ` · feedback ${Math.round(v('ffb') * 100)}%` : ''), 8, 11); }
 // Sub's Main picture: two cycles of the real sound, big, over the pure sine it starts from (faint), and a comb of its harmonics below: what drive and the harmonics add
 function drawSubMain(g, W, H, v, txt, col, pi) {
   const r = pdSynFor(pi), oct = v('suo'), f1 = 130.8128 * Math.pow(2, oct), combH = Math.max(36, H * .24), top = 22, bot = H - combH - 20, mid = (top + bot) / 2, amp = (bot - top) * .44, X0 = 12, XW = W - 24;
@@ -821,7 +821,7 @@ function grPeaks(k, n) { const id = k + ':' + n; let pk = GRPEAK.get(id); if (pk
   for (let i = 0; i < n; i++) { pk.p[i] /= top; pk.r[i] /= top; } GRPEAK.set(id, pk); return pk; }
 let grAnim = 0;
 function drawGrDisp(g, W, H, v, tab, txt, grid, col, S, cv) {
-  if (tab === 'vo') { grid(); txt('Voice: pitch, level, glide (grains are already spread, so unison is not used)', 8, 12); return; }
+  if (tab === 'vo') { grid(); txt('Voice', 8, 12); return; }
   const k = S.gr && S.gr.src; if (!k) { txt('No source: tap Source to pick a sound', 8, 12, COL.dim); return; }
   if (!SAMPLES.get(k) && k.startsWith('b:')) buildBuiltin(k.slice(2)); const N = Math.max(32, Math.min(400, Math.floor(W))), pk = grPeaks(k, N);
   const top = 22, h = H - top - 8, mid = top + h / 2; if (!pk) { txt('Loading ' + soundName(k) + '…', 8, 12, COL.dim); return; }
