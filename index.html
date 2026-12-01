@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-GI83LVfs/FaxOj1unwmQbwwr74Pd7iaKdx2pBqHYsmI=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-pq5Mz+885Gvg6ou4mIpONM0oZOtdRaalmzVL9ioU418=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9346,7 +9346,7 @@ function synCtl(pi, id) {
     el = makeCtl({ label: p.l, min: 0, max: 1, step, coarse: intish ? step : .02, big: intish ? step * 4 : .1, def: tfSynNorm(p, p.d), bipolar: p.k === 'bip' || id === 'gsc' || /^o\d[sf]$/.test(id) || /^w[ab][sf]$/.test(id) || id === 'pit' || id === 'gan',
       key: 'syn:' + pi + ':' + id, scope: 'pad:' + pi, skin: sk && sk.knob, fmt: n => { const v = tfSynPhys(p, n); const lr = envLoopRate(S, id[0]); if (/^[a23][ad]$/.test(id) && lr) { const o = S.p[id[0] + (id[1] === 'a' ? 'd' : 'a')] ?? TFSYN_ID[id[0] + (id[1] === 'a' ? 'd' : 'a')].d; return Math.round(v / (v + o) * 100) + '%'; }   // a share of the cycle
         if (/^[a23][adr]$/.test(id) && S.p[id[0] + 'y'] === 'Sync') { const k = tfEnvDiv(v); if (k >= 0) return TF_ENV_DIVS[k][0]; } return synFmt(p, v); },
-      get: () => tfSynNorm(p, cur()), set: n => { let v = tfSynPhys(p, n); if (intish) v = Math.round(v); synSet(pi, id, v); if (T.playing && T.rec) recAuto(pi + '.-3.' + p.i, tfSynNorm(p, v)); },
+      get: () => tfSynNorm(p, cur()), set: n => { let v = tfSynPhys(p, n); if (intish) v = Math.round(v); synSet(pi, id, v); if ((S.mods || []).some(m => m.d === id)) { const gr = el && el.closest('.synGrid'); if (gr) paintMods(gr, pi); } if (T.playing && T.rec) recAuto(pi + '.-3.' + p.i, tfSynNorm(p, v)); },
       onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); send({ t: 'live', key: pi + '.-3.' + p.i, on: true }); }, onEnd: () => { send({ t: 'live', key: pi + '.-3.' + p.i, on: false }); UI.autoRec = null; },
       mod: { on: () => !!(UI.map && UI.map.src >= 0), get: () => { const m = mapRoute(pi, id, UI.map.src); return m ? m.a : 0; }, set: a => mapSet(pi, id, UI.map.src, a), start: () => pushUndo('pad:' + pi), end: () => mapTidy(pi, id) } }, 'knob');
   }
@@ -12057,6 +12057,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
     'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove). The line of sources scrolls under your finger.',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
