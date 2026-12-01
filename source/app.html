@@ -1152,6 +1152,19 @@ body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> 
 #view.cramp .oscab:not([data-v=gc]):not([data-v=sc]) .abcv{display:none} #view.cramp .oscab:is([data-v=gc],[data-v=sc]){flex:1 1 0!important} #view.cramp .oscab:is([data-v=oa]) .abln{display:none} #view.cramp .abpg .sdmap{row-gap:0!important;padding-top:2px!important;padding-bottom:2px!important} #view.cramp .soundView.abpg.ov-oa{--i-kz:28px} #view.cramp .soundView.abpg{--i-kz:38px} #view.cramp .soundView.abpg .nplate{display:none} #view.cramp .oscab{flex:none} #view.cramp .oscab .abln{padding-bottom:2px}
 .abpg:is(.ov-oa,.ov-op,.ov-gc,.ov-sc) .kgrid.ikg::before{display:none} .abpg:is(.ov-op,.ov-gc) .kgrid.ikg::after{display:none} .abpg.ov-oa .kgrid.ikg::after{top:calc(var(--synrow) * 3 + 4px)}
 .soundView .abkeys{display:flex;gap:6px;flex:none;margin-top:6px} .soundView .abkeys .key{flex:1;height:40px}
+.sd .parts{flex:1 1 0;min-height:0;display:flex;gap:6px;margin:8px 10px 0}
+.parts .pn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 8px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.parts .pn.on{box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.55);background:rgba(var(--ink-rgb),.035)}
+.parts .pt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:500 12.5px/16px var(--font-ui);color:var(--mute);white-space:nowrap;flex:none} .parts .pn.on .pt{color:var(--ink)}
+.parts .pt i{font:400 10.5px var(--font-ui);font-style:normal;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.parts .pbig{font:500 20px/22px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;flex:none;letter-spacing:-.01em} .parts .pn.on .pbig{color:var(--ink)} .parts .pn.off .pbig{color:var(--dim)}
+.parts .pbig small{font:400 10.5px var(--font-ui);color:var(--mute);margin-left:5px;letter-spacing:0}
+.parts .pcv{flex:1 1 0;min-height:16px;position:relative;margin:2px -7px} .parts .pcv canvas{position:absolute;inset:0;width:100%;height:100%}
+.parts .pft{display:flex;align-items:center;justify-content:space-between;gap:4px;height:20px;flex:none;font:400 10.5px var(--font-ui);color:var(--mute)} .parts .pft span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parts .pchip{flex:none;height:20px;padding:0 7px;border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.22);font:400 10.5px/20px var(--font-ui);color:var(--mute);cursor:pointer}
+.parts .pchip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.parts .pchips{display:flex;gap:4px;flex:none;margin-top:2px}
+#view.short .parts .pbig{font-size:17px;line-height:19px} #view.cramp .parts .pbig{display:none} #view.cramp .sd .parts{margin-top:6px}
 /* round 6: the keys under the knobs on every pad's Sound page, the Mix picture's effect cards, the empty pad's tiles */
 .soundView .sndpads{display:flex;gap:6px;margin:8px 2px 0;flex:none;height:clamp(84px,19vh,160px)} .soundView .sndpads .spads{flex:1;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px} .soundView .sndpads .slp{-webkit-appearance:none;appearance:none;text-align:left;margin:0;height:auto;cursor:pointer} .soundView .sndpads .slp:disabled{cursor:default} .soundView .sndpads .slp .nm{font-variant-numeric:tabular-nums} #view.short .soundView .sndpads .slp{padding:5px 7px 10px} #view.short .soundView .sndpads .slp .nm{display:none} #view.short .soundView .sndpads .slp::after{top:7px} .soundView .sbanks{flex:0 0 auto;width:52px;display:flex;flex-direction:column;gap:7px} .soundView .sbanks .key{flex:1;min-height:0;height:auto;padding:0 2px;font-size:11px} #view.short .soundView .sndpads{height:clamp(64px,16vh,100px);margin-top:5px}
 .soundView .chopgo .spads{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)} .soundView .chopgo .cgo{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0}
@@ -2964,6 +2977,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-11-29', [
+    'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
     'Map mode keeps the page as it is: light a source in the line under the name, then turn any knob to set how much it moves it. The amounts show under the values, and tapping a value opens its connections (amount, curve, Via, remove). The line of sources scrolls under your finger.',
     'A new sound browser: every preset, your sounds and the built-in packs in one list, with search, kinds, favorites, a drawing of each sound, and Preview to hear one on the pad before you load it.',
     'Smoother: synth pads draw their waveforms in the background, so knobs and pads no longer hitch while the drawings are made.',

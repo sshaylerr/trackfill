@@ -112,6 +112,8 @@ const TFSYN = (() => {
   L.push(['sbf', 'Sub → filter', 'opt', ['Off', 'On'], 0, 'Off', 'sb'], ['nzf', 'Noise → filter', 'opt', ['Off', 'On'], 0, 'Off', 'nz']);   // route the sub and the noise through the filter
   // a looping envelope's whole cycle as one note value (Free: attack and decay keep their own times); attack and decay then share the cycle
   for (const e of ['a', '2', '3']) L.push([e + 'l', 'Rate', 'opt', ['Free'].concat(TF_ENV_DIVS.map(d => d[0])), 0, 'Free', 'e' + e]);
+  // each oscillator's own free-running start (a new note starts it anywhere), the bottom of its Phase knob; Random (rph) still scatters every oscillator for older patches
+  for (const k of ['o1', 'o2', 'o3', 'wa', 'wb', 'f1', 'f2', 'f3', 'f4']) L.push([k + 'j', 'Free phase', 'opt', ['Off', 'On'], 0, 'Off', 'ph']);
   return L.map(([id, l, k, a, b, d, tab], i) => ({ i, id, l, k, a, b, d, tab }));
 })();
 const TFSYN_ID = Object.fromEntries(TFSYN.map(p => [p.id, p]));
