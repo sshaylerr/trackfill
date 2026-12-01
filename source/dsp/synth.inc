@@ -123,18 +123,19 @@ EX i32 tf_syn_note(i32 pad, i32 delay, float semi, float vel, float gate, i32 ta
   for (i32 i = 0; i < NSP; i++) v->m[i] = P->p[i];
   if (isFxEng(P)) { xEnv(v->m); for (i32 u = 0; u < 4; u++) v->xop[u] = (frnd(&svRng) + 1.f) * 0.5f; v->xsub = (frnd(&svRng) + 1.f) * 0.5f; }   // stacked voices start scattered, so they never add up in phase
   // start phases: each oscillator's own setting, scattered per note (and per unison voice) by Random
-  const float rph = P->p[SP_RPH]; auto st = [&](float base) { float x = base + (rph > 0.f ? rph * (frnd(&svRng) + 1.f) * 0.5f : 0.f); return x - floorf_(x); };
+  const float rph = P->p[SP_RPH]; auto st = [&](float base, i32 fj) { const float r = P->p[fj] > 0.5f ? 1.f : rph; float x = base + (r > 0.f ? r * (frnd(&svRng) + 1.f) * 0.5f : 0.f); return x - floorf_(x); };   // Free (fj) starts that oscillator anywhere
   const i32 PHO[3] = { SP_O1H, SP_O2H, SP_O3H }, PHW[2] = { SP_WA9, SP_WB9 }, PHF[4] = { SP_F1H, SP_F2H, SP_F3H, SP_F4H };
+  const i32 FJO[3] = { SP_O1J, SP_O2J, SP_O3J }, FJW[2] = { SP_WAJ, SP_WBJ }, FJF[4] = { SP_F1J, SP_F2J, SP_F3J, SP_F4J };
   // unison voices start at fixed offsets (every note starts the same), chosen so the stack sums like independent voices through the low harmonics:
   // all in phase they add up to a burst on each note; evenly spread they cancel the fundamental
   static const float UPH[8][7] = { { 0 }, { 0 }, { 0, 0.008f }, { 0, 0.5715f, 0.8571f }, { 0, 0.7692f, 0.9230f, 0.3076f }, { 0, 0.5541f, 0.3344f, 0.3304f, 0.4388f },
     { 0, 0.1751f, 0.4117f, 0.4709f, 0.1777f, 0.0586f }, { 0, 0.5706f, 0.8060f, 0.6183f, 0.9046f, 0.6195f, 0.1435f } };
   const i32 nU = (i32)spPhys(SP_UNI, P->p[SP_UNI]); const float* uph = UPH[nU < 1 ? 1 : nU > 7 ? 7 : nU];
   auto us = [&](i32 u) { return uph[u]; };
-  for (i32 o = 0; o < 3; o++) { for (i32 u = 0; u < MAXUNI; u++) { float x = st(P->p[PHO[o]]) + us(u); v->ph[o][u] = x - floorf_(x); } v->dr[o] = v->drT[o] = 0.f; }
-  for (i32 o = 0; o < 2; o++) for (i32 u = 0; u < MAXUNI; u++) { float x = st(P->p[PHW[o]]) + us(u); v->wph[o][u] = x - floorf_(x); }
-  for (i32 k = 0; k < 4; k++) for (i32 u = 0; u < MAXUNI; u++) v->fph[k][u] = st(P->p[PHF[k]]);
-  { const i32 so = disc(P->p[SP_SBO], 3); v->sph = st(P->p[SP_O1H] * (so == 2 ? 0.25f : so == 1 ? 0.5f : 1.f)); }   // the sub runs 0, 1 or 2 octaves under osc 1: the same share of its phase keeps them lined up
+  for (i32 o = 0; o < 3; o++) { for (i32 u = 0; u < MAXUNI; u++) { float x = st(P->p[PHO[o]], FJO[o]) + us(u); v->ph[o][u] = x - floorf_(x); } v->dr[o] = v->drT[o] = 0.f; }
+  for (i32 o = 0; o < 2; o++) for (i32 u = 0; u < MAXUNI; u++) { float x = st(P->p[PHW[o]], FJW[o]) + us(u); v->wph[o][u] = x - floorf_(x); }
+  for (i32 k = 0; k < 4; k++) for (i32 u = 0; u < MAXUNI; u++) v->fph[k][u] = st(P->p[PHF[k]], FJF[k]);
+  { const i32 so = disc(P->p[SP_SBO], 3); v->sph = st(P->p[SP_O1H] * (so == 2 ? 0.25f : so == 1 ? 0.5f : 1.f), SP_O1J); }   // the sub runs 0, 1 or 2 octaves under osc 1: the same share of its phase keeps them lined up
   for (i32 k = 0; k < 4; k++) { v->lph[k] = P->p[SP_L1P + k * 6]; v->ldone[k] = 0; }
   if (disc(P->p[SP_SUP], 2)) v->suph = (frnd(&svRng) + 1.f) * 0.5f;
   v->izn = -1; if (P->isid && P->inz) {   // instrument: the zone for this key and velocity (or the nearest root), started at Start

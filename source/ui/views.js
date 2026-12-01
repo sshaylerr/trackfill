@@ -164,7 +164,7 @@ function sndMixPage(w, pi, tabs, o = {}) { const C = P.chans[pi], pad = P.pads[p
     o.synth ? cellBtn('Preset', synOf(pi).name || 'Init', () => openSoundBrowser(pi)) : cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
   const ms = (k, v) => () => { pushUndo('chan:' + pi); C[k] = v; syncChan(pi); markDirty(); renderView(); };
   sndInst(w, pi, Object.assign({ tabs, body: [mixPic(pi)], grid: g }, o.inst || {}));
-  sndKeys(w, [['Mute', ms('mute', !C.mute), !!C.mute], ['Solo', ms('solo', !C.solo), !!C.solo], '|', ['Effects ›', () => openFxAt(pi, 0)], ['Mixer ›', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]]);
+  sndKeys(w, o.keys || [['Mute', ms('mute', !C.mute), !!C.mute], ['Solo', ms('solo', !C.solo), !!C.solo], '|', ['Effects ›', () => openFxAt(pi, 0)], ['Mixer ›', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]]);
   return g; }
 function modeSel(pi) { const pad = P.pads[pi]; return selEl('Mode', ['One-shot', 'Gate', 'Loop'], () => ['one', 'gate', 'loop'].indexOf(pad.mode), i => { pushUndo('pad:' + pi); touchPad(pi); const was = pad.mode; pad.mode = ['one', 'gate', 'loop'][i]; if ((was === 'loop') !== (pad.mode === 'loop') && UI.view === 'sound') setTimeout(renderView); syncPad(pi); markDirty(); drawDisp(); }); }
 function samplePeaks(s, W) { if (s._pk && s._pk.w === W) return s._pk.a; const d = s.data, ch = s.ch, n = s.frames, a = new Float32Array(W * 2), stride = Math.max(1, Math.floor(n / W / 200));
