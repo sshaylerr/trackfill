@@ -967,13 +967,15 @@ function openVia(pi, id, m) {
     st.append(g); card.append(st); });
 }
 // arcs on modulated knobs: the range the modulation can reach. With a source lit, only that source's, in its colour;
-// in Map mode the display also prints the amount under each value ("LFO 1 +35%")
+// in the display, each value shows that source's amount instead
 function paintMods(g, pi) {
   if (!g) return; const S = synOf(pi); if (!S) return; const M = UI.map, lit = M && M.src >= 0 ? M.src : -1;
   g.querySelectorAll('[data-syn]').forEach(el => { const id = el.dataset.syn, all = (S.mods || []).filter(m => m.d === id), rs = lit >= 0 ? all.filter(m => m.s === lit) : all, svg = el.querySelector('svg');
     el.classList.toggle('modded', all.length > 0);
-    if (M && el._mc && el.classList.contains('knob')) { let ln = el._mc.querySelector('.mamt'); if (!ln) { ln = h('div', 'mamt'); el._mc.append(ln); }
-      const m = lit >= 0 ? rs[0] : all[0]; ln.textContent = m ? SRC_SHORT[m.s] + ' ' + mapPct(m.a) + (lit < 0 && all.length > 1 ? ' +' + (all.length - 1) : '') : ''; ln.style.color = m ? SRC_COL(m.s) : ''; }
+    // a source lit: the display's value is what the knob now sets, that source's amount, in its colour, in the value's own place (nothing moves)
+    if (el._mc && el.classList.contains('knob')) { let ln = el._mc.querySelector('.mamt'); el._mc.classList.toggle('amtv', lit >= 0);
+      if (lit >= 0) { if (!ln) { ln = h('div', 'kval mamt'); const v = el._mc.querySelector('.kval'); if (v) v.after(ln); else el._mc.append(ln); } const m = rs[0];
+        ln.textContent = m ? mapPct(m.a) : '—'; ln.style.color = m ? SRC_COL(lit) : ''; ln.classList.toggle('none', !m); } else if (ln) ln.remove(); }
     const old = el.querySelector('.km'); if (old) old.remove(); if (!rs.length || !svg || !el.classList.contains('knob')) return;
     const p = TFSYN_ID[id]; if (!p) return; const base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
     const lo = clamp(base + neg, 0, 1), hi = clamp(base + pos, 0, 1), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');

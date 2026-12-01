@@ -1017,8 +1017,13 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 .pad.kroot .pn,.pad.klatch .pn,.pad.kprog .pn{color:#E5552F;opacity:1}
 /* ---------- menus (sheets) on a screen, drawn like the sound browser (2026-12-01): the same glass, title, rows, section names and
    screen buttons, in the screen's own colour. Keys under a menu are the panel's; everything in it is on the display. ---------- */
-#sheet{background:var(--i-body2);border-radius:var(--i-rd)}
-#sheet .card{background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%) top/100% 139px no-repeat,var(--bg);border:0;border-radius:var(--i-rd);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel);color:var(--ink);padding:0 14px 28px}
+/* a menu opens inside the main screen: under the song line, which stays, down to the d-pad or the page keys. One piece of glass, so the top is square and joins the line */
+#sheet{background:none;border-radius:0 0 var(--i-rd) var(--i-rd)} #sheet .card{max-width:none}
+#sheet::after{content:"";position:absolute;inset:-8px 0 0 0;clip-path:inset(8px 0 0 0);border-radius:inherit;pointer-events:none;z-index:6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}   /* the screen's bezel, the same as the glass above it, carried down the sides and bottom (the top joins the song line, so it is cut off) */
+html[data-glass="off"] #sheet::after{display:none}
+#sheet::before{content:"";position:absolute;top:0;left:6px;right:6px;height:1px;background:var(--line);z-index:7;pointer-events:none}   /* the line under the song line */
+body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> .sdsong) > :not(.sdsong), #view :has(> .sd > .sdsong) > :not(.sd)){visibility:hidden}   /* the page under a menu is hidden, so nothing wider than the screen shows at its sides; the Sound page keeps its song line */
+#sheet .card{background:var(--bg);border:0;border-radius:0 0 var(--i-rd) var(--i-rd);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07);color:var(--ink);padding:0 14px 28px}
 #sheet .shTitle{background:var(--bg);border-bottom:0;height:auto;min-height:52px;margin:0 -14px 4px;padding:10px 14px 6px;align-items:center;gap:10px}
 #sheet .shtt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column} #sheet .shTitle .shBack+.shtt{flex:1 1 auto} #sheet .shTitle span{font:500 23px/28px var(--font-ui);letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #sheet .shtt small{font:400 11.5px/16px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px} #sheet .shTitle .clipline{font-size:15px;color:var(--mute)}
 #sheet .shTitle .btn,#sheet .card .btn{height:30px;min-height:30px;padding:0 10px;border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink)!important;text-shadow:none;text-transform:none;letter-spacing:0;font:500 13px var(--font-ui);transform:none}
@@ -1058,6 +1063,7 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 /* ---- the Sound page (phase 2): one display you read, big knobs under it you turn ---- */
 :root{--i-cap1:#57554F;--i-cap2:#3A3935;--i-cap3:#262522;--i-tick:rgba(236,231,220,.38);--i-ptr:#ECE7DC;--i-kz:64px}
 :root[data-finish="silver"]{--i-cap1:#FBFAF7;--i-cap2:#DDDAD3;--i-cap3:#B9B6AF;--i-tick:rgba(40,36,32,.42);--i-ptr:#2A2824}
+:root[data-finish="silver"] #panel :is(.pk,#pStrip):not(#pOk):not(.down){color:var(--i-leg)}   /* the d-pad keys print their names in the keys' own ink, like every other key on a silver body */
 #deck.min{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'rule rule rule rule';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sbpg .sd{padding-bottom:4px}
@@ -1210,12 +1216,12 @@ html[data-pdwave="off"] .pdw{display:none}
 .scrsw{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0 4px} .scrc{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);position:relative;cursor:pointer;flex:none}
 .scrc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c)} .scrc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 2px var(--ink)} #sheet .shTitle .btn{color:var(--ink)!important} .scrc.own::after{background:var(--c)} .scrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(data-sleep);position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font:500 11.5px/1.15 var(--font-ui);color:var(--ink);text-align:center}
-:is(#deck,.sd,#meter,#sheet)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
+:is(#deck,.sd,#meter)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 31%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}
-:is(#deck,.sd,#sheet)::after{background-size:100% 139px;background-repeat:no-repeat}   /* the glass's reflection is the same on every page's screen, however tall the screen is */
+:is(#deck,.sd)::after{background-size:100% 139px;background-repeat:no-repeat}   /* the glass's reflection is the same on every page's screen, however tall the screen is */
 :is(#deck,.sd) :is(b,span,i,small,button,.kval,.klab):not(#dBar,#dBar *,#dSong *){text-shadow:0 0 7px rgba(var(--ink-rgb),.45)}   /* the backlight: lit text glows a little in the screen's colour */
-html[data-glass="off"] :is(#deck,.sd,#meter,#sheet)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
+html[data-glass="off"] :is(#deck,.sd,#meter)::after{display:none} html[data-glass="off"] :is(#deck,.sd,#meter) *{text-shadow:none}
 /* the Sound page is one display (2026-11-28): the song's line (scene, bar, tempo, menu) is its first row and the song box goes away */
 /* the display's top line: the same on every page (scene · bars, tempo, menu, a hairline under it); only what's below changes */
 #dhd .dpos,#dhd #bTempo.dtempo,#dhd .dmenu{height:22px} #dhd .dpos b{font-size:15px;font-weight:600} #dhd .dpos span{font-size:11.5px} #dhd .dtempo b{font-size:15px} #dhd .dtempo small{font-size:11px}
@@ -1244,13 +1250,11 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 .sdh.maph{flex-wrap:wrap;row-gap:4px} #view.cramp .sdh.maph{row-gap:6px} #view.short .sdh.maph{row-gap:4px} .sdh.maph .sdl{flex:1 1 0} .sdh.maph .sdr{align-self:center}
 .sd .mstrip{flex:0 0 calc(100% + 24px);display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px;height:26px;scroll-padding:0 12px;touch-action:pan-x;overscroll-behavior-x:contain}
 .sd .mstrip::-webkit-scrollbar{display:none}
-.sd .mstrip .mch{flex:none;height:26px;padding:0 10px 0 9px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.sd .mstrip .mch{flex:none;height:26px;padding:0 10px 0 9px;display:flex;align-items:center;justify-content:center;gap:6px;font:400 12px/1 var(--font-ui);color:var(--mute);white-space:nowrap}
 .sd .mstrip .mch i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--sc)} .sd .mstrip .mch.used{color:var(--ink)}
 .sd .mstrip .mch.on{background:var(--sc);color:#141210;font-weight:500;box-shadow:none} .sd .mstrip .mch.on i{background:rgba(20,18,16,.6)}
-.sd .mstrip .mfx{color:var(--ink)}
-.sd.mapping .sdmap .mc .mamt{font:500 10.5px/12px var(--font-ui);height:12px;margin-top:-1px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.abpg .sd.mapping .sdmap .mc .mamt:empty{display:none} .abpg .sd.mapping .sdmap{row-gap:1px!important}
-#view.short .sd.mapping .sdmap .mc .mamt{font-size:10px;line-height:11px;height:11px}
+.sd .mstrip .mfxk{color:var(--ink);gap:5px} .sd .mstrip .mfxk .chev{width:5px;height:9px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}   /* drawn, not a character: a fallback font's arrow sat high on some phones */
+.sdmap .mc.amtv>.kval:not(.mamt){display:none} .sdmap .mc .kval.mamt.none{color:var(--dim)}
 .kgrid.ikg>:is(.modded,.nf,.ne,.drag){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
 #sheet .card .ccurve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px} #sheet .card .ccurve>.btn{height:34px;min-height:34px;justify-content:center;padding:0 4px} #sheet .card .cvia{margin-left:auto;color:var(--mute)}
 #sheet .sec.csec{display:flex;align-items:center;gap:7px;color:var(--ink)} #sheet .sec.csec .sdot{width:7px;height:7px;border-radius:50%;flex:none}
@@ -2797,8 +2801,12 @@ function openLibrary() {
 /*@VIEWS@*/
 /* ---------- sheets ---------- */
 // the menu window sits exactly over the view area (and the scene strip above it when that leaves too little room)
-function placeSheet() { const S = $('#sheet'); if (S.hidden) return; const v = $('#view').getBoundingClientRect(), sc = $('#scenes').getBoundingClientRect(), top = v.height < 300 ? sc.top : v.top;
-  Object.assign(S.style, { left: v.left + 'px', top: top + 'px', width: v.width + 'px', height: (v.bottom - top) + 'px' }); }
+// a menu takes the main screen under its song line (scene, play mode, tempo, menu key), so it is always in the same place, d-pad or not
+function placeSheet() { const S = $('#sheet'); if (S.hidden) return; const v = $('#view').getBoundingClientRect(), dk = $('#deck'), ss = !dk.classList.contains('gone') ? null : $('#view .sd .sdsong');
+  let top = v.top, sl = v.left, sr = v.right; const R = el => el && el.getBoundingClientRect();
+  if (ss) { const r = R(ss), sd = R(ss.closest('.sd')); if (r.height) { top = r.bottom - 1; sl = sd.left; sr = sd.right; } }   // the Sound page: its own display's song line
+  else { const d = R(dk), rl = R($('#drule')), m = R($('#bMenu')); if (d.height && m.height) { top = rl && rl.height ? rl.bottom - 1 : Math.round((m.bottom + R($('#scenes')).top) / 2); sl = d.left; sr = d.right; } }
+  Object.assign(S.style, { left: sl + 'px', top: top + 'px', width: (sr - sl) + 'px', height: (v.bottom - top) + 'px' }); }
 /* Menus opened from another menu get a Back key to it (the d-pad's Back does the same); the one they came from is rebuilt fresh. */
 function openSheet(title, build, onClose) { const from = UI.justClosed && UI.justClosed.title !== title ? UI.justClosed : null; UI.justClosed = null;
   if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } UI.sheetClose = onClose || null; navReset(); const S = $('#sheet'), card = S.querySelector('.card'); card.innerHTML = ''; const hd = h('div', 'shTitle');
@@ -2947,6 +2955,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
     const st = busy < .5 ? 'ok' : busy < .9 ? 'warn' : 'fail';
     const detail = (busy < .5 ? 'Plenty of power, even for big songs with lots of synths and effects.' : busy < .9 ? 'Fine for most songs. Very busy ones, with many synths and reverbs at once, may crackle; freezing finished pads helps.'
       : 'Keep songs fairly light: freeze synth pads once they’re done and share one reverb on a send. Big songs are likely to crackle on this device.')
+    'Menus open inside the main screen, under the song line, in the same place on every page with the d-pad on or off. Map keeps the display still: with a source lit, each value shows that source’s amount in its place. On silver, the d-pad keys’ names are readable again.',
       + (song != null ? ` This song uses about ${Math.max(1, Math.round(song * 100))}% of what it can do${song > .7 ? ', which is close to the limit' : ''}.` : '');
     DEVTEST.res = { st, detail, tech: `demo ${(d * 100).toFixed(1)}% of real time · ${speed.toFixed(2)}× the reference laptop · busy song ≈ ${Math.round(busy * 100)}%${song != null ? ' · this song ' + (song * 100).toFixed(1) + '%' : ''}` };
   } catch (e) { DEVTEST.res = { st: 'warn', detail: 'The test couldn’t finish. Try again, or restart audio first.', tech: e.message }; }
