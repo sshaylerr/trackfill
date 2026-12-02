@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-lrTzlwLGJ3lre9N1ICdR/MlKWkPpHRg3FuujxqT1WGg=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-h1z/t03exSAYkxrNi0emvbqJZ3PuQglj/IBBid8rlAs=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1027,6 +1027,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .pad{border:0;border-radius:var(--i-r);background:radial-gradient(130% 100% at 50% 15%,var(--i-pad1),var(--i-pad2));
   box-shadow:0 0 0 1px var(--i-padedge),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh);color:var(--i-leg);text-shadow:var(--i-legsh)}
 .pad::after{left:auto;right:9px;top:12px;bottom:auto;width:12px;height:3px;border-radius:1px;background:var(--pc);opacity:.8}
+.pad{outline:1px solid rgba(255,255,255,.055);outline-offset:-5px} [data-finish=silver] .pad{outline-color:rgba(70,64,58,.12)}   /* a faint inner rim: a pad sits in its well, a key doesn't */
 .pad .pn{color:var(--i-leg);opacity:.55;font-size:10.5px;line-height:13px} .pad .nm{font:500 12px/13px var(--font-ui);color:var(--i-leg)}
 .pad.empty{background:radial-gradient(130% 100% at 50% 15%,var(--i-pad1),var(--i-pad2));opacity:.7} .pad.empty::after{background:var(--i-lampoff)} .pad.empty .nm{color:var(--i-leg);opacity:.5}
 .pad.sel{box-shadow:0 0 0 1px var(--i-padedge),0 0 0 2.5px var(--i-leg),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh)} .pad.sel .pn{color:var(--i-leg);opacity:.9}
@@ -7455,7 +7456,8 @@ function stepPalette(c, s) { const row = h('div', 'keys stepPal'); if (UI.stepTo
    Drawn once per change (a signature per pad), never per frame, and shown as a still image: a live canvas is a layer of its own, and
    sixteen of them doubled what a pad hit cost to put on screen. Off in Appearance. ---------- */
 const PADART = { q: new Set(), raf: 0 };
-function padArtSig(p) { if (!p || !hasSound(p) || UI.padArt !== true) return '';
+function padArtSig(p) { if (!p || UI.padArt !== true) return ''; if (p.src === 'audio') { const pi = P.pads.indexOf(p), z = pi >= 0 ? audSongSig(pi) : ''; return z.split('|')[0] ? ['a', pi, z, p.color, document.documentElement.dataset.finish].join('|') : ''; }
+  if (!hasSound(p)) return '';
   if (p.src === 'synth') { const pi = P.pads.indexOf(p), r = synRendered(pi); if (!r && pi >= 0) synWant(pi); if (r) return ['r', pi, pdSynSig(pi), p.color, document.documentElement.dataset.finish].join('|');   // its real sound once made; a sketch until then
     const q = p.syn.p || {}; return ['s', p.syn.eng, p.color, q.aa, q.ad, q.as, q.ar, document.documentElement.dataset.finish].join('|'); }
   const s = SAMPLES.get(p.sample); return s ? ['w', p.sample, p.color, p.start, p.end, p.reverse ? 1 : 0, s.frames, document.documentElement.dataset.finish].join('|') : ''; }
@@ -7467,6 +7469,7 @@ function padArtDraw(pd) {
   const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
   const cv = PADART.cv || (PADART.cv = document.createElement('canvas')); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); padArtPaint(g, p, W, H, dpr); img.src = cv.toDataURL(); }
 function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const col = PAD_COLORS[p.color], x0 = 2, w = W - 4, mid = H / 2, A = H * .46;
+  if (p.src === 'audio') { audSongPaint(g, P.pads.indexOf(p), x0, 0, w, H, col, { fit: 1, alpha: document.documentElement.dataset.finish === 'silver' ? .8 : .55 }); return; }
   const sr = p.src === 'synth' ? synRendered(P.pads.indexOf(p)) : null; if (sr) { g.fillStyle = col; g.globalAlpha = document.documentElement.dataset.finish === 'silver' ? .8 : .55; g.beginPath(); const pk = sr.pk, n = pk.length / 2, cols = Math.max(2, Math.round(w / 1.5));
     for (let c = 0; c < cols; c++) g.lineTo(x0 + w * c / cols, mid - Math.max(.02, pk[Math.floor(c / cols * n) * 2 + 1]) * A); for (let c = cols - 1; c >= 0; c--) g.lineTo(x0 + w * c / cols, mid - Math.min(-.02, pk[Math.floor(c / cols * n) * 2]) * A); g.closePath(); g.fill(); return; }
   if (p.src === 'synth') { const q = p.syn.p || {}, at = q.aa ?? .002, dc = q.ad ?? .4, su = q.as ?? 1, rl = q.ar ?? .25, hold = Math.max(.25, at + dc), len = hold + rl;
@@ -10944,6 +10947,22 @@ function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = e
     if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
   const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
   sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`], `clip ${k + 1} · bar ${bar}`); }
+// an audio pad's whole song at a glance (the pad display and the pad's face): its clips as filled waveforms in the pad's colour, laid
+// along the song, the scenes as fine lines behind them (named on the display, the one you're in a touch lighter)
+function audSongSig(pi) { const lay = audLayout(); return audClips(pi, lay).map(q => [q.at.toFixed(3), q.c.s, q.c.so, q.c.d, q.c.rev ? 1 : 0, q.c.g, AUD_PK.has(q.c.s) || SAMPLES.has(q.c.s) ? 1 : 0].join(',')).join(';') + '|' + lay.map(e => e.scene + 'x' + e.reps + '@' + e.len.toFixed(3)).join(',') + '|' + UI.scene; }
+function audSongPaint(g, pi, x0, y0, W, H, col, o = {}) { const lay = audLayout(), clips = audClips(pi, lay); if (!clips.length) return false;
+  const end = Math.max(lay.length ? lay[lay.length - 1].end : 0, ...clips.map(q => q.at + audLen(q.c))) || 1, s0 = o.fit ? clips[0].at : 0, s1 = o.fit ? Math.max(...clips.map(q => q.at + audLen(q.c))) : end, X = s => x0 + W * (s - s0) / Math.max(.01, s1 - s0);
+  if (o.scenes) { const lbl = o.labels && H > 40; for (const e of lay) for (let r = 0; r < e.reps; r++) { const a = X(e.at + r * e.len), b = X(e.at + (r + 1) * e.len);
+      if (e.scene === UI.scene) { g.fillStyle = COL.ink; g.globalAlpha = .045; g.fillRect(a, y0, b - a, H); g.globalAlpha = 1; }
+      if (a > x0 + .5) { g.fillStyle = COL.line; g.globalAlpha = r ? .5 : 1; g.fillRect(Math.round(a), y0, 1, H); g.globalAlpha = 1; }
+      if (lbl && r === 0 && b - a > 26) { g.save(); g.beginPath(); g.rect(a, y0, b - a - 3, 14); g.clip(); g.fillStyle = e.scene === UI.scene ? COL.ink : COL.mute; g.globalAlpha = e.scene === UI.scene ? .8 : .7; g.font = `400 10px ${FONT_LCD}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(String(e.scene + 1) + (P.scenes[e.scene].name ? ' ' + P.scenes[e.scene].name : ''), a + 4, y0 + 3); g.restore(); } } }
+  const top = y0 + (o.labels && H > 40 ? 16 : 0), hh = y0 + H - top - (o.foot && H > 40 ? 14 : 0), mid = top + hh / 2, A = hh * .46;
+  g.fillStyle = col; g.globalAlpha = o.alpha || .8;
+  for (const q of clips) { const c = q.c, len = audLen(c), a = X(q.at), b = Math.min(x0 + W, X(q.at + len)), pk = audPeaks(c.s), w = b - a; if (w < .5) continue;
+    if (!pk) { g.fillRect(a, mid - .5, w, 1); continue; } const step = w > 300 ? 1.5 : 1, n = Math.max(1, Math.ceil(w / step)), gain = Math.min(1.6, Math.pow(10, (c.g || 0) / 20)), vol = f => { const t = c.so + (c.rev ? 1 - f : f) * c.d, k = Math.floor(t * 100); let m = 0; for (let j = k; j < k + Math.max(1, Math.ceil(c.d * 100 / n)); j++) m = Math.max(m, pk[j] || 0); return Math.max(.03, Math.min(1, m / 255 * gain)); };
+    const v = []; for (let i = 0; i <= n; i++) v.push(vol(i / n)); g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(a + w * i / n, mid - v[i] * A); for (let i = n; i >= 0; i--) g.lineTo(a + w * i / n, mid + v[i] * A); g.closePath(); g.fill(); }
+  g.globalAlpha = 1; if (o.foot && H > 40) { const t = `${clips.length} clip${clips.length === 1 ? '' : 's'} · ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}`; g.font = `400 10.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; const tw = g.measureText(t).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x0 + W - tw - 8, y0 + H - 15, tw + 8, 15); g.fillStyle = COL.mute; g.fillText(t, x0 + W - 4, y0 + H - 2); }
+  return true; }
 
 /* ---------- The wavetable browser: search, folders, tags, favourites and recent ----------
    Your tables live in folders (an imported pack gets its own, with the pack's own sub-folders) and carry tags: the ones you set, and ones
@@ -11274,11 +11293,12 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : p.src === 'audio' ? audSongSig(d._pi) : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
-  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'Audio track · its clips are on the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
+  if (p.src === 'audio' && audSongPaint(g, d._pi, 0, 0, W, H, col, { scenes: 1, labels: 1, foot: 1 })) return;
+  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'No clips yet · Import a recording, or place one in the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
   pdPeaks(g, samplePeaks(s, 600), 600, W, H, col, p.reverse);
   const ch = chopOf(d._pi); if (ch) { g.fillStyle = COL.ink; g.globalAlpha = .4; ch.pts.forEach((v, k) => { if (k) g.fillRect(Math.round(v * W), 0, 1, H); }); g.globalAlpha = 1; }   // a chopped pad: its slices as fine lines
   const xs = Math.round(p.start * W), xe = Math.round(p.end * W); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, xs, H); g.fillRect(xe, 0, W - xe, H);
@@ -12056,7 +12076,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', [
+  ['2026-11-29', ['Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',

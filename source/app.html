@@ -997,6 +997,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .pad{border:0;border-radius:var(--i-r);background:radial-gradient(130% 100% at 50% 15%,var(--i-pad1),var(--i-pad2));
   box-shadow:0 0 0 1px var(--i-padedge),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh);color:var(--i-leg);text-shadow:var(--i-legsh)}
 .pad::after{left:auto;right:9px;top:12px;bottom:auto;width:12px;height:3px;border-radius:1px;background:var(--pc);opacity:.8}
+.pad{outline:1px solid rgba(255,255,255,.055);outline-offset:-5px} [data-finish=silver] .pad{outline-color:rgba(70,64,58,.12)}   /* a faint inner rim: a pad sits in its well, a key doesn't */
 .pad .pn{color:var(--i-leg);opacity:.55;font-size:10.5px;line-height:13px} .pad .nm{font:500 12px/13px var(--font-ui);color:var(--i-leg)}
 .pad.empty{background:radial-gradient(130% 100% at 50% 15%,var(--i-pad1),var(--i-pad2));opacity:.7} .pad.empty::after{background:var(--i-lampoff)} .pad.empty .nm{color:var(--i-leg);opacity:.5}
 .pad.sel{box-shadow:0 0 0 1px var(--i-padedge),0 0 0 2.5px var(--i-leg),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh)} .pad.sel .pn{color:var(--i-leg);opacity:.9}
@@ -2976,7 +2977,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', [
+  ['2026-11-29', ['Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
