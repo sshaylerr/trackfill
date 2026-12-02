@@ -223,3 +223,19 @@ function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = e
     if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
   const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
   sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`], `clip ${k + 1} · bar ${bar}`); }
+// an audio pad's whole song at a glance (the pad display and the pad's face): its clips as filled waveforms in the pad's colour, laid
+// along the song, the scenes as fine lines behind them (named on the display, the one you're in a touch lighter)
+function audSongSig(pi) { const lay = audLayout(); return audClips(pi, lay).map(q => [q.at.toFixed(3), q.c.s, q.c.so, q.c.d, q.c.rev ? 1 : 0, q.c.g, AUD_PK.has(q.c.s) || SAMPLES.has(q.c.s) ? 1 : 0].join(',')).join(';') + '|' + lay.map(e => e.scene + 'x' + e.reps + '@' + e.len.toFixed(3)).join(',') + '|' + UI.scene; }
+function audSongPaint(g, pi, x0, y0, W, H, col, o = {}) { const lay = audLayout(), clips = audClips(pi, lay); if (!clips.length) return false;
+  const end = Math.max(lay.length ? lay[lay.length - 1].end : 0, ...clips.map(q => q.at + audLen(q.c))) || 1, s0 = o.fit ? clips[0].at : 0, s1 = o.fit ? Math.max(...clips.map(q => q.at + audLen(q.c))) : end, X = s => x0 + W * (s - s0) / Math.max(.01, s1 - s0);
+  if (o.scenes) { const lbl = o.labels && H > 40; for (const e of lay) for (let r = 0; r < e.reps; r++) { const a = X(e.at + r * e.len), b = X(e.at + (r + 1) * e.len);
+      if (e.scene === UI.scene) { g.fillStyle = COL.ink; g.globalAlpha = .045; g.fillRect(a, y0, b - a, H); g.globalAlpha = 1; }
+      if (a > x0 + .5) { g.fillStyle = COL.line; g.globalAlpha = r ? .5 : 1; g.fillRect(Math.round(a), y0, 1, H); g.globalAlpha = 1; }
+      if (lbl && r === 0 && b - a > 26) { g.save(); g.beginPath(); g.rect(a, y0, b - a - 3, 14); g.clip(); g.fillStyle = e.scene === UI.scene ? COL.ink : COL.mute; g.globalAlpha = e.scene === UI.scene ? .8 : .7; g.font = `400 10px ${FONT_LCD}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(String(e.scene + 1) + (P.scenes[e.scene].name ? ' ' + P.scenes[e.scene].name : ''), a + 4, y0 + 3); g.restore(); } } }
+  const top = y0 + (o.labels && H > 40 ? 16 : 0), hh = y0 + H - top - (o.foot && H > 40 ? 14 : 0), mid = top + hh / 2, A = hh * .46;
+  g.fillStyle = col; g.globalAlpha = o.alpha || .8;
+  for (const q of clips) { const c = q.c, len = audLen(c), a = X(q.at), b = Math.min(x0 + W, X(q.at + len)), pk = audPeaks(c.s), w = b - a; if (w < .5) continue;
+    if (!pk) { g.fillRect(a, mid - .5, w, 1); continue; } const step = w > 300 ? 1.5 : 1, n = Math.max(1, Math.ceil(w / step)), gain = Math.min(1.6, Math.pow(10, (c.g || 0) / 20)), vol = f => { const t = c.so + (c.rev ? 1 - f : f) * c.d, k = Math.floor(t * 100); let m = 0; for (let j = k; j < k + Math.max(1, Math.ceil(c.d * 100 / n)); j++) m = Math.max(m, pk[j] || 0); return Math.max(.03, Math.min(1, m / 255 * gain)); };
+    const v = []; for (let i = 0; i <= n; i++) v.push(vol(i / n)); g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(a + w * i / n, mid - v[i] * A); for (let i = n; i >= 0; i--) g.lineTo(a + w * i / n, mid + v[i] * A); g.closePath(); g.fill(); }
+  g.globalAlpha = 1; if (o.foot && H > 40) { const t = `${clips.length} clip${clips.length === 1 ? '' : 's'} · ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}`; g.font = `400 10.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; const tw = g.measureText(t).width; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x0 + W - tw - 8, y0 + H - 15, tw + 8, 15); g.fillStyle = COL.mute; g.fillText(t, x0 + W - 4, y0 + H - 2); }
+  return true; }

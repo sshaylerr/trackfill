@@ -239,11 +239,12 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
-  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
+  const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : p.src === 'audio' ? audSongSig(d._pi) : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
-  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'Audio track · its clips are on the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
+  if (p.src === 'audio' && audSongPaint(g, d._pi, 0, 0, W, H, col, { scenes: 1, labels: 1, foot: 1 })) return;
+  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'No clips yet · Import a recording, or place one in the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
   pdPeaks(g, samplePeaks(s, 600), 600, W, H, col, p.reverse);
   const ch = chopOf(d._pi); if (ch) { g.fillStyle = COL.ink; g.globalAlpha = .4; ch.pts.forEach((v, k) => { if (k) g.fillRect(Math.round(v * W), 0, 1, H); }); g.globalAlpha = 1; }   // a chopped pad: its slices as fine lines
   const xs = Math.round(p.start * W), xe = Math.round(p.end * W); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, xs, H); g.fillRect(xe, 0, W - xe, H);
