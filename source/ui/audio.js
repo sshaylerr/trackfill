@@ -74,14 +74,16 @@ function audRedraw() { audDraw(); if (UI.view === 'sound' && typeof drawDisp ===
 /* ----- the editor ----- */
 const AUD_SB = 18;   // the scene band (px); each bank's row takes a share of what's left: audBR()
 const audBR = () => clamp(Math.floor((AED.H - RULER_H - AUD_SB) * .4 / 4), 12, 30);
-function renderAudioEd(V) {
-  const pi = UI.pad, tl = UI.tl, w = h('div', 'seqView'), bar = h('div', 'toolbar'), lb = h('button', 'lanebox'); lb.innerHTML = `<b>${esc(padLabel(pi) + ' ' + (P.pads[pi].name || 'Audio'))}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose track or lane'); lb.onclick = () => openLaneSheet(pi);
-  const zoom = f => audZoom(f), fb = btn(IC.follow, () => { AED.follow = !AED.follow; fb.classList.toggle('on', AED.follow); if (AED.follow) audFollow(true); }, 'key sm ic follow' + (AED.follow ? ' on' : '')); fb.setAttribute('aria-label', 'Follow playhead');
-  const del = btn(IC.del, audDelete, 'key sm ic warn'); del.setAttribute('aria-label', 'Delete clip');
-  bar.append(lb, btn('Audio', () => { tl.mode = 'bank'; renderView(); }, 'key sm'), btn(snapName(tl.snap), openSnap, 'key sm'), btn('−', () => zoom(1 / 1.5), 'key sm ic'), btn('+', () => zoom(1.5), 'key sm ic'), fb, (() => { const k = btn(IC.split, audSplit, 'key sm ic'); k.setAttribute('aria-label', 'Split at the cursor'); return k; })(), del);
-  const wrap = h('div', 'scr tlwrap'), cv = h('canvas', 'navc'); cv.setAttribute('aria-label', 'Audio editor'); cv._ctl = audCtl; cv._draw = audDraw; wrap.append(cv); w.append(bar, wrap); V.append(w);
+function renderAudioEd(V, w, sd, row, bar) {   // the Timeline's shell (deck, tabs, snap, lane) comes from renderSeq; this adds the editor and its keys
+  const zo = btn('−', () => audZoom(1 / 1.5), 'key lamp sq'), zi = btn('+', () => audZoom(1.5), 'key lamp sq'); zo.setAttribute('aria-label', 'Zoom out'); zi.setAttribute('aria-label', 'Zoom in');
+  let held = false, t = 0; const fb = btn('Follow', () => { if (held) { held = false; return; } AED.follow = !AED.follow; fb.classList.toggle('on', AED.follow); if (AED.follow) { audFollow(true); audDraw(); } }, 'key lamp follow' + (AED.follow ? ' on' : '')); fb.setAttribute('aria-label', 'Follow playhead');   // hold: look at the playhead once
+  fb.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); const ph = audPlaySec(audLayout()); if (ph != null) { AED.sx = ph - (AED.W - LABEL_W) / 3 / AED.zoom; audClampX(); audDraw(); } }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => clearTimeout(t));
+  const sp = btn('Split', audSplit, 'key lamp'); sp.setAttribute('aria-label', 'Split at the cursor'); const del = btn('Delete', audDelete, 'key lamp warn'); del.setAttribute('aria-label', 'Delete clip');
+  bar.append(zo, zi, fb, sp, del);
+  const wrap = h('div', 'tlwrap'), cv = h('canvas', 'navc'); cv.setAttribute('aria-label', 'Audio editor'); cv._ctl = audCtl; cv._draw = audDraw; wrap.append(cv);
+  sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); $('#deck').classList.add('inl');
   AED.cv = cv; audBind(cv); requestAnimationFrame(() => { audSize(); if (AED.fitFor !== UI.scene || !AED.zoom) audFitScene(UI.scene); audDraw(); }); }
-function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = devicePixelRatio || 1; AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
+function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(2, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
 // the view: one scene across the width (as on the timeline), zoom out toward the whole song
 function audFitScene(si) { const lay = audLayout(), e = lay.find(x => x.scene === si) || lay[0], vw = Math.max(40, AED.W - LABEL_W); AED.fitFor = si;
   if (!e) { AED.zoom = vw / 8; AED.sx = 0; return; } AED.zoom = vw / Math.max(.5, e.len * 1.02); AED.sx = e.at - e.len * .01; if (AED.cur < e.at || AED.cur > e.at + e.len * e.reps) AED.cur = e.at; }
@@ -95,43 +97,58 @@ function audDraw(head) {
   const cv = AED.cv; if (!cv || !cv.isConnected || !AED.W) return; const W = AED.W, H = AED.H, key = AED.sx + ':' + AED.zoom + ':' + cv.width + ':' + cv.height;
   if (!head || AED.key !== key || !AED.off) { const o = AED.off = AED.off || document.createElement('canvas'); if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } audDrawAll(o.getContext('2d')); AED.key = key; }
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(AED.off, 0, 0); g.setTransform(AED.dpr, 0, 0, AED.dpr, 0, 0);
-  const ph = audPlaySec(audLayout()), px = ph == null ? -1 : Math.round(audX(ph)); if (px >= LABEL_W && px < W) { g.fillStyle = COL.ink; g.fillRect(px, 0, 1.5, H); }
+  const ph = audPlaySec(audLayout()), px = ph == null ? -1 : Math.round(audX(ph)); if (px >= LABEL_W && px < W) { g.save(); g.shadowColor = tlA(COL.ink, .6); g.shadowBlur = 6; g.fillStyle = COL.ink; g.fillRect(px - .25, 0, 1.5, H); g.restore(); }
   if (T.playing && !AED.raf) AED.raf = setTimeout(() => { AED.raf = 0; if (UI.view === 'seq' && AED.cv && AED.cv.isConnected) { audFollow(); audDraw(true); } }, 50); }
-function audDrawAll(g) {
+function audDrawAll(g) {   // drawn as the Timeline is: fine ink grid, the ruler and labels on the screen's own black, solid colour for what's there
   const W = AED.W, H = AED.H, lay = audLayout(), tl = UI.tl; g.setTransform(AED.dpr, 0, 0, AED.dpr, 0, 0);
-  g.fillStyle = COL.panel; g.fillRect(0, 0, W, H); const { y0: ly0, y1: ly1 } = audLane(), rowsTop = RULER_H + AUD_SB + 2;
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); const { y0: ly0, y1: ly1 } = audLane(), rowsTop = RULER_H + AUD_SB + 2, BR_ = audBR();
   g.save(); g.beginPath(); g.rect(LABEL_W, 0, W - LABEL_W, H); g.clip();
+  for (let b = 1; b < 4; b += 2) { g.fillStyle = tlA(COL.ink, .012); g.fillRect(LABEL_W, rowsTop + b * BR_, W, BR_); }
   for (const e of lay) for (let r = 0; r < e.reps; r++) { const sc = P.scenes[e.scene], a = e.at + r * e.len, x0 = audX(a), x1 = audX(a + e.len); if (x1 < LABEL_W || x0 > W) continue;
     // the grid, as on the timeline: bar lines, beats, then the grid's own steps where there's room
-    const step = tl.snap && tl.snap * AED.zoom * audTickSec(e.scene, 1) >= 6 ? tl.snap : 24 * AED.zoom * audTickSec(e.scene, 1) >= 6 ? 24 : BEAT * AED.zoom * audTickSec(e.scene, 1) >= 5 ? BEAT : BAR;
-    for (let t = 0; t <= sc.bars * BAR; t += step) { const x = Math.round(audX(a + audTickSec(e.scene, t))) + .5; if (x < LABEL_W || x > W) continue; g.fillStyle = t === 0 ? COL.mute : t % BAR === 0 ? COL.dim : t % BEAT === 0 ? COL.line : COL.raised2 || COL.line; g.globalAlpha = t % BEAT === 0 ? 1 : .7; g.fillRect(x - .5, RULER_H, 1, H - RULER_H); g.globalAlpha = 1; }
-    // the scene above, then each bank's notes (the scene in miniature)
-    const on = e.scene === UI.scene; g.fillStyle = PAD_COLORS[(sc.color ?? e.scene) % 8]; g.globalAlpha = on ? .8 : .45; g.fillRect(x0 + 1, RULER_H + 2, Math.max(1, x1 - x0 - 2), AUD_SB - 4); g.globalAlpha = 1;
-    g.save(); g.beginPath(); g.rect(x0, RULER_H, Math.max(0, x1 - x0), AUD_SB); g.clip(); g.fillStyle = COL.ink; g.font = '700 10px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText(`${e.scene + 1} ${sc.name || ''}${e.reps > 1 ? ' · ' + (r + 1) + '/' + e.reps : ''}`, x0 + 4, RULER_H + AUD_SB / 2); g.restore();
-    const BR_ = audBR(), lh = Math.max(1, (BR_ - 3) / 16); for (let b = 0; b < 4; b++) { const y = rowsTop + b * BR_; if (b % 2) { g.fillStyle = 'rgba(255,255,255,.025)'; g.fillRect(x0, y, x1 - x0, BR_); }
-      for (let k = 0; k < 16; k++) { const pi = b * 16 + k, ns = sc.notes[pi]; if (!ns || !ns.length || pi === UI.pad) continue; g.fillStyle = PAD_COLORS[P.pads[pi].color];   // pad 1 at the bottom of its bank's row, as on the pads
+    const ts = AED.zoom * audTickSec(e.scene, 1), step = tl.snap && tl.snap * ts >= 7 ? tl.snap : 24 * ts >= 7 ? 24 : BEAT * ts >= 5 ? BEAT : BAR;
+    for (let t = 0; t <= sc.bars * BAR; t += step) { const x = Math.round(audX(a + audTickSec(e.scene, t))) + .5; if (x < LABEL_W || x > W) continue; g.fillStyle = tlA(COL.ink, t === 0 ? .32 : t % BAR === 0 ? .2 : t % BEAT === 0 ? .085 : .035); g.fillRect(x - .5, RULER_H, 1, H - RULER_H); }
+    // the scene above, as a slim bar in its colour, then each bank's notes (the scene in miniature)
+    const on = e.scene === UI.scene, scol = PAD_COLORS[(sc.color ?? e.scene) % 8], bx = x0 + 2, bw = Math.max(1, x1 - x0 - 4), by = RULER_H + 3, bh = AUD_SB - 6;
+    g.fillStyle = tlA(scol, on ? .28 : .14); g.beginPath(); g.roundRect(bx, by, bw, bh, 2); g.fill(); g.fillStyle = tlA(scol, on ? 1 : .55); g.fillRect(bx, by, Math.min(bw, 2), bh);
+    g.save(); g.beginPath(); g.rect(x0, RULER_H, Math.max(0, x1 - x0 - 4), AUD_SB); g.clip(); g.fillStyle = on ? COL.ink : COL.mute; g.font = '500 10px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText(`${e.scene + 1} ${sc.name || ''}${e.reps > 1 ? ' · ' + (r + 1) + '/' + e.reps : ''}`, bx + 7, by + bh / 2 + .5); g.restore();
+    const lh = Math.max(1, (BR_ - 4) / 16); for (let b = 0; b < 4; b++) { const y = rowsTop + b * BR_;
+      for (let k = 0; k < 16; k++) { const pi = b * 16 + k, ns = sc.notes[pi]; if (!ns || !ns.length || pi === UI.pad) continue; g.fillStyle = tlA(PAD_COLORS[P.pads[pi].color], on ? .85 : .5);   // pad 1 at the bottom of its bank's row, as on the pads
         const ry = y + BR_ - 2 - (k + 1) * lh, rh = Math.max(1, lh - .3); let r0 = 0, r1 = -1e9;   // notes closer than a pixel are drawn as one run (zoomed out, a scene is thousands of them)
         for (const n of ns) { const nx = audX(a + audTickSec(e.scene, n.t)), ne = Math.max(nx + 1.5, audX(a + audTickSec(e.scene, n.t + n.len)) - .5); if (nx > W || ne < LABEL_W) continue;
           if (nx < r1 + .25) { if (ne > r1) r1 = ne; } else { if (r1 > r0) g.fillRect(r0, ry, r1 - r0, rh); r0 = nx; r1 = ne; } }
-        if (r1 > r0) g.fillRect(r0, ry, r1 - r0, rh); } }
-    // the ruler: this scene's bars
-    g.fillStyle = COL.mute; g.font = '500 10px ' + FONT_LCD; g.textBaseline = 'middle'; for (let bb = 0; bb < sc.bars; bb++) { const x = audX(a + audTickSec(e.scene, bb * BAR)); if (x > LABEL_W - 20 && x < W && AED.zoom * e.len / sc.bars > 18) g.fillText(String(bb + 1), x + 3, RULER_H / 2); } }
-  // the clips
-  const mid = (ly0 + ly1) / 2, amp = (ly1 - ly0) / 2 - 3, pcol = PAD_COLORS[P.pads[UI.pad].color], clips = audClips(UI.pad, lay);
+        if (r1 > r0) g.fillRect(r0, ry, r1 - r0, rh); } } }
+  g.fillStyle = COL.line; g.fillRect(LABEL_W, ly0 - 4, W, 1);   // the track's own lane starts here
+  // the clips: a tinted body, the recording as a solid mirrored wave in the pad's colour, a fine edge (the picked one: a bright one)
+  const mid = (ly0 + ly1) / 2, amp = (ly1 - ly0) / 2 - 8, pcol = PAD_COLORS[P.pads[UI.pad].color], clips = audClips(UI.pad, lay);
   for (const x of clips) { const c = x.c, L = audLen(c), r = tfClipRate(P, c), x0 = audX(x.at), x1 = audX(x.at + L); if (x1 < LABEL_W || x0 > W) continue; const sel = AED.sel && AED.sel.c === c, pk = audPeaks(c.s), gain = Math.pow(10, (c.g || 0) / 20);
-    g.fillStyle = COL.raised; g.fillRect(x0, ly0, x1 - x0, ly1 - ly0); g.fillStyle = pcol; g.globalAlpha = .9;
-    if (pk) { const a = Math.max(LABEL_W, Math.floor(x0)), b = Math.min(W, x1); for (let px = a; px < b; px++) { const tin = (px - x0) / AED.zoom, t0 = c.rev ? c.so + c.d - (tin + 1 / AED.zoom) * r : c.so + tin * r, t1 = t0 + r / AED.zoom; let m = 0; for (let k = Math.max(0, Math.floor(t0 * 100)); k <= Math.floor(t1 * 100) && k < pk.length; k++) if (pk[k] > m) m = pk[k];
+    g.fillStyle = tlA(pcol, sel ? .14 : .08); g.beginPath(); g.roundRect(x0 + .5, ly0, Math.max(1, x1 - x0 - 1), ly1 - ly0, 3); g.fill();
+    g.fillStyle = tlA(pcol, .3); g.fillRect(Math.max(LABEL_W, x0 + 1), Math.round(mid), Math.max(0, Math.min(W, x1 - 1) - Math.max(LABEL_W, x0 + 1)), 1);
+    g.fillStyle = pcol; g.globalAlpha = sel ? 1 : .88;
+    if (pk) { const a = Math.max(LABEL_W, Math.floor(x0 + 1)), b = Math.min(W, x1 - 1); for (let px = a; px < b; px++) { const tin = (px - x0) / AED.zoom, t0 = c.rev ? c.so + c.d - (tin + 1 / AED.zoom) * r : c.so + tin * r, t1 = t0 + r / AED.zoom; let m = 0; for (let k = Math.max(0, Math.floor(t0 * 100)); k <= Math.floor(t1 * 100) && k < pk.length; k++) if (pk[k] > m) m = pk[k];
       const f = Math.min(1, c.fi > 0 ? tin / c.fi : 1, c.fo > 0 ? (L - tin) / c.fo : 1), hh = Math.max(.5, Math.min(1, m / 255 * gain) * amp * Math.max(0, f)); g.fillRect(px, mid - hh, 1, hh * 2); } }
-    g.globalAlpha = 1; g.strokeStyle = sel ? COL.ink : pcol; g.lineWidth = sel ? 2 : 1; g.strokeRect(x0 + .5, ly0 + .5, Math.max(1, x1 - x0 - 1), ly1 - ly0 - 1);
-    const s = SAMPLES.get(c.s); g.save(); g.beginPath(); g.rect(x0, ly0, Math.max(0, x1 - x0), 16); g.clip(); g.fillStyle = COL.ink; g.font = '600 10px ' + FONT_UI; g.textBaseline = 'top';
-    g.fillText((s ? s.name : 'Missing recording') + (c.rev ? ' · reversed' : '') + (r !== 1 ? ' · ×' + r.toFixed(2) : ''), x0 + 5, ly0 + 3); g.restore(); }
-  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText('Tap where it should start, then Edit › Import', LABEL_W + 12, mid); }
-  // the cursor (where Import, Paste and Split work) and the playhead
-  const cx = Math.round(audX(AED.cur)) + .5; g.setLineDash([4, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, RULER_H); g.lineTo(cx, H); g.stroke(); g.setLineDash([]);
+    g.globalAlpha = 1;
+    if (c.fi > 0 || c.fo > 0) { g.strokeStyle = tlA(COL.ink, .35); g.lineWidth = 1; g.beginPath(); if (c.fi > 0) { g.moveTo(x0, ly1 - 2); g.lineTo(audX(x.at + c.fi), ly0 + 2); } if (c.fo > 0) { g.moveTo(audX(x.at + L - c.fo), ly0 + 2); g.lineTo(x1, ly1 - 2); } g.stroke(); }   // fades: a fine line, as a mixer would draw one
+    g.strokeStyle = sel ? COL.ink : tlA(pcol, .55); g.lineWidth = sel ? 1.5 : 1; g.beginPath(); g.roundRect(x0 + (sel ? 1 : .5), ly0 + (sel ? .75 : .5), Math.max(1, x1 - x0 - (sel ? 2 : 1)), ly1 - ly0 - (sel ? 1.5 : 1), 3); g.stroke();
+    if (sel && x1 - x0 > 36) { g.fillStyle = COL.ink; for (const hx of [x0 + 4, x1 - 6]) g.fillRect(hx, mid - 9, 2, 18); }   // the trim handles
+    const s = SAMPLES.get(c.s), name = (s ? s.name : 'Missing recording') + (c.rev ? ' · reversed' : '') + (r !== 1 ? ' · ×' + r.toFixed(2) : ''); g.font = '500 10px ' + FONT_UI; g.textBaseline = 'middle';
+    const tx = Math.max(LABEL_W + 4, x0 + 5), tw = Math.min(g.measureText(name).width + 10, x1 - tx - 3); if (tw > 30) { g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(tx, ly0 + 4, tw, 15, 2); g.fill(); g.save(); g.beginPath(); g.rect(tx, ly0 + 4, tw - 4, 15); g.clip(); g.fillStyle = sel ? COL.ink : COL.mute; g.fillText(name, tx + 5, ly0 + 12); g.restore(); } }
+  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('Tap where it should start, then Edit › Import', LABEL_W + (W - LABEL_W) / 2, mid); g.textAlign = 'left'; }
+  // the cursor (where Import, Paste and Split work)
+  const cx = Math.round(audX(AED.cur)) + .5; g.setLineDash([3, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, RULER_H); g.lineTo(cx, H); g.stroke(); g.setLineDash([]);
+  g.fillStyle = COL.accent; g.beginPath(); g.moveTo(cx - 4, RULER_H); g.lineTo(cx + 4, RULER_H); g.lineTo(cx, RULER_H + 5); g.closePath(); g.fill();
+  g.restore();
+  // the ruler: every scene's bars, on black
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, RULER_H); g.fillStyle = COL.line; g.fillRect(0, RULER_H - 1, W, 1); g.font = '400 11px ' + FONT_LCD; g.textBaseline = 'middle';
+  g.save(); g.beginPath(); g.rect(LABEL_W, 0, W - LABEL_W, RULER_H); g.clip();
+  for (const e of lay) for (let r = 0; r < e.reps; r++) { const sc = P.scenes[e.scene], a = e.at + r * e.len, bw = AED.zoom * e.len / sc.bars; for (let bb = 0; bb < sc.bars; bb++) { const x = Math.round(audX(a + audTickSec(e.scene, bb * BAR))); if (x < LABEL_W - 30 || x > W) continue;
+    g.fillStyle = COL.line; g.fillRect(x, bb ? RULER_H - 5 : 0, 1, bb ? 5 : RULER_H); if (bw > 18 || bb === 0) { g.fillStyle = bb ? COL.mute : COL.ink; g.fillText(String(bb + 1), x + 4, RULER_H / 2 + 1); } } }
   g.restore();
   // the labels, as on the timeline
-  g.fillStyle = COL.raised; g.fillRect(0, 0, LABEL_W, H); g.fillStyle = COL.line; g.fillRect(0, RULER_H - 1, W, 1); g.font = '600 10px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute;
-  g.fillText('Scene', 6, RULER_H + AUD_SB / 2); for (let b = 0; b < 4; b++) g.fillText('Bank ' + BANKS[b], 6, rowsTop + b * audBR() + audBR() / 2); g.fillStyle = COL.ink; g.fillText(fitText(g, P.pads[UI.pad].name || 'Audio', LABEL_W - 9), 6, mid);
+  g.fillStyle = COL.bg; g.fillRect(0, RULER_H, LABEL_W, H); g.fillStyle = COL.line; g.fillRect(LABEL_W - 1, 0, 1, H); g.fillRect(0, ly0 - 4, LABEL_W, 1);
+  g.font = '400 11px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute; g.fillText('Scene', 6, RULER_H + AUD_SB / 2);
+  for (let b = 0; b < 4; b++) g.fillText('Bank ' + BANKS[b], 6, rowsTop + b * BR_ + BR_ / 2);
+  g.fillStyle = pcol; g.fillRect(4, mid - 4, 2.5, 8); g.fillStyle = COL.ink; g.fillText(fitText(g, P.pads[UI.pad].name || 'Audio', LABEL_W - 13), 10, mid + .5);
 }
 function audPlaySec(lay) { const pos = heardPos(); if (!pos) return null; const a = audSceneAt(pos.scene, lay); return a == null ? null : a + audTickSec(pos.scene, pos.tick); }
 function audFollow(now) { if (!AED.follow || (!T.playing && !now) || AED.drag) return; const ph = audPlaySec(audLayout()); if (ph == null) return; const x = audX(ph); if (x > AED.W - 16 || x < LABEL_W) { AED.sx = ph - 8 / AED.zoom; audClampX(); } }
