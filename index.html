@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-h1z/t03exSAYkxrNi0emvbqJZ3PuQglj/IBBid8rlAs=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-svQF193Oxaq+eqsVNQB+he6dtTHKYF7RwFaIjZxyaRw=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -387,12 +387,21 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .lanebox{height:34px;flex:1 1 0;min-width:0;border-radius:3px;background:var(--bg);border:1px solid #000;box-shadow:inset 0 1px 6px rgba(0,0,0,.8);display:flex;align-items:center;gap:6px;padding:0 8px;text-align:left}
 .lanebox b{font:500 12px var(--font-lcd);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .lanebox i{font-style:normal;color:var(--mute);font-size:10px;flex:none}
+/* the Timeline: one screen (song line, scenes, tabs, timeline) and its tools as keys under it */
+#deck.inl{background:none;box-shadow:none;border-radius:0;flex:none} #deck.inl::after{display:none}
+.tlrow{display:flex;align-items:flex-end;gap:6px;margin:0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none;min-width:0}
+.tlrow .sdtabs{border:0;padding:6px 0 0;flex:1 1 auto;min-width:0} .tlrow .sdtabs button.off{opacity:.35}
+.tlrow .tk{margin-bottom:6px;flex:none} .tlrow .lanebox{height:26px;flex:0 1 auto;max-width:132px;min-width:44px;background:none;border:0;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);border-radius:var(--i-rs);padding:0 8px;gap:4px}
+.tlrow .lanebox b{color:var(--ink);font:500 12px var(--font-ui)}
+.tlsd .tlwrap{position:relative;overflow:hidden;flex:1;min-height:120px;margin:0 8px 8px;border-radius:0 0 4px 4px}
+.tlkeys{display:flex;gap:7px;flex:none} .tlkeys .key{height:44px;flex:1;min-width:0;padding:9px 4px 0;font-size:13px} .tlkeys .key.sq{flex:0 0 44px} .tlkeys .key.warn{color:#D9553B!important}
+#view.cramp .tlkeys .key{height:40px} #view.cramp .tlrow .sdtabs button{height:24px}
 .tlwrap{flex:1;min-height:120px}
 .tlwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .tlglow{position:absolute;inset:0;pointer-events:none} .tlglow>div{position:absolute;left:0;right:0;overflow:hidden}
 .litr{position:absolute;left:0;right:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 22%,transparent) 0 50px,color-mix(in srgb,var(--lc) 7%,transparent) 50px)} .litr i{position:absolute;left:4px;top:calc(50% - 4px);width:3px;height:8px;background:var(--lc);box-shadow:0 0 6px var(--lc)}
-.litn{position:absolute;border-radius:3px;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.9)}   /* a playing note: a touch brighter, a fine edge */
-.tlhead{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--play);display:none;pointer-events:none;will-change:transform}
+.litn{position:absolute;border-radius:2px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 0 8px rgba(255,255,255,.35)}   /* a playing note: a touch brighter, a fine edge */
+.tlhead{position:absolute;left:0;top:0;bottom:0;width:1.5px;background:var(--ink);box-shadow:0 0 6px rgba(var(--ink-rgb),.7),0 0 1px rgba(var(--ink-rgb),.9);display:none;pointer-events:none;will-change:transform}
 
 /* ---------- sound ---------- */
 .soundView,.fxView,.mixView{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
@@ -5456,6 +5465,7 @@ function renderView() {
   for (const k in HELD) if (k[0] !== 's') padUp(k.includes('~') ? k : +k);   // strip pads (keys 's…') live in the panel and keep playing
   if (NAV.mode === 'edit') navEndEdit(true);
   const dh = $('#dhd'); if (dh.parentElement.id !== 'deck') $('#deck').prepend(dh);   // the song's line comes home before the page is rebuilt
+  { const dk = $('#deck'); if (dk.parentElement !== $('#app')) { $('#view').before(dk); } dk.classList.remove('inl'); }   // and the deck itself, when the Timeline had it in its screen
   const V = $('#view'); V.innerHTML = ''; UI.regs = []; TL.cv = null; SCOPE.views = SCOPE.views.filter(v => v.cv.closest('#sheet'));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound'); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
@@ -5763,25 +5773,30 @@ function zoomV(f) { const tl = UI.tl, viewH = noteH() - RULER_H, mid = (vOff() +
   if (tl.mode === 'bank') tl.rv = clamp(Math.round((tl.rv || 16) / f * 100) / 100, 4, 16); else tl.kh = clamp((tl.kh || KEY_H) * f, 14, 56);
   const v = mid * rowH() - viewH / 2; if (tl.mode === 'bank') tl.by = v; else tl.sy = v; drawTL(); }
 function zoomTL(f) { const tl = UI.tl, mid = x2t(LABEL_W + (TL.W - LABEL_W) / 2); tl.zoom = clamp(tl.zoom * f, (TL.W - LABEL_W) / (tlLen() * 1.02), 3); tl.sx = mid - (TL.W - LABEL_W) / 2 / tl.zoom; drawTL(); }
-function sizeTL() { if (!TL.cv) return; const r = innerBox(TL.cv.parentNode); TL.dpr = window.devicePixelRatio || 1; TL.W = r.width; TL.H = r.height;
+function sizeTL() { if (!TL.cv) return; const r = innerBox(TL.cv.parentNode); TL.dpr = Math.min(2, window.devicePixelRatio || 1);   /* in the screen, like the Sound page's display: two pixels per point at most */ TL.W = r.width; TL.H = r.height;
   TL.cv.width = Math.round(r.width * TL.dpr); TL.cv.height = Math.round(r.height * TL.dpr); drawTL(); }
+// a colour at an alpha, whatever form the theme gives it in (hex, rgb, a name): read back through a canvas, which always answers #rrggbb or rgba()
+const TLA = { g: null, m: new Map() };
+function tlA(c, a) { const k = c + '|' + a; let v = TLA.m.get(k); if (v) return v; const g = TLA.g || (TLA.g = document.createElement('canvas').getContext('2d')); g.fillStyle = '#000'; g.fillStyle = c; const s = g.fillStyle;
+  let r = 0, gg = 0, b = 0; if (s[0] === '#') { const n = parseInt(s.slice(1), 16); r = n >> 16; gg = (n >> 8) & 255; b = n & 255; } else { const m = s.match(/[\d.]+/g) || []; r = +m[0] || 0; gg = +m[1] || 0; b = +m[2] || 0; }
+  v = `rgba(${r},${gg},${b},${a})`; if (TLA.m.size > 400) TLA.m.clear(); TLA.m.set(k, v); return v; }
 function drawGrid(g, y0, y1) {
   const tl = UI.tl, len = tlLen(), W = TL.W, t0 = Math.max(0, Math.floor(tl.sx)), t1 = Math.min(len, x2t(W));
   const sub = tl.snap && tl.snap * tl.zoom >= 7 ? tl.snap : (24 * tl.zoom >= 7 ? 24 : BEAT);
   for (let b = Math.floor(t0 / BAR) * BAR; b <= t1; b += BAR) for (let r = 0; r < BAR - 1e-6; r += sub) { const t = b + r; if (t > t1) break; const x = Math.round(t2x(t)) + .5; if (x < LABEL_W) continue;   // from each bar line (dotted grids start again every bar)
-    g.strokeStyle = r === 0 ? COL.dim : (r % BEAT === 0 ? COL.line : COL.raised); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
+    g.strokeStyle = tlA(COL.ink, r === 0 ? .2 : r % BEAT === 0 ? .085 : .035); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); }
   const xe = t2x(len); if (xe < W) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(Math.max(LABEL_W, xe), y0, W - xe, y1 - y0); }
   const L = tl.loop && tl.loop.on && tl.loop.scene === UI.scene ? tl.loop : null; if (L) { g.fillStyle = 'rgba(0,0,0,.2)'; const xa = t2x(L.a), xb = Math.min(xe, t2x(L.b));   // outside an active loop: dimmed
     if (xa > LABEL_W) g.fillRect(LABEL_W, y0, xa - LABEL_W, y1 - y0); if (xb < xe) g.fillRect(Math.max(LABEL_W, xb), y0, xe - Math.max(LABEL_W, xb), y1 - y0); }
 }
 function drawRuler(g) {
-  const tl = UI.tl, len = tlLen(), W = TL.W; g.fillStyle = COL.raised; g.fillRect(0, 0, W, RULER_H); g.font = '500 11px ' + FONT_LCD; g.textBaseline = 'middle';
+  const tl = UI.tl, len = tlLen(), W = TL.W; g.fillStyle = COL.bg; g.fillRect(0, 0, W, RULER_H); g.fillStyle = COL.line; g.fillRect(0, RULER_H - 1, W, 1); g.font = '400 11px ' + FONT_LCD; g.textBaseline = 'middle';
   for (let t = 0; t <= len; t += BEAT) { const x = t2x(t); if (x < LABEL_W - 1 || x > W) continue;
-    if (t % BAR === 0) { g.fillStyle = COL.ink; if (t < len) g.fillText(String(t / BAR + 1), x + 4, RULER_H / 2 + 1); g.fillStyle = COL.dim; g.fillRect(x, 0, 1, RULER_H); } else { g.fillStyle = COL.dim; g.fillRect(x, RULER_H - 5, 1, 5); } }
+    if (t % BAR === 0) { g.fillStyle = COL.ink; if (t < len) g.fillText(String(t / BAR + 1), x + 4, RULER_H / 2 + 1); g.fillStyle = COL.line; g.fillRect(x, 0, 1, RULER_H); } else { g.fillStyle = COL.line; g.fillRect(x, RULER_H - 4, 1, 4); } }
   const L = tl.loop && tl.loop.scene === UI.scene ? tl.loop : null, S = tl.start && tl.start.scene === UI.scene && tl.start.t > 0 ? tl.start : null;
   if (L) { const x1 = Math.max(LABEL_W, t2x(L.a)), x2 = Math.min(W, t2x(L.b)); if (x2 > x1) { g.fillStyle = L.on ? COL.accent : COL.mute; g.globalAlpha = L.on ? .3 : .18; g.fillRect(x1, 0, x2 - x1, RULER_H); g.globalAlpha = 1; g.fillRect(x1, 0, x2 - x1, 3); } }
   if (S) { const x = t2x(S.t); if (x >= LABEL_W && x <= W) { g.fillStyle = COL.play; g.beginPath(); g.moveTo(x - 5, 0); g.lineTo(x + 5, 0); g.lineTo(x, 8); g.closePath(); g.fill(); g.fillRect(x - .5, 0, 1, RULER_H); } }
-  g.fillStyle = L && L.on ? COL.accent : COL.raised; g.globalAlpha = L && L.on ? .25 : 1; g.fillRect(0, 0, LABEL_W, RULER_H); g.globalAlpha = 1;   // the loop key
+  g.fillStyle = COL.bg; g.fillRect(0, 0, LABEL_W, RULER_H - 1); if (L && L.on) { g.fillStyle = COL.accent; g.globalAlpha = .25; g.fillRect(0, 0, LABEL_W, RULER_H - 1); g.globalAlpha = 1; }   // the loop key
   g.fillStyle = L && L.on ? COL.accent : COL.mute; g.fillText('⟲ ' + (L && L.on ? Math.floor(L.a / BAR) + 1 + (L.b - L.a > BAR || L.a % BAR || L.b % BAR ? '–' + Math.ceil(L.b / BAR) : '') : 'Loop'), 5, RULER_H / 2 + 1);
 }
 // The timeline is drawn whole into a cached bitmap; while playing, most frames only copy it and draw the playhead over it
@@ -5790,7 +5805,7 @@ function drawTL() {
   if (!TL.cv || !TL.cv.isConnected || !TL.W) return; const W = TL.W, H = TL.H, pw = TL.cv.width, ph = TL.cv.height; tlClamp();
   let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); }
   const g = TL.cacheCx; g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0);
-  g.fillStyle = COL.panel; g.fillRect(0, 0, W, H); if (UI.tl.lane === 'notes') drawNotesLane(g); else drawAutoLane(g); drawRuler(g);
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); if (UI.tl.lane === 'notes') drawNotesLane(g); else drawAutoLane(g); drawRuler(g);
   TL.cacheSx = UI.tl.sx; TL.cacheAge = 0; TL.litSig = null; tlBlit();
 }
 function tlBlit() { const g = TL.cx; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(TL.cache, 0, 0); g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0); tlHead(); }
@@ -5827,14 +5842,17 @@ function drawNotesLane(g) {
   g.save(); g.beginPath(); g.rect(0, RULER_H, W, H - RULER_H); g.clip();
   const rows = tl.mode === 'bank' ? 16 : KR.rows(), chop = KR.chop();
   for (let r = 0; r < rows; r++) { const y = row2y(r); if (y + rh < RULER_H || y > H) continue;
-    if (tl.mode === 'bank') { const pi = UI.bank * 16 + r; if (pi === UI.pad) { g.fillStyle = COL.raised2; g.fillRect(LABEL_W, y, W, rh); } else if (r % 2) { g.fillStyle = COL.bg; g.globalAlpha = .35; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } }
-    else if (chop) { if (r % 2) { g.fillStyle = COL.bg; g.globalAlpha = .35; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (r % 4 === 3) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } }
-    else { const p = KEY_HI - r, pc = ((p % 12) + 12) % 12; if ([1, 3, 6, 8, 10].includes(pc)) { g.fillStyle = COL.bg; g.globalAlpha = .55; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (pc === 0) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } } }
+    if (tl.mode === 'bank') { const pi = UI.bank * 16 + r; if (pi === UI.pad) { g.fillStyle = COL.ink; g.globalAlpha = .055; g.fillRect(0, y, W, rh); g.globalAlpha = 1; } else if (r % 2) { g.fillStyle = COL.ink; g.globalAlpha = .012; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } }
+    else if (chop) { if (r % 2) { g.fillStyle = COL.ink; g.globalAlpha = .012; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (r % 4 === 3) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } }
+    else { const p = KEY_HI - r, pc = ((p % 12) + 12) % 12; if ([1, 3, 6, 8, 10].includes(pc)) { g.fillStyle = '#000'; g.globalAlpha = .28; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (pc === 0) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } } }
   drawGrid(g, RULER_H, H);
   const drawNote = (n, pi, r, selected) => { const y = row2y(r), x1 = t2x(n.t), x2 = t2x(n.t + n.len); if (x2 < LABEL_W || x1 > W || y + rh < RULER_H || y > H) return;
-    g.globalAlpha = .4 + .6 * n.v; g.fillStyle = PAD_COLORS[P.pads[pi].color]; const w = Math.max(4, x2 - x1 - 1); g.beginPath();
-    if (g.roundRect) g.roundRect(x1, y + 2, w, rh - 4, 3); else g.rect(x1, y + 2, w, rh - 4); g.fill(); g.globalAlpha = 1;
-    if (selected) { g.strokeStyle = NAV.held ? COL.accent : COL.ink; g.lineWidth = 2; g.stroke();
+    const col = PAD_COLORS[P.pads[pi].color], a = .4 + .6 * n.v, w = Math.max(4, x2 - x1 - 1), yt = y + 2, hb = rh - 4;
+    const shape = (dx = 0) => { g.beginPath(); if (g.roundRect) g.roundRect(x1 + dx, yt + dx, w - 2 * dx, hb - 2 * dx, 2); else g.rect(x1 + dx, yt + dx, w - 2 * dx, hb - 2 * dx); };
+    g.fillStyle = col; g.globalAlpha = .1 * a; g.beginPath(); if (g.roundRect) g.roundRect(x1 - 2, yt - 2, w + 4, hb + 4, 4); else g.rect(x1 - 2, yt - 2, w + 4, hb + 4); g.fill();
+    g.globalAlpha = a; shape(); g.fill();   // a flat note in its pad's colour, dimmer the quieter it is, in a faint halo
+    g.globalAlpha = 1; shape();
+    if (selected) { g.strokeStyle = NAV.held ? COL.accent : COL.ink; g.lineWidth = 1.5; g.stroke();
       if (NAV.held) { g.globalAlpha = .25; g.fillStyle = COL.accent; g.fill(); g.globalAlpha = 1; g.fillStyle = COL.accent; g.fillRect(x1 + w - 4, y + 1, 4, rh - 2); } } };
   const SEL = new Set(selItems().map(x => x.n));
   if (tl.mode === 'bank') { g.font = '600 9.5px ' + FONT_LCD; g.textBaseline = 'middle';
@@ -5847,9 +5865,9 @@ function drawNotesLane(g) {
   const box = TL.drag && TL.drag.kind === 'box' ? [t2x(TL.drag.bt), TL.drag.by - vOff(), TL.drag.x, TL.drag.y] : tl.box ? [t2x(Math.min(tl.box.t, tl.cursor.t)), row2y(Math.min(tl.box.row, tl.cursor.row)), t2x(Math.max(tl.box.t, tl.cursor.t) + tlStep()), row2y(Math.max(tl.box.row, tl.cursor.row) + 1)] : null;
   if (box) { const [a, b, c2, d2] = box; g.fillStyle = COL.accent; g.globalAlpha = .12; g.fillRect(Math.min(a, c2), Math.min(b, d2), Math.abs(c2 - a), Math.abs(d2 - b)); g.globalAlpha = 1; g.setLineDash([4, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1.5; g.strokeRect(Math.min(a, c2) + .5, Math.min(b, d2) + .5, Math.abs(c2 - a), Math.abs(d2 - b)); g.setLineDash([]); }
   if (NAV.mode === 'canvas' && !tl.sel) { const c = tl.cursor, y = row2y(c.row), x = t2x(c.t); g.setLineDash([4, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1.5; g.strokeRect(x + .5, y + 1.5, Math.max(6, tlStep() * tl.zoom) - 1, rh - 3); g.setLineDash([]); }
-  g.fillStyle = COL.raised; g.fillRect(0, RULER_H, LABEL_W, H); g.font = '500 11px ' + FONT_LCD; g.textBaseline = 'middle';
+  g.fillStyle = COL.bg; g.fillRect(0, RULER_H, LABEL_W, H); g.fillStyle = COL.line; g.fillRect(LABEL_W - 1, RULER_H, 1, H); g.font = '400 11px ' + FONT_LCD; g.textBaseline = 'middle';
   for (let r = 0; r < rows; r++) { const y = row2y(r); if (y + rh < RULER_H || y > H) continue;
-    if (tl.mode === 'bank') { const pi = UI.bank * 16 + r, p = P.pads[pi]; g.fillStyle = PAD_COLORS[p.color]; g.globalAlpha = padUsed(p) ? 1 : .3; g.fillRect(4, y + rh / 2 - 4, 3, 8); g.globalAlpha = 1;
+    if (tl.mode === 'bank') { const pi = UI.bank * 16 + r, p = P.pads[pi]; if (pi === UI.pad) { g.fillStyle = COL.ink; g.globalAlpha = .055; g.fillRect(0, y, LABEL_W - 1, rh); } g.fillStyle = PAD_COLORS[p.color]; g.globalAlpha = padUsed(p) ? 1 : .3; g.fillRect(4, y + rh / 2 - 4, 2.5, 8); g.globalAlpha = 1;
       g.fillStyle = pi === UI.pad ? COL.ink : (padUsed(p) ? COL.mute : COL.dim); g.fillText(fitText(g, p.name || padLabel(pi), LABEL_W - 13), 10, y + rh / 2); }
     else if (chop) { g.fillStyle = r === UI.slice ? COL.ink : COL.mute; g.fillText('#' + (r + 1), 10, y + rh / 2); }
     else { const p = KEY_HI - r; g.fillStyle = ((p % 12) + 12) % 12 === 0 ? COL.ink : COL.dim; g.fillText(noteName(p), 6, y + rh / 2); } }
@@ -5864,12 +5882,12 @@ const OVER_FLIP = 56;   // how far past the end a vertical swipe pulls before it
 const velNotes = () => (P.scenes[UI.scene].notes[UI.pad] || []).map(n => ({ pi: UI.pad, n }));
 const velY = v => { const top = noteH() + 7, bot = TL.H - 4; return bot - (bot - top) * v; }, velV = y => { const top = noteH() + 7, bot = TL.H - 4; return clamp(Math.round((bot - y) / (bot - top) * 100) / 100, .01, 1); };
 function drawVelLane(g) { const tl = UI.tl, W = TL.W, y0 = noteH(), H = TL.H, open = tl.velOpen !== false;
-  g.fillStyle = COL.bg; g.fillRect(LABEL_W, y0, W - LABEL_W, H - y0); g.fillStyle = COL.dim; g.fillRect(0, y0, W, 1);
-  g.fillStyle = COL.raised; g.fillRect(0, y0 + 1, LABEL_W, H - y0 - 1); g.font = '500 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute; g.fillText(open ? 'Vel ▾' : 'Vel ▸', 6, open ? y0 + 12 : (y0 + H) / 2);
+  g.fillStyle = COL.bg; g.fillRect(0, y0, W, H - y0); g.fillStyle = COL.line; g.fillRect(0, y0, W, 1); g.fillRect(LABEL_W - 1, y0, 1, H - y0); g.font = '400 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute; g.fillText(open ? 'Vel ▾' : 'Vel ▸', 6, open ? y0 + 12 : (y0 + H) / 2);
   if (!open) return; const SEL = new Set(selItems().map(x => x.n)), col = PAD_COLORS[P.pads[UI.pad].color], d = TL.drag;
-  g.save(); g.beginPath(); g.rect(LABEL_W, y0 + 1, W - LABEL_W, H - y0 - 1); g.clip(); g.fillStyle = COL.line; g.fillRect(LABEL_W, Math.round(velY(.5)), W, 1);
+  g.save(); g.beginPath(); g.rect(LABEL_W, y0 + 1, W - LABEL_W, H - y0 - 1); g.clip(); g.fillStyle = COL.ink; g.globalAlpha = .05; g.fillRect(LABEL_W, Math.round(velY(.5)), W, 1); g.globalAlpha = 1;
   for (const { n } of velNotes()) { const x = Math.round(t2x(n.t)) + 1; if (x < LABEL_W - 4 || x > W + 4) continue; const y = velY(n.v), on = SEL.has(n);
-    g.fillStyle = on ? COL.accent : col; g.globalAlpha = on || !SEL.size ? 1 : .45; g.fillRect(x, y, 2, TL.H - 4 - y); g.fillRect(x - 2, y - 1, 6, 3); }
+    const c = on ? COL.accent : col, al = on || !SEL.size ? 1 : .45; g.fillStyle = c; g.globalAlpha = al * .18; g.beginPath(); g.arc(x + .75, y, 5, 0, 7); g.fill();   // a stalk with a lit head
+    g.globalAlpha = al; g.fillRect(x, y, 1.5, TL.H - 4 - y); g.beginPath(); g.arc(x + .75, y, 2.5, 0, 7); g.fill(); }
   g.globalAlpha = 1; g.restore();
   if (d && d.kind === 'vel' && d.last != null) { g.fillStyle = COL.ink; g.font = '600 11px ' + FONT_LCD; g.textAlign = 'right'; g.fillText('Velocity ' + Math.round(d.last * 100), W - 6, y0 + 12); g.textAlign = 'left'; } }
 // set every note between two finger positions to the height along the line between them (a single touch reaches 6 px either side)
@@ -5879,8 +5897,8 @@ function velPaint(d, xa, ya, xb, yb) { const lo = Math.min(xa, xb) - (xa === xb 
     if (v === n.v) { d.last = v; continue; } if (!d.pushed) { pushUndo('scene:' + UI.scene); d.pushed = true; } touchPad(pi); n.v = v; d.last = v; } }
 function drawAutoLane(g) {
   const tl = UI.tl, W = TL.W, H = TL.H, sc = P.scenes[UI.scene], tgt = tlTarget(), meta = keyMeta(tl.lane), base = tfBase(P, tl.lane), pts = lanePts(false) || [];
-  g.fillStyle = COL.bg; g.globalAlpha = .4; g.fillRect(LABEL_W, RULER_H, W, STRIP_H); g.globalAlpha = 1; drawGrid(g, RULER_H, H);
-  if (tgt < G0) for (const n of sc.notes[tgt] || []) { const x1 = t2x(n.t), x2 = t2x(n.t + n.len); g.fillStyle = PAD_COLORS[P.pads[tgt].color]; g.globalAlpha = .7; g.fillRect(x1, RULER_H + 8, Math.max(3, x2 - x1 - 1), STRIP_H - 14); g.globalAlpha = 1; }
+  g.fillStyle = COL.ink; g.globalAlpha = .025; g.fillRect(LABEL_W, RULER_H, W, STRIP_H); g.globalAlpha = 1; drawGrid(g, RULER_H, H);
+  if (tgt < G0) for (const n of sc.notes[tgt] || []) { const x1 = t2x(n.t), x2 = t2x(n.t + n.len); g.fillStyle = PAD_COLORS[P.pads[tgt].color]; g.globalAlpha = .7; g.fillRect(x1, RULER_H + 8, Math.max(3, x2 - x1 - 1), STRIP_H - 14); g.globalAlpha = 1; g.fillRect(x1, RULER_H + 8, Math.max(3, x2 - x1 - 1), 1); }
   const y0 = gTop(), y1 = gBot();
   for (const v of [0, .25, .5, .75, 1]) { g.fillStyle = v === .5 ? COL.dim : COL.line; g.fillRect(LABEL_W, Math.round(v2y(v)), W, 1); }
   if (meta.def != null && ![0, .5, 1].includes(meta.def)) { g.setLineDash([2, 4]); g.strokeStyle = COL.dim; g.lineWidth = 1; g.beginPath(); g.moveTo(LABEL_W, Math.round(v2y(meta.def)) + .5); g.lineTo(W, Math.round(v2y(meta.def)) + .5); g.stroke(); g.setLineDash([]); }   // the default, which points stick to
@@ -5895,8 +5913,8 @@ function drawAutoLane(g) {
     g.beginPath(); g.moveTo(LABEL_W, v2y(pts[0].v)); g.lineTo(t2x(pts[0].t), v2y(pts[0].v));
     for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], x1 = t2x(a.t), x2 = t2x(b.t); if (meta.toggle) { g.lineTo(x2, v2y(a.v)); g.lineTo(x2, v2y(b.v)); continue; } if (x2 < LABEL_W - 4 || x1 > W + 4) { g.lineTo(x2, v2y(b.v)); continue; }
       const n = Math.max(1, Math.ceil((x2 - x1) / 2)); for (let k = 1; k <= n; k++) { const f = k / n; g.lineTo(x1 + (x2 - x1) * f, v2y(a.v + (b.v - a.v) * curveFrac(f, a.c || 0))); } }
-    g.lineTo(W, v2y(pts[pts.length - 1].v)); g.strokeStyle = COL.accent; g.lineWidth = 2.2; g.stroke();
-    g.lineTo(W, y1); g.lineTo(LABEL_W, y1); g.closePath(); g.globalAlpha = .12; g.fillStyle = COL.accent; g.fill(); g.globalAlpha = 1;
+    g.lineTo(W, v2y(pts[pts.length - 1].v)); g.strokeStyle = COL.accent; g.lineWidth = 1.6; g.stroke();
+    g.lineTo(W, y1); g.lineTo(LABEL_W, y1); g.closePath(); { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, tlA(COL.accent, .22)); gr.addColorStop(1, tlA(COL.accent, .02)); g.fillStyle = gr; g.fill(); }   // the glow under the line, as on the synth's pictures
     if (!meta.toggle) for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (Math.abs(b.v - a.v) <= .02 || t2x(b.t) - t2x(a.t) < 28) continue; const tm = (a.t + b.t) / 2, x = t2x(tm), y = v2y(valueAt(pts, tm));
       g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fillStyle = a.c ? COL.accent : COL.panel; g.fill(); g.lineWidth = 1.5; g.strokeStyle = COL.accent; g.stroke(); }
     if (NAV.held && pts[tl.selPt]) { const p = pts[tl.selPt]; g.beginPath(); g.arc(t2x(p.t), v2y(p.v), 13, 0, 7); g.strokeStyle = COL.accent; g.lineWidth = 2; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]); }
@@ -5909,7 +5927,7 @@ function drawAutoLane(g) {
   const d = TL.drag; if (d && d.kind === 'draw' && d.pts.length > 1) { g.beginPath(); d.pts.forEach((p, i) => { const x = t2x(p.t), y = v2y(p.v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.strokeStyle = COL.ink; g.lineWidth = 2; g.stroke(); }
   if (NAV.mode === 'canvas' && tl.selPt < 0) { const x = t2x(tl.cursor.t), y = v2y(tl.cursor.v); g.setLineDash([4, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(x, y, 6, 0, 7); g.strokeStyle = COL.accent; g.stroke(); }
   g.restore();
-  g.fillStyle = COL.raised; g.fillRect(0, RULER_H, LABEL_W, H); g.font = '500 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute;
+  g.fillStyle = COL.bg; g.fillRect(0, RULER_H, LABEL_W, H); g.fillStyle = COL.line; g.fillRect(LABEL_W - 1, RULER_H, 1, H); g.font = '400 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute;
   if (tgt < G0) g.fillText('notes', 6, RULER_H + STRIP_H / 2);
   for (const v of [1, .5, 0]) g.fillText(String(meta.fmt(v)).replace(' dB', '').replace(' ', '').slice(0, 8), 4, v2y(v));
 }
@@ -6989,20 +7007,28 @@ function renderSeq(V) {
   if (tl.lane !== 'notes' && tfParseKey(tl.lane).c !== tgt) tl.lane = tgt < G0 ? 'notes' : tgt + '.-1.0';
   if (tl.lane === 'notes' && tgt >= G0) tl.lane = tgt + '.-1.0';
   if (tl.lane === 'notes' && tl.mode === 'keys' && isAudioPad(UI.pad)) { renderAudioEd(V); return; }   // an audio track's Keys view is its audio editor
-  const isNotes = tl.lane === 'notes', bar = h('div', 'toolbar'), lb = h('button', 'lanebox');
-  lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt); bar.append(lb);   // cramped: the short title, then just the pad
-  if (isNotes) bar.append(btn(tl.mode === 'bank' ? 'Bank' : chopOf(UI.pad) ? 'Chop' : 'Keys', () => { const k = tl.mode === 'bank'; tl.mode = k ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = k ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); }, 'key sm'));
-  bar.append(btn(snapName(tl.snap), openSnap, 'key sm'));
+  const isNotes = tl.lane === 'notes', chop = !!chopOf(UI.pad), auto = !isNotes;
+  // one screen, as on the Sound page: the song's line and scenes on top, then the tabs (with snap and the lane menu), then the timeline; the tools sit under it as keys
+  const sd = h('div', 'sd tlsd'), row = h('div', 'tlrow'), tabs = h('div', 'sdtabs');
+  const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
+  const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
+  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], ['Automation', auto, goAuto, false]]) {
+    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
+  if (auto) TL.lastAuto = tl.lane;
+  const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
+  row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
+  const bar = h('div', 'tlkeys');
   const zoom = f => { if (UI.shift && isNotes) zoomV(f); else zoomTL(f); };   // Shift + zoom: row height
-  bar.append(btn('−', () => zoom(1 / 1.5), 'key sm ic'), btn('+', () => zoom(1.5), 'key sm ic'));
-  { let held = false, t = 0; const fb = btn(IC.follow, () => { if (held) { held = false; return; } tlFollowTap(); }, 'key sm ic follow'); TL.fbtn = fb; fb.setAttribute('aria-label', 'Follow playhead');   // follow the playhead (hold: look at it once)
+  const zo = btn('−', () => zoom(1 / 1.5), 'key lamp sq'), zi = btn('+', () => zoom(1.5), 'key lamp sq'); zo.setAttribute('aria-label', 'Zoom out'); zi.setAttribute('aria-label', 'Zoom in'); bar.append(zo, zi);
+  { let held = false, t = 0; const fb = btn('Follow', () => { if (held) { held = false; return; } tlFollowTap(); }, 'key lamp follow'); TL.fbtn = fb; fb.setAttribute('aria-label', 'Follow playhead');   // follow the playhead (hold: look at it once)
     fb.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); tlToPlayhead(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => clearTimeout(t));
     bar.append(fb); requestAnimationFrame(tlFollowUpd); }
-  if (isNotes) { let held = false, t = 0; const sk = btn(IC.select, () => { if (held) { held = false; return; } tl.selMode = !tl.selMode; tl.box = null; renderView(); }, 'key sm ic selKey' + (tl.selMode ? ' on' : '')); sk.setAttribute('aria-label', 'Select (hold: select all)');   // long-press: select all
+  if (isNotes) { let held = false, t = 0; const sk = btn('Select', () => { if (held) { held = false; return; } tl.selMode = !tl.selMode; tl.box = null; renderView(); }, 'key lamp selKey' + (tl.selMode ? ' on' : '')); sk.setAttribute('aria-label', 'Select (hold: select all)');   // long-press: select all
     sk.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; selectAll(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) sk.addEventListener(ev, () => clearTimeout(t)); bar.append(sk); }
-  if (!isNotes) bar.append(btn(IC.draw, () => { tl.draw = !tl.draw; renderView(); }, 'key sm ic' + (tl.draw ? ' on' : '')), btn(IC.shapes, openShapes, 'key sm ic'));
-  const del = btn(IC.del, () => isNotes ? deleteSelNote() : autoCtl.del(), 'key sm ic warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
-  const wrap = h('div', 'scr tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head); w.append(bar, wrap); V.append(w);
+  else bar.append(btn('Draw', () => { tl.draw = !tl.draw; renderView(); }, 'key lamp' + (tl.draw ? ' on' : '')), btn('Shapes', openShapes, 'key lamp'));
+  const del = btn('Delete', () => isNotes ? deleteSelNote() : autoCtl.del(), 'key lamp warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
+  const wrap = h('div', 'tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head);
+  sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); $('#deck').classList.add('inl');
   TL.cv = cv; TL.cx = cv.getContext('2d'); bindTL(cv); sizeTL();
 }
 // switch the bank the timeline shows (from the lane menu, a vertical swipe, or Shift + ↑↓); keeps the same row selected
@@ -12076,7 +12102,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', ['Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
+  ['2026-11-29', ['Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
@@ -12642,7 +12668,7 @@ const CANVAS_RO = typeof ResizeObserver === 'function' ? new ResizeObserver(es =
     if (cv._redraw) { try { cv._redraw(); } catch (err) { console.error(err); } } else any = true; }
   if (any) requestAnimationFrame(() => { if (UI.view === 'sound') { drawDisp(); drawSynDisp(); drawDrumDisp(); } drawChop(); if (UI.view === 'seq' && TL.cv && TL.cv.isConnected) sizeTL(); }); }) : null;
 if (CANVAS_RO) new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'CANVAS') CANVAS_RO.observe(n); else n.querySelectorAll && n.querySelectorAll('canvas').forEach(c => CANVAS_RO.observe(c)); } }).observe(document.body, { childList: true, subtree: true });
-new ResizeObserver(() => { placeSheet(); deckFit(); padArtFit(); document.querySelectorAll('.disp.sdc').forEach(d => d.classList.toggle('gone', d.clientHeight < 30)); const V = $('#view'), hh = V.clientHeight; V.classList.toggle('snug', hh < 720); V.classList.toggle('cramp', hh < 600); V.classList.toggle('short', hh < 470); V.classList.toggle('tiny', hh < 360); if (UI.view === 'seq' && AED.cv && AED.cv.isConnected) { audSize(); audDraw(); } if (UI.view === 'seq') sizeTL(); else if (UI.view === 'sound') { drawDisp(); drawSynDisp(); } else if (UI.view === 'mix') UI.regs.forEach(f => f.upd && f.upd()); if (UI.panel) updatePanel(); clearTimeout(FIT_T); FIT_T = setTimeout(() => { fitFonts(V); fitFonts($('#scenes')); fitFonts($('#top')); }, 150); }).observe($('#view'));   // a new width: text fitted again
+new ResizeObserver(() => { placeSheet(); deckFit(); padArtFit(); document.querySelectorAll('.disp.sdc').forEach(d => d.classList.toggle('gone', d.clientHeight < 30)); const V = $('#view'), dk = $('#deck'), hh = V.clientHeight - (dk.classList.contains('inl') ? dk.offsetHeight + 9 : 0); V.classList.toggle('snug', hh < 720); V.classList.toggle('cramp', hh < 600); V.classList.toggle('short', hh < 470); V.classList.toggle('tiny', hh < 360); if (UI.view === 'seq' && AED.cv && AED.cv.isConnected) { audSize(); audDraw(); } if (UI.view === 'seq') sizeTL(); else if (UI.view === 'sound') { drawDisp(); drawSynDisp(); } else if (UI.view === 'mix') UI.regs.forEach(f => f.upd && f.upd()); if (UI.panel) updatePanel(); clearTimeout(FIT_T); FIT_T = setTimeout(() => { fitFonts(V); fitFonts($('#scenes')); fitFonts($('#top')); }, 150); }).observe($('#view'));   // a new width: text fitted again
 let FIT_T = 0;
 let lastHeard = -1;
 // the screen loop runs only while something moves (playback, sound, meters falling, a recent touch); wake() restarts it
