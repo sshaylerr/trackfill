@@ -32,25 +32,26 @@ function impKey() { const b = btn('<span class="kl">Import</span><svg viewBox="0
 
 /* ---------- timeline ---------- */
 function laneTitle(short) {   // short: what's left when the full title doesn't fit
-  const tl = UI.tl; if (tl.lane === 'notes') return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]);
+  const tl = UI.tl; if (tl.lane === 'notes') if (tl.mode === 'keys' && isAudioPad(UI.pad)) return short ? chanName(UI.pad) : 'Audio · ' + chanName(UI.pad);
+  return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]);
   return short ? keyMeta(tl.lane).label : keyMeta(tl.lane).label + ' · ' + chanName(tlTarget());
 }
 function renderSeq(V) {
   const w = h('div', 'seqView'), tl = UI.tl, tgt = tlTarget();
   if (tl.lane !== 'notes' && tfParseKey(tl.lane).c !== tgt) tl.lane = tgt < G0 ? 'notes' : tgt + '.-1.0';
   if (tl.lane === 'notes' && tgt >= G0) tl.lane = tgt + '.-1.0';
-  if (tl.lane === 'notes' && tl.mode === 'keys' && isAudioPad(UI.pad)) { renderAudioEd(V); return; }   // an audio track's Keys view is its audio editor
-  const isNotes = tl.lane === 'notes', chop = !!chopOf(UI.pad), auto = !isNotes;
+  const isNotes = tl.lane === 'notes', chop = !!chopOf(UI.pad), auto = !isNotes, aud = isNotes && tl.mode === 'keys' && isAudioPad(UI.pad);   // an audio track's Keys view is its audio editor, in the same screen
   // one screen, as on the Sound page: the song's line and scenes on top, then the tabs (with snap and the lane menu), then the timeline; the tools sit under it as keys
   const sd = h('div', 'sd tlsd'), row = h('div', 'tlrow'), tabs = h('div', 'sdtabs');
   const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
   const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
-  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], ['Automation', auto, goAuto, false]]) {
+  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], ['Automation', auto, goAuto, false]]) {
     const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
   if (auto) TL.lastAuto = tl.lane;
   const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
   row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
   const bar = h('div', 'tlkeys');
+  if (aud) { renderAudioEd(V, w, sd, row, bar); return; }
   const zoom = f => { if (UI.shift && isNotes) zoomV(f); else zoomTL(f); };   // Shift + zoom: row height
   const zo = btn('−', () => zoom(1 / 1.5), 'key lamp sq'), zi = btn('+', () => zoom(1.5), 'key lamp sq'); zo.setAttribute('aria-label', 'Zoom out'); zi.setAttribute('aria-label', 'Zoom in'); bar.append(zo, zi);
   { let held = false, t = 0; const fb = btn('Follow', () => { if (held) { held = false; return; } tlFollowTap(); }, 'key lamp follow'); TL.fbtn = fb; fb.setAttribute('aria-label', 'Follow playhead');   // follow the playhead (hold: look at it once)
