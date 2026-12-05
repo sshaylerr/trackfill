@@ -40,20 +40,28 @@ function renderSeq(V) {
   if (tl.lane !== 'notes' && tfParseKey(tl.lane).c !== tgt) tl.lane = tgt < G0 ? 'notes' : tgt + '.-1.0';
   if (tl.lane === 'notes' && tgt >= G0) tl.lane = tgt + '.-1.0';
   if (tl.lane === 'notes' && tl.mode === 'keys' && isAudioPad(UI.pad)) { renderAudioEd(V); return; }   // an audio track's Keys view is its audio editor
-  const isNotes = tl.lane === 'notes', bar = h('div', 'toolbar'), lb = h('button', 'lanebox');
-  lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt); bar.append(lb);   // cramped: the short title, then just the pad
-  if (isNotes) bar.append(btn(tl.mode === 'bank' ? 'Bank' : chopOf(UI.pad) ? 'Chop' : 'Keys', () => { const k = tl.mode === 'bank'; tl.mode = k ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = k ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); }, 'key sm'));
-  bar.append(btn(snapName(tl.snap), openSnap, 'key sm'));
+  const isNotes = tl.lane === 'notes', chop = !!chopOf(UI.pad), auto = !isNotes;
+  // one screen, as on the Sound page: the song's line and scenes on top, then the tabs (with snap and the lane menu), then the timeline; the tools sit under it as keys
+  const sd = h('div', 'sd tlsd'), row = h('div', 'tlrow'), tabs = h('div', 'sdtabs');
+  const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
+  const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
+  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], ['Automation', auto, goAuto, false]]) {
+    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
+  if (auto) TL.lastAuto = tl.lane;
+  const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
+  row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
+  const bar = h('div', 'tlkeys');
   const zoom = f => { if (UI.shift && isNotes) zoomV(f); else zoomTL(f); };   // Shift + zoom: row height
-  bar.append(btn('−', () => zoom(1 / 1.5), 'key sm ic'), btn('+', () => zoom(1.5), 'key sm ic'));
-  { let held = false, t = 0; const fb = btn(IC.follow, () => { if (held) { held = false; return; } tlFollowTap(); }, 'key sm ic follow'); TL.fbtn = fb; fb.setAttribute('aria-label', 'Follow playhead');   // follow the playhead (hold: look at it once)
+  const zo = btn('−', () => zoom(1 / 1.5), 'key lamp sq'), zi = btn('+', () => zoom(1.5), 'key lamp sq'); zo.setAttribute('aria-label', 'Zoom out'); zi.setAttribute('aria-label', 'Zoom in'); bar.append(zo, zi);
+  { let held = false, t = 0; const fb = btn('Follow', () => { if (held) { held = false; return; } tlFollowTap(); }, 'key lamp follow'); TL.fbtn = fb; fb.setAttribute('aria-label', 'Follow playhead');   // follow the playhead (hold: look at it once)
     fb.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); tlToPlayhead(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => clearTimeout(t));
     bar.append(fb); requestAnimationFrame(tlFollowUpd); }
-  if (isNotes) { let held = false, t = 0; const sk = btn(IC.select, () => { if (held) { held = false; return; } tl.selMode = !tl.selMode; tl.box = null; renderView(); }, 'key sm ic selKey' + (tl.selMode ? ' on' : '')); sk.setAttribute('aria-label', 'Select (hold: select all)');   // long-press: select all
+  if (isNotes) { let held = false, t = 0; const sk = btn('Select', () => { if (held) { held = false; return; } tl.selMode = !tl.selMode; tl.box = null; renderView(); }, 'key lamp selKey' + (tl.selMode ? ' on' : '')); sk.setAttribute('aria-label', 'Select (hold: select all)');   // long-press: select all
     sk.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; selectAll(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) sk.addEventListener(ev, () => clearTimeout(t)); bar.append(sk); }
-  if (!isNotes) bar.append(btn(IC.draw, () => { tl.draw = !tl.draw; renderView(); }, 'key sm ic' + (tl.draw ? ' on' : '')), btn(IC.shapes, openShapes, 'key sm ic'));
-  const del = btn(IC.del, () => isNotes ? deleteSelNote() : autoCtl.del(), 'key sm ic warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
-  const wrap = h('div', 'scr tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head); w.append(bar, wrap); V.append(w);
+  else bar.append(btn('Draw', () => { tl.draw = !tl.draw; renderView(); }, 'key lamp' + (tl.draw ? ' on' : '')), btn('Shapes', openShapes, 'key lamp'));
+  const del = btn('Delete', () => isNotes ? deleteSelNote() : autoCtl.del(), 'key lamp warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
+  const wrap = h('div', 'tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head);
+  sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); $('#deck').classList.add('inl');
   TL.cv = cv; TL.cx = cv.getContext('2d'); bindTL(cv); sizeTL();
 }
 // switch the bank the timeline shows (from the lane menu, a vertical swipe, or Shift + ↑↓); keeps the same row selected
