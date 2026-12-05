@@ -71,49 +71,69 @@ function tlBank(b, why) { b = clamp(b, 0, 3); const tl = UI.tl; if (b === UI.ban
   UI.bank = b; UI.pad = b * 16 + UI.pad % 16; tl.target = null; tl.lane = 'notes'; tl.mode = 'bank'; tl.sel = null; tl.selPt = -1; tl.cursor.row = UI.pad % 16;
   if (why) haptic(); savePrefs(); if (UI.view !== 'seq') setView('seq'); else renderView(); updatePanel(); return true; }
 function chanUsed(c) { return P.chans.some((C, i) => i !== c && tfDest(P, i) === c); }
-function openLaneSheet(c) {
-  const sc = P.scenes[UI.scene];
-  openSheet('Lane · ' + chanLabel(c) + ' ' + chanName(c), card => {
-    const pick = key => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = key; UI.tl.selPt = -1; UI.tl.sel = null; closeSheet(); if (UI.view !== 'seq') setView('seq'); };
-    const list = (title, items) => { if (!items.length) return; card.append(h('div', 'sec', title)); const l = h('div', 'list');
-      for (const [key, name, sub] of items) { const has = key !== 'notes' && sc.auto[key] && sc.auto[key].length, li = h('div', 'li' + (UI.tl.lane === key && tlTarget() === c ? ' on' : ''));
-        li.innerHTML = `<div class="lt"><b>${esc(name)}</b><span>${esc(sub)}</span></div>` + (has ? '<span class="dot" title="Automated in this scene"></span>' : ''); li.onclick = () => pick(key); l.append(li); }
-      card.append(l); };
-    if (c === MASTER) list('Song', [[TF_TEMPO_KEY, 'Tempo', 'The song\'s BPM through the scene: ramps, drops, halftime feels']]);
-    const auds = P.pads.map((p, i) => i).filter(i => isAudioPad(i));   // audio tracks: open one's editor
-    if (auds.length) { card.append(h('div', 'sec', 'Audio tracks')); const l = h('div', 'list'); for (const i of auds) { const n = audClips(i).length, li = h('div', 'li' + (UI.pad === i && UI.tl.mode === 'keys' && UI.tl.lane === 'notes' ? ' on' : ''));
-      li.innerHTML = `<div class="lt"><b>${esc(padLabel(i) + ' ' + (P.pads[i].name || 'Audio'))}</b><span>${n} clip${n === 1 ? '' : 's'}</span></div>`; li.onclick = () => { UI.pad = i; UI.bank = Math.floor(i / 16); UI.tl.target = null; UI.tl.lane = 'notes'; UI.tl.mode = 'keys'; AED.sel = null; closeSheet(); if (UI.view !== 'seq') setView('seq'); else renderView(); }; l.append(li); } card.append(l); }
-    if (c < G0) { card.append(h('div', 'sec', 'Notes')); const l = h('div', 'list');
-      for (let b = 0; b < 4; b++) { const used = [...Array(16)].reduce((a, _, i) => a + ((sc.notes[b * 16 + i] || []).length ? 1 : 0), 0);
-        const li = h('div', 'li' + (UI.tl.lane === 'notes' && UI.tl.mode === 'bank' && UI.bank === b ? ' on' : ''));
-        li.innerHTML = `<div class="lt"><b>Bank ${BANKS[b]}</b><span>${used ? used + ' pad' + (used > 1 ? 's' : '') + ' playing in this scene' : 'nothing in this scene yet'}</span></div>`;
-        li.onclick = () => { closeSheet(); tlBank(b); }; l.append(li); }
-      const ki = h('div', 'li' + (UI.tl.lane === 'notes' && UI.tl.mode === 'keys' ? ' on' : '')); ki.innerHTML = `<div class="lt"><b>Keys · ${esc(chanLabel(c) + ' ' + chanName(c))}</b><span>this pad's notes by pitch</span></div>`;
-      ki.onclick = () => { UI.pad = c; UI.bank = Math.floor(c / 16); UI.tl.target = null; UI.tl.lane = 'notes'; UI.tl.mode = 'keys'; UI.tl.sel = null; UI.tl.sy = null; UI.tl.cursor.row = chopOf(c) ? 0 : KEY_HI; closeSheet(); if (UI.view !== 'seq') setView('seq'); else renderView(); };
-      l.append(ki); card.append(l); }
-    const strip = [0, 1, 2, 3].filter(i => i < 2 || c < R0).map(i => [c + '.-1.' + i, STRIP[i].label, 'channel']);
-    if (c < G0) strip.push([c + '.-2.2', 'Pitch bend', '± ' + (P.pads[c].bendR || 2) + ' semitones'], [c + '.-2.0', 'Cutoff', 'pad filter'], [c + '.-2.1', 'Resonance', 'pad filter']);
-    if (conOn()) strip.push([c + '.-1.4', 'Drive', conName() + ' console']);
-    if (P.chans[c].par) { const w = `parallel, inserts ${P.chans[c].par[0] + 1}–${P.chans[c].par[1] + 1}`; strip.push([c + '.-1.5', 'Untouched level', w], [c + '.-1.6', 'Processed level', w]); }
-    list('Channel', strip);
-    if (conOn()) { const C = P.chans[c]; list('Console EQ', [[`${c}.8.-1`, 'EQ in / out', 'console']].concat(conEqP(C.eq).map((p, i) => p.opts ? null : [`${c}.8.${i}`, p.n, 'console EQ']).filter(Boolean)));
-      if (C.bus) list('Bus compressor', [[`${c}.9.-1`, 'In / out', 'console']].concat(conBusP(C.bus).map((p, i) => p.opts ? null : [`${c}.9.${i}`, p.n, 'bus compressor']).filter(Boolean))); }
-    if (c < G0 && P.pads[c].src === 'synth' && P.pads[c].syn) list('Synth', synAutoIds(c).map(id => [c + '.-3.' + TFSYN_ID[id].i, TFSYN_ID[id].l, id[0] === 'm' ? 'macro' : 'synth']));
-    P.chans[c].fx.forEach((f, s) => list(`Insert ${s + 1} · ${FX_DEFS[f.type].name}`, [[`${c}.${s}.-1`, 'On / off', FX_DEFS[f.type].name]].concat(fxParams(f).map((p, i) => p.opts ? null : [`${c}.${s}.${i}`, p.n, FX_DEFS[f.type].name]).filter(Boolean))));
-    card.append(h('div', 'sec', 'Elsewhere')); card.append(btn('Another channel…', () => openChannelPicker(), 'btn'));
-  });
-}
-function openChannelPicker() {
-  openSheet('Automate another channel', card => {
-    const groups = [['Pads in bank ' + BANKS[UI.bank], [...Array(16)].map((_, i) => UI.bank * 16 + i).filter(i => padUsed(P.pads[i]))], ['Groups', [...Array(8)].map((_, i) => G0 + i)], ['Buses', [...Array(8)].map((_, i) => B0 + i)], ['Returns & master', [R0, R0 + 1, MASTER]]];
-    for (const [title, chs] of groups) { const l = h('div', 'list');
-      for (const c of chs) { const C = P.chans[c]; if (c >= G0 && c < R0 && !C.fx.length && !chanUsed(c)) continue;
-        const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(chanLabel(c) + ' · ' + chanName(c))}</b><span>${esc(C.fx.map(f => FX_DEFS[f.type].name).join(' · ') || 'no effects')}</span></div>`;
-        li.onclick = () => openLaneSheet(c); l.append(li); }
-      if (l.children.length) { card.append(h('div', 'sec', title), l); } }
-  });
-}
-
+// The lane chip's menu follows the tab: Notes picks a bank, Keys picks a pad, Automation picks a channel, then a section, then a setting
+function openLaneSheet(c) { const tl = UI.tl;
+  if (tl.lane === 'notes' && c < G0) { if (tl.mode === 'keys') openPadSheet(); else openBankSheet(); return; }
+  openAutoSheet(c); }
+function openBankSheet() {
+  const sc = P.scenes[UI.scene], L = Math.max(1, sceneLen(UI.scene));
+  openSheet('Bank', card => { const wr = h('div', 'lnbk');
+    for (let b = 0; b < 4; b++) { const used = [...Array(16)].map((_, k) => b * 16 + k).filter(pi => (sc.notes[pi] || []).length || (sc.clips && sc.clips[pi] && sc.clips[pi].length));
+      const t = btn('', () => { closeSheet(); tlBank(b); }, 'lnb' + (b === UI.bank && tl0() ? ' on' : '') + (used.length ? '' : ' empty')); t.setAttribute('aria-label', 'Bank ' + BANKS[b]);
+      const cv = h('canvas'), nm = h('div', 'nm'); t.append(h('div', 'L', BANKS[b]), cv, nm);
+      nm.innerHTML = used.length ? used.map(pi => `<span style="color:${PAD_COLORS[P.pads[pi].color]}">${esc(P.pads[pi].name || padLabel(pi))}</span>`).join('') : 'Empty';
+      wr.append(t);
+      requestAnimationFrame(() => { const W = cv.clientWidth, H = cv.clientHeight, d = window.devicePixelRatio || 1; if (!W) return; cv.width = Math.round(W * d); cv.height = Math.round(H * d); const g = cv.getContext('2d'); g.scale(d, d);   // the bank in miniature: this scene's notes, pad 1 at the bottom
+        g.fillStyle = tlA(COL.ink, .07); for (let bb = 1; bb < sc.bars; bb++) g.fillRect(Math.round(bb * BAR / L * W), 0, 1, H);
+        const rh = (H - 4) / 16; for (let k = 0; k < 16; k++) { const pi = b * 16 + k, y = H - 2 - (k + 1) * rh; g.fillStyle = PAD_COLORS[P.pads[pi].color];
+          for (const n of sc.notes[pi] || []) g.fillRect(n.t / L * W, y, Math.max(1.5, n.len / L * W - .5), Math.max(1, rh - .6));
+          if (sc.clips && sc.clips[pi]) { g.globalAlpha = .5; for (const cl of sc.clips[pi]) { const x = cl.t / L * W; g.fillRect(x, y, Math.max(2, W - x), Math.max(1, rh - .6)); } g.globalAlpha = 1; } } }); }
+    card.append(wr); }); }
+const tl0 = () => UI.tl.lane === 'notes' && UI.tl.mode === 'bank';
+function openPadSheet() {
+  const sc = P.scenes[UI.scene]; let bank = UI.bank;
+  openSheet('Pad', card => { const seg = h('div', 'lnseg'), grid = h('div', 'lnpads');
+    const draw = () => { seg.innerHTML = ''; grid.innerHTML = '';
+      for (let b = 0; b < 4; b++) seg.append(btn('Bank ' + BANKS[b], () => { bank = b; draw(); }, 'tk' + (b === bank ? ' on' : '')));
+      for (const k of [12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3]) { const pi = bank * 16 + k, pd = P.pads[pi], n = (sc.notes[pi] || []).length, cl = sc.clips && sc.clips[pi] ? sc.clips[pi].length : 0;   // laid out as on the Pads page
+        const t = btn('', () => { UI.pad = pi; UI.bank = bank; UI.tl.target = null; UI.tl.lane = 'notes'; UI.tl.mode = 'keys'; UI.tl.sel = null; UI.tl.sy = null; UI.tl.cursor.row = chopOf(pi) ? 0 : KEY_HI; AED.sel = null; closeSheet(); if (UI.view !== 'seq') setView('seq'); else renderView(); }, 'lnpad' + (padUsed(pd) ? '' : ' dim') + (pi === UI.pad ? ' on' : ''));
+        t.innerHTML = `<i style="background:${PAD_COLORS[pd.color]}"></i><span>${esc(pd.name || '—')}</span><small>${padLabel(pi)}${n ? ' · ' + n : cl ? ' · ' + cl + ' clip' + (cl > 1 ? 's' : '') : ''}</small>`; t.setAttribute('aria-label', padLabel(pi) + ' ' + (pd.name || 'empty')); grid.append(t); } };
+    draw(); card.append(seg, grid); }); }
+// the sections of a channel's automation: [title, [[key, name], ...]]
+function autoSections(c) { const S = [];
+  if (c === MASTER) S.push(['Song', [[TF_TEMPO_KEY, 'Tempo']]]);
+  const strip = [0, 1, 2, 3].filter(i => i < 2 || c < R0).map(i => [c + '.-1.' + i, STRIP[i].label]);
+  if (conOn()) strip.push([c + '.-1.4', 'Drive']);
+  if (P.chans[c].par) strip.push([c + '.-1.5', 'Untouched level'], [c + '.-1.6', 'Processed level']);
+  S.push(['Channel', strip]);
+  if (c < G0) S.push(['Pad', [[c + '.-2.2', 'Pitch bend'], [c + '.-2.0', 'Cutoff'], [c + '.-2.1', 'Resonance']]]);
+  if (c < G0 && P.pads[c].src === 'synth' && P.pads[c].syn) S.push(['Synth', synAutoIds(c).map(id => [c + '.-3.' + TFSYN_ID[id].i, TFSYN_ID[id].l])]);
+  if (conOn()) { const C = P.chans[c]; S.push(['Console EQ', [[`${c}.8.-1`, 'In / out']].concat(conEqP(C.eq).map((p, i) => p.opts ? null : [`${c}.8.${i}`, p.n]).filter(Boolean))]);
+    if (C.bus) S.push(['Bus comp', [[`${c}.9.-1`, 'In / out']].concat(conBusP(C.bus).map((p, i) => p.opts ? null : [`${c}.9.${i}`, p.n]).filter(Boolean))]); }
+  P.chans[c].fx.forEach((f, s) => S.push([FX_DEFS[f.type].name, [[`${c}.${s}.-1`, 'On / off']].concat(fxParams(f).map((p, i) => p.opts ? null : [`${c}.${s}.${i}`, p.n]).filter(Boolean)), 'Insert ' + (s + 1)]));
+  return S; }
+const openChannelPicker = () => openAutoSheet(tlTarget());   // other channels are the tabs along the top of the Automate menu
+function autoChans(c) { const L = [...Array(16)].map((_, i) => UI.bank * 16 + i).filter(i => padUsed(P.pads[i]));
+  if (c < G0 && !L.includes(c)) L.unshift(c);
+  for (let i = G0; i < R0; i++) if (P.chans[i].fx.length || chanUsed(i) || i === c) L.push(i);
+  L.push(R0, R0 + 1, MASTER); return L; }
+function openAutoSheet(c0) {
+  const sc = P.scenes[UI.scene], has = k => !!(sc.auto[k] && sc.auto[k].length); let c = c0, sec = null;
+  openSheet('Automate · ' + (UI.tl.lane !== 'notes' ? keyMeta(UI.tl.lane).label + ' · ' : '') + chanName(c0), card => { const box = h('div', 'lnauto'); card.append(box);
+    const draw = () => { box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
+      if (sec == null || sec >= S.length) { sec = cur ? Math.max(0, S.findIndex(x => x[1].some(k => k[0] === cur))) : 0; if (!cur && TL.autoSec && TL.autoSec.c === c) sec = Math.min(S.length - 1, TL.autoSec.i); }
+      // the channels: the picked one is a tab that opens into the panel below
+      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
+        t.innerHTML = `<i style="background:${ch < G0 ? PAD_COLORS[P.pads[ch].color] : COL.mute}"></i><span>${esc(chanName(ch))}</span>`; t.setAttribute('aria-label', 'Channel ' + chanLabel(ch) + ' ' + chanName(ch)); row.append(t); }
+      const pn = h('div', 'lnpanel'), n = S.reduce((a, x) => a + x[1].filter(k => has(k[0])).length, 0), ph = h('div', 'lnph');
+      ph.innerHTML = `<i style="background:${c < G0 ? PAD_COLORS[P.pads[c].color] : COL.mute}"></i><b>${esc(c < G0 ? chanLabel(c) + ' ' + chanName(c) : chanName(c))}</b><span>${n ? '· ' + n + ' automated in this scene' : '· none in this scene'}</span>`;
+      const two = h('div', 'ln2'), l = h('div', 'l'), r = h('div', 'r');
+      S.forEach(([t, items, sub], i) => { const b = btn('', () => { sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
+      const [st, items] = S[sec]; r.append(h('div', 'rt', st));
+      for (const [k, nm] of items) { const b = btn('', () => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = k; UI.tl.selPt = -1; UI.tl.sel = null; TL.autoSec = { c, i: sec }; closeSheet(); if (UI.view !== 'seq') setView('seq'); }, 'tk' + (k === cur ? ' on' : '')); b.innerHTML = `<span>${esc(nm)}</span>` + (has(k) ? '<b></b>' : ''); r.append(b); }
+      two.append(l, r); pn.append(ph, two); box.append(row, pn);
+      requestAnimationFrame(() => { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); }); };
+    draw(); }); }
 /* ---------- sound ---------- */
 let dispCv = null;
 const SND_PAGES = ['Sample', 'Chop', 'Amp', 'Filter', 'Mix'], PG = { SAMPLE: 0, CHOP: 1, AMP: 2, FILTER: 3, MIX: 4 };
