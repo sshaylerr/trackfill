@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-4gavFLGZkH979mcaYFsMhiIinbdusZsTVECKsdUKL5g=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-zeU3shAU6gOuFM9k/nLZPA+nGbygpDDG9q5M3rf/7zM=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -407,11 +407,13 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .lnpad i{display:block;width:14px;height:3px;border-radius:2px;flex:none} .lnpad span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lnpad small{font:400 10px var(--font-lcd);color:var(--mute);white-space:nowrap}
 .lnpad.dim{opacity:.38} .lnpad.on{box-shadow:inset 0 0 0 1.5px var(--ink);opacity:1}
 /* the Automate menu fills the sheet; the channel tabs only slide sideways and each column scrolls on its own */
-#sheet .card:has(>.lnauto){display:flex;flex-direction:column}
+#sheet .card:has(>.lnauto){display:flex;flex-direction:column;overflow-x:hidden}
 .lnauto{margin-top:4px;flex:1 0 auto;height:0;min-height:260px;display:flex;flex-direction:column}
 .lnauto .lnpanel{flex:1;min-height:0;display:flex;flex-direction:column} .lnauto .lnph{flex:none}
-.lnauto .ln2{flex:1;min-height:0} .lnauto .ln2>.l,.lnauto .ln2>.r{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none} .lnauto .ln2>:is(.l,.r)::-webkit-scrollbar{display:none}
-.lnauto .ln2>.l>button{flex:none}
+.lnauto .ln2{display:block;position:relative;flex:1;min-height:0;--lw:max(110px,38%)} @media (min-width:600px){.lnauto .ln2{--lw:200px}}
+.lnauto .ln2>.l,.lnauto .ln2>.r{position:absolute;top:0;bottom:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none} .lnauto .ln2>:is(.l,.r)::-webkit-scrollbar{display:none}
+.lnauto .ln2>.l>button{flex:none} .lnauto .ln2>.l{left:0;width:var(--lw);border-right:0;background:linear-gradient(to left,var(--line) 1px,transparent 1px),rgba(0,0,0,.18)} .lnauto .ln2>.r{left:var(--lw);right:0}
+.lnauto .ln2 .l button.on::after{right:0}
 .lnchs{display:flex;flex:none;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;padding:2px 2px 0;margin:0 -2px;position:relative;z-index:1;align-items:flex-end} .lnchs::-webkit-scrollbar{display:none}
 .lnch{flex:none;height:46px;min-width:64px;max-width:120px;padding:7px 10px;border-radius:5px;background:none;border:1px solid var(--line);color:var(--mute);font:500 12.5px var(--font-ui);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;opacity:.75;margin-bottom:6px}
 .lnch i{width:14px;height:3px;border-radius:2px;display:block} .lnch span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -429,7 +431,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .ln2 .r .rt{font:400 10.5px var(--font-lcd);color:var(--mute);letter-spacing:.06em;text-transform:uppercase;padding:4px 2px 2px}
 :is(.ln2 .r,.lnseg) .tk{border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
 :is(.ln2 .r,.lnseg) .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none} .ln2 .r .tk.on b{box-shadow:none}
-.ln2 .r .tk{height:38px;padding:0 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%} .ln2 .r .tk span{overflow:hidden;text-overflow:ellipsis}
+.ln2 .r .tk{height:38px;padding:0 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%} .ln2 .r .tk span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ln2 .r .tk b{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);flex:none}
 #view.cramp .tlkeys .key{height:40px} #view.cramp .tlrow .sdtabs button{height:24px}
 .tlwrap{flex:1;min-height:120px}
@@ -5789,11 +5791,15 @@ function homeY(y, extra) { if (keyMeta(UI.tl.lane).toggle) { const t = y2v(y) >=
 function homeStep(v, nv) { for (const h of homeVals(UI.tl.lane)) if ((v < h && nv > h) || (v > h && nv < h)) return h; return nv; }
 function lanePts(create) { const sc = P.scenes[UI.scene], k = UI.tl.lane; if (!sc.auto[k]) { if (!create) return null; sc.auto[k] = []; } return sc.auto[k]; }
 function cleanLane() { const sc = P.scenes[UI.scene]; if (sc.auto[UI.tl.lane] && !sc.auto[UI.tl.lane].length) delete sc.auto[UI.tl.lane]; }
+// where Keys opens: centred on the pad's notes in this scene (a bass opens on the bass), else around C4; slices stay at the top unless their notes sit below the screen
+function keysHome(ck, kh, viewH) { const ns = (P.scenes[UI.scene].notes[UI.pad] || []), dflt = ck ? 0 : (KEY_HI - 6) * kh - viewH / 2;
+  if (!ns.length) return dflt; let lo = Infinity, hi = -Infinity; for (const n of ns) { const r = KR.row(n.p); if (r < lo) lo = r; if (r > hi) hi = r; }
+  if (ck && (hi + 1) * kh <= viewH) return 0; return (lo + hi + 1) / 2 * kh - viewH / 2; }
 function tlClamp() { const tl = UI.tl; if (!tl.zoom) tl.zoom = (TL.W - LABEL_W) / (Math.min(P.scenes[UI.scene].bars, 4) * BAR);
   const vis = (TL.W - LABEL_W) / tl.zoom; tl.sx = clamp(tl.sx, 0, Math.max(0, tlLen() - vis));
   const viewH = noteH() - RULER_H;
   if (tl.mode === 'keys') { const ck = !!KR.chop(), kh = rowH(); if (tl.syChop !== ck) { tl.sy = null; tl.syChop = ck; }
-    const total = KR.rows() * kh; if (tl.sy == null) tl.sy = ck ? 0 : (KEY_HI - 6) * kh - viewH / 2; tl.sy = clamp(tl.sy, 0, Math.max(0, total - viewH)); }
+    const total = KR.rows() * kh; if (tl.sy == null) tl.sy = keysHome(ck, kh, viewH); tl.sy = clamp(tl.sy, 0, Math.max(0, total - viewH)); }
   else tl.by = clamp(tl.by || 0, 0, Math.max(0, 16 * rowH() - viewH)); }
 // dragging a selection box near an edge scrolls the timeline, so the box can reach notes that weren't on screen
 function boxScroll(d) { if (d.scrolling) return; d.scrolling = true; let last = performance.now();
@@ -7035,8 +7041,8 @@ function impKey() { const b = btn('<span class="kl">Import</span><svg viewBox="0
 
 /* ---------- timeline ---------- */
 function laneTitle(short) {   // short: what's left when the full title doesn't fit
-  const tl = UI.tl; if (tl.lane === 'notes') if (tl.mode === 'keys' && isAudioPad(UI.pad)) return short ? chanName(UI.pad) : 'Audio · ' + chanName(UI.pad);
-  return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]);
+  const tl = UI.tl; if (tl.lane === 'notes') { if (tl.mode === 'keys' && isAudioPad(UI.pad)) return short ? chanName(UI.pad) : 'Audio · ' + chanName(UI.pad);
+    return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]); }
   return short ? keyMeta(tl.lane).label : keyMeta(tl.lane).label + ' · ' + chanName(tlTarget());
 }
 function renderSeq(V) {
@@ -12178,7 +12184,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', ['Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
+  ['2026-11-29', ['Timeline: Keys opens centred on the pad’s notes, so a bass opens on the bass. The lane button names the setting being automated again.', 'Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
