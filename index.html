@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-TZqJKEgJoZ1jZ/DREBjpybiJM8qwEQrnRFxeOA0h9jQ=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-4gavFLGZkH979mcaYFsMhiIinbdusZsTVECKsdUKL5g=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -406,8 +406,13 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .lnpad{height:58px;border-radius:5px;background:var(--panel);border:1px solid var(--line);padding:7px 8px;font:500 11.5px var(--font-ui);color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;min-width:0}
 .lnpad i{display:block;width:14px;height:3px;border-radius:2px;flex:none} .lnpad span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lnpad small{font:400 10px var(--font-lcd);color:var(--mute);white-space:nowrap}
 .lnpad.dim{opacity:.38} .lnpad.on{box-shadow:inset 0 0 0 1.5px var(--ink);opacity:1}
-.lnauto{margin-top:4px}
-.lnchs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 0;margin:0 -2px;position:relative;z-index:1;align-items:flex-end} .lnchs::-webkit-scrollbar{display:none}
+/* the Automate menu fills the sheet; the channel tabs only slide sideways and each column scrolls on its own */
+#sheet .card:has(>.lnauto){display:flex;flex-direction:column}
+.lnauto{margin-top:4px;flex:1 0 auto;height:0;min-height:260px;display:flex;flex-direction:column}
+.lnauto .lnpanel{flex:1;min-height:0;display:flex;flex-direction:column} .lnauto .lnph{flex:none}
+.lnauto .ln2{flex:1;min-height:0} .lnauto .ln2>.l,.lnauto .ln2>.r{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none} .lnauto .ln2>:is(.l,.r)::-webkit-scrollbar{display:none}
+.lnauto .ln2>.l>button{flex:none}
+.lnchs{display:flex;flex:none;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;padding:2px 2px 0;margin:0 -2px;position:relative;z-index:1;align-items:flex-end} .lnchs::-webkit-scrollbar{display:none}
 .lnch{flex:none;height:46px;min-width:64px;max-width:120px;padding:7px 10px;border-radius:5px;background:none;border:1px solid var(--line);color:var(--mute);font:500 12.5px var(--font-ui);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;opacity:.75;margin-bottom:6px}
 .lnch i{width:14px;height:3px;border-radius:2px;display:block} .lnch span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lnch.on{opacity:1;color:var(--ink);background:var(--raised);border-color:rgba(var(--ink-rgb),.22);border-bottom-color:var(--raised);border-radius:6px 6px 0 0;height:56px;margin-bottom:-1px}
@@ -7118,19 +7123,21 @@ function autoChans(c) { const L = [...Array(16)].map((_, i) => UI.bank * 16 + i)
 function openAutoSheet(c0) {
   const sc = P.scenes[UI.scene], has = k => !!(sc.auto[k] && sc.auto[k].length); let c = c0, sec = null;
   openSheet('Automate · ' + (UI.tl.lane !== 'notes' ? keyMeta(UI.tl.lane).label + ' · ' : '') + chanName(c0), card => { const box = h('div', 'lnauto'); card.append(box);
-    const draw = () => { box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
+    let keep = null;   // where the tabs and each column were scrolled, so a redraw doesn't jump
+    const draw = () => { const k0 = keep, rw0 = box.querySelector('.lnchs'), rl = rw0 ? rw0.scrollLeft : 0; keep = null; box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
       if (sec == null || sec >= S.length) { sec = cur ? Math.max(0, S.findIndex(x => x[1].some(k => k[0] === cur))) : 0; if (!cur && TL.autoSec && TL.autoSec.c === c) sec = Math.min(S.length - 1, TL.autoSec.i); }
       // the channels: the picked one is a tab that opens into the panel below
-      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
+      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; keep = { l: 0, r: 0 }; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
         t.innerHTML = `<i style="background:${ch < G0 ? PAD_COLORS[P.pads[ch].color] : COL.mute}"></i><span>${esc(chanName(ch))}</span>`; t.setAttribute('aria-label', 'Channel ' + chanLabel(ch) + ' ' + chanName(ch)); row.append(t); }
       const pn = h('div', 'lnpanel'), n = S.reduce((a, x) => a + x[1].filter(k => has(k[0])).length, 0), ph = h('div', 'lnph');
       ph.innerHTML = `<i style="background:${c < G0 ? PAD_COLORS[P.pads[c].color] : COL.mute}"></i><b>${esc(c < G0 ? chanLabel(c) + ' ' + chanName(c) : chanName(c))}</b><span>${n ? '· ' + n + ' automated in this scene' : '· none in this scene'}</span>`;
       const two = h('div', 'ln2'), l = h('div', 'l'), r = h('div', 'r');
-      S.forEach(([t, items, sub], i) => { const b = btn('', () => { sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
+      S.forEach(([t, items, sub], i) => { const b = btn('', () => { keep = { l: l.scrollTop, r: 0 }; sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
       const [st, items] = S[sec]; r.append(h('div', 'rt', st));
       for (const [k, nm] of items) { const b = btn('', () => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = k; UI.tl.selPt = -1; UI.tl.sel = null; TL.autoSec = { c, i: sec }; closeSheet(); if (UI.view !== 'seq') setView('seq'); }, 'tk' + (k === cur ? ' on' : '')); b.innerHTML = `<span>${esc(nm)}</span>` + (has(k) ? '<b></b>' : ''); r.append(b); }
       two.append(l, r); pn.append(ph, two); box.append(row, pn);
-      requestAnimationFrame(() => { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); }); };
+      requestAnimationFrame(() => { const on = row.querySelector('.on'); if (k0) { row.scrollLeft = rl; l.scrollTop = k0.l; r.scrollTop = k0.r; return; }
+        if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); const lo = l.querySelector('.on'), lb = l.getBoundingClientRect(); if (lo && lo.getBoundingClientRect().bottom > lb.bottom) l.scrollTop += lo.getBoundingClientRect().top - lb.top - 8; }); };
     draw(); }); }
 /* ---------- sound ---------- */
 let dispCv = null;
@@ -12171,7 +12178,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', ['Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
+  ['2026-11-29', ['Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
