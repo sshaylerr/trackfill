@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-zeU3shAU6gOuFM9k/nLZPA+nGbygpDDG9q5M3rf/7zM=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-ee/kNXX0thcCrLkt514GNoI0H8j95+wuCUyZztmwJks=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-q3RlfpSXpF7DJmQeYaG+lYWooUQmbH+t4xNbpYU+cdY=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,7 +61,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .lcd{font-family:var(--font-lcd);font-variant-numeric:tabular-nums}
 body{font-variant-numeric:tabular-nums}
 #app{height:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(8px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-bottom,0px))}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(8px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-bottom,0px));overflow-x:clip}   /* a page sliding in never widens the page */
 
 /* ---------- rubber keys ---------- */
 .key,.tb{height:34px;min-width:34px;padding:0 10px;border-radius:4px;background:linear-gradient(180deg,var(--keyhi),var(--keylo));border:1px solid var(--edge);
@@ -1334,7 +1334,7 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view.short .soundView .nplate{display:none}
 .soundView[data-eng] :is(.ik,.idet) .ki{stroke:var(--ec)!important} .soundView[data-eng] .sdtabs button.on::after{background:var(--ec)} .soundView[data-eng] .km{stroke:var(--ec)!important}
 .soundView[data-eng] .sdmap .mc.modded .klab::before{background:var(--ec)}
-#view:has(>:is(.padsView,.soundView,.seqView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .seqView{padding-bottom:4px} .soundView{padding-bottom:4px} #view:has(>.soundView){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
+#view:has(>:is(.padsView,.soundView,.seqView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .seqView{padding-bottom:4px} .soundView{padding-bottom:4px} #view:has(>:is(.soundView,.seqView)){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode: the page stays put; one line of sources takes the place of the line under the name, the same height */
@@ -4725,7 +4725,7 @@ const duckerCount = () => P.chans.reduce((n, c) => n + c.fx.filter(f => f.type =
 let P = null;
 const UI = { follow: true, theme: 'amber', padStyle: 'dark', view: 'pads', bank: 0, pad: 0, scene: 0, keys: false, oct: 0, keyCell: 0, panel: false, shift: false, fine: 0, mirror: false, sheet: false,
   tl: { mode: 'bank', lane: 'notes', target: null, zoom: null, sx: 0, sy: null, by: 0, rv: 16, kh: 24, snap: 24, sel: null, ms: null, selMode: false, box: null, selPt: -1, draw: false, cursor: { t: 0, row: 0, v: .5 } },
-  snd: 0, slice: 0, click: 'rec', countIn: 1, clickVol: .5, mixPage: 0, mixSel: 0, fxCh: 0, fxSlot: 0, fxBack: 'mix', regs: [], autoRec: null, haptics: true };
+  snd: 0, slice: 0, click: 'rec', countIn: 1, clickVol: .5, mixPage: 0, mixSel: 0, fxCh: 0, fxSlot: 0, fxBack: 'mix', regs: [], autoRec: null, haptics: true, motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'slide' };
 const T = { playing: false, rec: false, loop: 'scene' };
 let COL = {}, FONT_LCD = 'monospace', FONT_UI = 'sans-serif';
 function readColors() { const cs = getComputedStyle(document.documentElement); FONT_LCD = cs.getPropertyValue('--font-lcd').trim(); FONT_UI = cs.getPropertyValue('--font-ui').trim();
@@ -4943,7 +4943,7 @@ function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
 function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
   if (P) { projSave(); abTouched(); } }
-function savePrefs() { DB.put('kv', 'ui', { follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
+function savePrefs() { DB.put('kv', 'ui', { follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
 
 /* ================= undo (scoped: only the part that changed is stored) ================= */
 const UNDO = [], REDO = []; let ugKey = null, ugTime = 0;
@@ -5498,7 +5498,12 @@ function keyMeta(key) {
 function renderAll() { renderScenes(); renderView(); updateTransport(); updatePanel(); }
 function setView(v) { if (UI.entry) UI.entry.close(); if (typeof SB !== 'undefined' && SB.on) sbClose(); if (UI.sheet && v !== UI.view) closeSheet();   // a menu belongs to the page it was opened on: changing page closes it
   if (v !== UI.view) UI.map = null;   // Map mode belongs to the synth page: leaving it ends it, so knobs never stay stuck picking
-  navReset(); UI.view = v; renderView(); savePrefs(); }
+  const from = UI.view; navReset(); UI.view = v; renderView(); savePrefs(); if (from !== v) pageMove(from, v); }
+// changing page: the new page settles in from the side of its tab. The screen moves as one; the transport and the tabs stay still, and a tap never waits on it
+const PAGE_ORDER = ['pads', 'sound', 'seq', 'mix'], PAGE_MOTION = { slide: { px: 48, ms: 220, n: 'Slide' }, subtle: { px: 10, ms: 140, n: 'Subtle' }, off: { px: 0, ms: 0, n: 'Off' } };   // Menu › Page motion
+function pageMove(from, to) { const a = PAGE_ORDER.indexOf(from), b = PAGE_ORDER.indexOf(to), M = PAGE_MOTION[UI.motion] || PAGE_MOTION.slide; if (a < 0 || b < 0 || !M.ms) return;
+  const dir = b > a ? 1 : -1, V = $('#view'), dk = $('#deck'), out = [...V.children]; if (dk && !V.contains(dk)) out.unshift(dk);   // the whole screen moves, its song line too
+  for (const el of out) if (el.animate) el.animate([{ opacity: 0, transform: `translateX(${dir * M.px}px)` }, { opacity: 1, transform: 'none' }], { duration: M.ms, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
 function renderView() {
   for (const k in HELD) if (k[0] !== 's') padUp(k.includes('~') ? k : +k);   // strip pads (keys 's…') live in the panel and keep playing
   if (NAV.mode === 'edit') navEndEdit(true);
@@ -12105,6 +12110,7 @@ function openMenu() {
     row('Appearance…', `${UI.finish === 'silver' ? 'Silver' : 'Graphite'} · ${UI.padStyle === 'dark' ? 'lamp only' : 'tinted'} pads`, () => { closeSheet(); openAppearance(); });
     row('D-pad side', UI.mirror ? 'right' : 'left', () => { UI.mirror = !UI.mirror; $('#panel').classList.toggle('mirror', UI.mirror); savePrefs(); closeSheet(); openMenu(); });
     row('What’s new…', `updated ${fmtDay(CHANGES[0][0])}` + (UI.seenLog !== CHANGES[0][0] ? ' · <b class="newTag">new</b>' : ''), () => { closeSheet(); openChanges(); });
+    row('Page motion', PAGE_MOTION[UI.motion].n.toLowerCase(), () => { const o = Object.keys(PAGE_MOTION); UI.motion = o[(o.indexOf(UI.motion) + 1) % o.length]; savePrefs(); closeSheet(); openMenu(); hint('Page motion: ' + PAGE_MOTION[UI.motion].n.toLowerCase()); });
     row('Haptics', UI.haptics ? 'on' : 'off', () => { UI.haptics = !UI.haptics; savePrefs(); haptic(); closeSheet(); openMenu(); hint(UI.haptics ? 'Haptics on (iPhone needs iOS 18)' : 'Haptics off'); });
     sec('Help');
     row('About…', 'licences, your data', () => { closeSheet(); openAbout(); });
@@ -12184,7 +12190,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-11-29', ['Timeline: Keys opens centred on the pad’s notes, so a bass opens on the bass. The lane button names the setting being automated again.', 'Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
+  ['2026-11-29', ['Changing page now moves: the screen slides in from the side of its tab. Menu › Page motion picks Slide, Subtle or Off (Off to start with if the phone asks for less motion).', 'The Timeline’s screen lines up with the Pads and Sound pages.', 'Timeline: Keys opens centred on the pad’s notes, so a bass opens on the bass. The lane button names the setting being automated again.', 'Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
     'Synth pages, rebuilt: the Main page is gone and each engine opens on its own page, its parts side by side in the display (tap one to pick it) with a key per part under the knobs. Every tab has 8 knobs; Voice moved to Mix beside Channel; each oscillator has its own Phase, all the way down for Free; and each LFO has a Depth knob for all its connections at once.',
@@ -12792,7 +12798,7 @@ async function boot() {
   for (const s of await DB.all('samples')) { const r = upgradeSampleRecord(s); if (r) { SAMPLES.set(r.id, r); if (r !== s) DB.put('samples', r.id, r); } }
   P = await projBoot(); await warmBuiltins(P); ensureBuiltinsFor(P);
   const pr = await DB.get('kv', 'ui');
-  if (pr) { UI.view = pr.view || 'pads'; UI.bank = pr.bank || 0; UI.pad = pr.pad || 0; UI.scene = pr.scene || 0; UI.mirror = !!pr.mirror; UI.haptics = pr.haptics !== false; UI.panel = !!pr.panel; T.loop = pr.loop || 'scene'; if (SNAPS.some(x => x.t === pr.snap)) UI.tl.snap = pr.snap; UI.tl.velOpen = pr.velOpen !== false;
+  if (pr) { UI.view = pr.view || 'pads'; UI.bank = pr.bank || 0; UI.pad = pr.pad || 0; UI.scene = pr.scene || 0; UI.mirror = !!pr.mirror; UI.haptics = pr.haptics !== false; if (PAGE_MOTION[pr.motion]) UI.motion = pr.motion; UI.panel = !!pr.panel; T.loop = pr.loop || 'scene'; if (SNAPS.some(x => x.t === pr.snap)) UI.tl.snap = pr.snap; UI.tl.velOpen = pr.velOpen !== false;
     UI.strip = !!pr.strip; UI.theme = pr.theme || 'amber'; UI.finish = pr.finish === 'silver' ? 'silver' : 'graphite'; UI.scrInk = scrInkOk(pr.scrInk) ? pr.scrInk : 'white'; UI.padArt = pr.padArt2 === true;   /* pad drawings: off unless chosen (the Pads display shows the picked pad's sound) */ UI.padStyle = ['dark', 'tint', 'bright'].includes(pr.padStyle) ? pr.padStyle : 'dark'; UI.font = pr.font2 === 'narrow' ? 'narrow' : 'rounded';
     UI.follow = pr.follow !== false; UI.seenLog = typeof pr.seenLog === 'string' ? pr.seenLog : null; UI.rptR = [96, 48, 32, 24, 16, 12].includes(pr.rptR) ? pr.rptR : 24;
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }
