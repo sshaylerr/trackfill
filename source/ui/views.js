@@ -120,19 +120,21 @@ function autoChans(c) { const L = [...Array(16)].map((_, i) => UI.bank * 16 + i)
 function openAutoSheet(c0) {
   const sc = P.scenes[UI.scene], has = k => !!(sc.auto[k] && sc.auto[k].length); let c = c0, sec = null;
   openSheet('Automate · ' + (UI.tl.lane !== 'notes' ? keyMeta(UI.tl.lane).label + ' · ' : '') + chanName(c0), card => { const box = h('div', 'lnauto'); card.append(box);
-    const draw = () => { box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
+    let keep = null;   // where the tabs and each column were scrolled, so a redraw doesn't jump
+    const draw = () => { const k0 = keep, rw0 = box.querySelector('.lnchs'), rl = rw0 ? rw0.scrollLeft : 0; keep = null; box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
       if (sec == null || sec >= S.length) { sec = cur ? Math.max(0, S.findIndex(x => x[1].some(k => k[0] === cur))) : 0; if (!cur && TL.autoSec && TL.autoSec.c === c) sec = Math.min(S.length - 1, TL.autoSec.i); }
       // the channels: the picked one is a tab that opens into the panel below
-      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
+      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; keep = { l: 0, r: 0 }; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
         t.innerHTML = `<i style="background:${ch < G0 ? PAD_COLORS[P.pads[ch].color] : COL.mute}"></i><span>${esc(chanName(ch))}</span>`; t.setAttribute('aria-label', 'Channel ' + chanLabel(ch) + ' ' + chanName(ch)); row.append(t); }
       const pn = h('div', 'lnpanel'), n = S.reduce((a, x) => a + x[1].filter(k => has(k[0])).length, 0), ph = h('div', 'lnph');
       ph.innerHTML = `<i style="background:${c < G0 ? PAD_COLORS[P.pads[c].color] : COL.mute}"></i><b>${esc(c < G0 ? chanLabel(c) + ' ' + chanName(c) : chanName(c))}</b><span>${n ? '· ' + n + ' automated in this scene' : '· none in this scene'}</span>`;
       const two = h('div', 'ln2'), l = h('div', 'l'), r = h('div', 'r');
-      S.forEach(([t, items, sub], i) => { const b = btn('', () => { sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
+      S.forEach(([t, items, sub], i) => { const b = btn('', () => { keep = { l: l.scrollTop, r: 0 }; sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
       const [st, items] = S[sec]; r.append(h('div', 'rt', st));
       for (const [k, nm] of items) { const b = btn('', () => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = k; UI.tl.selPt = -1; UI.tl.sel = null; TL.autoSec = { c, i: sec }; closeSheet(); if (UI.view !== 'seq') setView('seq'); }, 'tk' + (k === cur ? ' on' : '')); b.innerHTML = `<span>${esc(nm)}</span>` + (has(k) ? '<b></b>' : ''); r.append(b); }
       two.append(l, r); pn.append(ph, two); box.append(row, pn);
-      requestAnimationFrame(() => { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); }); };
+      requestAnimationFrame(() => { const on = row.querySelector('.on'); if (k0) { row.scrollLeft = rl; l.scrollTop = k0.l; r.scrollTop = k0.r; return; }
+        if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); const lo = l.querySelector('.on'), lb = l.getBoundingClientRect(); if (lo && lo.getBoundingClientRect().bottom > lb.bottom) l.scrollTop += lo.getBoundingClientRect().top - lb.top - 8; }); };
     draw(); }); }
 /* ---------- sound ---------- */
 let dispCv = null;
