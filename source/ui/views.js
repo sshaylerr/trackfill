@@ -32,8 +32,8 @@ function impKey() { const b = btn('<span class="kl">Import</span><svg viewBox="0
 
 /* ---------- timeline ---------- */
 function laneTitle(short) {   // short: what's left when the full title doesn't fit
-  const tl = UI.tl; if (tl.lane === 'notes') if (tl.mode === 'keys' && isAudioPad(UI.pad)) return short ? chanName(UI.pad) : 'Audio · ' + chanName(UI.pad);
-  return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]);
+  const tl = UI.tl; if (tl.lane === 'notes') { if (tl.mode === 'keys' && isAudioPad(UI.pad)) return short ? chanName(UI.pad) : 'Audio · ' + chanName(UI.pad);
+    return short ? (tl.mode === 'keys' ? chanName(UI.pad) : 'Notes · ' + BANKS[UI.bank]) : 'Notes · ' + (tl.mode === 'keys' ? chanName(UI.pad) + (chopOf(UI.pad) ? ' slices' : '') : BANKS[UI.bank]); }
   return short ? keyMeta(tl.lane).label : keyMeta(tl.lane).label + ' · ' + chanName(tlTarget());
 }
 function renderSeq(V) {
