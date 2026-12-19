@@ -870,6 +870,43 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .fitlcd{background:var(--body2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .fittxt{font:500 12px var(--font-lcd);color:var(--ink);height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fitbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.fitbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+/* the mixer screen (renderMix2): strips drawn in the display, in the console's colours */
+.mx2 .mxt{display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;height:28px;width:auto;max-width:100%;background:none;border:0;box-shadow:none;padding:0;font:500 22px/28px var(--font-ui);color:var(--ink)}
+.mx2 .mxt .mxdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mute)} .mx2 .mxt .car{font-size:12px;color:var(--mute);margin-left:-2px}
+.mx2[data-con="clean"] .mxdot{background:#3fd860} .mx2[data-con="punchy"] .mxdot{background:#ffc83a} .mx2[data-con="warm"] .mxdot{background:#ff9d3a}
+#view.cramp .mx2 .mxt{font-size:19px;height:24px} #view.short .mx2 .sds{display:flex}
+.sdtabs button.off{opacity:.38} #view.cramp .mx2 .kgrid>:nth-child(n+5){display:none}
+.mx2 .sd .disp.mxs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;padding:4px 3px 6px;min-height:120px;position:relative}
+.mx2[data-con="clean"] .sd .disp.mxs{background:#0d1012!important} .mx2[data-con="punchy"] .sd .disp.mxs{background:#0b1016!important} .mx2[data-con="warm"] .sd .disp.mxs{background:#0e0d0b!important}
+.mx2 .mxs.slideL{animation:mxsL .18s ease-out} .mx2 .mxs.slideR{animation:mxsR .18s ease-out} @keyframes mxsL{from{opacity:.3;transform:translateX(14px)}} @keyframes mxsR{from{opacity:.3;transform:translateX(-14px)}}
+.mx2 .strip{border:0;border-radius:4px;padding:5px 1px 5px;gap:5px;background:none;position:relative;min-height:0}
+.mx2 .strip.sel{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.mx2 .strip.empty{opacity:.35} .mx2 .strip.muted :is(.fader,.sname){opacity:.42}
+.mx2 .sname{display:flex;flex-direction:column;align-items:center;gap:5px;height:auto;width:100%;padding:0;background:none;border:0;box-shadow:none;flex:none}
+.mx2 .sname i{display:block;width:14px;height:2.5px;border-radius:1px;background:var(--sc);align-self:center}
+.mx2 .sname{gap:4px} .mx2 .sname b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:500 10.5px/12px var(--font-ui);color:var(--mute);white-space:normal;overflow:hidden;overflow-wrap:normal;word-break:normal;height:24px;max-height:24px;text-align:center}
+.mx2 .strip.sel .sname b{color:var(--ink)}
+.mx2 .fader{padding:2px 0 0;gap:6px}
+.mx2 .fader .fval{order:2;font-size:10.5px;color:var(--mute)} .mx2 .strip.sel .fader .fval{color:var(--ink)}
+.mx2 .fader .ftrack{gap:2px}
+.mx2 .fader .fmeter{width:5px;border-radius:1px;background:rgba(255,255,255,.07);box-shadow:none}
+.mx2 .fader .fmeter i{background:var(--sc)}
+.mx2 .fader .funity{left:-3px;right:-3px;background:rgba(255,255,255,.28)}
+.mx2 .fader .fcap{width:26px;height:16px;margin-left:-13px;background:none;border:0;box-shadow:none;border-radius:0}
+.mx2 .fader .fcap::before{content:"";position:absolute;left:0;right:0;top:4px;height:8px;border-radius:2px;background:var(--mxcap,var(--bg));box-shadow:0 0 0 1.2px var(--mxln,var(--ink))}
+.mx2 .fader .fcap::after{left:6px;right:6px;top:7.5px;height:1px;background:var(--mxln,var(--ink))}
+.mx2 .fader.drag .fcap::after{background:var(--accent)}
+.mx2:not([data-con="none"]) .fader{--mxcap:#e9e4d6;--mxln:#1c1c1c} .mx2[data-con="punchy"] .fader{--mxcap:#d7dde3} .mx2[data-con="warm"] .fader{--mxcap:#efe2c2}
+.mx2[data-con="clean"] .fader .fmeter{width:6px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 4px,transparent 4px 6px)}
+.mx2[data-con="clean"] .fader .fmeter i{background:linear-gradient(0deg,#3fd860 0%,#3fd860 69%,#ffc83a 70.5%,#ffc83a 84%,#ff4b3a 85.5%);background-size:100% var(--mh,100px);background-position:bottom;-webkit-mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px) bottom/100% 6px;mask:repeating-linear-gradient(0deg,#000 0 4px,transparent 4px 6px) bottom/100% 6px}
+.mx2[data-con="punchy"] .fader .fmeter i{background:#5aa9ff}
+.mx2 .fader .fpk{position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffc83a;opacity:0}
+.mx2[data-con="warm"] .fader .fmeter i{background:linear-gradient(0deg,#b8561c,#ffcf8a);background-size:100% var(--mh,100px);background-position:bottom}
+.mx2 .ms2{gap:3px;flex:none} .mx2 .ms2.none{height:13px}
+.mx2 .ms2 button{position:relative;width:16px;height:13px;border-radius:2px;background:none;border:1px solid rgba(255,255,255,.2);box-shadow:none;font:600 8.5px/11px var(--font-ui);color:rgba(255,255,255,.5);padding:0}
+.mx2 .ms2 button::before{content:"";position:absolute;inset:-8px -2px -6px}
+.mx2 .ms2 button.m.on{background:#e0a43a;border-color:#e0a43a;color:#111} .mx2 .ms2 button.s.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#111)}
 /* inside a menu, choices are one per line, like a hardware screen list (grids marked .hrow stay side by side) */
 #sheet .card .g2:not(.hrow),#sheet .card .g3:not(.hrow),#sheet .card .g4:not(.hrow){display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
 #sheet .card .stack{gap:4px} #sheet .card .sec{margin:12px 2px 4px;color:var(--dim);font-size:10.5px}
@@ -1035,7 +1072,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .lcdbox{background:var(--bg);border:0;border-radius:var(--i-rs);color:var(--ink);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 var(--i-bezel)}
 
 /* ---- page keys ---- */
-#tabs{height:46px;gap:7px}
+#tabs{height:46px;gap:7px} #tabs{position:relative;isolation:isolate} #tabs::after{content:"";position:absolute;inset:-5px -6px -4px;border-radius:10px;background:rgba(0,0,0,.42);box-shadow:inset 0 1px 4px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06),0 -1px 0 rgba(0,0,0,.3);z-index:-1;pointer-events:none}   /* the page keys sit in their own tray, apart from the device's keys above them */
 #tabs button{height:46px;padding-top:9px;color:var(--i-leg);font-size:12.5px;font-weight:500}
 #tabs button::before{display:none}
 
@@ -1180,9 +1217,9 @@ body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> 
 :is(.ik,.idet) .kb{fill:url(#capG);stroke:rgba(0,0,0,.55);stroke-width:.7}
 :is(.ik,.idet) .ki{stroke:var(--i-ptr);stroke-width:2.1;stroke-linecap:round;filter:none}
 .ik .km{stroke-width:2;opacity:1}
-.ik.nf svg,.idet.nf svg,.ipush.nf .pcap{outline:1.5px solid var(--i-leg);outline-offset:2px;border-radius:50%}
-.ipush .pcap{width:calc(var(--i-kz) * .62);height:calc(var(--i-kz) * .62);border-radius:50%;display:block;background:radial-gradient(100% 90% at 50% 25%,var(--i-key1),var(--i-key2));box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 0 var(--i-keyhi),0 2px 3px var(--i-keysh)}
-.ipush:active .pcap{transform:translateY(1px);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 2px rgba(0,0,0,.25)}
+.ik.nf svg,.idet.nf svg,.ipush.nf .pcap{outline:1.5px solid var(--i-leg);outline-offset:2px;border-radius:50%} .ipush.nf .pcap{border-radius:5px}
+.ipush .pcap{position:relative;width:min(66px,calc(100% - 8px));height:30px;border-radius:5px;display:block;background:radial-gradient(100% 90% at 50% 25%,var(--i-key1),var(--i-key2));box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 0 var(--i-keyhi),0 2px 3px var(--i-keysh)}
+.ipush .pcap::after{content:"";position:absolute;left:50%;top:5px;width:12px;height:2px;margin-left:-6px;border-radius:1px;background:rgba(255,255,255,.2)} .ipush:active .pcap{transform:translateY(1px);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 2px rgba(0,0,0,.25)}
 .kgrid.ikg :is(.klab,.kval,.sw){display:none}
 .soundView.inst>.chopView{flex:none;min-height:0}
 #view.snug{--i-kz:58px} #view.cramp{--i-kz:50px} #view.short{--i-kz:42px} #view.tiny{--i-kz:36px}
@@ -1463,7 +1500,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text that doesn't fit its box: a little smaller (down to 85%), else the narrow face at its size (shrunk again if it must, never below 9 px);
 // then a shorter form if it has one (data-alt), or two lines for a name in a mixer strip; past that, the ellipsis
-const FIT_SEL = '.lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .chip, .pls > b, .ctape';
+const FIT_SEL = '.mx2 .sname b, .lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .chip, .pls > b, .ctape';
 function fitFonts(root) { if (!root) return; const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)], fz = el => parseFloat(getComputedStyle(el).fontSize);
   for (const el of els) if (el.style.fontSize || el.classList.contains('nar') || el.classList.contains('two')) { el.style.fontSize = ''; el.classList.remove('two', 'nar'); }
   const RG = document.createRange(), over = list => list.filter(el => { const w = el.clientWidth; if (!w || el.scrollWidth < w) return false;   // all reads, then all writes: one layout per round
@@ -2149,7 +2186,7 @@ function renderView() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound'); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
-  const ss = UI.view === 'sound' && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFit();   // the Sound page: one display, its first line the song's
+  const ss = (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFit();   // the Sound page: one display, its first line the song's
   updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
 }
 function updateTransport() {
@@ -3043,6 +3080,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-18', ['A new Mixer: one screen like the Sound page. Tap the console’s name to change it; the strips, their meters and colours follow the console; the selected channel’s volume, pan, sends, output, effects, analyzer and drive sit under the knobs.', 'Round buttons under the knobs are now flat keys, and the page keys sit in their own tray.']],
   ['2026-11-29', ['Changing page now moves: the screen slides in from the side of its tab. Menu › Page motion picks Slide, Subtle or Off (Off to start with if the phone asks for less motion).', 'The Timeline’s screen lines up with the Pads and Sound pages.', 'Timeline: Keys opens centred on the pad’s notes, so a bass opens on the bass. The lane button names the setting being automated again.', 'Automate menu: the channel tabs only slide sideways, and the two columns scroll on their own, so long insert lists never push the settings out of view.', 'Timeline: the lane menu follows the tab. Notes picks a bank (each shown in miniature), Keys picks a pad from a grid laid out like the Pads page, and Automation picks a channel, then a section, then a setting, with red dots on what this scene automates', 'Audio tracks: the Audio tab (Keys on other pads) sits in the Timeline’s one screen with the same tabs and keys (zoom, Follow, Split, Delete), and its clips, grid and scenes are redrawn in the Timeline’s style', 'Timeline: the keys under the screen no longer clip at the edges', 'Timeline: one screen with the scenes, Notes · Keys · Automation tabs, snap and the lane menu; the tools sit under it as keys, and notes, grid, velocity and the playhead are redrawn in the new style', 'Pads: an audio track shows its whole song on the pad display (its clips as waveforms, the scenes behind them), and pads get a faint inner rim to set them apart from the keys', 
     'The Mix tab’s picture (fader, pan and sends) now follows its knobs as you turn them.',
     'A mapped knob’s ring now moves with the knob as you turn it: the range a source sweeps stays anchored to the knob’s own value.',
@@ -3626,13 +3664,14 @@ function frameBody(ts) {
   const fdt = Math.min(.1, (ts - (lastFrame || ts)) / 1000); lastFrame = ts;   // ~60 fps is plenty for meters and playheads, even on a 120 Hz screen
   guarded('meters', () => meterFeed(fdt)); guarded('meter', drawMeter); if (FLASH.size) guarded('pads', () => flashExpire(performance.now()));
   let scoping = false; guarded('scope', () => { scoping = scopeMoving(); if (scoping) scopeFrame(Math.min(.1, (ts - (frame.prev || ts)) / 1000)); }); frame.prev = ts;
-  const busy = scoping || T.playing || METQ.length || FLQ.length || FLASH.size || METER.l > 0 || METER.r > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0) || conMetersBusy()));
+  const busy = scoping || T.playing || METQ.length || FLQ.length || FLASH.size || METER.l > 0 || METER.r > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0 || (m.pv && (m.pv[0] > .01 || m.pv[1] > .01))) || conMetersBusy()));
   if (busy) nextFrame(); else { frameOn = false; return; }   // nothing moving: stop drawing until woken
   if (!ctx) return;
   if (UI.view === 'mix') guarded('mixer meters', () => { for (const m of STRIP_METERS) for (let k = 0; k < 2; k++) { const db = m.v[k] > 1e-5 ? 20 * Math.log10(m.v[k]) : -99, f = tfFaderPos(m.v[k]);   // stereo, on the fader's own scale: 0 dBFS sits on the unity mark
     const el = m.el[k]; el.style.height = (f * 100).toFixed(1) + '%';
-    if (el._seg == null) { el._seg = !!el.closest(".cx"); if (el._seg) el.style.setProperty('--mh', el.parentElement.clientHeight + 'px'); }   // a console's meter: segments coloured by where they sit on the scale
-    if (!el._seg) el.style.background = db > 0 ? COL.rec : db > -6 ? COL.accent : COL.play; } });
+    if (el._seg == null) { el._seg = !!el.closest(".cx, .mx2"); if (el._seg) el.style.setProperty('--mh', el.parentElement.clientHeight + 'px'); }   // a console's meter: segments coloured by where they sit on the scale (the mixer screen colours its own)
+    if (!el._seg) el.style.background = db > 0 ? COL.rec : db > -6 ? COL.accent : COL.play;
+    if (m.pk) { m.pv[k] = Math.max(f, m.pv[k] - .006); const b = m.pk[k]; b.style.bottom = (m.pv[k] * 100).toFixed(1) + '%'; b.style.opacity = m.pv[k] > .01 ? 1 : 0; } } });   // Punchy: a peak mark that falls back slowly
   if (UI.view === 'mix') guarded('console meters', conMeters);
   const pos = heardPos(DISP_LEAD); VIS.pos = pos;
   if (pos) {
