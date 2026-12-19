@@ -168,8 +168,8 @@ function renderSound(V) {
       padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
       pad.mode === 'loop' ? padParam(pi, 'loopS', { label: 'Loop start', step: .001, coarse: .01, big: .05, def: .25, fmt: v => (v * 100).toFixed(1) + '%' }) : padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
       cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)));
-    keys = [['One-shot', () => setMode(pi, 'one'), pad.mode === 'one'], ['Gate', () => setMode(pi, 'gate'), pad.mode === 'gate'], ['Loop', () => setMode(pi, 'loop'), pad.mode === 'loop'], '|',
-      ['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], ['Tools ›', () => openSoundTools(pi)]];
+    keys = [[{ one: 'One-shot', gate: 'Gate', loop: 'Loop' }[pad.mode] || 'Gate', () => setMode(pi, { one: 'gate', gate: 'loop', loop: 'one' }[pad.mode] || 'one'), null, 'mode'],   // one key steps through how the pad plays, so the row keeps four keys
+      ['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], '|', ['Tools ›', () => openSoundTools(pi)], ['Effects ›', () => openFxAt(pi, 0)]];
   } else if (UI.snd === PG.AMP) {
     g.append(padParam(pi, 'atk', { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' }),
       padParam(pi, 'rel', { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' }),
@@ -254,14 +254,20 @@ function openMixPages() { openSheet('Channels', card => { const list = h('div', 
     li.innerHTML = `<div class="lt"><b>${esc(MIX_NAMES(i))}</b><span>${used.length ? esc(used.slice(0, 4).map(c => c < G0 ? P.pads[c].name || chanLabel(c) : chanName(c)).join(' · ') + (used.length > 4 ? ' …' : '')) : 'Empty'}</span></div>`;
     li.onclick = () => { closeSheet(); UI.mixPage = i; UI.mixSel = mixChans(i)[0]; renderView(); }; list.append(li); });
   card.append(list); }); }
+// the mixer's banks, one tap each: A B C D, the groups, buses and returns, then which half of a pad bank (2026-12-19)
+function mixBanks() { const pg = UI.mixPage, half = pg < 8 ? pg % 2 : -1, bank = pg < 8 ? pg >> 1 : pg - 4, row = h('div', 'sds mxbank');
+  const go = n => { if (n === UI.mixPage) return; const dir = n > UI.mixPage ? 'L' : 'R'; UI.mixPage = n; UI.mixSel = mixChans(n)[0]; UI.mixSlide = dir; haptic(); renderView(); };
+  const key = (t, on, fn, lab) => { const b = btn(t, fn, 'tk' + (on ? ' on' : '')); b.setAttribute('aria-label', lab); if (on) b.setAttribute('aria-pressed', 'true'); row.append(b); return b; };
+  ['A', 'B', 'C', 'D'].forEach((t, i) => key(t, bank === i, () => go(i * 2 + Math.max(0, half)), 'Pads ' + t));
+  row.append(h('i', 'gap')); [['Grp', 'Groups'], ['Bus', 'Buses'], ['Ret', 'Returns']].forEach(([t, l], i) => key(t, bank === 4 + i, () => go(8 + i), l));
+  row.append(h('i', 'gap')); ['1–8', '9–16'].forEach((t, i) => { const b = key(t, half === i, () => go(bank * 2 + i), 'Pads ' + t); if (half < 0) b.disabled = true; });
+  return row; }
 function renderMix2(V, chs) {
   const con = conOn() ? P.console : 'none', c = UI.mixSel, C = P.chans[c], isPad = c < G0, col = chanCol(c);
   const w = h('div', 'soundView inst mx2'); w.dataset.con = con; w.dataset.eng = 'mix'; w.style.setProperty('--ec', col);
   const sd = h('div', 'sd'), hd = h('div', 'sdh'), L = h('div', 'sdl'), R = h('div', 'sdr'), map = h('div', 'sdmap');
   const tt = btn(`<i class="mxdot"></i><span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'sdn mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
-  const sub = h('div', 'sds'), pv = btn('‹', () => mixSwipe(-1), 'sdk ar'), nx = btn('›', () => mixSwipe(1), 'sdk ar'); pv.setAttribute('aria-label', 'Previous channels'); nx.setAttribute('aria-label', 'Next channels');
-  if (UI.mixPage <= 0) pv.disabled = true; if (UI.mixPage >= MIX_PAGES.length - 1) nx.disabled = true;
-  sub.append(pv, btn(esc(MIX_NAMES(UI.mixPage)), openMixPages, 'sdk pl'), nx); L.append(tt, sub); hd.append(L, R);
+  L.append(tt, mixBanks()); hd.append(L, R);
   const tabs = h('div', 'sdtabs'); for (const [id, name] of CON_MODES) { const off = con === 'none' && id !== 'faders';
     const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id !== 'faders') { UI.mixMode = id; renderView(); } }, (id === 'faders' ? 'on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); tabs.append(b); }
   const box = h('div', 'scr disp sdc mxs' + (UI.mixSlide ? ' slide' + UI.mixSlide : '')); UI.mixSlide = 0; bindSwipe(box);
@@ -270,8 +276,8 @@ function renderMix2(V, chs) {
   const g = h('div', 'kgrid'), resync = () => { const f = fds[c]; if (f && f._upd) f._upd(); };
   let volK = null; for (let i = 0; i < 4; i++) { if (i > 1 && c >= R0) { g.append(blankCell()); continue; } const el = keyParam(c + '.-1.' + i, { label: STRIP[i].label, after: i ? null : resync }); el.dataset.col = i; if (!i) volK = el; g.append(el); }
   g.append(c < R0 ? cellBtn('Output', destName(c), () => openOutputPicker(c)) : blankCell(), cellBtn('Effects', C.fx.length ? String(C.fx.length) : 'None', () => openFx(c, 'mix')),
-    cellBtn('Analyzer', 'Open', () => openAnalyzer(c)), conOn() ? keyParam(c + '.-1.4', { label: 'Drive' }) : blankCell());   // on a short screen this row folds away: its values stay in the screen, tap them there
-  sd.append(h('div', 'sdsong'), hd, tabs, box, h('div', 'sdrule'), map); ikMap(g, map);
+    cellBtn('Analyzer', 'Open', () => openAnalyzer(c)), conOn() ? keyParam(c + '.-1.4', { label: 'Drive' }) : blankCell());   // each control's short name and value sit in a window under it
+  sd.append(h('div', 'sdsong'), hd, tabs, box); ikMap(g, map);
   w.append(sd, h('div', 'nplate', `<i></i>${esc(c === MASTER ? 'Master' : chanLabel(c) + ' · ' + (isPad ? P.pads[c].name || '—' : chanName(c)))}`), g);
   const ms = (k) => () => { pushUndo('chan:' + c); C[k] = !C[k]; syncChan(c); markDirty(); renderView(); };
   sndKeys(w, [c !== MASTER && ['Mute', ms('mute'), !!C.mute], c !== MASTER && ['Solo', ms('solo'), !!C.solo], c !== MASTER && '|', ['Effects ›', () => openFx(c, 'mix')], isPad && ['Sound ›', () => { UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); }]]);

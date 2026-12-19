@@ -5,8 +5,11 @@
 const engCol = pi => (ENG_COL[sndEngine(pi)] || ENG_COL.sample)[1];
 const SPX = 10;   // the pictures' side margin
 // a row of keys under the knobs: [label, fn, lit] (lit true or false: a lamp key; left out: a plain key), '|' a gap between groups
-function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys');
-  for (const k of list) { if (!k) continue; if (k === '|') { r.append(h('i', 'kgap')); continue; } const [l, fn, on, cls] = k; r.append(btn(l, fn, 'key sm' + (on != null ? ' lamp' + (on ? ' on' : '') : '') + (cls ? ' ' + cls : ''))); }
+function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys'); list = list.filter(Boolean);
+  const n = list.filter(k => k !== '|').length, gi = list.indexOf('|'), tail = gi < 0 ? 0 : list.length - gi - 1;
+  if (n <= 4) r.classList.add('g4');   // four keys or fewer sit on the faceplate's four columns; what follows the gap keeps to the right-hand columns
+  let i = 0; for (const k of list) { if (k === '|') { r.append(h('i', 'kgap')); continue; } const [l, fn, on, cls] = k, b = btn(l, fn, 'key sm' + (on != null ? ' lamp' + (on ? ' on' : '') : '') + (cls ? ' ' + cls : ''));
+    if (n <= 4 && gi >= 0 && list.indexOf(k) > gi) b.style.gridColumn = String(5 - tail + (list.indexOf(k) - gi - 1)); r.append(b); i++; }
   w.append(r); return r; }
 // the captions under a picture: left says what it shows, right what to do or where it goes; the right one goes when they would meet
 function sndCap(g, W, H, l, r) { g.font = `400 11px ${FONT_UI}`; g.textBaseline = 'alphabetic'; g.fillStyle = COL.mute;

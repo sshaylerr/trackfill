@@ -29,17 +29,41 @@ function ikChoice(el) { const reg = el._reg, n = el._n || 2;
   el.addEventListener('click', e => { if (el._swallow && Date.now() - el._swallow < 400) { el._swallow = 0; e.stopImmediatePropagation(); e.preventDefault(); } else requestAnimationFrame(paint); }, true); }
 function pushUndoFor(el) { if (UI.view === 'sound') pushUndo('pad:' + UI.pad); }
 
-// every control's name and value move up into the display, in the knob's own column and row
+// every control carries a small window on the faceplate, under it: a short name and the value, read where your thumb is (2026-12-19)
+const IK_AB = { Volume: 'VOL', Pan: 'PAN', 'Send A': 'SND A', 'Send B': 'SND B', Output: 'OUT', Effects: 'FX', Analyzer: 'SCOPE', Drive: 'DRV', Freeze: 'FRZ', Mixer: 'MIX',
+  Octave: 'OCT', Semi: 'SEMI', Fine: 'FINE', Level: 'LVL', Wave: 'WAVE', Width: 'WIDTH', Phase: 'PHASE', Drift: 'DRIFT', 'LFO rate': 'LFO', Split: 'SPLIT', 'Split below': 'BELOW',
+  'Sub → filter': 'SUB→F', 'Noise → filter': 'NZ→F', 'Noise level': 'NOISE', 'Body oct': 'BODY', 'High-pass': 'HPF', Crunch: 'CRNCH', Track: 'TRACK', Cutoff: 'CUT', Resonance: 'RES',
+  Filter: 'FILT', 'Env 2': 'ENV 2', 'Key track': 'KEY', Feedback: 'FDBK', Attack: 'ATK', Decay: 'DEC', Sustain: 'SUS', Release: 'REL', 'Att curve': 'A CRV', Smooth: 'SMTH',
+  'Macro 1': 'M1', 'Macro 2': 'M2', 'Macro 3': 'M3', 'Macro 4': 'M4', Preset: 'PRST', Unison: 'UNI', Detune: 'DTUNE', Spread: 'SPRD', Velocity: 'VEL', Voices: 'VOICE',
+  Algorithm: 'ALGO', 'FM depth': 'FM', 'Vel → depth': 'VEL', Amount: 'AMT', Position: 'POS', 'Warp amt': 'AMT', Density: 'DENS', 'Pitch spread': 'P SPR', Stereo: 'STER',
+  Crossover: 'XOVER', 'Drive mode': 'MODE', 'Odd / even': 'ODD', 'Drop time': 'TIME', 'Drop curve': 'CURVE', 'Vel → drop': 'VEL', 'Click tone': 'TONE', 'Bend range': 'RANGE',
+  'Pitch bend': 'BEND', 'Vel → tone': 'VEL', Length: 'LEN', Colour: 'COLOR', 'Speed up': 'SPEED', Machine: 'MACH', Stretch: 'STRCH', 'Fade in': 'IN', 'Fade out': 'OUT',
+  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO' };
+const ikAb = t => { t = (t || '').trim(); return (IK_AB[t] || (t.length <= 6 ? t : t.split(/\s+/)[0].slice(0, 5))).toUpperCase(); };
+// the value, said short: no "dB" (the name says it), no ".0" on a percentage
+const ikShort = t => (t || '').trim().replace(/\s*dB$/, '').replace(/^(-?\d+)\.0%$/, '$1%').replace(/^(-?\d+(?:\.\d*[1-9])?)\.?0*\s*kHz$/, '$1k').replace(/^(-?\d+)\.0+\s*(st|ct)$/, '$1 $2');
+// a word that still does not fit, said shorter
+const IK_VAB = { 'One-shot': '1-shot', Normal: 'Norm', Exponential: 'Exp', Logarithmic: 'Log', Linear: 'Lin', Retrig: 'Retrig', Options: 'More', Modern: 'Modern' };
+function ikWin(mc, lab) {
+  mc.classList.add('ikw'); const ab = h('b', 'ab', esc(ikAb(lab && lab.textContent))), v = h('span', 'v'); mc.prepend(ab); mc.append(v); if (lab) mc.setAttribute('aria-label', lab.textContent);
+  let last = null; const sync = () => { const src = (mc.classList.contains('amtv') && mc.querySelector('.kval.mamt')) || mc.querySelector('.kval:not(.mamt)') || mc.querySelector('.sw>span,.sw');
+    const t = ikShort(src ? src.textContent : ''); if (t === last) return; last = t; v.textContent = t; mc.classList.toggle('sq', ab.textContent.length * .8 + t.length > 11); requestAnimationFrame(fit); };
+  // still too long: the smaller size; then the shorter word; then the window gives the value alone (its name is in the control's label)
+  const fit = () => { if (!mc.isConnected || !mc.clientWidth) return; const over = () => v.scrollWidth > v.clientWidth + 1; mc.classList.remove('vo');
+    if (!over()) return; mc.classList.add('sq'); if (!over()) return; const w = IK_VAB[v.textContent]; if (w) { v.textContent = w; if (!over()) return; } mc.classList.add('vo'); };
+  sync(); new MutationObserver(sync).observe(mc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  // a tap on the window does what a tap on the value in the display did; it never also reaches the control under it
+  mc.addEventListener('pointerdown', e => e.stopPropagation()); mc.addEventListener('click', e => e.stopPropagation()); }
 function ikMap(g, map) {
   map.className = 'sdmap' + (g.classList.contains('k8') ? ' k8' : ''); map.innerHTML = '';
   const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded']) mc.classList.toggle(c, el.classList.contains(c)); } });
   for (const el of [...g.children]) {
-    const mc = h('div', 'mc'); mc.style.gridColumn = el.style.gridColumn; mc.style.gridRow = el.style.gridRow; map.append(mc);
+    const mc = h('div', 'mc');
     if (el.classList.contains('knob') && !el.classList.contains('blank')) { ikDress(el); const lab = el.querySelector('.klab'), val = el.querySelector('.kval');
-      if (lab) mc.append(lab); if (val) mc.append(val); mc.onclick = () => { const r = el._reg; if (r && r.type) r.type(); }; }
+      if (lab) mc.append(lab); if (val) mc.append(val); mc.onclick = () => { const r = el._reg; if (r && r.type) r.type(); }; el.append(mc); ikWin(mc, lab); }
     else if (el.classList.contains('selr')) { const lab = el.querySelector('.klab'), sw = el.querySelector('.sw'); if (lab) mc.append(lab); if (sw) mc.append(sw); ikChoice(el);
-      mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); }
-    else { el.classList.add('iblank'); mc.classList.add('empty'); continue; }
+      mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); el.append(mc); ikWin(mc, lab); }
+    else { el.classList.add('iblank'); el.append(h('i', 'ikcap')); continue; }
     el._mc = mc; for (const c of ['modded']) mc.classList.toggle(c, el.classList.contains(c));
     mirror.observe(el, { attributes: true, attributeFilter: ['class'] });
   }
@@ -88,7 +112,7 @@ function sndInst(w, pi, o) {
   if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else row.append(sdTabs(x, 'sdseg')); }); if (row.childNodes.length) sd.append(row); }
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
-  if (o.grid) { sd.append(h('div', 'sdrule'), map); ikMap(o.grid, map); }
+  if (o.grid) ikMap(o.grid, map);
   if (o.map) sd.classList.add('mapping');
   const id = sndEngine(pi, o.kind), ec = ENG_COL[id]; if (ec) { w.style.setProperty('--ec', ec[1]); w.dataset.eng = id; }
   w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); }
