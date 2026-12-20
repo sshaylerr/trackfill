@@ -45,11 +45,12 @@ function renderSeq(V) {
   const sd = h('div', 'sd tlsd'), row = h('div', 'tlrow'), tabs = h('div', 'sdtabs');
   const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
   const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
-  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], ['Automation', auto, goAuto, false]]) {
+  for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], [isPx() ? 'Auto' : 'Automation', auto, goAuto, false]]) {
     const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
   if (auto) TL.lastAuto = tl.lane;
   const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
-  row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
+  if (isPx()) { const sc = P.scenes[UI.scene] || {}, hd = h('div', 'tlhd'), nm = h('span'), dm = h('span', 'dm'); nm.textContent = sc.name || 'Scene ' + (UI.scene + 1); dm.textContent = (sc.bars || 1) * Math.max(1, sc.repeat || 1) + ' bars'; hd.append(nm, dm, lb); row.append(hd, tabs, btn(snapName(tl.snap), openSnap, 'tk')); }
+  else row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
   const bar = h('div', 'tlkeys');
   if (aud) { renderAudioEd(V, w, sd, row, bar); return; }
   const zoom = f => { if (UI.shift && isNotes) zoomV(f); else zoomTL(f); };   // Shift + zoom: row height
@@ -62,7 +63,7 @@ function renderSeq(V) {
   else bar.append(btn('Draw', () => { tl.draw = !tl.draw; renderView(); }, 'key lamp' + (tl.draw ? ' on' : '')), btn('Shapes', openShapes, 'key lamp'));
   const del = btn('Delete', () => isNotes ? deleteSelNote() : autoCtl.del(), 'key lamp warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
   const wrap = h('div', 'tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head);
-  sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); $('#deck').classList.add('inl');
+  if (isPx()) sd.append(row, wrap); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
   TL.cv = cv; TL.cx = cv.getContext('2d'); bindTL(cv); sizeTL();
 }
 // switch the bank the timeline shows (from the lane menu, a vertical swipe, or Shift + ↑↓); keeps the same row selected
@@ -195,7 +196,7 @@ function sndMixPage(w, pi, tabs, o = {}) { const C = P.chans[pi], pad = P.pads[p
     o.synth ? cellBtn('Preset', synOf(pi).name || 'Init', () => openSoundBrowser(pi)) : cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
   const ms = (k, v) => () => { pushUndo('chan:' + pi); C[k] = v; syncChan(pi); markDirty(); renderView(); };
   sndInst(w, pi, Object.assign({ tabs, body: [mixPic(pi)], grid: g }, o.inst || {}));
-  sndKeys(w, o.keys || [['Mute', ms('mute', !C.mute), !!C.mute], ['Solo', ms('solo', !C.solo), !!C.solo], '|', ['Effects ›', () => openFxAt(pi, 0)], ['Mixer ›', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]]);
+  if (o.sub) sndSub(w, o.sub); sndKeys(w, o.keys || padActs(pi));
   return g; }
 function modeSel(pi) { const pad = P.pads[pi]; return selEl('Mode', ['One-shot', 'Gate', 'Loop'], () => ['one', 'gate', 'loop'].indexOf(pad.mode), i => { pushUndo('pad:' + pi); touchPad(pi); const was = pad.mode; pad.mode = ['one', 'gate', 'loop'][i]; if ((was === 'loop') !== (pad.mode === 'loop') && UI.view === 'sound') setTimeout(renderView); syncPad(pi); markDirty(); drawDisp(); }); }
 function samplePeaks(s, W) { if (s._pk && s._pk.w === W) return s._pk.a; const d = s.data, ch = s.ch, n = s.frames, a = new Float32Array(W * 2), stride = Math.max(1, Math.floor(n / W / 200));
@@ -263,6 +264,7 @@ function mixBanks() { const pg = UI.mixPage, half = pg < 8 ? pg % 2 : -1, bank =
   row.append(h('i', 'gap')); ['1–8', '9–16'].forEach((t, i) => { const b = key(t, half === i, () => go(bank * 2 + i), 'Pads ' + t); if (half < 0) b.disabled = true; });
   return row; }
 function renderMix2(V, chs) {
+  if (isPx()) { renderMixPx(V, chs); return; }
   const con = conOn() ? P.console : 'none', c = UI.mixSel, C = P.chans[c], isPad = c < G0, col = chanCol(c);
   const w = h('div', 'soundView inst mx2'); w.dataset.con = con; w.dataset.eng = 'mix'; w.style.setProperty('--ec', col);
   const sd = h('div', 'sd'), hd = h('div', 'sdh'), L = h('div', 'sdl'), R = h('div', 'sdr'), map = h('div', 'sdmap');
@@ -283,6 +285,32 @@ function renderMix2(V, chs) {
   sndKeys(w, [c !== MASTER && ['Mute', ms('mute'), !!C.mute], c !== MASTER && ['Solo', ms('solo'), !!C.solo], c !== MASTER && '|', ['Effects ›', () => openFx(c, 'mix')], isPad && ['Sound ›', () => { UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); }]]);
   V.append(w); fitFonts(box); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
 }
+/* the pixel look's mixer (2026-12-19), as its mockup: the console and the bank on a panel, Faders / EQ / Comp / Sends and Master on the next line,
+   then eight full-height strips (pan or sends on top, the fader, mute and solo, effects, where it goes, its name), the banks under them.
+   The selected strip's name opens its channel card: output, effects, analyzer, drive, its sound. */
+function renderMixPx(V, chs) {
+  const con = conOn() ? P.console : 'none', w = h('div', 'soundView inst mx2 mxp'); w.dataset.con = con; w.dataset.eng = 'mix';
+  const hd = h('div', 'mxhd'), r1 = h('div', 'mxr'), r2 = h('div', 'mxr');
+  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
+  r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))));
+  for (const [id, name] of [...CON_MODES, ['sends', 'Sends']]) { const off = con === 'none' && (id === 'eq' || id === 'bus'), on = id === 'sends' ? !!UI.mxSends : id === 'faders' && !UI.mxSends;
+    const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; renderView(); return; } UI.mixMode = id; renderView(); }, 'tk' + (on ? ' on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); r2.append(b); }
+  const mb = btn('Master ›', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
+  hd.append(r1, r2);
+  const box = h('div', 'scr disp sdc mxs' + (UI.mixSlide ? ' slide' + UI.mixSlide : '')); UI.mixSlide = 0; bindSwipe(box);
+  for (let k = 0; k < 8; k++) { const ch = chs[k]; if (ch == null) { box.append(h('div', 'strip gap')); continue; } box.append(strip2(ch, con, null)); }
+  w.append(hd, box, mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
+}
+// a channel's card (the pixel look's mixer): what the old lower panel held
+function openChanCard(c) { const C = P.chans[c], isPad = c < G0;
+  openSheet(c === MASTER ? 'Master' : chanLabel(c) + ' · ' + (isPad ? P.pads[c].name || '—' : chanName(c)), card => { const list = h('div', 'list');
+    const li = (t, v, fn) => { const e = h('div', 'li'); e.innerHTML = `<div class="lt"><b>${esc(t)}</b><span>${esc(v)}</span></div><span class="car">›</span>`; e.onclick = fn; list.append(e); };
+    if (c < R0) li('Output', destName(c), () => { closeSheet(); openOutputPicker(c); });
+    li('Effects', C.fx.length ? C.fx.length + ' on this channel' : 'None', () => { closeSheet(); openFx(c, 'mix'); });
+    li('Analyzer', 'Open', () => { closeSheet(); openAnalyzer(c); });
+    if (isPad) li('Sound', P.pads[c].name || 'Open its sound', () => { closeSheet(); UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); });
+    card.append(list);
+    if (conOn()) { const g = h('div', 'kgrid mxdrv'), map = h('div'); g.append(keyParam(c + '.-1.4', { label: 'Drive' })); ikMap(g, map); card.append(g); } }); }
 function strip2(c, con, after) {
   const C = P.chans[c], isPad = c < G0, used = !isPad || padUsed(P.pads[c]), col = chanCol(c);
   const el = h('div', 'strip' + (c === MASTER ? ' mst' : '') + (c === UI.mixSel ? ' sel' : '') + (used ? '' : ' empty') + (C.mute ? ' muted' : '')); el.style.setProperty('--sc', col);
@@ -295,7 +323,13 @@ function strip2(c, con, after) {
     const sb = btn('S', () => { pushUndo('chan:' + c); C.solo = !C.solo; sb.classList.toggle('on', C.solo); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 's' + (C.solo ? ' on' : ''));
     mb.setAttribute('aria-label', chanLabel(c) + ' mute'); sb.setAttribute('aria-label', chanLabel(c) + ' solo'); ms.append(mb, sb); }
   else ms.classList.add('none');
-  el.append(nm, fd, ms); el._fd = fd; return el;
+  if (isPx()) { const top = h('div', 'srings'); for (const i of UI.mxSends ? [2, 3] : [1]) { if (i > 1 && c >= R0) continue; const k = keyParam(c + '.-1.' + i, { label: STRIP[i].label }); ikDress(k); k.classList.add('sring'); top.append(k); }
+    nm.onclick = () => { if (UI.mixSel === c) openChanCard(c); else pick(); }; { const b = nm.querySelector('b'); b.textContent = b.textContent.replace(/\s+/g, '').slice(0, 4); }
+    el.append(top, fd, ms, nm); el._fd = fd; }
+  else { el.append(nm, fd, ms); el._fd = fd; }
+  if (isPx() && c !== MASTER) { const n = (C.fx || []).length, fb = btn('FX' + n, () => openFx(c), 'sfx' + (n ? ' has' : '')); fb.setAttribute('aria-label', chanLabel(c) + ' effects');   // the pixel look: each strip's effects one tap away, and where it goes
+    const d = tfDest(P, c), rt = btn(d === MASTER ? '>MST' : d < 0 ? '-' : '>' + chanName(d).slice(0, 3).toUpperCase(), () => { if (c < R0) openOutputPicker(c); }, 'sroute'); rt.setAttribute('aria-label', chanLabel(c) + ' output'); el.insertBefore(fb, nm); el.insertBefore(rt, nm); }
+  return el;
 }
 function mixSwipe(dir) { const n = clamp(UI.mixPage + dir, 0, MIX_PAGES.length - 1); if (n === UI.mixPage) return; UI.mixPage = n; UI.mixSel = mixChans(n)[0]; UI.mixSlide = dir > 0 ? 'L' : 'R'; haptic(); renderView(); }
 function bindSwipe(el) { let s = null;
@@ -315,7 +349,10 @@ function stripEl(c) {
   else ms.style.height = '19px';
   if (cx && P.console === 'warm') { const t = conStripVu(c), m = STRIP_METERS[STRIP_METERS.length - 1]; m.vu = t.querySelector('.ndl'); m.vk = 'a'; m.vd = 0; el.append(nm, t, fd, pan, ms); }
   else if (cx) { const t = btn(ceqThumb(C), () => { UI.mixSel = c; if (isPad) UI.pad = c; UI.mixFollow = UI.pad; UI.mixMode = 'eq'; renderView(); }, 'eqt'); t.dataset.c = c; t.setAttribute('aria-label', chanLabel(c) + ' EQ'); el.append(nm, t, fd, pan, ms); }
-  else el.append(nm, fd, pan, ms); return el;
+  else el.append(nm, fd, pan, ms);
+  if (isPx() && c !== MASTER) { const n = (C.fx || []).length, fb = btn('FX' + n, () => openFx(c), 'sfx' + (n ? ' has' : '')); fb.setAttribute('aria-label', chanLabel(c) + ' effects');   // the pixel look: each strip's effects one tap away, and where it goes
+    const d = tfDest(P, c), rt = h('span', 'sroute', d === MASTER ? '>MST' : d < 0 ? '—' : '>' + chanName(d).slice(0, 3).toUpperCase()); el.insertBefore(rt, ms); el.insertBefore(fb, rt); }
+  return el;
 }
 function detailEl(c, slim) {   // slim (a console's EQ and Comp views): the analyzer, output and effects in one row; sends, pan and drive are on the Faders view
   const C = P.chans[c], d = h('div', 'detail' + (slim ? ' slim' : '')), bt = h('div', 'dbtns'), dk = h('div', 'dk');
@@ -552,7 +589,7 @@ function openSoundTools(pi) {
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); toast('Edits reset'); }));
       card.append(e, h('p', 'note', 'Start and End crop it. Nothing here changes the sample: switch any of it off and the original is back.'), re); }
     card.append(h('div', 'sec', 'Pad colour'));
-    const t = h('div', 'tgrid'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
+    const t = h('div', 'tgrid'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));
     card.append(t, h('div', 'sec', 'Pad'), cl);
   });

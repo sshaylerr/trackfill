@@ -115,7 +115,40 @@ function sndInst(w, pi, o) {
   if (o.grid) ikMap(o.grid, map);
   if (o.map) sd.classList.add('mapping');
   const id = sndEngine(pi, o.kind), ec = ENG_COL[id]; if (ec) { w.style.setProperty('--ec', ec[1]); w.dataset.eng = id; }
+  if (isPx() && o.grid) { pxDevice(w, pi, o, sd, id); return; }
   w.append(sd, ...(o.after || [])); if (o.grid) { if (ec) w.append(h('div', 'nplate', `<i></i>${esc(ec[0])}`)); w.append(o.grid); }
+}
+/* the pixel look (2026-12-19): each engine's own faceplate, a crude, low-res nod to a kind of hardware. The name, engine and browsing sit above it
+   on the app's own line; the faceplate holds the page keys, a lo-fi screen (the picture, then the knobs' names and values) and the knobs. */
+const PX_DEV = {
+  analog: { t: 'Analog', s: 'three oscillator', tf: 'vt', pl: '#141312', ch: '#6B3F22', lg: '#EFEAE0', bb: '#E7E2D6', bi: '#141312', bo: '#F2A43A', boi: '#141312', sb: '#1A0E05', si: '#F5A640', sm: '#5A3510', sf: '#000', kc: '#C9CBCD', kl: '#141312', ke: '#000', kt: '#EFEAE0' },
+  fm: { t: 'FM', s: 'four operator', tf: 's', pl: '#2A231E', lg: '#E6DCC8', bb: '#3E8E86', bi: '#E6F2EE', bo: '#C9A458', boi: '#2A231E', sb: '#8FA457', si: '#1F2A0C', sm: '#7A8D47', sf: '#0F0C0A', kc: '#3A322C', kl: '#E6DCC8', ke: '#0F0C0A', kt: 'transparent', lt: 1, st: 1 },
+  wt: { t: 'Wavetable', s: '', tf: 'vt', pl: '#3D5670', ch: '#151617', lg: '#F0F2F4', bb: '#D8DDE2', bi: '#1B2836', bo: '#E8573A', boi: '#fff', sb: '#071007', si: '#7CE36A', sm: '#1F4A1A', sf: '#0F1722', kc: '#1C1E20', kl: '#F0F2F4', ke: '#0B0C0D', kt: '#C9D3DD' },
+  gr: { t: 'Granular', s: 'grain module', tf: 's', pl: '#BFC1BD', lg: '#141414', bb: '#2A2B2A', bi: '#E8E9E6', bo: '#E8E9E6', boi: '#141414', sb: '#050505', si: '#F2F2F2', sm: '#3A3A3A', sf: '#7F817D', kc: '#1A1A1A', kl: '#F2F2F2', ke: '#000', kt: '#141414', rail: 1 },
+  sub: { t: 'Sub', s: 'bass line', tf: 's', pl: '#C9C9C4', lg: '#151515', bb: '#E9E8E2', bi: '#151515', bo: '#151515', boi: '#E9E8E2', sb: '#1A0503', si: '#FF4A2A', sm: '#4A120A', sf: '#151515', kc: '#1C1C1C', kl: '#E9E8E2', ke: '#000', kt: '#151515' },
+  ins: { t: 'Instrument', s: 'suitcase', tf: 'vt', pl: '#151413', lg: '#E7E2D7', bb: '#2A2826', bi: '#E7E2D7', bo: '#B3352B', boi: '#F3EDE2', sb: '#D9CFAE', si: '#3A2410', sm: '#B9AE8B', sf: '#0A0A09', kc: '#161514', kl: '#E7E2D7', ke: '#000', kt: '#8D8A84', lt: 1, rail: 2 },
+  sfx: { t: 'FX', s: 'sweep generator', tf: 's', pl: '#5E6A55', lg: '#E9E4CC', bb: '#3E4638', bi: '#E9E4CC', bo: '#E9E4CC', boi: '#3E4638', sb: '#061206', si: '#6CFF7A', sm: '#14401A', sf: '#2C3228', kc: '#161616', kl: '#E9E4CC', ke: '#000', kt: '#E9E4CC' },
+  drum: { t: 'Drum', s: 'rhythm composer', tf: 's', pl: '#2B2B2A', lg: '#E8E4D8', bb: '#ECE6D6', bi: '#2B2B2A', bo: '#C8382A', boi: '#fff', sb: '#120807', si: '#FF8A3A', sm: '#3D1E0F', sf: '#111', kc: '#E8E4D8', kl: '#2B2B2A', ke: '#111', kt: '#E8E4D8', st8: 1 },
+  sample: { t: 'Sampler', s: 'midi production', tf: 's', pl: '#B9B5AC', lg: '#1E1D1B', bb: '#7E7A72', bi: '#F1EEE6', bo: '#C9372C', boi: '#fff', sb: '#9DB26A', si: '#1E2810', sm: '#879A58', sf: '#2C2B28', kc: '#262524', kl: '#F1EEE6', ke: '#111', kt: '#1E1D1B', lt: 1 } };
+function pxDevice(w, pi, o, sd, id) {
+  const d = PX_DEV[id] || PX_DEV.sample, plate = h('div', 'pxdev' + (d.lt ? ' lt' : '') + (d.ch ? ' ch' : '') + (d.rail ? ' rail' + d.rail : '')), hd = sd.querySelector('.sdh');
+  plate.dataset.dev = PX_DEV[id] ? id : 'sample'; w.classList.add('pxw');
+  for (const k of ['pl', 'ch', 'lg', 'bb', 'bi', 'bo', 'boi', 'sb', 'si', 'sm', 'sf', 'kc', 'kl', 'ke', 'kt']) if (d[k]) plate.style.setProperty('--d' + k, d[k]);
+  const ttl = h('div', 'pxttl' + (d.tf === 'vt' ? ' vt' : ''), `<b>${esc(d.t)}</b><span>${esc(d.s)}</span>`), tabs = sd.querySelector(':scope > .sdtabs');
+  if (tabs) { const SH = { Instrument: 'Play', Wavetable: 'Osc', Analog: 'Osc', Granular: 'Grain', Sub: 'Tone', FX: 'Sweep' }; for (const b of tabs.querySelectorAll('button')) { const t = b.textContent.trim(); if (SH[t]) { b.setAttribute('aria-label', t); b.textContent = SH[t]; } } }
+  plate.append(ttl); if (d.st) plate.append(h('div', 'pxstripe', '<i></i><i></i><i></i>')); if (tabs) plate.append(tabs);
+  // the screen: the page's own picture, then the knobs' short names and values (the knobs on the plate carry no print)
+  const lcd = h('div', 'pxlcd'); for (const n of [...sd.children]) if (n !== hd && !n.classList.contains('sdsong') && !n.classList.contains('sdsub') && n !== tabs) lcd.append(n);
+  const ro = h('div', 'pxro'); for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
+  sd.append(lcd, ro); sd.classList.add('pxscr'); plate.append(sd);
+  for (const n of o.after || []) plate.append(n);
+  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(on ? on.textContent : d.t)}</span>`); plate.append(sec, o.grid);
+  if (o.grid.children.length > 4) o.grid.insertBefore(h('div', 'pxsec pxsec2', '<span></span>'), o.grid.children[4]);
+  if (d.st8) plate.append(h('div', 'pxst8', Array.from({ length: 16 }, (_, i) => `<i class="c${i >> 2}${[0, 4, 8, 10, 12].includes(i) ? ' on' : ''}"></i>`).join('')));
+  const pn = hd.querySelector('.pnav'); if (pn) { const bk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'Browse'); if (bk) bk.remove(); }   // the preset's name opens the browser
+  const mk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'More like this'); if (mk) mk.textContent = 'More';
+  const nm = hd.querySelector('.sdn'); if (nm) { const fit = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder || '').length + 1)); fit(); nm.addEventListener('input', fit); }
+  w.append(hd, plate);
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
 // tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.

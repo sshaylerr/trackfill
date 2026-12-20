@@ -97,16 +97,7 @@ function drawChop() {
   else sndCap(g, W, H, 'not chopped', pad.tempo ? `${pad.tempo} → ${P.bpm} bpm` : '');
 }
 
-// a small fine-line drawing of how a way of chopping cuts a sound: lines on the hits of a beat, or evenly spaced
-function chopGlyph(by, div) {
-  const W = 96, H = 30, m = H / 2, hits = [0, .19, .31, .5, .62, .69, .81], lv = [1, .5, .8, .95, .45, .7, .55];
-  const amp = x => { let a = .04; hits.forEach((t, i) => { const d = x / W - t; if (d >= 0) a = Math.max(a, lv[i] * Math.exp(-d * 13)); }); return a * (m - 2); };   // a beat's outline: each hit, then dying away
-  let up = '', dn = ''; for (let x = 0; x <= W; x += 1) { const a = amp(x).toFixed(1); up += `${x ? 'L' : 'M'}${x} ${(m - a).toFixed(1)}`; dn = `L${x} ${(m + +a).toFixed(1)}` + dn; }
-  const xs = by === 't' ? hits.map(t => t * W) : Array.from({ length: div }, (_, i) => i * W / div);
-  return `<svg class="cgl" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${up}${dn}Z"/>${xs.map(x => `<line x1="${(x + .5).toFixed(1)}" y1="1" x2="${(x + .5).toFixed(1)}" y2="${H - 1}"/>`).join('')}</svg>`;
-}
-
-/* ----- the Chop page: the slices on the screen, how to slice on the keys, the picked slice on the knobs ----- */
+/* ----- the Chop page: the slices on the screen, how to slice under its tabs, the picked slice on the knobs ----- */
 function chopBy(pi, by, div) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s) { toast('Load a sound first'); return; } const c0 = chopOf(pi);
   pushUndo('pad:' + pi); touchPad(pi);
   if (c0 && c0.by === by && (by !== 'e' || c0.div === div)) { pad.chop.on = false; }   // the lit key again: chop off (the slices are kept for next time)
@@ -140,14 +131,10 @@ function renderChopPage(w, pi, tabs) {
       pads.append(b); }
     const bk = h('div', 'sbanks'); [['9–16', 1], ['1–8', 0]].forEach(([l, i]) => { const kb = btn(l, () => { if (Math.floor(UI.slice / 8) !== i) { UI.slice = Math.min(i * 8, n - 1); renderView(); } }, 'key sm lamp' + (bank === i ? ' on' : '')); kb.disabled = i === 1 && n <= 8; kb.setAttribute('aria-label', 'Slices ' + l); bk.append(kb); });
     box.append(pads, bk); w.append(box); }
-  else {   // not chopped: the three ways to slice it as big pads where the slices will be, each drawn the way it cuts
-    const box = h('div', 'sndpads chopgo'), pads = h('div', 'spads'); box.style.setProperty('--pc', engCol(pi));
-    for (const [by, div, label] of [['t', 0, 'By hits'], ['e', 8, 'Even 8'], ['e', 16, 'Even 16']]) {
-      const b = h('button', 'pad slp cgo', `<span class="pn">${by === 't' ? 'each hit' : div + ' equal'}</span>${chopGlyph(by, div)}<span class="nm">${label}</span>`);
-      b.setAttribute('aria-label', 'Chop ' + label); b.addEventListener('click', () => chopBy(pi, by, div || undefined)); pads.append(b); }
-    box.append(pads); w.append(box); }
+  // not chopped: the three ways to slice it are on the screen, under the tabs; the display keeps the room
   const on = (by, div) => !!c && c.by === by && (by !== 'e' || c.div === div);
-  sndKeys(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)], '|', ['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ['Tools ›', () => openChopTools(pi)]]);
+  sndSub(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)]]);
+  sndKeys(w, padActs(pi, [['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ['Tools ›', () => openChopTools(pi)]]));
   requestAnimationFrame(drawChop);
 }
 
@@ -198,7 +185,7 @@ const chopCtl = {
   okOnDown: true,
   hasSel() { return !!this.c(); },
   sec() { const pad = P.pads[UI.pad], s = SAMPLES.get(pad.sample); return ((this.c().pts[UI.slice] - pad.start) * s.frames / s.sr).toFixed(3) + 's'; },
-  info() { const c = this.c(); if (!c) return 'Not chopped · By hits, Even 8 or Even 16 below'; return `Slice ${UI.slice + 1}/${c.pts.length} · ${this.sec()} · ←→ pick · ↑↓ zoom · hold OK to move`; },
+  info() { const c = this.c(); if (!c) return 'Not chopped · By hits, Even 8 or Even 16 above'; return `Slice ${UI.slice + 1}/${c.pts.length} · ${this.sec()} · ←→ pick · ↑↓ zoom · hold OK to move`; },
   heldInfo() { return `Moving slice ${UI.slice + 1} · ${this.sec()} · ←→ ${UI.fine === 2 ? '0.1' : UI.fine ? '1' : '5'} ms, Shift 25 ms`; },
   hz(d, sh) { const c = this.c(); if (!c) return;
     if (NAV.held) { const s = SAMPLES.get(P.pads[UI.pad].sample); moveSlice(UI.slice, d * msFrac(s, UI.fine === 2 ? .1 : UI.fine ? 1 : sh ? 25 : 5)); chopShow(UI.slice); drawChop(); }

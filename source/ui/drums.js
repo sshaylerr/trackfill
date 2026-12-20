@@ -78,7 +78,7 @@ function renderDrumPage(w, pi, head, pages) {
     cellBtn('More', d.key !== 'Free' ? 'Key: ' + d.key : 'Options', () => openDrumMore(pi)));
   const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g });
   const mk = mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod];
-  sndKeys(w, [...Object.keys(DRUM_MODS).map(mk), '|', ['Kit ›', () => openKitBuilder(pi)]]); requestAnimationFrame(drawDrumDisp);
+  sndSub(w, Object.keys(DRUM_MODS).map(mk)); sndKeys(w, padActs(pi, [['Kit ›', () => openKitBuilder(pi)]])); requestAnimationFrame(drawDrumDisp);
 }
 // the hit as one fine line in the engine's colour, its pitch falling (dashed) above it
 function drawDrumDisp() {
