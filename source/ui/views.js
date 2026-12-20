@@ -292,7 +292,8 @@ function renderMixPx(V, chs) {
   const con = conOn() ? P.console : 'none', w = h('div', 'soundView inst mx2 mxp'); w.dataset.con = con; w.dataset.eng = 'mix';
   const hd = h('div', 'mxhd'), r1 = h('div', 'mxr'), r2 = h('div', 'mxr');
   const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
-  r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))));
+  const an = btn('Analyzer', () => openAnalyzer(UI.mixSel), 'tk man'); an.setAttribute('aria-label', 'Analyzer for the selected channel');
+  r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))), an);
   for (const [id, name] of [...CON_MODES, ['sends', 'Sends']]) { const off = con === 'none' && (id === 'eq' || id === 'bus'), on = id === 'sends' ? !!UI.mxSends : id === 'faders' && !UI.mxSends;
     const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; renderView(); return; } UI.mixMode = id; renderView(); }, 'tk' + (on ? ' on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); r2.append(b); }
   const mb = btn('Master ›', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
@@ -323,7 +324,7 @@ function strip2(c, con, after) {
     const sb = btn('S', () => { pushUndo('chan:' + c); C.solo = !C.solo; sb.classList.toggle('on', C.solo); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 's' + (C.solo ? ' on' : ''));
     mb.setAttribute('aria-label', chanLabel(c) + ' mute'); sb.setAttribute('aria-label', chanLabel(c) + ' solo'); ms.append(mb, sb); }
   else ms.classList.add('none');
-  if (isPx()) { const top = h('div', 'srings'); for (const i of UI.mxSends ? [2, 3] : [1]) { if (i > 1 && c >= R0) continue; const k = keyParam(c + '.-1.' + i, { label: STRIP[i].label }); ikDress(k); k.classList.add('sring'); top.append(k); }
+  if (isPx()) { const top = h('div', 'srings'); for (const i of UI.mxSends ? [2, 3] : [1]) { if (i > 1 && c >= R0) continue; const k = keyParam(c + '.-1.' + i, { label: STRIP[i].label }); ikDress(k); k.classList.add('sring'); top.append(k); } if (conOn() && !UI.mxSends) { const k = keyParam(c + '.-1.4', { label: 'Drive' }); ikDress(k); k.classList.add('sring', 'sdrv'); top.append(k); }
     nm.onclick = () => { if (UI.mixSel === c) openChanCard(c); else pick(); }; { const b = nm.querySelector('b'); b.textContent = b.textContent.replace(/\s+/g, '').slice(0, 4); }
     el.append(top, fd, ms, nm); el._fd = fd; }
   else { el.append(nm, fd, ms); el._fd = fd; }
