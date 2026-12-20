@@ -11,6 +11,15 @@ function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys'); list = list.fi
   let i = 0; for (const k of list) { if (k === '|') { r.append(h('i', 'kgap')); continue; } const [l, fn, on, cls] = k, b = btn(l, fn, 'key sm' + (on != null ? ' lamp' + (on ? ' on' : '') : '') + (cls ? ' ' + cls : ''));
     if (n <= 4 && gi >= 0 && list.indexOf(k) > gi) b.style.gridColumn = String(5 - tail + (list.indexOf(k) - gi - 1)); r.append(b); i++; }
   w.append(r); return r; }
+// a page's parts, picked on the screen: outlined keys under its tabs, one tap each, like the Mixer's banks (2026-12-19)
+function sndSub(w, list) { const sd = w.querySelector(':scope>.sd'); if (!sd) return null; const r = h('div', 'sdparts');
+  for (const k of list.filter(x => x && x !== '|')) { const [l, fn, on] = k, b = btn(esc(l), fn, 'tk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); r.append(b); }
+  const at = sd.querySelector(':scope>.sdtabs'); if (at) at.after(r); else sd.append(r); return r; }
+// the keys under a pad's controls: the page's own actions first, then Mute, Solo, Effects and Mixer, until there are four
+function padActs(pi, own = []) { const C = P.chans[pi], ms = k => () => { pushUndo('chan:' + pi); C[k] = !C[k]; syncChan(pi); markDirty(); renderView(); };
+  const std = [['Mute', ms('mute'), !!C.mute], ['Solo', ms('solo'), !!C.solo], ['Effects ›', () => openFxAt(pi, 0)], ['Mixer ›', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]];
+  own = own.filter(Boolean); if (!own.length) return [std[0], std[1], '|', std[2], std[3]];
+  return [...own, '|', ...std.slice(0, Math.max(0, 4 - own.length))]; }
 // the captions under a picture: left says what it shows, right what to do or where it goes; the right one goes when they would meet
 function sndCap(g, W, H, l, r) { g.font = `400 11px ${FONT_UI}`; g.textBaseline = 'alphabetic'; g.fillStyle = COL.mute;
   let lw = 0; if (l) { if (Array.isArray(l)) { let t = l[0]; for (let i = 1; i < l.length; i++) { const n = t + ' · ' + l[i]; if (g.measureText(n).width > W - 2 * SPX) break; t = n; } l = t; } g.textAlign = 'left'; g.fillText(l, SPX, H - 7); lw = g.measureText(l).width; }
