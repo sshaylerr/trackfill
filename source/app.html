@@ -2112,6 +2112,116 @@ html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{flex:none}
 html[data-px] #app #view .pxdev .stepPal{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(3*var(--u));margin:calc(3*var(--u)) 0 0}
 html[data-px] #app #view .pxdev .stepPal>.key{height:max(calc(18*var(--u)),34px)!important;min-height:0!important;display:flex!important;align-items:center;justify-content:center;gap:calc(3*var(--u));font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;border-radius:0!important}
 html[data-px] #app #view .pxdev .stepPal>.key>i{width:calc(5*var(--g));height:calc(5*var(--g));border-radius:0;flex:none;margin:0}
+/* a pad lights when played (2026-12-21): the pad fills in its colour at once, then lets go over a fifth of a second, like a lamp cooling */
+html[data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;transition:none!important}
+html[data-rd][data-px] #app .pad:is(.hit,.held) :is(.nm,.pn){color:#0A0A09!important;transition:none!important}
+html[data-rd][data-px] #app .pad:not(.hit):not(.held){transition:background-color .2s ease-out}
+html[data-rd][data-px] #app .pad:not(.hit):not(.held) :is(.nm,.pn){transition:color .2s ease-out}
+html[data-rd][data-px] #app .pad.sel:is(.hit,.held) .nm{background:none}
+
+/* ===== mockups (2026-12-21), each behind its own switch on <html> ===== */
+/* data-surf="soft": a charcoal ground instead of black, panels a step above it */
+html[data-surf="soft"][data-px]{--px-bg:#161615;--px-pn:#1F1F1D;--px-pn2:#2A2A27;--px-ln:#4C4A44}
+html[data-surf="soft"][data-px] body,html[data-surf="soft"][data-px] #app{background:#161615!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad{background:#1B1B19!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){background:#1E1E1C!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad.sel{background:#262624!important}
+/* data-night: the light faceplates take a dark finish of their own, the same layout and print, so nothing glares at night */
+html[data-night] #view .pxdev[data-dev="gr"]{--dpl:#3B3C3A!important;--dlg:#D9DAD5!important;--dbb:#262725!important;--dbi:#D9DAD5!important;--dbo:#D9DAD5!important;--dboi:#141414!important;--dkt:#D9DAD5!important;--dsf:#1E1F1D!important}
+html[data-night] #view .pxdev[data-dev="sub"]{--dpl:#41413E!important;--dlg:#E4E3DC!important;--dbb:#2B2B29!important;--dbi:#E4E3DC!important;--dbo:#E4E3DC!important;--dboi:#151515!important;--dkt:#E4E3DC!important;--dsf:#252523!important}
+html[data-night] #view .pxdev[data-dev="sample"]{--dpl:#44413B!important;--dlg:#E8E4DA!important;--dbb:#2C2A26!important;--dbi:#E8E4DA!important;--dkt:#E8E4DA!important;--dsf:#2A2824!important}
+html[data-night] #view .pxdev[data-dev="sample"] .pxlcd{filter:brightness(.78)}
+html[data-night] #view .pxdev[data-dev="ins"]{border-top-color:#4A4B49!important;--dsb:#B8AF91!important}
+html[data-night] #view .pxdev[data-dev="ins"] .pxlcd{filter:brightness(.72)}
+html[data-night] #view .pxdev[data-dev="ins"].rail2 .pxttl :is(b,span){color:#D9DAD5!important}
+html[data-night] #view .pxdev[data-dev="fm"] .pxlcd,html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
+html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#2E2F2D!important;border-bottom-color:#2E2F2D!important}
+/* data-skin="desk": a late-90s desktop: window grey, raised bevelled keys, navy for what is selected, the screens stay dark like a media player's */
+/* data-skin="mpc": a 2000-era hardware sampler: grey case, grey rubber pads with printed names, a blue-grey backlit screen, red for record and what is on */
+/* mock refinements: the screens (pad display, its knobs, scene slots, the mixer's strips) keep a display's own colours inside a skin */
+html[data-surf="soft"][data-px]{--px-bg:#1B1B19!important;--px-pn:#242422!important;--px-pn2:#2E2E2B!important}
+html[data-surf="soft"][data-px] body,html[data-surf="soft"][data-px] #app{background:#1B1B19!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad{background:#20201E!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){background:#232321!important}
+/* ===== Desktop finish (2026-12-21): the app as a late-90s window on a teal desktop. Chrome is window grey with raised bevels, black
+   text and navy for what is selected; every screen (pad display, scenes, faceplates, timeline, mixer strips) stays a dark sunken display. */
+html[data-skin="desk"]{--w-face:#C0C0C0;--w-hi:#FFFFFF;--w-lt:#DFDFDF;--w-sh:#808080;--w-dk:#0A0A0A;--w-sel:#000080;--w-desk:#008080;
+  --w-up:inset -1px -1px 0 var(--w-dk),inset 1px 1px 0 var(--w-hi),inset -2px -2px 0 var(--w-sh),inset 2px 2px 0 var(--w-lt);
+  --w-down:inset 1px 1px 0 var(--w-dk),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-sh),inset -2px -2px 0 var(--w-lt);
+  --w-well:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-dk),inset -2px -2px 0 var(--w-lt)}
+html[data-skin="desk"][data-px] body{background:var(--w-desk)!important}
+html[data-skin="desk"][data-px] :is(#app,#sheet .card){--px-bg:#C0C0C0;--px-pn:#C0C0C0;--px-pn2:#D4D0C8;--px-ln:#808080;--px-tx:#000;--px-dm:#3A3A3A;--px-hi:#000;--px-mid:#3A3A3A;--px-lo:#7A7A7A;--ink:#000;--mute:#3A3A3A;--dim:#7A7A7A;--line:#808080;--panel:#C0C0C0;--raised:#D4D0C8;--print:#3A3A3A;--accent:#000080;color:#000}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini){--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296;--dim:#5C5A53;--line:#46443E;--accent:#F2B33D;color:#E9E6DC}
+html[data-skin="desk"][data-px] #app{background:var(--w-face)!important;box-shadow:var(--w-up)!important;padding-left:4px!important;padding-right:4px!important}
+html[data-skin="desk"][data-px] #view,html[data-skin="desk"][data-px] #deck,html[data-skin="desk"][data-px] #view>*{background-color:transparent}
+/* the title bar */
+html[data-skin="desk"][data-px] #app #top{background:linear-gradient(90deg,#000080,#1084D0)!important;margin:3px 0 0;padding:0 2px!important}
+html[data-skin="desk"][data-px] #app #top :is(#dScene,#bTempo b,.tb){color:#fff!important} html[data-skin="desk"][data-px] #app #top :is(#dBar,#bTempo small){color:#C6D6EE!important}
+html[data-skin="desk"][data-rd][data-px] #app #top .tb{background:none!important;box-shadow:none!important}
+html[data-skin="desk"][data-rd][data-px] #app #top .tb.tb:not(#bTempo){background:var(--w-face)!important;box-shadow:var(--w-up)!important;color:#000!important;height:calc(var(--tapC) - 6px)!important;margin:3px 1px}
+html[data-skin="desk"][data-px] #app #meter{filter:none}
+/* keys: raised grey, pressed when on, navy for a pick in a list */
+html[data-skin="desk"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini) *):not(.on):not(.sel){background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-up)!important;border:0!important;border-radius:0!important}
+html[data-skin="desk"][data-rd][data-px] :is(#app,#sheet) :is(.tk,.key,.btn,#tabs button,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini) *):is(.on,.sel){background:var(--w-sel)!important;color:#fff!important;box-shadow:var(--w-down)!important;border-radius:0!important}
+html[data-skin="desk"][data-rd][data-px] #app #tabs{background:var(--w-face)!important;gap:2px!important}
+html[data-skin="desk"][data-rd][data-px] #app #tabs button.on{background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-down)!important;background-image:repeating-conic-gradient(#C0C0C0 0 25%,#fff 0 50%)!important;background-size:2px 2px!important}
+/* displays: sunken wells */
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs){background:#0A0A09!important;box-shadow:var(--w-well)!important}
+html[data-skin="desk"][data-px] #app #scenes{background:#0A0A09!important;box-shadow:var(--w-well)!important;padding:2px!important}
+html[data-skin="desk"][data-px] #app .pxdev{box-shadow:var(--w-well)!important}
+/* the pads: raised buttons with a colour stripe, pressed and filled when played */
+html[data-skin="desk"][data-rd][data-px] #app .pad{background:var(--w-face)!important;box-shadow:var(--w-up)!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),var(--w-up)!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad .nm{color:#000!important} html[data-skin="desk"][data-rd][data-px] #app .pad .pn{color:#3A3A3A!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad.empty .nm::after{color:#7A7A7A}
+html[data-skin="desk"][data-rd][data-px] #app .pad.sel{background:var(--w-face)!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad.sel .nm{background:var(--w-sel)!important;color:#fff!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:var(--w-down)!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held) .nm{background:none!important;color:#000!important}
+/* menus: a window with a navy title bar, list rows white like a list box */
+html[data-skin="desk"][data-px] #sheet .card{background:var(--w-face)!important;box-shadow:var(--w-up)!important;border-radius:0!important;border:0!important;padding-top:0!important}
+html[data-skin="desk"][data-px] #sheet .shTitle{background:linear-gradient(90deg,#000080,#1084D0)!important;color:#fff!important;margin:3px -2px 6px!important;padding:0 3px!important}
+html[data-skin="desk"][data-px] #sheet .shTitle :is(b,span,i,div){color:#fff!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .shTitle .btn{background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-up)!important;height:calc(var(--tapC) - 8px)!important;min-height:0!important;margin:4px 0}
+html[data-skin="desk"][data-px] #sheet :is(.list,.sblist,.lnchs){background:#fff!important;box-shadow:var(--w-well)!important;padding:2px!important}
+html[data-skin="desk"][data-rd][data-px] #sheet :is(.list,.sblist)>:is(.li,.btn,button):not(.on):not(.sel){background:#fff!important;box-shadow:none!important}
+html[data-skin="desk"][data-px] #sheet .sec{color:#000!important}
+html[data-skin="desk"][data-px] #sheet input.textin{background:#fff!important;color:#000!important;box-shadow:var(--w-well)!important}
+html[data-skin="desk"][data-px] #shade,html[data-skin="desk"][data-px] #sheet{background-color:rgba(0,64,64,.55)!important}
+html[data-skin="desk"][data-rd][data-px] #app #top #bTempo{background:none!important;box-shadow:none!important}
+html[data-skin="desk"][data-rd][data-px] #app #top #bMenu{background:var(--w-face)!important;box-shadow:var(--w-up)!important;height:calc(var(--tapC) - 6px)!important;margin:3px 1px}
+/* ===== Workstation finish (2026-12-21): a hardware sampler. A grey case, dark plastic keys with light print, grey rubber pads, and one
+   kind of screen everywhere: a blue-grey backlit LCD with dark pixels (the dark displays turned to it by a filter, so every drawing follows) */
+html[data-skin="mpc"]{--m-case:#55585C;--m-case2:#4A4D51;--m-key:#2E3033;--m-key2:#3A3C40;--m-print:#ECEAE4;--m-pad:#74777B;--m-lit:#E8553A;
+  --m-lcd:grayscale(1) invert(1) sepia(.55) hue-rotate(155deg) saturate(.75) brightness(.76) contrast(1.12)}
+html[data-skin="mpc"][data-px] body{background:#3E4043!important}
+html[data-skin="mpc"][data-px] :is(#app,#sheet .card){--px-bg:#55585C;--px-pn:#4A4D51;--px-pn2:#5E6165;--px-ln:#7A7D82;--px-tx:#ECEAE4;--px-dm:#C2C0BA;--px-hi:#ECEAE4;--px-mid:#C2C0BA;--px-lo:#8C8E92;--accent:#E8553A}
+html[data-skin="mpc"][data-px] #app{background:var(--m-case)!important}
+html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296}
+/* the screens: one LCD */
+html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){filter:var(--m-lcd);background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
+html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk){margin-left:3px;margin-right:3px}
+html[data-skin="mpc"][data-px] #sheet .card{filter:var(--m-lcd);background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
+html[data-skin="mpc"][data-px] #sheet{background:rgba(30,32,35,.7)!important}
+/* keys: dark plastic with light print; on, they light */
+html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):not(.on):not(.sel){background:var(--m-key)!important;color:var(--m-print)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45)!important;border:0!important;border-radius:2px!important}
+html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):is(.on,.sel){background:#D8D6D0!important;color:#202225!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 2px 0 var(--m-lit)!important;border-radius:2px!important}
+html[data-skin="mpc"][data-rd][data-px] #app #top{background:var(--m-case2)!important;box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
+html[data-skin="mpc"][data-rd][data-px] #app #top #bTempo{background:none!important;box-shadow:none!important}
+html[data-skin="mpc"][data-rd][data-px] #app #top #bTempo b{color:var(--m-print)!important}
+html[data-skin="mpc"][data-rd][data-px] #app #tabs{background:var(--m-case2)!important;gap:3px!important}
+/* pads: grey rubber, the colour as a strip of print, filled and lit when played */
+html[data-skin="mpc"][data-rd][data-px] #app .pad{background:var(--m-pad)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 1px #2A2C2F!important;border-radius:4px!important}
+html[data-skin="mpc"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 1px #2A2C2F!important}
+html[data-skin="mpc"][data-rd][data-px] #app .pad .nm{color:#16181A!important} html[data-skin="mpc"][data-rd][data-px] #app .pad .pn{color:#2E3033!important}
+html[data-skin="mpc"][data-rd][data-px] #app .pad.empty{background:#66696D!important} html[data-skin="mpc"][data-rd][data-px] #app .pad.empty .nm::after{color:#4A4D51}
+html[data-skin="mpc"][data-rd][data-px] #app .pad.sel{background:#878A8E!important;box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),0 0 0 2px var(--m-lit)!important}
+html[data-skin="mpc"][data-rd][data-px] #app .pad.sel .nm{background:none!important;color:#0E0F10!important}
+html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 1px #2A2C2F,0 0 10px color-mix(in srgb,var(--pc) 60%,transparent)!important}
+/* Desktop screens (2026-12-21): white sunken fields with dark print, like the period's list boxes. The dark displays are turned by a
+   lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2262,7 +2372,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
     pxKnobPaint(el); } }
 // the top bar's icons, drawn on the screen's pixels as the mockup draws them
 const PX_ICO = { bPlay: 20, bRec: 20, bUndo: 18, bEdit: 18, bPanel: 18, bMenu: 18 };
-function pxIcons() { const cs = getComputedStyle(document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
+function pxIcons() { const cs = getComputedStyle(document.getElementById('top') || document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
   for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = on ? BG : T0;
     let cv = b.querySelector(':scope > canvas.pxi'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'pxi'; b.append(cv); }
     if (RD()) { pxIconFine(b, cv, kind, PX_ICO[id], T1, D); continue; }
@@ -2292,7 +2402,13 @@ addEventListener('DOMContentLoaded', () => { if (document.fonts) document.fonts.
 function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI.pxTheme) || PX_THEMES[0], st = document.documentElement.style;
   const cols = px ? [t.d[0], t.d[1], t.d[3], t.bass, t.keys, t.lead, t.fx, t.d[2]] : PAD_COLORS0; cols.forEach((c, i) => PAD_COLORS[i] = c);
   if (px) { st.setProperty('--accent', t.ac); st.setProperty('--accent-ink', '#0A0A09'); } else { st.removeProperty('--accent'); st.removeProperty('--accent-ink'); }
-  document.body.dataset.pxpads = UI.pxPads === 'solid' ? 'solid' : 'outline'; if (typeof MINI !== 'undefined') MINI.clear(); }
+  document.body.dataset.pxpads = UI.pxPads === 'solid' ? 'solid' : 'outline';
+  // the finish (2026-12-21): Charcoal (the default: a soft dark ground, light faceplates in a dark finish), Desktop (a late-90s desktop), Workstation (a hardware sampler)
+  const root = document.documentElement, sk = px ? (PX_SKINS.some(x => x[0] === UI.pxSkin) ? UI.pxSkin : 'charcoal') : null;
+  if (sk === 'charcoal') { root.dataset.surf = 'soft'; delete root.dataset.skin; } else if (sk) { delete root.dataset.surf; root.dataset.skin = sk; } else { delete root.dataset.surf; delete root.dataset.skin; }
+  if (sk && sk !== 'desk') root.dataset.night = ''; else delete root.dataset.night;
+  if (typeof MINI !== 'undefined') MINI.clear(); }
+const PX_SKINS = [['charcoal', 'Charcoal'], ['desk', 'Desktop'], ['mpc', 'Workstation']];
 // the grid: straight, triplet and dotted values (in ticks, 96 to a beat); 0 is off
 const SNAPS = [{ t: 96, l: '1/4', g: 'Straight' }, { t: 48, l: '1/8', g: 'Straight' }, { t: 24, l: '1/16', g: 'Straight' }, { t: 12, l: '1/32', g: 'Straight' }, { t: 6, l: '1/64', g: 'Straight' },
   { t: 64, l: '1/4T', g: 'Triplet' }, { t: 32, l: '1/8T', g: 'Triplet' }, { t: 16, l: '1/16T', g: 'Triplet' }, { t: 8, l: '1/32T', g: 'Triplet' },
@@ -2603,7 +2719,7 @@ function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
 function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
   if (P) { projSave(); abTouched(); } }
-function savePrefs() { DB.put('kv', 'ui', { look: UI.look, pxTheme: UI.pxTheme, pxPads: UI.pxPads, follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
+function savePrefs() { DB.put('kv', 'ui', { look: UI.look, pxTheme: UI.pxTheme, pxSkin: UI.pxSkin, pxPads: UI.pxPads, follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
 
 /* ================= undo (scoped: only the part that changed is stored) ================= */
 const UNDO = [], REDO = []; let ugKey = null, ugTime = 0;
@@ -3189,7 +3305,7 @@ function keysStatus(pi) { const kx = kxOf(pi), oc = UI.oct ? ` · Oct ${UI.oct >
 // a pad lights for 90 ms; the screen loop turns lights off in one pass per frame (no timer per flash)
 const FLASH = new Map(), PADEL = [];
 const padEl = c => { let el = PADEL[c]; if (!el || !el.isConnected) el = PADEL[c] = document.querySelector(`.grid .pad[data-cell="${c}"]`); return el; };
-function flashCell(cell) { const pd = padEl(cell); if (!pd) return; if (!FLASH.has(cell)) pd.classList.add('hit'); FLASH.set(cell, performance.now() + 90); wake(); }
+function flashCell(cell) { const pd = padEl(cell); if (!pd) return; if (!FLASH.has(cell)) pd.classList.add('hit'); FLASH.set(cell, performance.now() + 110); wake(); }
 function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now) { FLASH.delete(c); const pd = padEl(c); if (pd) pd.classList.remove('hit'); } }
 // sequenced notes light the pads; for a chopped pad the slice number comes along (k), so its slice lights and the playhead runs
 function flashPad(pi, k = -1) {
@@ -3880,7 +3996,9 @@ function openMenu() {
 // Appearance: the colour theme and how the pads look (its own page, so the main menu stays short)
 function openAppearance() {
   if (isPx()) return openSheet('Appearance', card => { const st = h('div', 'stack'), again = () => { applyTheme(); savePrefs(); renderAll(); closeSheet(); openAppearance(); };
-    st.append(h('div', 'sec', 'Theme')); const tg = h('div', 'stack pxthemes');
+    st.append(h('div', 'sec', 'Finish')); const fg = h('div', 'g3');
+    for (const [v, l] of PX_SKINS) fg.append(btn(l, () => { UI.pxSkin = v; again(); }, 'btn' + ((UI.pxSkin || 'charcoal') === v ? ' on' : '')));
+    st.append(fg, h('div', 'sec', 'Theme')); const tg = h('div', 'stack pxthemes');
     for (const t of PX_THEMES) { const b = btn(`<span>${t.name}</span><i class="sw">${[t.d[0], t.d[2], t.bass, t.keys, t.lead, t.fx, t.ac].map(c => `<b style="background:${c}"></b>`).join('')}</i>`, () => { UI.pxTheme = t.id; again(); }, 'btn' + ((UI.pxTheme || 'paper') === t.id ? ' on' : '')); tg.append(b); }
     st.append(tg, h('div', 'sec', 'Pads')); const pg = h('div', 'g2');
     for (const [v, l] of [['outline', 'Outline'], ['solid', 'Solid']]) pg.append(btn(l, () => { UI.pxPads = v; again(); }, 'btn' + ((UI.pxPads || 'outline') === v ? ' on' : '')));
@@ -3961,6 +4079,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-21', ['Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
   ['2026-12-21', ['Knobs sit in balanced, centred rows on every device, and actions like Output, Effects, Freeze and Preset are menu lines under them.', 'The EQ effect has five bands now: pick a band under the screen and its knobs follow. The Clean console EQ wears its band colours.', 'A cleaner tempo readout; tap the level line under the top bar for the master analyzer.', 'Bigger keys everywhere, nothing scrolls inside a device, flat wood sides, and a new pixel grain screen on Granular.']],
   ['2026-12-20', ['Scenes scroll again past eight; a Drive ring on each mixer strip when a console is on; an Analyzer button at the top of the mixer.', 'Menu › Appearance in the Classic look now has a Look switch back to Pixel.', 'Sharper, lighter pixel text, brighter greys and borders so everything reads at a glance, a steady level meter, and tidier empty pads.', 'A new look: the whole app on a low-res screen, with a true pixel font, pixel knobs and icons, and a scene strip with a map of each scene on every page.', 'Themes: Paper and seven more under Menu › Appearance. Pads take their colour from what they are (drums, bass, keys, leads, vox and FX). Classic brings the old look back.', 'Each sound engine has its own faceplate again, with a lo-fi screen that shows its picture and every knob’s value.', 'Mixer: eight full-height strips with pan, fader, mute, solo, effects and output on each. Tap the selected strip’s name for output, effects, analyzer, drive and its sound. Sends and Master are one tap away.', 'Menus and sheets open from the bottom over the page.']],
   ['2026-12-19', ['Sound and Mixer pages are one faceplate now: the display sits in it behind glass, and every control has a small window under it with its short name and value, so the screen keeps its room for the picture.', 'Mixer: one tap to any bank (A, B, C, D, groups, buses, returns, then 1–8 or 9–16), right under the console’s name.', 'Sampler: one key steps through One-shot, Gate and Loop, so the row keeps four keys.', 'Edges and corners line up: the faceplate and the page-key tray share one width, one margin and one corner, and every key column lines up from the windows down to the page keys.']],
@@ -4575,7 +4694,7 @@ async function boot() {
   P = await projBoot(); await warmBuiltins(P); ensureBuiltinsFor(P);
   const pr = await DB.get('kv', 'ui');
   if (pr) { UI.view = pr.view || 'pads'; UI.bank = pr.bank || 0; UI.pad = pr.pad || 0; UI.scene = pr.scene || 0; UI.mirror = !!pr.mirror; UI.haptics = pr.haptics !== false; if (PAGE_MOTION[pr.motion]) UI.motion = pr.motion; UI.panel = !!pr.panel; T.loop = pr.loop || 'scene'; if (SNAPS.some(x => x.t === pr.snap)) UI.tl.snap = pr.snap; UI.tl.velOpen = pr.velOpen !== false;
-    UI.look = pr.look === 'classic' ? 'classic' : 'pixel'; UI.pxTheme = PX_THEMES.some(t => t.id === pr.pxTheme) ? pr.pxTheme : 'paper'; UI.pxPads = pr.pxPads === 'solid' ? 'solid' : 'outline';
+    UI.look = pr.look === 'classic' ? 'classic' : 'pixel'; UI.pxTheme = PX_THEMES.some(t => t.id === pr.pxTheme) ? pr.pxTheme : 'paper'; UI.pxSkin = PX_SKINS.some(x => x[0] === pr.pxSkin) ? pr.pxSkin : 'charcoal'; UI.pxPads = pr.pxPads === 'solid' ? 'solid' : 'outline';
     UI.strip = !!pr.strip; UI.theme = pr.theme || 'amber'; UI.finish = pr.finish === 'silver' ? 'silver' : 'graphite'; UI.scrInk = scrInkOk(pr.scrInk) ? pr.scrInk : 'white'; UI.padArt = pr.padArt2 === true;   /* pad drawings: off unless chosen (the Pads display shows the picked pad's sound) */ UI.padStyle = ['dark', 'tint', 'bright'].includes(pr.padStyle) ? pr.padStyle : 'dark'; UI.font = pr.font2 === 'narrow' ? 'narrow' : 'rounded';
     UI.follow = pr.follow !== false; UI.seenLog = typeof pr.seenLog === 'string' ? pr.seenLog : null; UI.rptR = [96, 48, 32, 24, 16, 12].includes(pr.rptR) ? pr.rptR : 24;
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }
