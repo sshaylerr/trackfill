@@ -85,7 +85,9 @@ function drawFxVis(cv, c, s) {
     case T.EQ: { fgrid(); hgrid(-18, 18, 6); spec(); let bands = [], og = 0, nodes = [];
       if (m === 0) { const lg = lin(p[1], -18, 18), mg = lin(p[3], -18, 18), hg = lin(p[6], -18, 18); og = lin(p[9], -18, 18);
         bands = [p[0] > .001 && ['hp', ex(p[0], 20, 1000), .7071, 0], Math.abs(lg) > .05 && ['ls', ex(p[2], 30, 1000), .7071, lg], Math.abs(mg) > .05 && ['peak', ex(p[4], 100, 10000), ex(p[5], .3, 8), mg], Math.abs(hg) > .05 && ['hs', ex(p[7], 1000, 16000), .7071, hg], p[8] < .999 && ['lp', ex(p[8], 1000, 20000), .7071, 0]];
-        nodes = [[ex(p[2], 30, 1000), lg], [ex(p[4], 100, 10000), mg], [ex(p[7], 1000, 16000), hg]]; }
+        const lmg = lin(p[11] ?? .5, -18, 18), hmg = lin(p[14] ?? .5, -18, 18);   // the low-mid and high-mid bells
+        if (Math.abs(lmg) > .05) bands.push(['peak', ex(p[12], 40, 2000), ex(p[13], .3, 8), lmg]); if (Math.abs(hmg) > .05) bands.push(['peak', ex(p[15], 600, 16000), ex(p[16], .3, 8), hmg]);
+        nodes = [[ex(p[2], 30, 1000), lg], [ex(p[12] ?? .468, 40, 2000), lmg], [ex(p[4], 100, 10000), mg], [ex(p[15] ?? .49, 600, 16000), hmg], [ex(p[7], 1000, 16000), hg]]; }
       else if (m === 1) { const lf = [20, 30, 60, 100][dsc(p[0], 4)], hf = [3000, 4000, 5000, 8000, 10000, 12000, 16000][dsc(p[3], 7)], af = [5000, 10000, 20000][dsc(p[6], 3)]; og = lin(p[9], -12, 12);
         bands = [['ls', lf, .7, lin(p[1], 0, 13.5)], ['ls', lf, .3, -lin(p[2], 0, 17.5)], ['peak', hf, ex(1 - p[5], .45, 2.5), lin(p[4], 0, 16)], ['hs', af, .6, -lin(p[7], 0, 16)]]; nodes = [[lf, 0], [hf, lin(p[4], 0, 16)]]; }
       else if (m === 2) { const gl = lin(p[1], -12, 12), gm = lin(p[3], -12, 12), gh = lin(p[5], -12, 12), lf = [30, 40, 50, 100, 200, 300, 400][dsc(p[0], 7)], mf = [200, 400, 600, 800, 1500, 3000, 5000][dsc(p[2], 7)], hf = [2500, 5000, 7500, 10000, 12500, 15000, 20000][dsc(p[4], 7)];
@@ -94,7 +96,12 @@ function drawFxVis(cv, c, s) {
       else { bands = [p[0] > .001 && ['hp', ex(p[0], 16, 350), .7071, 0], ['ls', ex(p[2], 30, 450), .7071, lin(p[1], -15, 15)], ['peak', ex(p[4], 200, 2500), ex(p[5], .5, 2.5), lin(p[3], -15, 15)], ['peak', ex(p[7], 600, 7000), ex(p[8], .5, 2.5), lin(p[6], -15, 15)], ['hs', ex(p[10], 1500, 16000), .7071, lin(p[9], -15, 15)]];
         og = lin(p[11], -12, 12); nodes = [[ex(p[2], 30, 450), lin(p[1], -15, 15)], [ex(p[4], 200, 2500), lin(p[3], -15, 15)], [ex(p[7], 600, 7000), lin(p[6], -15, 15)], [ex(p[10], 1500, 16000), lin(p[9], -15, 15)]]; }
       bands = bands.filter(Boolean); curve(fr => bands.reduce((a, b) => a + bqDb(b[0], b[1], b[2], b[3], fr), og), -18, 18, 0);
-      for (const [fr, gd] of nodes) { g.beginPath(); g.arc(specX(fr, 0, W), dB2y(gd + og, top, h, -18, 18), 4, 0, 7); g.fillStyle = K.ink; g.fill(); }
+      const sel = m === 0 && isPx() ? (UI.eqBand | 0) : -1;   // the pixel look: square nodes, numbered, the band being edited filled
+      nodes.forEach(([fr, gd], k) => { const x = specX(fr, 0, W), y = dB2y(gd + og, top, h, -18, 18);
+        if (sel < 0) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = K.ink; g.fill(); return; }
+        const r = k === sel ? 6 : 5; g.fillStyle = '#000'; g.fillRect(Math.round(x - r - 1), Math.round(y - r - 1), 2 * r + 2, 2 * r + 2);
+        g.fillStyle = K.ink; if (k === sel) g.fillRect(Math.round(x - r), Math.round(y - r), 2 * r, 2 * r); else { g.fillRect(Math.round(x - r), Math.round(y - r), 2 * r, 1); g.fillRect(Math.round(x - r), Math.round(y + r - 1), 2 * r, 1); g.fillRect(Math.round(x - r), Math.round(y - r), 1, 2 * r); g.fillRect(Math.round(x + r - 1), Math.round(y - r), 1, 2 * r); }
+        g.fillStyle = k === sel ? '#000' : K.ink; g.font = `400 ${2 * r - 2}px Silkscreen`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(k + 1), Math.round(x) + .5, Math.round(y) + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; });
       break; }
     case T.FILTER: { fgrid(); hgrid(-36, 12, 12); spec();
       if (m === 0) { const type = Math.round(p[0] * 3), fc = ex(p[1], 20, 20000), Q = .5 + p[2] * p[2] * 19.5, n24 = p[3] > .5, mix = p[5];
@@ -232,7 +239,7 @@ function drawFxVis(cv, c, s) {
         for (let k = 0; k < 3; k++) { const a = .4 + k * 2.094; g.beginPath(); g.moveTo(x + Math.cos(a) * r * .32, y + Math.sin(a) * r * .32); g.lineTo(x + Math.cos(a) * r * .85, y + Math.sin(a) * r * .85); g.stroke(); } }
       g.strokeStyle = K.acc; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y + r); const wob = p[2] * 3 + p[3] * 1.5; for (let k = 0; k <= 40; k++) { const x = x1 + (x2 - x1) * k / 40; g.lineTo(x, y + r + 4 + Math.sin(k * .9) * wob * (m + 1) * .6); } g.lineTo(x2, y + r); g.stroke();
       T2(['Studio', 'Cassette', 'Worn'][m], 8, top + 8, K.ink, 'left', 11, 600); T2('wow ' + Math.round(p[2] * 100) + '% · flutter ' + Math.round(p[3] * 100) + '%', W - 8, top + 8, K.mute, 'right', 10); break; }
-    case T.GATE: { leds(gr, 80, `Threshold ${lin(p[0], -80, 0).toFixed(0)} dB · range ${Math.round(lin(p[1], 0, 80))} dB`); break; }
+    case T.GATE: { leds(gr, 80, `Thr ${lin(p[0], -80, 0).toFixed(0)} · range ${Math.round(lin(p[1], 0, 80))} dB`); break; }
     case T.DISP: { fgrid(); const n = Math.round(1 + p[0] * 47), fc = ex(p[1], 20, 20000), Q = ex(p[2], .2, 8), sr = fxSR(), w0 = 2 * Math.PI * Math.min(fc, .45 * sr) / sr, al = Math.sin(w0) / (2 * Q), a0 = 1 + al, a1 = -2 * Math.cos(w0) / a0, a2 = (1 - al) / a0;
       const ph = fr => { const w = 2 * Math.PI * fr / sr, num = cx(a2 + a1 * Math.cos(w) + Math.cos(2 * w), -(a1 * Math.sin(w) + Math.sin(2 * w))), den = cx(1 + a1 * Math.cos(w) + a2 * Math.cos(2 * w), -(a1 * Math.sin(w) + a2 * Math.sin(2 * w))); return Math.atan2(num.im, num.re) - Math.atan2(den.im, den.re); };
       const gd = fr => { const d = fr * .002, a = ph(fr - d), b = ph(fr + d); let dp = b - a; while (dp > Math.PI) dp -= 2 * Math.PI; while (dp < -Math.PI) dp += 2 * Math.PI; return Math.max(0, -dp / (2 * Math.PI * 2 * d) * n * 1000); };

@@ -131,19 +131,34 @@ const PX_DEV = {
   drum: { t: 'Drum', s: 'rhythm composer', tf: 's', pl: '#2B2B2A', lg: '#E8E4D8', bb: '#ECE6D6', bi: '#2B2B2A', bo: '#C8382A', boi: '#fff', sb: '#120807', si: '#FF8A3A', sm: '#3D1E0F', sf: '#111', kc: '#E8E4D8', kl: '#2B2B2A', ke: '#111', kt: '#E8E4D8', st8: 1 },
   sample: { t: 'Sampler', s: 'midi production', tf: 's', pl: '#B9B5AC', lg: '#1E1D1B', bb: '#7E7A72', bi: '#F1EEE6', bo: '#C9372C', boi: '#fff', sb: '#9DB26A', si: '#1E2810', sm: '#879A58', sf: '#2C2B28', kc: '#262524', kl: '#F1EEE6', ke: '#111', kt: '#1E1D1B', lt: 1 } };
 function pxDevice(w, pi, o, sd, id) {
-  const d = PX_DEV[id] || PX_DEV.sample, plate = h('div', 'pxdev' + (d.lt ? ' lt' : '') + (d.ch ? ' ch' : '') + (d.rail ? ' rail' + d.rail : '')), hd = sd.querySelector('.sdh');
-  plate.dataset.dev = PX_DEV[id] ? id : 'sample'; w.classList.add('pxw');
+  const d = typeof id === 'object' ? id : PX_DEV[id] || PX_DEV.sample, plate = h('div', 'pxdev' + (d.lt ? ' lt' : '') + (d.ch ? ' ch' : '') + (d.rail ? ' rail' + d.rail : '')), hd = sd.querySelector('.sdh');
+  plate.dataset.dev = typeof id === 'object' ? 'fx' : PX_DEV[id] ? id : 'sample'; w.classList.add('pxw');
   for (const k of ['pl', 'ch', 'lg', 'bb', 'bi', 'bo', 'boi', 'sb', 'si', 'sm', 'sf', 'kc', 'kl', 'ke', 'kt']) if (d[k]) plate.style.setProperty('--d' + k, d[k]);
   const ttl = h('div', 'pxttl' + (d.tf === 'vt' ? ' vt' : ''), `<b>${esc(d.t)}</b><span>${esc(d.s)}</span>`), tabs = sd.querySelector(':scope > .sdtabs');
   if (tabs) { const SH = { Instrument: 'Play', Wavetable: 'Osc', Analog: 'Osc', Granular: 'Grain', Sub: 'Tone', FX: 'Sweep' }; for (const b of tabs.querySelectorAll('button')) { const t = b.textContent.trim(); if (SH[t]) { b.setAttribute('aria-label', t); b.textContent = SH[t]; } } }
   plate.append(ttl); if (d.st) plate.append(h('div', 'pxstripe', '<i></i><i></i><i></i>')); if (tabs) plate.append(tabs);
   // the screen: the page's own picture, then the knobs' short names and values (the knobs on the plate carry no print)
   const lcd = h('div', 'pxlcd'); for (const n of [...sd.children]) if (n !== hd && !n.classList.contains('sdsong') && !n.classList.contains('sdsub') && n !== tabs) lcd.append(n);
-  const ro = h('div', 'pxro'); for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
-  sd.append(lcd, ro); sd.classList.add('pxscr'); plate.append(sd);
+  const ro = h('div', 'pxro'); if (RD()) { for (const el of [...o.grid.children]) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); } } else for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
+  sd.append(lcd); if (!RD()) sd.append(ro); sd.classList.add('pxscr'); plate.append(sd);
   for (const n of o.after || []) plate.append(n);
   const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(on ? on.textContent : d.t)}</span>`); plate.append(sec, o.grid);
-  if (o.grid.children.length > 4) o.grid.insertBefore(h('div', 'pxsec pxsec2', '<span></span>'), o.grid.children[4]);
+  // no holes: placeholders go, and a short last row sits in the middle (an 8-column grid, each control two columns wide)
+  for (const b of [...o.grid.querySelectorAll(':scope > .blank')]) b.remove();
+  // actions (a cell that opens something: Output, Effects, Preset, More) leave the knobs for a row of keys under them
+  const acts = [...o.grid.children].filter(n => n._n === 1 && n.classList.contains('selr'));
+  if (acts.length) { const row = h('div', 'pxkeys');
+    for (const el of acts) { const r = el._reg || {}, lab = r.label || '', b = btn('', () => el.click(), 'pxkey'),
+        paint = () => { const v = r.valText ? r.valText() : ''; b.innerHTML = `<small>${esc(lab)}</small><span>${esc(v)}</span>`; b.setAttribute('aria-label', lab + ': ' + v); };
+      paint(); if (r.upd) { const u = r.upd; r.upd = () => { u(); paint(); }; } el.remove(); row.append(b); }
+    o.grid.after(row); }
+  // the knobs in balanced rows, each row centred: 6 as 3 and 3, 9 as 5 and 4, never a lone straggler at the end (a 120-column grid)
+  { const cells = [...o.grid.children].filter(n => !n.classList.contains('pxsec')), n = cells.length, rows = [];
+    const BAL = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5], 6: [3, 3], 7: [4, 3], 8: [4, 4], 9: [5, 4], 10: [5, 5], 11: [4, 4, 3], 12: [4, 4, 4], 13: [5, 4, 4], 14: [5, 5, 4], 15: [5, 5, 5] };
+    const plan = o.rows || BAL[n] || Array.from({ length: Math.ceil(n / 4) }, (_, i) => Math.min(4, n - i * 4));
+    let k = 0; for (const r of plan) { if (k >= n) break; rows.push(cells.slice(k, k + r)); k += r; } for (; k < n; k += 4) rows.push(cells.slice(k, k + 4));
+    rows.forEach((r, ri) => { const w = r.length >= 5 ? 24 : 30; r.forEach((c, i) => { delete c.dataset.off; c.style.setProperty('--sp', w); c.style.setProperty('--cs', i ? 'auto' : String(1 + (120 - w * r.length) / 2)); c.classList.toggle('pxr5', r.length >= 5); c.classList.toggle('pxr1st', ri === 0); }); });
+    if (rows.length > 1) o.grid.insertBefore(h('div', 'pxsec pxsec2', '<span></span>'), rows[1][0]); }
   if (d.st8) plate.append(h('div', 'pxst8', Array.from({ length: 16 }, (_, i) => `<i class="c${i >> 2}${[0, 4, 8, 10, 12].includes(i) ? ' on' : ''}"></i>`).join('')));
   const pn = hd.querySelector('.pnav'); if (pn) { const bk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'Browse'); if (bk) bk.remove(); }   // the preset's name opens the browser
   const mk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'More like this'); if (mk) mk.textContent = 'More';

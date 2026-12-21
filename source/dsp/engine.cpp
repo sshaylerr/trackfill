@@ -379,7 +379,7 @@ static void svf_coef(float fc, float Q, float* a1, float* a2, float* a3, float* 
   *a1 = 1.f / (1.f + g * (g + *k)); *a2 = g * *a1; *a3 = g * *a2;
 }
 
-struct EQSt { BQ q[5]; float og; };
+struct EQSt { BQ q[7]; float og; };
 struct CompSt { float env; SVF hp; };
 struct FiltSt { SVF f[2]; };
 struct SatSt { float lp[2]; };
@@ -440,7 +440,7 @@ EX void tf_duck_trigger(i32 c, i32 s, i32 off) {
 
 static void fx_eq(Fx* f, float* L, float* R, i32 n) {
   EQSt* e = (EQSt*)f->st; float* s = f->s; i32 dirty = 0;
-  for (i32 i = 0; i < 10; i++) if (s[i] != f->last[i]) { dirty = 1; f->last[i] = s[i]; }
+  for (i32 i = 0; i < 17; i++) if (i != 10 && s[i] != f->last[i]) { dirty = 1; f->last[i] = s[i]; }   // 10 is the Mix, blended outside
   if (dirty) {
     e->q[0].on = s[0] > 0.001f; if (e->q[0].on) bq_set(&e->q[0], BQ_HP, expmap(s[0], 20.f, 1000.f), 0.7071f, 0);
     float lg = linmap(s[1], -18, 18), mg = linmap(s[3], -18, 18), hg = linmap(s[6], -18, 18);
@@ -448,9 +448,12 @@ static void fx_eq(Fx* f, float* L, float* R, i32 n) {
     e->q[2].on = fabsf_(mg) > 0.05f; if (e->q[2].on) bq_set(&e->q[2], BQ_PEAK, expmap(s[4], 100.f, 10000.f), expmap(s[5], 0.3f, 8.f), mg);
     e->q[3].on = fabsf_(hg) > 0.05f; if (e->q[3].on) bq_set(&e->q[3], BQ_HS, expmap(s[7], 1000.f, 16000.f), 0.7071f, hg);
     e->q[4].on = s[8] < 0.999f; if (e->q[4].on) bq_set(&e->q[4], BQ_LP, expmap(s[8], 1000.f, 20000.f), 0.7071f, 0);
+    float lmg = linmap(s[11], -18, 18), hmg = linmap(s[14], -18, 18);   // the low-mid and high-mid bells (2026-12-20)
+    e->q[5].on = fabsf_(lmg) > 0.05f; if (e->q[5].on) bq_set(&e->q[5], BQ_PEAK, expmap(s[12], 40.f, 2000.f), expmap(s[13], 0.3f, 8.f), lmg);
+    e->q[6].on = fabsf_(hmg) > 0.05f; if (e->q[6].on) bq_set(&e->q[6], BQ_PEAK, expmap(s[15], 600.f, 16000.f), expmap(s[16], 0.3f, 8.f), hmg);
     e->og = db2lin(linmap(s[9], -18, 18));
   }
-  for (i32 b = 0; b < 5; b++) bq_run(&e->q[b], L, R, n);
+  for (i32 b = 0; b < 7; b++) bq_run(&e->q[b], L, R, n);
   if (e->og != 1.f) for (i32 i = 0; i < n; i++) { L[i] *= e->og; R[i] *= e->og; }
 }
 static void fx_comp(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
