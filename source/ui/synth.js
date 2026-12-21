@@ -844,8 +844,8 @@ const noTxt = () => {};
 function grParts(pi, tab) { const S = synOf(pi), k = S.gr && S.gr.src, v = id => synV(pi, id), tog = (id, a, b) => () => { pushUndo('pad:' + pi); synSet(pi, id, v(id) === b ? a : b); syncPad(pi); renderView(); };
   return [{ tab: 'gc', lit: tab === 'gc', on: !!k, title: k ? soundName(k) : 'No source', right: 'Source ›', rightAct: () => openGrainSource(pi), chips: [
       { l: v('gmo'), on: true, act: tog('gmo', 'Cloud', 'Stretch') }, { l: 'Reverse', on: v('grv') > .5, act: () => { pushUndo('pad:' + pi); synSet(pi, 'grv', v('grv') > .5 ? 0 : 1); syncPad(pi); } },
-      { l: v('gtl') === 'Off' ? 'Tempo lock' : 'Lock ' + v('gtl'), on: v('gtl') !== 'Off', act: () => { pushUndo('pad:' + pi); const L = ['Off', '1/8', '1/16', '1/32'], i = L.indexOf(v('gtl')); synSet(pi, 'gtl', L[(i + 1) % L.length]); syncPad(pi); } },
-      { l: 'Key track', on: v('gkt') === 'On', act: tog('gkt', 'Off', 'On') }], chipsAt: 'foot',
+      { l: v('gtl') === 'Off' ? (isPx() ? 'Lock' : 'Tempo lock') : 'Lock ' + v('gtl'), on: v('gtl') !== 'Off', act: () => { pushUndo('pad:' + pi); const L = ['Off', '1/8', '1/16', '1/32'], i = L.indexOf(v('gtl')); synSet(pi, 'gtl', L[(i + 1) % L.length]); syncPad(pi); } },
+      { l: isPx() ? 'Key' : 'Key track', on: v('gkt') === 'On', act: tog('gkt', 'Off', 'On') }], chipsAt: 'foot',
     foot: `${v('gde') < 10 ? v('gde').toFixed(1) : Math.round(v('gde'))} grains a second · ${Math.round(v('gsz') * 1000)} ms each`,
     draw: (g, W, H, col, lit, cv) => drawGrainCloud(g, W, H, col, pi, cv), bind: cv => { cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; cv.style.touchAction = 'none'; bindGrain(cv, pi); } }]; }
 function inParts(pi, tab) { const S = synOf(pi), d = insInfo(S.ins), Z = d ? insZones(S.ins) : [];
@@ -946,12 +946,33 @@ function oscKeys(pi, tab) { const kr = h('div', 'abkeys'), S = synOf(pi), mem = 
 // Granular in one window: the source in hairlines, the grain window in colour, and the grains as dots (spread by Spray, lifted by Pitch spread, as many as Density, as wide as Size)
 function drawGrainCloud(g, W, H, col, pi, cv) { const S = synOf(pi), k = S.gr && S.gr.src; g.clearRect(0, 0, W, H); if (!k) { foot(g, W, H, 'tap the name to pick a source'); return; }
   if (!SAMPLES.get(k) && k.startsWith('b:')) buildBuiltin(k.slice(2)); const N = Math.max(32, Math.min(300, Math.floor(W / 3))), pk = grPeaks(k, N); if (!pk) { foot(g, W, H, 'loading…'); return; }
+  if (isPx()) { drawGrainPx(g, W, H, col, pi, k, cv); return; }
   const mid = H * .55, amp = H * .3; g.fillStyle = COL.ink; for (let i = 0; i < N; i++) { const a = Math.max(.5, pk.r[i] * amp); g.globalAlpha = .3; g.fillRect(Math.round(i / N * W), mid - a, 1, a * 2); } g.globalAlpha = 1;
   const sm = SAMPLES.get(k), dur = sm ? sm.frames / sm.sr : 1, pos = synV(pi, 'gpo'), sp = synV(pi, 'gsp') * .5 / dur, sz = synV(pi, 'gsz') / dur, den = synV(pi, 'gde'), ps = synV(pi, 'gps'), x = pos * W;
   g.fillStyle = col; g.globalAlpha = .12; g.fillRect(x, 4, Math.max(2, (sp + sz) * W), H - 8); g.globalAlpha = 1; g.fillRect(x - 1, 4, 2, H - 8);
   let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }, n = Math.round(Math.min(60, 6 + den * .8)), rad = Math.max(1.2, Math.min(4, 1 + sz * W * .08));
   for (let i = 0; i < n; i++) { const gx = x + rnd() * Math.max(W * .05, sp * W) + rnd() * Math.max(4, sz * W), gy = mid - (rnd() - .5) * 2 * Math.min(1, ps / 12) * H * .38 - (rnd() - .5) * H * .28; g.beginPath(); g.arc(gx, gy, i ? rad : rad + .8, 0, 7); g.fillStyle = i ? COL.ink : col; g.globalAlpha = i ? .75 : 1; g.fill(); } g.globalAlpha = 1;
   if (!cv || !cv.closest('.parts')) foot(g, W, H, `${Math.round(den)} grains a second · ${Math.round(synV(pi, 'gsz') * 1000)} ms each`); }
+// the pixel look: the same picture on a coarse grid. The source as stepped columns, the grain window as a dithered band
+// with a solid edge, each grain a square (bigger for longer grains), and the numbers in the screen's own small type
+function drawGrainPx(g, W, H, col, pi, k, cv) {
+  const B = Math.max(2, Math.round(W / 110)), cols = Math.floor(W / B), top = B * 2, bot = H - B * 6, mid = Math.round((top + bot) / 2 / B) * B, amp = (bot - top) / 2 - B;
+  const pk = grPeaks(k, cols); if (!pk) return; g.imageSmoothingEnabled = false;
+  const sm = SAMPLES.get(k), dur = sm ? sm.frames / sm.sr : 1, pos = synV(pi, 'gpo'), sp = synV(pi, 'gsp') * .5 / dur, sz = synV(pi, 'gsz') / dur, den = synV(pi, 'gde'), ps = synV(pi, 'gps');
+  const x0 = Math.floor(pos * cols), x1 = Math.min(cols, x0 + Math.max(2, Math.round((sp + sz) * cols)));
+  // the window: a checker of the accent behind the source, a solid two-pixel edge where the grains start
+  g.fillStyle = col; g.globalAlpha = .28; for (let c = x0; c < x1; c++) for (let y = top; y < bot; y += B) if (((c + y / B) & 1) === 0) g.fillRect(c * B, y, B, B); g.globalAlpha = 1;
+  g.fillRect(x0 * B, top - B, B, bot - top + 2 * B);
+  // the source: one stepped column a cell, lit inside the window
+  for (let c = 0; c < cols; c++) { const a = Math.max(1, Math.round(pk.r[c] * amp / B)), inw = c >= x0 && c < x1; g.fillStyle = inw ? col : COL.ink; g.globalAlpha = inw ? .9 : .38; g.fillRect(c * B, mid - a * B, B - (B > 2 ? 1 : 0), a * B * 2); } g.globalAlpha = 1;
+  // the grains: squares, as many as Density, spread by Spray and lifted by Pitch spread
+  let sd = 11; const rnd = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }, n = Math.round(Math.min(48, 5 + den * .7)), q = B * (sz * W > 40 ? 3 : sz * W > 12 ? 2 : 1);
+  for (let i = 0; i < n; i++) { const gx = Math.floor((pos * W + rnd() * Math.max(W * .05, sp * W) + rnd() * Math.max(4, sz * W)) / B) * B, gy = Math.round((mid - (rnd() - .5) * 2 * Math.min(1, ps / 12) * amp * .9 - (rnd() - .5) * amp * .6) / B) * B;
+    g.fillStyle = '#000'; g.fillRect(gx - B, gy - B, q + 2 * B, q + 2 * B); g.fillStyle = i ? COL.ink : col; g.fillRect(gx, gy, q, q); }
+  // a ruler under it: ten ticks, the window's span marked
+  g.fillStyle = COL.ink; g.globalAlpha = .3; for (let t = 0; t <= 10; t++) g.fillRect(Math.min(W - B, Math.round(t / 10 * cols) * B), bot + B * 2, B, t % 5 ? B : B * 2); g.globalAlpha = 1;
+  g.fillStyle = col; g.fillRect(x0 * B, bot + B * 4, Math.max(B, (x1 - x0) * B), B);
+}
 // Sub as a cone: one cycle wrapped around a circle. The pure sine is a perfect ring; drive and harmonics push the edge into lobes. Drawn from the settings, so it moves as soon as a knob does
 function drawSubCone(g, W, H, col, pi) { g.clearRect(0, 0, W, H); const v = id => synV(pi, id), sh = v('sus'), amt = v('shm'), oe = v('sho'), tilt = v('sht'), drv = v('sdr');
   const amps = [1]; for (let k = 2; k <= 10; k++) { let a = 0; if (k & 1) { const tri = ((k >> 1) & 1 ? -1 : 1) / (k * k), sq = 1 / k; a = sh <= .5 ? tri * sh * 2 : tri * (2 - sh * 2) + sq * (sh * 2 - 1); } if (k <= 5) a += v('sh' + k) * .6; a *= amt * ((k & 1) ? 1 - oe : 1 + oe) * Math.pow(k / 2, tilt * 1.5); amps.push(a); }
@@ -1164,11 +1185,13 @@ function paintMods(g, pi) {
     if (el._mc && el.classList.contains('knob')) { let ln = el._mc.querySelector('.mamt'); el._mc.classList.toggle('amtv', lit >= 0);
       if (lit >= 0) { if (!ln) { ln = h('div', 'kval mamt'); const v = el._mc.querySelector('.kval'); if (v) v.after(ln); else el._mc.append(ln); } const m = rs[0];
         ln.textContent = m ? mapPct(m.a) : '—'; ln.style.color = m ? SRC_COL(lit) : ''; ln.classList.toggle('none', !m); } else if (ln) ln.remove(); }
-    const old = el.querySelector('.km'); if (old) old.remove(); if (!rs.length || !svg || !el.classList.contains('knob')) return;
+    const old = el.querySelector('.km'); if (old) old.remove(); if (!rs.length) { if (el.style.getPropertyValue('--mlo')) { el.style.removeProperty('--mlo'); el.style.removeProperty('--mhi'); el.style.removeProperty('--mcol'); } }
+    if (!rs.length || !svg || !el.classList.contains('knob')) return;
     const p = TFSYN_ID[id]; if (!p) return; const base = tfSynNorm(p, S.p[id] ?? p.d), pos = rs.reduce((a, m) => a + Math.max(0, m.a), 0), neg = rs.reduce((a, m) => a + Math.min(0, m.a), 0);
     const lo = clamp(base + neg, 0, 1), hi = clamp(base + pos, 0, 1), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('class', 'km'); c.setAttribute('cx', 24); c.setAttribute('cy', 24); c.setAttribute('r', 23); c.setAttribute('pathLength', 100); c.setAttribute('transform', 'rotate(135 24 24)');
     c.style.stroke = SRC_COL(rs[0].s); if (lit >= 0) c.style.setProperty('stroke', SRC_COL(lit), 'important');
+    el.style.setProperty('--mlo', lo.toFixed(3)); el.style.setProperty('--mhi', hi.toFixed(3)); el.style.setProperty('--mcol', lit >= 0 ? SRC_COL(lit) : SRC_COL(rs[0].s));   // for the pixel knobs
     c.style.strokeDasharray = `${Math.max(.6, (hi - lo) * 75)} 100`; c.style.strokeDashoffset = String(-lo * 75); svg.prepend(c); });
 }
 

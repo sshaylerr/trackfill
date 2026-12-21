@@ -445,6 +445,10 @@ FX_DEFS[7].params.push(P_('Bass mono', 0, fHzOff(20, 500)));
 const GEN_MIX = [0, 6, 11, 16, 18, 19, 24, 29, 30];
 { const seen = new Set(); FX_DEFS[2].modes.slice(1).forEach(m => { if (seen.has(m.params)) return; seen.add(m.params); m.params.push(P_('LFO sync', 0, null, ['Off', '1/16', '1/8', '1/4', '1/2', '1 bar', '2 bars', '4 bars'])); }); }
 GEN_MIX.forEach(t => FX_DEFS[t].modes.forEach(m => { if (!m.params.some(p => p.n === 'Mix')) m.params.push(Object.assign(P_('Mix', 1, fPct), { gen: true })); }));
+// the Clean EQ's five bands (2026-12-20): a low-mid and a high-mid bell join the low shelf, mid bell and high shelf. They go after Mix so every
+// saved control keeps its place; flat by default, so a project made before sounds exactly the same.
+FX_DEFS[0].params.push(P_('Low-mid gain', .5, v => fDb(linmap(v, -18, 18))), P_('Low-mid freq', .468, v => fHz(expmap(v, 40, 2000))), P_('Low-mid Q', .366, v => expmap(v, .3, 8).toFixed(2)),
+  P_('High-mid gain', .5, v => fDb(linmap(v, -18, 18))), P_('High-mid freq', .49, v => fHz(expmap(v, 600, 16000))), P_('High-mid Q', .366, v => expmap(v, .3, 8).toFixed(2)));
 const fxParams = f => (FX_DEFS[f.type].modes[f.mode | 0] || FX_DEFS[f.type].modes[0]).params;
 function newFx(type, over, mode = 0) { const f = { type, mode, on: true, p: FX_DEFS[type].modes[mode].params.map(p => p.d), key: null, trig: [] }; if (over) for (const k in over) f.p[+k] = over[k];
   if (type === 19) f.lfo = FX_LFO_SHAPES.Pump.map(q => Object.assign({}, q)); if (type === 21) f.steps = STEP_DEFAULT.slice(); return f; }
