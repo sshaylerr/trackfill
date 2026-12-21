@@ -30,6 +30,10 @@ const sDot = (g, x, y, r = 3.5, col = COL.ink) => { g.fillStyle = col; g.beginPa
 // a sound as an outline: its top and bottom edges as two fine lines, columns i0..i1 of its peaks
 function sOutline(g, pk, i0, i1, X, mid, A, col, lw, al) { const up = [], dn = []; for (let i = Math.max(0, i0); i <= i1 && i * 2 + 1 < pk.length; i++) { up.push([X(i), mid - pk[i * 2 + 1] * A]); dn.push([X(i), mid - pk[i * 2] * A]); }
   sLine(g, up, col, lw, al); sLine(g, dn, col, lw, al); }
+// a sound as a filled shape (the pixel look): its loudness, mirrored about the middle and solid, so a kick reads as one clean body
+// rather than a comb of cycles. Each column takes the loudest of its neighbours (R either side).
+function sFill(g, pk, i0, i1, X, mid, A, col, al, R = 3) { const n = pk.length >> 1, amp = k => Math.max(Math.abs(pk[k * 2]), Math.abs(pk[k * 2 + 1])); g.fillStyle = col; g.globalAlpha = al;
+  for (let i = Math.max(0, i0); i <= i1 && i < n; i++) { let a = 0; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) a = Math.max(a, amp(k)); const hh = Math.max(1, Math.round(a * A)); g.fillRect(Math.round(X(i)), Math.round(mid) - hh, 1, hh * 2); } g.globalAlpha = 1; }
 function sndCanvas(cv) { const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); return { g, W, H }; }
 // a canvas in the Sound page's display: at most two pixels per point, like the rest of it
@@ -43,7 +47,8 @@ function drawSamplePic(g, W, H, pi) {
   const n = Math.max(2, W - 2 * SPX), pk = samplePeaks(s, n), top = 6, bot = H - 24, mid = (top + bot) / 2 + 2, A = (bot - top) / 2 * .92, X = i => SPX + i, F = f => SPX + f * n;
   g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
   const a = Math.round(pad.start * n), b = Math.round(pad.end * n);
-  sOutline(g, pk, 0, a, X, mid, A, COL.ink, 1, .3); sOutline(g, pk, b, n - 1, X, mid, A, COL.ink, 1, .3); sOutline(g, pk, a, b, X, mid, A, acc, 1.3, 1);
+  if (isPx()) { sFill(g, pk, 0, a, X, mid, A, COL.ink, .28); sFill(g, pk, b, n - 1, X, mid, A, COL.ink, .28); sFill(g, pk, a, b, X, mid, A, acc, 1); }   // the pixel look: the sound as a solid shape, easier to read than two fine lines
+  else { sOutline(g, pk, 0, a, X, mid, A, COL.ink, 1, .3); sOutline(g, pk, b, n - 1, X, mid, A, COL.ink, 1, .3); sOutline(g, pk, a, b, X, mid, A, acc, 1.3, 1); }
   if (pad.silB > pad.silA) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(F(pad.silA), top, (pad.silB - pad.silA) * n, bot - top); vText(g, 'silent', F((pad.silA + pad.silB) / 2), top + 12, COL.mute, 'center', 10.5, 400); }
   const dur = s.frames / s.sr, xs = F(pad.start), xe = F(pad.end);
   if (pad.fin > 0) sLine(g, [[xs, bot], [xs + Math.min(xe - xs, pad.fin / dur * n), top + 4]], acc, 1, .7);
