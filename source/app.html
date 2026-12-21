@@ -1427,7 +1427,7 @@ html[data-px] #tabs button{color:var(--px-dm)!important}
 html[data-px] .pad{background:var(--px-bg)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--pc) 42%,var(--px-bg))!important;transform:none!important;color:var(--pc)}
 html[data-px] .pad::after,html[data-px] .pad.has .pn::after{display:none!important}
 html[data-px] .pad .nm{font:400 var(--px-t1)/1 var(--font-ui)!important;color:var(--pc)!important;text-transform:none!important;letter-spacing:0!important;max-height:none;-webkit-line-clamp:2}
-html[data-px] .pad .pn{font:400 var(--px-t0)/1 "Silkscreen"!important;color:color-mix(in srgb,var(--pc) 85%,var(--px-bg))!important}
+html[data-px] .pad .pn{font:400 var(--px-t0)/1 "PxSmall"!important;color:color-mix(in srgb,var(--pc) 85%,var(--px-bg))!important}
 html[data-px] .pad.empty{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important} html[data-px] .pad.empty .nm{color:var(--dim)!important}
 html[data-px] .pad.hit,html[data-px] .pad.held{background:var(--pc)!important;box-shadow:none!important}
 html[data-px] .pad.hit :is(.nm,.pn),html[data-px] .pad.held :is(.nm,.pn){color:var(--px-bg)!important}
@@ -1465,7 +1465,7 @@ html[data-px] #scenes{gap:calc(2*var(--u))!important;padding:0!important;margin:
 html[data-px] .slot{flex:0 0 calc((100% - 14*var(--u)) / 8)!important;position:relative;background:var(--px-pn)!important;clip-path:polygon(var(--u) 0,calc(100% - var(--u)) 0,100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,0 calc(100% - var(--u)),0 var(--u));padding:0!important;gap:0!important}
 html[data-px] .slot .mini{height:calc(22*var(--u))!important;width:100%!important;background:transparent!important;object-fit:fill}
 html[data-px] .slot .srow{position:absolute;left:calc(2*var(--u));top:calc(1*var(--u));height:auto!important}
-html[data-px] .slot .lbl{display:none!important} html[data-px] .slot .num{font:400 var(--px-t0)/1 "Silkscreen"!important;color:#BDB9AE}
+html[data-px] .slot .lbl{display:none!important} html[data-px] .slot .num{font:400 var(--px-t0)/1 "PxSmall"!important;color:#BDB9AE}
 html[data-px] .slot.sel{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important;background:var(--px-pn2)!important} html[data-px] .slot.sel .num{color:var(--px-tx)}
 html[data-px] .slot.empty{background:#111110!important} html[data-px] .slot.empty .num{color:#6E6B63}
 html[data-px] .slot.add .srow{position:static} html[data-px] .slot.add .lbl{display:block!important;font:400 var(--px-t1)/1 var(--font-ui)!important}
@@ -1496,7 +1496,7 @@ html[data-px] #deck:not(.pads) #dpad{display:none}
 html[data-px] #note{position:fixed;top:auto;bottom:calc(30*var(--u));left:50%;transform:translateX(-50%);width:auto;max-width:90%;z-index:50}
 html[data-px] #drule{display:none!important}
 
-html[data-px] #app .slot .num{font:400 var(--px-t0)/1 "Silkscreen"!important}
+html[data-px] #app .slot .num{font:400 var(--px-t0)/1 "PxSmall"!important}
 html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *)::before,html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *)::after{display:none!important}
 html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *) :is(.kb,.ki){display:none}
 html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *) :is(.kr,.kv){stroke-width:4;stroke-linecap:butt}
@@ -1529,7 +1529,7 @@ html[data-px] .pad .pn{display:block!important;visibility:visible!important;opac
 html[data-px] .pdk .ikw .klab{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;position:static!important}
 
 html[data-px] .pdk{grid-auto-rows:auto!important}
-html[data-px] #app .pad .pn{font:400 var(--px-t0)/1 "Silkscreen"!important;order:2;margin-top:auto}
+html[data-px] #app .pad .pn{font:400 var(--px-t0)/1 "PxSmall"!important;order:2;margin-top:auto}
 html[data-px] #app .pad .nm{order:1}
 html[data-px] .padsView{gap:calc(5*var(--u))!important}
 html[data-px] .grid{gap:calc(2*var(--u))!important}
@@ -1542,7 +1542,7 @@ html[data-px] #view :is(.tlsd,.mx2) {background:transparent!important;box-shadow
 html[data-px] canvas,html[data-px] img.mini{image-rendering:pixelated}
 
 html[data-px] #app .pad .nm{overflow-wrap:normal!important;word-break:normal!important;padding-right:calc(2*var(--u))}
-html[data-px] #app #view .mx2 :is(.sname,.fval,.ms2 *):not(svg){font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important}
+html[data-px] #app #view .mx2 :is(.sname,.fval,.ms2 *):not(svg){font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important}
 html[data-px] #view .mx2 .sname{overflow:hidden;white-space:nowrap;text-overflow:clip}
 html[data-px] #view .mx2 .strip{background:var(--px-pn)!important;border-radius:0!important;box-shadow:none!important;border:0!important}
 html[data-px] #view .mx2 .strip.sel{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important;background:var(--px-pn2)!important}
@@ -1554,7 +1554,7 @@ html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *) .kw>*{display:none!im
 html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *) .kw{background:conic-gradient(from -135deg,var(--accent) 0 calc(var(--kr) + 135deg),#403E39 0 270deg,transparent 0)!important;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));border-radius:50%;box-shadow:none!important;width:calc(20*var(--u))!important;height:calc(20*var(--u))!important}
 html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *)::before,html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *)::after{display:none!important}
 
-html[data-px] #app #view .mx2 .sname,html[data-px] #app #view .mx2 .sname *{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important}
+html[data-px] #app #view .mx2 .sname,html[data-px] #app #view .mx2 .sname *{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important}
 html[data-px] .selr .sw,html[data-px] .selr .sw *{background:none!important;box-shadow:none!important;border-radius:0!important}
 html[data-px] .selr .sw{background:var(--px-pn)!important;height:calc(14*var(--u))!important}
 
@@ -1562,12 +1562,12 @@ html[data-px] #sheet .card{background:var(--px-pn)!important;border-radius:0!imp
 html[data-px] #sheet .card *:not(svg,svg *,canvas):not(:is(.synDev,.dev,.cwin) *){font-family:"PxText",monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1.05}
 html[data-px] #sheet .card .btn{background:var(--px-pn2)!important;justify-content:flex-start}
 html[data-px] #sheet .card .btn .lsub,html[data-px] #sheet .card .note{color:var(--px-dm)!important}
-html[data-px] #sheet .card .sec{color:var(--px-dm)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important}
+html[data-px] #sheet .card .sec{color:var(--px-dm)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important}
 html[data-px] #sheet .card .textin{background:var(--px-bg)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
 html[data-px] #panel{background:transparent!important;box-shadow:none!important;border:0!important}
 html[data-px] #panel .pk{background:var(--px-pn2)!important;border:0!important;border-radius:0!important;box-shadow:none!important;font:400 var(--px-t1)/1 "PxText"!important;text-transform:none!important;color:var(--px-tx)!important}
 html[data-px] #panel #pOk{background:var(--px-tx)!important;color:var(--px-bg)!important}
-html[data-px] #panel .pinfo{background:#000!important;color:var(--accent)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;border-radius:0!important;box-shadow:none!important}
+html[data-px] #panel .pinfo{background:#000!important;color:var(--accent)!important;font:400 var(--px-t0)/1 "PxSmall"!important;border-radius:0!important;box-shadow:none!important}
 html[data-px] #view .tk{background:none!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;border:0!important;color:var(--px-tx)!important}
 html[data-px] #view .tk.on{background:var(--px-tx)!important;color:var(--px-bg)!important;box-shadow:none!important}
 html[data-px] #view .sdtabs>*{background:none!important;border:0!important;box-shadow:none!important;color:var(--px-dm)!important;border-radius:0!important}
@@ -1583,7 +1583,7 @@ html[data-px] #panel :is(.pmid,.pact) .pk{width:100%!important;height:100%!impor
 html[data-px] #panel .pk small{display:none!important}
 html[data-px] #panel .pk svg{width:calc(8*var(--u));height:calc(8*var(--u));shape-rendering:crispEdges}
 html[data-px] #panel .pinfo{white-space:nowrap;overflow:hidden;display:flex;align-items:center;padding:0 calc(4*var(--u))!important}
-html[data-px] #sheet .card .sec{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;font-size:var(--px-t0)!important}
+html[data-px] #sheet .card .sec{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;font-size:var(--px-t0)!important}
 
 html[data-px] .pxthemes .btn{display:flex!important;justify-content:space-between!important}
 html[data-px] .pxthemes .sw{display:flex;gap:var(--u)} html[data-px] .pxthemes .sw b{width:calc(8*var(--u));height:calc(8*var(--u));display:block}
@@ -1605,7 +1605,7 @@ html[data-px] #view :is(.sdh,.sdl,.sdn,.sdsong,.sdtabs) *:not(svg,svg *){font-fa
 html[data-px] #view :is(.sdh,.sdl,.sdn,.sdtabs):not(svg){font-family:"PxText",monospace!important;font-size:var(--px-t1)!important;text-transform:none!important;letter-spacing:0!important}
 html[data-px] #view .sdh .btn,html[data-px] #view .sdh button{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;border:0!important;border-radius:0!important;background:none!important}
 
-html[data-px] #app #view .mx2 :is(.sfx,.sroute){font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;display:flex;align-items:center;justify-content:center;height:calc(11*var(--u));color:var(--px-dm)!important}
+html[data-px] #app #view .mx2 :is(.sfx,.sroute){font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;display:flex;align-items:center;justify-content:center;height:calc(11*var(--u));color:var(--px-dm)!important}
 html[data-px] #app #view .mx2 .sfx{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;background:none!important;border:0!important;border-radius:0!important;margin:0 var(--u)}
 html[data-px] #app #view .mx2 .sfx.has{color:var(--px-tx)!important}
 html[data-px] #view .soundView,html[data-px] #view .soundView.inst{border-radius:0!important;box-shadow:none!important;background:transparent!important;border:0!important}
@@ -1718,18 +1718,18 @@ html[data-px] #view .mxp .srings{flex:none;display:flex;flex-direction:column;al
 html[data-px] #view .mxp .sring{display:flex!important;flex-direction:column;align-items:center;gap:calc(2*var(--u));width:auto!important;height:auto!important;padding:0!important;margin:0!important;background:none!important}
 html[data-px] #view .mxp .sring .kw{width:calc(16*var(--u))!important;height:calc(16*var(--u))!important;margin:0!important;background:conic-gradient(from -135deg,var(--px-tx) 0 calc(var(--kr) + 135deg),#403E39 0 270deg,transparent 0)!important;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)))}
 html[data-px] #view .mxp .sring .klab{display:none!important}
-html[data-px] #view .mxp .sring .kval,html[data-px] #view .mxp .sring .kval *{display:block!important;position:static!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;font:400 var(--px-t0)/1 "Silkscreen"!important;color:var(--px-dm)!important;text-transform:uppercase;white-space:nowrap;height:auto!important;min-height:0!important;width:auto!important}
+html[data-px] #view .mxp .sring .kval,html[data-px] #view .mxp .sring .kval *{display:block!important;position:static!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;text-transform:uppercase;white-space:nowrap;height:auto!important;min-height:0!important;width:auto!important}
 html[data-px] #view .mxp .fader{flex:1 1 0!important;min-height:0!important;width:100%!important;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;gap:calc(3*var(--u))!important;margin:0!important}
 html[data-px] #view .mxp .fader .ftrack{flex:1 1 0;min-height:0;width:100%!important}
-html[data-px] #view .mxp .fader .fval{position:static!important;transform:none!important;width:auto!important;font:400 var(--px-t0)/1 "Silkscreen"!important;color:var(--px-tx)!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;height:auto!important}
+html[data-px] #view .mxp .fader .fval{position:static!important;transform:none!important;width:auto!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-tx)!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;height:auto!important}
 html[data-px] #view .mxp .ms2{display:flex!important;gap:var(--u)!important;height:calc(10*var(--u))!important;margin:0!important;width:auto!important}
-html[data-px] #view .mxp .ms2 :is(.m,.s){width:calc(10*var(--u))!important;height:calc(10*var(--u))!important;min-width:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font:400 var(--px-t0)/1 "Silkscreen"!important}
-html[data-px] #view .mxp .sfx{width:calc(24*var(--u))!important;height:calc(11*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;color:var(--px-dm)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;display:flex;align-items:center;justify-content:center}
+html[data-px] #view .mxp .ms2 :is(.m,.s){width:calc(10*var(--u))!important;height:calc(10*var(--u))!important;min-width:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font:400 var(--px-t0)/1 "PxSmall"!important}
+html[data-px] #view .mxp .sfx{width:calc(24*var(--u))!important;height:calc(11*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;color:var(--px-dm)!important;font:400 var(--px-t0)/1 "PxSmall"!important;display:flex;align-items:center;justify-content:center}
 html[data-px] #view .mxp .sfx.has{color:var(--px-tx)!important} html[data-px] #view .mxp .strip.sel .sfx{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
-html[data-px] #view .mxp .sroute{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;height:calc(8*var(--u))!important;min-height:0!important;font:400 var(--px-t0)/1 "Silkscreen"!important;color:var(--px-dm)!important;width:auto!important}
+html[data-px] #view .mxp .sroute{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;height:calc(8*var(--u))!important;min-height:0!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;width:auto!important}
 html[data-px] #view .mxp .sname{width:100%!important;height:calc(10*var(--u))!important;min-height:0!important;margin:0!important;padding:0!important;background:var(--sc)!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none!important}
 html[data-px] #view .mxp .sname>i{display:none!important}
-html[data-px] #view .mxp .sname b{color:var(--px-bg)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;white-space:nowrap;overflow:hidden;max-width:4.6em;text-overflow:clip;display:block;height:auto!important}
+html[data-px] #view .mxp .sname b{color:var(--px-bg)!important;font:400 var(--px-t0)/1 "PxSmall"!important;white-space:nowrap;overflow:hidden;max-width:4.6em;text-overflow:clip;display:block;height:auto!important}
 html[data-px] #view .mxp .mxbank{flex:none;display:flex!important;gap:calc(2*var(--u))!important;height:calc(16*var(--u))!important;margin:0!important;padding:0!important}
 html[data-px] #view .mxp .mxbank .tk{flex:1 1 0!important;min-width:0!important;padding:0!important}
 html[data-px] #view .mxp .mxbank .gap{width:var(--u);flex:none}
@@ -1772,14 +1772,14 @@ html[data-px] #view .pxdev.rail2{border-top:calc(18*var(--u)) solid #B7B8B5;padd
 html[data-px] #view .pxdev.rail2 .pxttl{position:absolute;top:calc(-18*var(--u));left:calc(6*var(--u));right:calc(6*var(--u));height:calc(18*var(--u));color:#2A2A28}
 html[data-px] #view .pxdev.rail2 .pxttl b{font-size:var(--px-t1)!important}
 html[data-px] #view .pxdev .pxttl{flex:none;display:flex;align-items:center;justify-content:space-between;height:calc(20*var(--u));color:var(--dlg)}
-html[data-px] #view .pxdev .pxttl b{font:400 calc(16*var(--u))/1 "Silkscreen"!important;letter-spacing:0;color:inherit!important;text-transform:uppercase}
-html[data-px] #view .pxdev .pxttl.vt b{font:400 calc(32*var(--u))/calc(20*var(--u)) "VT323"!important;text-transform:none}
-html[data-px] #view .pxdev .pxttl span{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;opacity:.8;color:inherit!important}
+html[data-px] #view .pxdev .pxttl b{font:400 calc(20*var(--g))/1 "PxText"!important;letter-spacing:0;color:inherit!important;text-transform:none;text-shadow:var(--g) 0 0 currentColor}
+
+html[data-px] #view .pxdev .pxttl span{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;opacity:.8;color:inherit!important}
 html[data-px] #view .pxdev .pxstripe{flex:none;display:flex;gap:calc(2*var(--u));height:calc(2*var(--u));margin-top:calc(-3*var(--u))}
 html[data-px] #view .pxdev .pxstripe i{flex:1} html[data-px] #view .pxdev .pxstripe i:nth-child(1){background:#3E8E86} html[data-px] #view .pxdev .pxstripe i:nth-child(2){background:#8E3B46} html[data-px] #view .pxdev .pxstripe i:nth-child(3){background:#C9A458}
 /* page keys: the device's own buttons */
 html[data-px] #view .pxdev>.sdtabs{flex:none!important;display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(3*var(--u))!important;height:calc(12*var(--u))!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
-html[data-px] #view .pxdev>.sdtabs>button{height:calc(12*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 var(--u) #000!important;background:var(--dbb)!important;color:var(--dbi)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;display:flex;align-items:center;justify-content:center;opacity:1!important;overflow:hidden;white-space:nowrap}
+html[data-px] #view .pxdev>.sdtabs>button{height:calc(12*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 var(--u) #000!important;background:var(--dbb)!important;color:var(--dbi)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;display:flex;align-items:center;justify-content:center;opacity:1!important;overflow:hidden;white-space:nowrap}
 html[data-px] #view .pxdev>.sdtabs>button.on{background:var(--dbo)!important;color:var(--dboi)!important}
 html[data-px] #view .pxdev[data-dev=fm]>.sdtabs>button:nth-child(2),html[data-px] #view .pxdev[data-dev=fm]>.sdtabs>button:nth-child(3){background:#8E3B46!important}
 html[data-px] #view .pxdev[data-dev=fm]>.sdtabs>button:nth-child(n+4){background:#C9A458!important;color:#2A231E!important}
@@ -1792,7 +1792,7 @@ html[data-px] #view .pxdev .sd.pxscr::before,html[data-px] #view .pxdev .sd.pxsc
 html[data-px] #view .pxdev .pxscr>.sdsong{display:none!important}
 html[data-px] #view .pxdev .pxscr .sdsub{flex:none;display:flex!important;gap:calc(2*var(--u));padding:0!important;margin:0!important;border:0!important;background:none!important;height:auto!important;min-height:0!important;overflow:hidden}
 html[data-px] #view .pxdev .pxscr .sdsub>*{display:flex!important;gap:calc(2*var(--u));padding:0!important;margin:0!important;border:0!important;background:none!important;height:auto!important;flex:none}
-html[data-px] #view .pxdev .pxscr .sdsub :is(button,.sdinfo){height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) var(--dsi)!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;display:flex;align-items:center;flex:none!important;width:auto!important;opacity:1!important}
+html[data-px] #view .pxdev .pxscr .sdsub :is(button,.sdinfo){height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) var(--dsi)!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;display:flex;align-items:center;flex:none!important;width:auto!important;opacity:1!important}
 html[data-px] #view .pxdev .pxscr .sdsub button.on{background:var(--dsi)!important;color:var(--dsb)!important}
 html[data-px] #view .pxdev .pxscr .sdsub button.empty{opacity:.5!important}
 html[data-px] #view .pxdev .pxlcd{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;isolation:isolate;background:var(--dsi);overflow:hidden}
@@ -1804,13 +1804,13 @@ html[data-px] #view .pxdev.lt .pxlcd::after{background:var(--dsi)}
 html[data-px] #view .pxdev .pxlcd .disp,html[data-px] #view .pxdev .pxlcd .disp *{background-color:transparent}
 html[data-px] #view .pxdev .pxro{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:calc(2*var(--u));row-gap:calc(1*var(--u))}
 html[data-px] #view .pxdev .pxro .mc{display:flex!important;align-items:center;gap:calc(3*var(--u));height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--dsi)!important;overflow:hidden;white-space:nowrap;position:static!important;width:auto!important}
-html[data-px] #view .pxdev .pxro .mc>*{font:400 var(--px-t0)/1 "Silkscreen"!important;color:inherit!important;text-transform:uppercase;background:none!important;padding:0!important;margin:0!important;position:static!important;display:none}
+html[data-px] #view .pxdev .pxro .mc>*{font:400 var(--px-t0)/1 "PxSmall"!important;color:inherit!important;text-transform:uppercase;background:none!important;padding:0!important;margin:0!important;position:static!important;display:none}
 html[data-px] #view .pxdev .pxro .mc>:is(.ab,.v){display:block!important;flex:none} html[data-px] #view .pxdev .pxro .mc>.v{flex:0 1 auto;min-width:0;overflow:hidden}
 html[data-px] #view .pxdev .pxro .mc:is(.drag,.ne){background:var(--dsi)!important;color:var(--dsb)!important}
 /* section print and knobs */
 html[data-px] #view .pxdev .pxsec{flex:none;display:flex;align-items:center;gap:calc(4*var(--u));height:calc(8*var(--u));color:var(--dlg);margin:calc(2*var(--u)) 0 0}
 html[data-px] #view .pxdev .pxsec::before,html[data-px] #view .pxdev .pxsec::after{content:'';flex:1;height:var(--u);background:currentColor;opacity:.7}
-html[data-px] #view .pxdev .pxsec span{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;color:inherit!important}
+html[data-px] #view .pxdev .pxsec span{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;color:inherit!important}
 html[data-px] #view .pxdev .pxsec2{grid-column:1/-1;margin:0}
 html[data-px] #view .pxdev .pxsec2 span:empty{display:none}
 html[data-px] #view .pxdev .kgrid{flex:none!important;display:grid!important;grid-template-columns:repeat(120,minmax(0,1fr))!important;gap:calc(4*var(--u)) 0!important;padding:0!important;margin:0!important;background:none!important;height:auto!important}
@@ -1876,7 +1876,7 @@ html[data-px] #view .fxView .shead>input{flex:1 1 auto!important;min-width:0;wid
 html[data-px] #view .fxView .slots{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(2*var(--u));height:auto!important;margin:0!important;padding:0!important;background:none!important}
 html[data-px] #view .fxView .slots>.key{height:auto!important;line-height:1!important;min-height:0!important;gap:calc(3*var(--g));padding:calc(3*var(--g)) calc(2*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;background:#141413!important;box-shadow:none!important;color:var(--px-tx)!important;overflow:hidden}
 html[data-px] #view .fxView .slots>.key .led{display:none!important}
-html[data-px] #view .fxView .slots>.key .lcd{font:400 var(--px-t0)/1 "Silkscreen"!important;color:var(--px-dm)!important}
+html[data-px] #view .fxView .slots>.key .lcd{font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important}
 html[data-px] #view .fxView .slots>.key .fxn{font-size:var(--px-t1)!important;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:clip}
 html[data-px] #view .fxView .slots>.key.lit{box-shadow:inset 0 calc(-1*var(--u)) 0 var(--accent)!important}
 html[data-px] #view .fxView .slots>.key.cur{background:var(--px-tx)!important;color:#0A0A09!important}
@@ -1896,12 +1896,12 @@ html[data-px] #view .fxpx.off .pxdev{filter:saturate(.25) brightness(.8)}
 /* the pixel look's console EQ and compressor */
 html[data-px] #view .mxpc{gap:calc(4*var(--u))!important}
 html[data-px] #view .mxpc .mxpick{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(2*var(--u));height:auto!important;padding:0!important;margin:0!important;background:none!important}
-html[data-px] #view .mxpc .mxpick>.tk{height:calc(16*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;justify-content:center!important;font:400 var(--px-t0)/1 "Silkscreen"!important;color:var(--px-dm)!important;background:#141413!important;box-shadow:inset 0 var(--u) 0 var(--pc)!important;border:0!important;border-radius:0!important;min-width:0!important;overflow:hidden}
+html[data-px] #view .mxpc .mxpick>.tk{height:calc(16*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;justify-content:center!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;background:#141413!important;box-shadow:inset 0 var(--u) 0 var(--pc)!important;border:0!important;border-radius:0!important;min-width:0!important;overflow:hidden}
 html[data-px] #view .mxpc .mxpick>.tk.on{background:var(--pc)!important;color:#0A0A09!important;box-shadow:none!important}
 html[data-px] #view .mxpc .pxcscr{flex:1 1 0!important;min-height:calc(40*var(--u))!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;position:relative}
 html[data-px] #view .mxpc .pxcscr canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 html[data-px] #view .pxdev .pxcsw{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(2*var(--u));padding:calc(2*var(--u)) 0 0}
-html[data-px] #view .pxdev .pxcsw>.tk{height:calc(14*var(--u))!important;min-height:0!important;padding:0 calc(3*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--dbb)!important;color:var(--dbi)!important;box-shadow:none!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;width:auto!important;min-width:0!important;flex:none!important}
+html[data-px] #view .pxdev .pxcsw>.tk{height:calc(14*var(--u))!important;min-height:0!important;padding:0 calc(3*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--dbb)!important;color:var(--dbi)!important;box-shadow:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;width:auto!important;min-width:0!important;flex:none!important}
 html[data-px] #view .pxdev .pxcsw>.tk.on{background:var(--dbo)!important;color:var(--dboi)!important}
 html[data-px] #view .mxpc .off .pxdev,html[data-px] #view .mxpc .pxdev.off{filter:saturate(.3) brightness(.85)}
 html[data-px] #view .fxpx .blurb{display:none!important}
@@ -1927,7 +1927,7 @@ html[data-rd][data-px] #view .mxp .fader .ftrack{background:linear-gradient(#2E2
 /* readability pass (data-rd): each knob carries its own small screen window, label and value together */
 html[data-rd][data-px] #view .pxdev .kgrid>:not(.pxsec){flex-direction:column!important;height:auto!important;gap:calc(3*var(--u))!important;padding-bottom:calc(2*var(--u))!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:calc(2*var(--g));width:calc(100% - 6*var(--u))!important;height:auto!important;min-height:0!important;padding:calc(3*var(--g)) calc(3*var(--u))!important;margin:0!important;position:static!important;background:var(--dsb)!important;color:var(--dsi)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 25%,var(--dsb))!important;transform:none!important}
-html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>*{display:none!important;height:auto!important;min-height:0!important;max-height:none!important;line-height:1!important;transform:none!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;color:inherit!important;background:none!important;padding:0!important;margin:0!important;position:static!important;white-space:nowrap}
+html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>*{display:none!important;height:auto!important;min-height:0!important;max-height:none!important;line-height:1!important;transform:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;color:inherit!important;background:none!important;padding:0!important;margin:0!important;position:static!important;white-space:nowrap}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.ab{display:block!important;opacity:.62;flex:none;width:auto!important;max-width:none!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.v{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;width:auto!important;max-width:none!important}
 html[data-rd][data-px] #view .pxdev :is(.knob.ik,.idet) .kw.haspxk>canvas.pxk{display:block!important}
@@ -1952,7 +1952,7 @@ html[data-px] #sheet .card .stack{gap:calc(2*var(--u))!important;padding:0!impor
 html[data-px] #sheet .card .stack>.btn{height:calc(18*var(--u))!important;min-height:0!important;padding:0 calc(5*var(--u))!important;margin:0!important;border-radius:0!important;display:flex!important;align-items:center!important;gap:calc(6*var(--u))}
 html[data-px] #sheet .card .stack>.btn .lsub{margin-left:auto!important;text-align:right;overflow:hidden;white-space:nowrap;min-width:0;flex:0 1 auto;height:auto!important;line-height:1!important}
 html[data-px] #sheet .card .stack .textin{height:calc(18*var(--u))!important;min-height:0!important;padding:0 calc(5*var(--u))!important;margin:0!important}
-html[data-px] #sheet .card .stack .sec{margin:calc(4*var(--u)) 0 0!important;padding:0!important;height:auto!important;min-height:0!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;color:var(--px-dm)!important;border:0!important}
+html[data-px] #sheet .card .stack .sec{margin:calc(4*var(--u)) 0 0!important;padding:0!important;height:auto!important;min-height:0!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;color:var(--px-dm)!important;border:0!important}
 html[data-px] #sheet .card .stack .sec *{font:inherit!important}
 html[data-px] #sheet .card :is(.g4,.g3,.g2,.hrow){gap:calc(2*var(--u))!important;margin:0!important;padding:0!important}
 html[data-px] #sheet .card :is(.g4,.g3,.g2,.hrow) .btn{height:calc(20*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;justify-content:center!important;font-size:var(--px-t1)!important;overflow:hidden;white-space:nowrap;border-radius:0!important}
@@ -1964,7 +1964,7 @@ html[data-px] #sheet .card .edview{margin:0!important}
 html[data-px] #sheet .card .g4.edg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html[data-px] #sheet .card :is(.g4,.g3,.g2,.hrow) .btn{text-overflow:clip}
 
-html[data-px] #panel#panel #pinfo.pinfo{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase!important;height:calc(16*var(--u))!important;min-height:0!important;color:var(--accent)!important;background:#000!important}
+html[data-px] #panel#panel #pinfo.pinfo{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase!important;height:calc(16*var(--u))!important;min-height:0!important;color:var(--accent)!important;background:#000!important}
 html[data-px] #panel#panel #pinfo.pinfo *{font:inherit!important;color:inherit!important}
 html[data-px] #panel#panel #pStrip{height:calc(16*var(--u))!important;min-height:0!important;width:calc(40*var(--u))!important}
 html[data-px] #panel#panel #pinfo.pinfo{min-width:0;overflow:hidden}
@@ -1987,7 +1987,7 @@ html[data-px] #view .sbpg .sbf>button{height:calc(18*var(--u))!important;min-hei
 html[data-px] #view .sbpg .sbf>button.on{background:var(--px-tx)!important;color:var(--px-bg)!important}
 html[data-px] #view .sbpg .sbf>button::after,html[data-px] #view .sbpg .sbf>button::before{display:none!important}
 html[data-px] #view .sbpg .sblist{flex:1 1 0;min-height:0;display:flex!important;flex-direction:column;gap:calc(2*var(--u))!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
-html[data-px] #view .sbpg .sbsec{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;color:var(--px-dm)!important;padding:calc(4*var(--u)) 0 calc(1*var(--u))!important;margin:0!important;height:auto!important;border:0!important;background:none!important}
+html[data-px] #view .sbpg .sbsec{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;color:var(--px-dm)!important;padding:calc(4*var(--u)) 0 calc(1*var(--u))!important;margin:0!important;height:auto!important;border:0!important;background:none!important}
 html[data-px] #view .sbpg .sbli{flex:none;height:calc(24*var(--u))!important;min-height:0!important;display:flex!important;align-items:center;gap:calc(5*var(--u))!important;padding:0 calc(5*var(--u))!important;margin:0!important;background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html[data-px] #view .sbpg .sbli.on,html[data-px] #view .sbpg .sbli.sel,html[data-px] #view .sbpg .sbli.cur{background:var(--px-pn2)!important;box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
 html[data-px] #view .sbpg .sbli .dot{width:calc(8*var(--u))!important;height:calc(8*var(--u))!important;border-radius:0!important;flex:none;box-shadow:none!important}
@@ -2073,8 +2073,8 @@ html[data-px] #app #view .pxdev .pxlcd{min-height:64px!important}
 /* action keys under the knobs (Output, Effects, Freeze, Preset): printed keys with a label over the value, not knobs */
 html[data-px] #view .pxdev .pxkeys{display:flex;justify-content:center;gap:calc(4*var(--u));padding:calc(4*var(--u)) calc(4*var(--u)) 0;flex:none}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey{flex:1 1 0!important;min-width:0!important;max-width:calc(80*var(--u));height:auto!important;min-height:max(calc(30*var(--u)),44px)!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--g));padding:calc(3*var(--g)) calc(3*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--dbb)!important;color:var(--dbi)!important;box-shadow:none!important}
-html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{font:400 var(--px-t0)/1 "Silkscreen";text-transform:uppercase;opacity:.62}
-html[data-px] #app #view .pxdev .pxkeys>.pxkey>span{font:400 var(--px-t0)/1 "Silkscreen";text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{font:400 var(--px-t0)/1 "PxSmall";text-transform:uppercase;opacity:.62}
+html[data-px] #app #view .pxdev .pxkeys>.pxkey>span{font:400 var(--px-t0)/1 "PxSmall";text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
 html[data-px] #view .pxdev .pxkeys>.pxkey:active{background:var(--dbo)!important;color:var(--dboi)!important}
 html[data-px] #view .pxdev .kgrid>.pxr5 .kwin{width:calc(100% - 3*var(--u))!important;padding-left:var(--u)!important;padding-right:var(--u)!important}
 /* tempo: a clean readout (the number in the screen font, a small BPM beside it), not a chunky big digit */
@@ -2087,9 +2087,9 @@ html[data-px] #app #meter::after{content:"";position:absolute;left:0;right:0;top
 /* the screens' panels (oscillators, the grain cloud): square corners like everything else, and chips that are real keys */
 html[data-rd][data-px] #view .pxdev .parts .pn{border-radius:0!important}
 html[data-rd][data-px] #view .pxdev .parts .pchips{gap:calc(3*var(--u))!important;margin-top:calc(3*var(--u))!important}
-html[data-rd][data-px] #app #view .pxdev .parts .pchip{flex:1 1 0!important;min-width:0;height:max(calc(18*var(--u)),30px)!important;padding:0 calc(2*var(--u))!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 45%,var(--dsb))!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+html[data-rd][data-px] #app #view .pxdev .parts .pchip{flex:1 1 0!important;min-width:0;height:max(calc(18*var(--u)),30px)!important;padding:0 calc(2*var(--u))!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 45%,var(--dsb))!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 html[data-rd][data-px] #app #view .pxdev .parts .pchip.on{background:var(--dsi)!important;color:var(--dsb)!important;box-shadow:none!important}
-html[data-rd][data-px] #view .pxdev[data-dev="gr"] .parts .pt,html[data-rd][data-px] #view .pxdev[data-dev="gr"] .parts .pt *{font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase}
+html[data-rd][data-px] #view .pxdev[data-dev="gr"] .parts .pt,html[data-rd][data-px] #view .pxdev[data-dev="gr"] .parts .pt *{font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase}
 html[data-rd][data-px] #view .pxdev[data-dev="gr"] .parts .pft{display:none!important}
 /* the sound line on a small phone: the name ends in an ellipsis with room before the engine, the type name too */
 html[data-px] #app #view .pxw>.sdh .sdn{text-overflow:ellipsis!important;margin-right:calc(5*var(--u))!important}
@@ -2102,15 +2102,15 @@ html[data-px] #view .pxdev .pxcsw.eqbands>.tk>i{display:block;width:calc(3*var(-
 /* action keys as menu lines (2026-12-20): screen-coloured rows, name on the left, value and › on the right, two to a row; a lone last one takes the row */
 html[data-px] #app #view .pxdev .pxkeys{display:grid;grid-template-columns:1fr 1fr;gap:calc(3*var(--u));padding:calc(4*var(--u)) 0 0}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey{max-width:none;flex-direction:row;justify-content:space-between;align-items:center;background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 30%,var(--dsb))!important;min-height:max(calc(24*var(--u)),40px)!important;padding:0 calc(5*var(--u))!important}
-html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{opacity:.6;font:400 var(--px-t0)/1 "Silkscreen"!important}
-html[data-px] #app #view .pxdev .pxkeys>.pxkey>span{font:400 var(--px-t0)/1 "Silkscreen"!important}
+html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{opacity:.6;font:400 var(--px-t0)/1 "PxSmall"!important}
+html[data-px] #app #view .pxdev .pxkeys>.pxkey>span{font:400 var(--px-t0)/1 "PxSmall"!important}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey>span::after{content:" ›"}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey:last-child:nth-child(odd){grid-column:1 / -1}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:calc(4*var(--u))}
 html[data-px] #app #view .pxdev .pxkeys>.pxkey>small{flex:none}
 /* Step FX's action keys in the pixel look: three to a row, tall enough to tap, the name never cut */
 html[data-px] #app #view .pxdev .stepPal{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(3*var(--u));margin:calc(3*var(--u)) 0 0}
-html[data-px] #app #view .pxdev .stepPal>.key{height:max(calc(18*var(--u)),34px)!important;min-height:0!important;display:flex!important;align-items:center;justify-content:center;gap:calc(3*var(--u));font:400 var(--px-t0)/1 "Silkscreen"!important;text-transform:uppercase;border-radius:0!important}
+html[data-px] #app #view .pxdev .stepPal>.key{height:max(calc(18*var(--u)),34px)!important;min-height:0!important;display:flex!important;align-items:center;justify-content:center;gap:calc(3*var(--u));font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;border-radius:0!important}
 html[data-px] #app #view .pxdev .stepPal>.key>i{width:calc(5*var(--g));height:calc(5*var(--g));border-radius:0;flex:none;margin:0}
 /* a pad lights when played (2026-12-21): the pad fills in its colour at once, then lets go over a fifth of a second, like a lamp cooling */
 html[data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;transition:none!important}
@@ -2222,6 +2222,41 @@ html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(
    lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
+
+/* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
+html[data-px] #top #bMenu:has(canvas){gap:0!important} html[data-px] #top #bMenu:has(canvas)>i{display:none!important}
+html[data-px] #app #deck #bLoop.dseg{width:calc(20*var(--u))!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important}
+html[data-px] #app #deck #bLoop.dseg::after{width:calc(9*var(--u))!important;height:calc(9*var(--u))!important;background:var(--accent)!important;-webkit-mask:var(--ic-loop) center/contain no-repeat;mask:var(--ic-loop) center/contain no-repeat;image-rendering:pixelated}
+html[data-px] #app #deck #bLoop.dseg.song::after{-webkit-mask-image:var(--ic-song);mask-image:var(--ic-song)}
+html[data-px]{--ic-loop:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM3 8h1v1h-1z'/%3E%3C/svg%3E");--ic-song:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 3h6v2H0zM5 1h1v6H5zM6 2h1v4H6zM7 3h1v2H7zM9 0h1v8H9z'/%3E%3C/svg%3E")}
+html[data-px] #sheet .card{overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior:contain}
+html[data-px] #sheet .card .lsub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-px] #app #meter .bar i.hot{background:linear-gradient(90deg,#8FC46A 0 calc(100% - 4*var(--u)),#E8553A 0)!important}
+/* Charcoal: a light bevel on every key and pad, sunken wells for the screens, as on a desktop of the time */
+html[data-surf="soft"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,#top .tb,#bMenu):not(:is(.pxdev,.fxvis,.lnch .mini,.bkmini) *){box-shadow:inset var(--g) var(--g) 0 rgba(255,255,255,.09),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.55)!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(2*var(--u)) 0 var(--pc),inset var(--g) 0 0 rgba(255,255,255,.07),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.55)!important}
+html[data-surf="soft"][data-rd][data-px] #app .pad.empty{box-shadow:inset var(--g) var(--g) 0 rgba(255,255,255,.04),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.5)!important}
+html[data-surf="soft"][data-rd][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs){box-shadow:inset var(--g) var(--g) 0 rgba(0,0,0,.6),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(255,255,255,.07)!important}
+html[data-skin="desk"][data-px] #app #meter .bar{background:#fff!important;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff!important}
+html[data-skin="desk"][data-px] #app #meter .bar i{background:repeating-linear-gradient(90deg,#000080 0 calc(6*var(--u)),transparent calc(6*var(--u)) calc(7*var(--u)))!important}
+html[data-skin="desk"][data-px] #app #meter .bar i.hot{background:linear-gradient(90deg,transparent calc(100% - 6*var(--u)),#C00000 0),repeating-linear-gradient(90deg,#000080 0 calc(6*var(--u)),transparent calc(6*var(--u)) calc(7*var(--u)))!important}
+html[data-px] #sheet .card .param .ptrack{margin:calc(9*var(--u)) calc(4*var(--u)) calc(3*var(--u))!important;height:calc(2*var(--u))!important;border-radius:0!important;background:var(--px-bg)!important;box-shadow:inset 0 var(--g) 0 rgba(0,0,0,.6),0 var(--g) 0 rgba(255,255,255,.08)!important;overflow:visible!important}
+html[data-px] #sheet .card .param .pfill{border-radius:0!important;background:var(--px-mid)!important}
+html[data-px] #sheet .card .param .pfill::after{width:calc(6*var(--u))!important;height:calc(12*var(--u))!important;top:50%!important;margin-top:calc(-6*var(--u))!important;right:calc(-3*var(--u))!important;border-radius:0!important;background:#D8D5CC!important;border:0!important;box-shadow:inset var(--g) var(--g) 0 #fff,inset calc(-1*var(--g)) calc(-1*var(--g)) 0 #55524C!important}
+html[data-px] #sheet .card .param .pfill.neg::after{left:calc(-3*var(--u))!important;right:auto!important}
+html[data-surf="soft"][data-rd][data-px] #sheet .card :is(.g2,.g3,.g4,.stack,.hrow,.edg)>.btn:not(.on){box-shadow:inset var(--g) var(--g) 0 rgba(255,255,255,.09),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.55)!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .card :is(.g2,.g3,.g4,.stack,.hrow,.edg)>.btn:not(.on){box-shadow:var(--w-up)!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .card .btn.warn{color:#A00000!important}
+html[data-skin="desk"][data-px] #sheet .card .param .ptrack{background:#fff!important;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff!important}
+html[data-skin="desk"][data-px] #sheet .card .param .pfill{background:transparent!important}
+html[data-skin="desk"][data-px] #sheet .card .param .pfill::after{background:var(--w-face)!important;box-shadow:var(--w-up)!important}
+html[data-skin="desk"][data-px] #top{--px-ion:#000}
+html[data-skin="desk"][data-rd][data-px] #app #top :is(.tb,#bPlay,#bPanel,#bEdit).on{background:repeating-conic-gradient(#C0C0C0 0 25%,#fff 0 50%) 0 0/2px 2px!important;box-shadow:var(--w-down)!important}
+html[data-skin="desk"][data-px] #app #scenes{height:calc(22*var(--u) + 4px)!important}
+html[data-skin="desk"][data-px] #app :is(.mxs,.tlwrap){padding:2px!important;background-clip:padding-box}
+html[data-surf="soft"][data-px] #app :is(.mxs,.tlwrap){padding:var(--g)!important}
+/* Desktop: the page keys sit on a taskbar, not in a dark well */
+html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2333,6 +2368,7 @@ const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A'
 const PAD_COLORS = ['#e8916c', '#e6c162', '#a3d27d', '#6fcac1', '#78a9ea', '#ab8ee8', '#e486bb', '#cdbda8'], PAD_COLORS0 = PAD_COLORS.slice();
 // the pixel look's themes: a calm set per theme. Drums are a ramp of neutrals (kick, snare, hats, perc), then one colour each for bass, keys, leads and vox/FX.
 // A pad keeps its colour slot, so a song recolours with the theme. Slots: 0 kick, 1 snare, 2 perc, 3 bass, 4 keys, 5 leads, 6 vox/FX, 7 hats.
+const PX_PADS = ['#E8775A', '#E3B64C', '#9ACB6A', '#55BFB2', '#6C9FE8', '#A68AE6', '#DE7DB2', '#CDBB98'];
 const PX_THEMES = [
   { id: 'paper', name: 'Paper', ac: '#F2B33D', d: ['#ECE4D2', '#D4CCB9', '#BBB3A1', '#A29B8A'], bass: '#5B86B8', keys: '#74B08F', lead: '#B39DCB', fx: '#E3683F' },
   { id: 'bauhaus', name: 'Bauhaus', ac: '#E2A92E', d: ['#EFE8D6', '#D8D0BC', '#BFB7A3', '#A59E8C'], bass: '#4F7BC4', keys: '#E2A92E', lead: '#EBC36A', fx: '#D24A35' },
@@ -2373,7 +2409,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
 // the top bar's icons, drawn on the screen's pixels as the mockup draws them
 const PX_ICO = { bPlay: 20, bRec: 20, bUndo: 18, bEdit: 18, bPanel: 18, bMenu: 18 };
 function pxIcons() { const cs = getComputedStyle(document.getElementById('top') || document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
-  for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = on ? BG : T0;
+  for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = on ? (cs.getPropertyValue('--px-ion').trim() || BG) : T0;
     let cv = b.querySelector(':scope > canvas.pxi'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'pxi'; b.append(cv); }
     if (RD()) { pxIconFine(b, cv, kind, PX_ICO[id], T1, D); continue; }
     const w = PX_ICO[id], sig = [kind, w, T1, D, PXU, b.classList.contains('armed'), b.classList.contains('on')].join('|'); if (cv._sig === sig) continue; cv._sig = sig;
@@ -2400,7 +2436,7 @@ function pxIconFine(b, cv, kind, wu, T1, D) { const s = PXU / PXG, w = Math.roun
 function pxKnobsSoon() { if (!PXK.raf) PXK.raf = requestAnimationFrame(pxKnobs); }
 addEventListener('DOMContentLoaded', () => { if (document.fonts) document.fonts.ready.then(() => setTimeout(() => { try { dBarFit(); } catch (_) {} }, 250)); PXK.ob = new MutationObserver(pxKnobsSoon); PXK.ob.observe(document.body, { childList: true, subtree: true }); pxKnobsSoon(); });
 function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI.pxTheme) || PX_THEMES[0], st = document.documentElement.style;
-  const cols = px ? [t.d[0], t.d[1], t.d[3], t.bass, t.keys, t.lead, t.fx, t.d[2]] : PAD_COLORS0; cols.forEach((c, i) => PAD_COLORS[i] = c);
+  const cols = px ? PX_PADS : PAD_COLORS0;   // 2026-12-21: eight clear hues again, in every theme; the four families made pads hard to tell apart cols.forEach((c, i) => PAD_COLORS[i] = c);
   if (px) { st.setProperty('--accent', t.ac); st.setProperty('--accent-ink', '#0A0A09'); } else { st.removeProperty('--accent'); st.removeProperty('--accent-ink'); }
   document.body.dataset.pxpads = UI.pxPads === 'solid' ? 'solid' : 'outline';
   // the finish (2026-12-21): Charcoal (the default: a soft dark ground, light faceplates in a dark finish), Desktop (a late-90s desktop), Workstation (a hardware sampler)
@@ -2516,7 +2552,7 @@ let PXU = 0, PXG = 0, PXL = 0;   // the CSS size of one layout unit, of one scre
 try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => PXG ? 1 / PXG : realDpr() }); } catch (e) {}
 { const fd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
   Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', { configurable: true, get() { return fd.get.call(this); }, set(v) {
-    if (PXG) { const m = /(\d+(?:\.\d+)?)px/.exec(v); if (m) { const z = +m[1]; v = z < 12.5 ? `400 ${8 * PXL}px Silkscreen` : `400 ${16 * PXG}px PxText`; } }
+    if (PXG) { const m = /(\d+(?:\.\d+)?)px/.exec(v); if (m) { const z = +m[1]; v = z < 12.5 ? `400 ${12 * PXG}px PxText` : `400 ${16 * PXG}px PxText`; } }
     fd.set.call(this, v); } }); }
 // the pixel look's unit: one virtual pixel is a whole number of device pixels, about 1/258 of the screen's width
 function pxUnit() { const d = realDpr() || 1, w = Math.min(innerWidth, 780), n = Math.max(1, Math.floor(d * w / 258 + .05)), gd = Math.max(1, Math.round(d * w / 430)), ld = Math.max(1, Math.round(gd * 4 / 3)); PXU = n / d; PXG = gd / d; PXL = ld / d;
@@ -3198,7 +3234,7 @@ function sceneMini(i) {
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (!PX) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); }
   if (PX && RD()) { const s = PXU / PXG, W2 = Math.round(26 * s), H2 = Math.round(22 * s); cv.width = W2; cv.height = H2; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2);
-    g.fillStyle = i === UI.scene ? COLX('--px-tx') : rows.length ? '#BDB9AE' : '#6E6B63'; g.font = '8px Silkscreen'; g.textBaseline = 'top'; g.fillText(String(i + 1), 3, 2);
+    g.fillStyle = i === UI.scene ? COLX('--px-tx') : rows.length ? '#BDB9AE' : '#6E6B63'; g.font = '12px PxText'; g.textBaseline = 'top'; g.fillText(String(i + 1), 3, 2);
     if (rows.length) { const len = sc.bars * BAR, n = Math.min(rows.length, 8), oy = 13;
       rows.slice(0, n).forEach((pi, r) => { g.fillStyle = PAD_COLORS[P.pads[pi].color]; for (const x of sc.notes[pi]) { const x0 = 3 + Math.floor(x.t / len * (W2 - 6)), x1 = Math.max(x0 + 1, 3 + Math.floor((x.t + x.len) / len * (W2 - 6))); g.fillRect(x0, oy + r * 3, Math.max(1, x1 - x0 - (x1 - x0 > 2 ? 1 : 0)), 2); } }); }
     img.src = cv.toDataURL(); MINI.set(i, { sig, img }); return img; }
@@ -3905,11 +3941,13 @@ function openLibrary() {
 /* ---------- sheets ---------- */
 // the menu window sits exactly over the view area (and the scene strip above it when that leaves too little room)
 // a menu takes the main screen under its song line (scene, play mode, tempo, menu key), so it is always in the same place, d-pad or not
-function placeSheet() { const S = $('#sheet'); if (S.hidden) return; const v = $('#view').getBoundingClientRect(), dk = $('#deck'), ss = !dk.classList.contains('gone') ? null : $('#view .sd .sdsong');
-  let top = v.top, sl = v.left, sr = v.right; const R = el => el && el.getBoundingClientRect();
+// 2026-12-21: placed from layout offsets, not from what is on screen, so a page sliding in (or a page scrolled by the browser) can't throw the window off the screen
+function pageBox(el) { if (!el) return null; let x = 0, y = 0, e = el; while (e) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { left: x, top: y, right: x + el.offsetWidth, bottom: y + el.offsetHeight, height: el.offsetHeight, width: el.offsetWidth }; }
+function placeSheet() { const S = $('#sheet'); if (S.hidden) return; if (scrollX || scrollY) scrollTo(0, 0); const v = pageBox($('#view')), dk = $('#deck'), ss = !dk.classList.contains('gone') ? null : $('#view .sd .sdsong');
+  let top = v.top, sl = v.left, sr = v.right; const R = pageBox;
   if (ss) { const r = R(ss), sd = R(ss.closest('.sd')); if (r.height) { top = r.bottom - 1; sl = sd.left; sr = sd.right; } }   // the Sound page: its own display's song line
   else { const d = R(dk), rl = R($('#drule')), m = R($('#bMenu')); if (d.height && m.height) { top = rl && rl.height ? rl.bottom - 1 : Math.round((m.bottom + R($('#scenes')).top) / 2); sl = d.left; sr = d.right; } }
-  Object.assign(S.style, { left: sl + 'px', top: top + 'px', width: (sr - sl) + 'px', height: (v.bottom - top) + 'px' }); }
+  sl = Math.max(0, sl); sr = Math.min(document.documentElement.clientWidth, sr); Object.assign(S.style, { left: sl + 'px', top: top + 'px', width: (sr - sl) + 'px', height: (v.bottom - top) + 'px' }); }
 /* Menus opened from another menu get a Back key to it (the d-pad's Back does the same); the one they came from is rebuilt fresh. */
 function openSheet(title, build, onClose) { const from = UI.justClosed && UI.justClosed.title !== title ? UI.justClosed : null; UI.justClosed = null;
   if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } UI.sheetClose = onClose || null; navReset(); const S = $('#sheet'), card = S.querySelector('.card'); card.innerHTML = ''; const hd = h('div', 'shTitle');
@@ -4079,7 +4117,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-12-21', ['Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
+  ['2026-12-21', ['A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
   ['2026-12-21', ['Knobs sit in balanced, centred rows on every device, and actions like Output, Effects, Freeze and Preset are menu lines under them.', 'The EQ effect has five bands now: pick a band under the screen and its knobs follow. The Clean console EQ wears its band colours.', 'A cleaner tempo readout; tap the level line under the top bar for the master analyzer.', 'Bigger keys everywhere, nothing scrolls inside a device, flat wood sides, and a new pixel grain screen on Granular.']],
   ['2026-12-20', ['Scenes scroll again past eight; a Drive ring on each mixer strip when a console is on; an Analyzer button at the top of the mixer.', 'Menu › Appearance in the Classic look now has a Look switch back to Pixel.', 'Sharper, lighter pixel text, brighter greys and borders so everything reads at a glance, a steady level meter, and tidier empty pads.', 'A new look: the whole app on a low-res screen, with a true pixel font, pixel knobs and icons, and a scene strip with a map of each scene on every page.', 'Themes: Paper and seven more under Menu › Appearance. Pads take their colour from what they are (drums, bass, keys, leads, vox and FX). Classic brings the old look back.', 'Each sound engine has its own faceplate again, with a lo-fi screen that shows its picture and every knob’s value.', 'Mixer: eight full-height strips with pan, fader, mute, solo, effects and output on each. Tap the selected strip’s name for output, effects, analyzer, drive and its sound. Sends and Master are one tap away.', 'Menus and sheets open from the bottom over the page.']],
   ['2026-12-19', ['Sound and Mixer pages are one faceplate now: the display sits in it behind glass, and every control has a small window under it with its short name and value, so the screen keeps its room for the picture.', 'Mixer: one tap to any bank (A, B, C, D, groups, buses, returns, then 1–8 or 9–16), right under the console’s name.', 'Sampler: one key steps through One-shot, Gate and Loop, so the row keeps four keys.', 'Edges and corners line up: the faceplate and the page-key tray share one width, one margin and one corner, and every key column lines up from the windows down to the page keys.']],
