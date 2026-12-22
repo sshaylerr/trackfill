@@ -34,10 +34,10 @@ function sOutline(g, pk, i0, i1, X, mid, A, col, lw, al) { const up = [], dn = [
 // rather than a comb of cycles. Each column takes the loudest of its neighbours (R either side).
 function sFill(g, pk, i0, i1, X, mid, A, col, al, R = 3) { const n = pk.length >> 1, amp = k => Math.max(Math.abs(pk[k * 2]), Math.abs(pk[k * 2 + 1])); g.fillStyle = col; g.globalAlpha = al;
   for (let i = Math.max(0, i0); i <= i1 && i < n; i++) { let a = 0; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) a = Math.max(a, amp(k)); const hh = Math.max(1, Math.round(a * A)); g.fillRect(Math.round(X(i)), Math.round(mid) - hh, 1, hh * 2); } g.globalAlpha = 1; }
-function sndCanvas(cv) { const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+function sndCanvas(cv) { const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); return { g, W, H }; }
 // a canvas in the Sound page's display: at most two pixels per point, like the rest of it
-function sndPrep(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+function sndPrep(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H }; }
 const sndEmpty = (g, W, H, t) => vText(g, t, W / 2, H / 2, COL.dim, 'center', 11, 400);
 

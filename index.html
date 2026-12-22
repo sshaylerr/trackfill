@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-LllYiGucUx2HchkjoO6x64sH8XQrhavvoCo3vUgAmz4=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-tnq5wEyXBoZdD/uCXxaTelOH9P9zPEuVzTvf42M4ki8=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-LllYiGucUx2HchkjoO6x64sH8XQrhavvoCo3vUgAmz4=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-PCsGNJMxVt6mZjo/Jf++/8SFyupWqlpwNyz+0KL1eF4=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2294,6 +2294,7 @@ html[data-px] #view .pxw>.sdh{height:var(--tapC)!important;margin-top:calc(3*var
 html[data-px] #view .tlrow .tlhd{height:var(--tapC)!important}
 html[data-px] #view .seqView{padding-bottom:0!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;transition:none!important}   /* after the Charcoal pad colours, so a hit still fills the pad */
+html[data-px] :is(#app,#sheet) .kw.haspxk,html[data-px] #view .pxdev :is(.knob.ik,.idet) .kw.haspxk{box-shadow:none!important;background:none!important;border-color:transparent!important} html[data-px] :is(#app,#sheet) .kw.haspxk>:not(canvas){visibility:hidden!important}   /* the canvas draws the whole knob: no second outline from the box under it */
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
 html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 #boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bootOut .2s 8s forwards} @keyframes bootOut{to{opacity:0;visibility:hidden}}
@@ -5630,17 +5631,20 @@ function pxLine(g, x0, y0, x1, y1, c) { x0 = Math.round(x0); y0 = Math.round(y0)
   for (let n = 0; n < 200; n++) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
 function pxKnobPaint(el) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !cv || !kw.isConnected) return; const w = kw.clientWidth; if (!w) return;
   const dev = el.closest('.pxdev'), D = Math.max(8, Math.round(w / PXG)), pad = dev ? (RD() ? 4 : 3) : 0, W = D + pad * 2, deg0 = parseFloat(el.style.getPropertyValue('--kr')), deg = isNaN(deg0) ? -135 : deg0;
-  const sig = [W, deg, RD(), el.style.getPropertyValue('--mlo'), el.style.getPropertyValue('--mhi'), el.style.getPropertyValue('--mcol'), dev ? dev.dataset.dev : el.closest('.mxp') ? (el.closest('.sdrv') ? 'd' : 'm') : 'a', UI.pxTheme, el.classList.contains('drag'), el.style.getPropertyValue('--cap')].join('|'); if (cv._sig === sig) return; cv._sig = sig;
-  const k = Math.max(1, Math.round(PXG * (realDpr() || 1))); cv.width = W * k; cv.height = W * k; cv.style.width = cv.style.height = (W * PXG) + 'px'; cv.style.left = cv.style.top = (-pad * PXG) + 'px';
-  const g = cv.getContext('2d'), c = W * k / 2, r = D * k / 2, a = deg * Math.PI / 180, cs = getComputedStyle(dev || document.documentElement), V = n => cs.getPropertyValue(n).trim();
-  g.clearRect(0, 0, W * k, W * k);
+  const kr = kw.getBoundingClientRect(), kd = realDpr() || 1, sig = [W, deg, (kr.left * kd % 1).toFixed(2), (kr.top * kd % 1).toFixed(2), RD(), el.style.getPropertyValue('--mlo'), el.style.getPropertyValue('--mhi'), el.style.getPropertyValue('--mcol'), dev ? dev.dataset.dev : el.closest('.mxp') ? (el.closest('.sdrv') ? 'd' : 'm') : 'a', UI.pxTheme, el.classList.contains('drag'), el.style.getPropertyValue('--cap')].join('|'); if (cv._sig === sig) return; cv._sig = sig;
+  const dd = realDpr() || 1, dq = Math.max(1, Math.round(PXG * dd)), q = dq >= 3 ? 2 : dq, k = dq / q;   // q: phone pixels per knob pixel (2 on a 3x phone: finer than the layout's pixel, still pixel-drawn)
+  let Dd = Math.max(8 * q, Math.round(w * dd)); Dd -= Dd % q; const padD = Math.ceil(pad * dq / q) * q, Wd = Dd + 2 * padD;   // sized in whole knob pixels, so every ring and disc lands on the same grid
+  cv.width = cv.height = Wd / q; cv.style.width = cv.style.height = (Wd / dd) + 'px'; const fx = kr.left * dd - Math.floor(kr.left * dd), fy = kr.top * dd - Math.floor(kr.top * dd); cv.style.left = ((-padD - fx) / dd) + 'px'; cv.style.top = ((-padD - fy) / dd) + 'px';   // onto whole phone pixels, wherever the knob's box falls
+  const g = cv.getContext('2d'), c = Wd / q / 2, r = Dd / q / 2, a = deg * Math.PI / 180, cs = getComputedStyle(dev || document.documentElement), V = n => cs.getPropertyValue(n).trim();
+  g.clearRect(0, 0, cv.width, cv.height);
   if (dev) { const tick = V('--dkt'), own = el.style.getPropertyValue('--cap').trim(), cap = own || V('--dkc') || '#222', edge = V('--dke') || '#000', ln = (own && el.style.getPropertyValue('--capl').trim()) || V('--dkl') || '#fff';   // --cap: a knob with its own colour (the console's bands)
     if (RD()) { const lit = V('--dbo') || '#E8913A', trk = 'rgba(128,128,128,.35)', ks = getComputedStyle(el), mlo = parseFloat(ks.getPropertyValue('--mlo')), mhi = parseFloat(ks.getPropertyValue('--mhi'));
       pxRing(g, c, c, r + .6 * k, r + 2.6 * k, trk, -135, 135); if (deg > -135) pxRing(g, c, c, r + .6 * k, r + 2.6 * k, lit, -135, deg);
       if (!isNaN(mlo) && !isNaN(mhi)) pxRing(g, c, c, r + .6 * k, r + 2.6 * k, ks.getPropertyValue('--mcol').trim() || '#fff', -135 + mlo * 270, -135 + Math.max(mhi, mlo + .02) * 270); }
     else if (tick && tick !== 'transparent') for (let i = 0; i < 11; i++) { const b = (-135 + i * 27) * Math.PI / 180; g.fillStyle = tick; g.fillRect(Math.round(c + (r + 1.5 * k) * Math.sin(b) - k / 2), Math.round(c - (r + 1.5 * k) * Math.cos(b) - k / 2), k, k); }
     pxDisc(g, c, c, r, edge); const ri = r - k; pxDisc(g, c, c, ri, cap); pxRing(g, c, c, ri - 2 * k, ri, 'rgba(255,255,255,.22)', -80, -10);
-    g.strokeStyle = ln; g.lineWidth = (RD() ? 2 : 1) * k; g.lineCap = 'butt'; g.beginPath(); g.moveTo(c + ri * .25 * Math.sin(a), c - ri * .25 * Math.cos(a)); g.lineTo(c + (ri - k) * Math.sin(a), c - (ri - k) * Math.cos(a)); g.stroke(); }
+    { const pw = Math.max(1, Math.round((RD() ? 2 : 1) * k)), x0 = c - .5 + ri * .25 * Math.sin(a), y0 = c - .5 - ri * .25 * Math.cos(a), x1 = c - .5 + (ri - k) * Math.sin(a), y1 = c - .5 - (ri - k) * Math.cos(a), ox = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? 1 : 0;   // the pointer: a pixel line, as wide as before
+      for (let q = 0; q < pw; q++) pxLine(g, x0 + q * ox - (pw - 1) * ox / 2, y0 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, x1 + q * ox - (pw - 1) * ox / 2, y1 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, ln); } }
   else { const on = el.closest('.mxp') && !el.closest('.sdrv') ? V('--px-tx') : V('--accent'), th = Math.max(2, Math.round(D / 7)) * k;
     pxRing(g, c, c, r - th, r, '#403E39', -135, 135); if (deg > -135) pxRing(g, c, c, r - th, r, on, -135, deg); } }
 function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(); } catch (_) {}
@@ -5786,16 +5790,21 @@ function scrInkApply(root) { const hex = scrInkHex(UI.scrInk), st = root.style, 
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), bg = [19, 19, 18], mix = p => '#' + c.map((v, i) => Math.round(v * p + bg[i] * (1 - p)).toString(16).padStart(2, '0')).join('');
   st.setProperty('--ink', hex); st.setProperty('--i-lampink', hex); st.setProperty('--ink-rgb', c.join(',')); st.setProperty('--mute', mix(.58)); st.setProperty('--dim', mix(.32)); }
 const isPx = () => 'px' in document.documentElement.dataset;
-// the pixel look draws every canvas at the screen's virtual resolution: the code asks devicePixelRatio, the pixel look answers one virtual pixel per CSS pixel unit,
-// and a canvas font is snapped to the two pixel faces (small text to the tiny legend face, the rest to the main face at its native size)
+// a canvas font is snapped to the two pixel faces (small text to the tiny legend face, the rest to the main face at its native size)
 const DPR0 = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
 const realDpr = () => DPR0 && DPR0.get ? DPR0.get.call(window) : 1;
 let PXU = 0, PXG = 0, PXL = 0;   // the CSS size of one layout unit, of one screen pixel, and of one legend pixel while the pixel look is on
-try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => PXG ? 1 / PXG : realDpr() }); } catch (e) {}
+// canvases now draw at the phone's own pixels in every look: their lines still snap to whole points, and text stays sharp instead of being blown up from a coarse grid
 { const fd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
   Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', { configurable: true, get() { return fd.get.call(this); }, set(v) {
-    if (PXG) { const m = /(\d+(?:\.\d+)?)px/.exec(v); if (m) { const z = +m[1]; v = z < 12.5 ? `400 ${8 * PXL}px Silkscreen` : `400 ${16 * PXG}px PxText`; } }   // each font at its own native size, so its pixels land on whole screen pixels
+    if (PXG) { const m = /(\d+(?:\.\d+)?)px/.exec(v); if (m) { const z = +m[1], d = realDpr() || 1, dpu = this.canvas._dpu || d;   // device pixels per drawing unit: canvases draw in CSS pixels, a few say otherwise
+      v = z < 12.5 ? (d >= 2.5 ? `400 ${32 / dpu}px PxText` : `400 ${8 * Math.max(1, Math.round(PXL * d)) / dpu}px Silkscreen`) : `400 ${16 * Math.max(1, Math.round(PXG * d)) / dpu}px PxText`; } }   // each font pixel lands on whole device pixels, so pixel type stays sharp
     fd.set.call(this, v); } }); }
+{ const ft = CanvasRenderingContext2D.prototype.fillText;   // pixel type: its left edge and baseline land on whole pixels of the canvas, so the glyphs' pixels do too
+  CanvasRenderingContext2D.prototype.fillText = function (txt, x, y, mw) { if (PXG && /PxText|Silkscreen/.test(this.font)) { const t = this.getTransform(); if (t.a > 0 && t.d > 0 && !t.b && !t.c) {
+    const al = this.textAlign, w = al === 'left' || al === 'start' ? 0 : this.measureText(txt).width, off = al === 'center' ? w / 2 : al === 'right' || al === 'end' ? w : 0, L = Math.round(t.a * (x - off) + t.e);
+    x = (L - t.e) / t.a + off; y = (Math.round(t.d * y + t.f) - t.f) / t.d; } }
+    return mw === undefined ? ft.call(this, txt, x, y) : ft.call(this, txt, x, y, mw); }; }
 // the pixel look's unit: one virtual pixel is a whole number of device pixels, about 1/258 of the screen's width
 function pxUnit() { const d = realDpr() || 1, w = Math.min(innerWidth, 780), n = Math.max(1, Math.floor(d * w / 258 + .05)), gd = Math.max(1, Math.round(d * w / 430)), ld = Math.max(1, Math.round(gd * 4 / 3)); PXU = n / d; PXG = gd / d; PXL = ld / d;
   const st = document.documentElement.style; st.setProperty('--u', PXU + 'px'); st.setProperty('--g', PXG + 'px'); st.setProperty('--gl', PXL + 'px'); }   // u: the layout's unit; g: the screen's own pixel, finer, for type, lines and drawings (2026-12-20)
@@ -6615,8 +6624,8 @@ function sceneMini(i) {
   const cv = MINI.cv || (MINI.cv = document.createElement('canvas')), img = m ? m.img : h('img', 'mini'), W = PX ? 26 : 72, H = PX ? 22 : 30, dpr = PX ? 1 : window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; img.alt = '';
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (!PX) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); }
-  if (PX && RD()) { const s = PXU / PXG, W2 = Math.round(26 * s), H2 = Math.round(22 * s); cv.width = W2; cv.height = H2; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2);
-    g.fillStyle = i === UI.scene ? COLX('--px-tx') : rows.length ? '#BDB9AE' : '#6E6B63'; g.font = '8px Silkscreen'; g.textBaseline = 'top'; g.fillText(String(i + 1), 3, 2);
+  if (PX && RD()) { const s = PXU / PXG, W2 = Math.round(26 * s), H2 = Math.round(22 * s), kq = Math.max(1, Math.round(PXG * (realDpr() || 1))); cv.width = W2 * kq; cv.height = H2 * kq; cv._dpu = kq; g.setTransform(kq, 0, 0, kq, 0, 0); g.clearRect(0, 0, W2, H2);
+    g.fillStyle = i === UI.scene ? COLX('--px-tx') : rows.length ? '#BDB9AE' : '#6E6B63'; g.font = '8px PxText'; g.textBaseline = 'top'; g.fillText(String(i + 1), 3, 2);
     if (rows.length) { const len = sc.bars * BAR, n = Math.min(rows.length, 8), oy = 13;
       rows.slice(0, n).forEach((pi, r) => { g.fillStyle = PAD_COLORS[P.pads[pi].color]; for (const x of sc.notes[pi]) { const x0 = 3 + Math.floor(x.t / len * (W2 - 6)), x1 = Math.max(x0 + 1, 3 + Math.floor((x.t + x.len) / len * (W2 - 6))); g.fillRect(x0, oy + r * 3, Math.max(1, x1 - x0 - (x1 - x0 > 2 ? 1 : 0)), 2); } }); }
     img.src = cv.toDataURL(); MINI.set(i, { sig, img }); return img; }
@@ -6895,7 +6904,7 @@ function zoomV(f) { const tl = UI.tl, viewH = noteH() - RULER_H, mid = (vOff() +
   if (tl.mode === 'bank') tl.rv = clamp(Math.round((tl.rv || 16) / f * 100) / 100, 4, 16); else tl.kh = clamp((tl.kh || KEY_H) * f, 14, 56);
   const v = mid * rowH() - viewH / 2; if (tl.mode === 'bank') tl.by = v; else tl.sy = v; drawTL(); }
 function zoomTL(f) { const tl = UI.tl, mid = x2t(LABEL_W + (TL.W - LABEL_W) / 2); tl.zoom = clamp(tl.zoom * f, (TL.W - LABEL_W) / (tlLen() * 1.02), 3); tl.sx = mid - (TL.W - LABEL_W) / 2 / tl.zoom; drawTL(); }
-function sizeTL() { if (!TL.cv) return; LABEL_W = isPx() ? Math.round(34 * PXU) : 50; const r = innerBox(TL.cv.parentNode); TL.dpr = Math.min(2, window.devicePixelRatio || 1);   /* in the screen, like the Sound page's display: two pixels per point at most */ TL.W = r.width; TL.H = r.height;
+function sizeTL() { if (!TL.cv) return; LABEL_W = isPx() ? Math.round(34 * PXU) : 50; const r = innerBox(TL.cv.parentNode); TL.dpr = PXG ? Math.min(3, realDpr() || 1) : Math.min(3, window.devicePixelRatio || 1);   /* at the phone's own pixels, so the lane names stay sharp: the drawing itself still snaps to whole points */ TL.W = r.width; TL.H = r.height;
   TL.cv.width = Math.round(r.width * TL.dpr); TL.cv.height = Math.round(r.height * TL.dpr); drawTL(); }
 // a colour at an alpha, whatever form the theme gives it in (hex, rgb, a name): read back through a canvas, which always answers #rrggbb or rgba()
 const TLA = { g: null, m: new Map() };
@@ -8295,7 +8304,7 @@ function samplePeaks(s, W) { if (s._pk && s._pk.w === W) return s._pk.a; const d
   for (let x = 0; x < W; x++) { const i0 = Math.floor(x * n / W), i1 = Math.floor((x + 1) * n / W); let mn = 0, mx = 0; for (let i = i0; i < i1; i += stride) { const v = d[i * ch] / 32768; if (v < mn) mn = v; if (v > mx) mx = v; } a[x * 2] = mn; a[x * 2 + 1] = mx; }
   s._pk = { w: W, a }; return a; }
 function drawDisp() {
-  const cv = dispCv; if (!cv || !cv.isConnected || UI.view !== 'sound') return; const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = r.height;
+  const cv = dispCv; if (!cv || !cv.isConnected || UI.view !== 'sound') return; const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = r.height;
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
   const pi = UI.pad, pad = P.pads[pi], s = SAMPLES.get(pad.sample), col = PAD_COLORS[pad.color];
   if (pad.src === 'audio') { drawAudioDisp(g, W, H); return; }
@@ -8790,7 +8799,7 @@ function padArtWant(pd, pi) { const p = P.pads[pi], sig = UI.keys ? '' : padArtS
   if (!cv) { cv = h('img', 'pw'); cv.alt = ''; pd.prepend(cv); } PADART.q.add(pd); if (!PADART.raf) PADART.raf = requestAnimationFrame(padArtRun); }
 function padArtRun() { PADART.raf = 0; for (const pd of PADART.q) if (pd.isConnected) guarded('padArt', () => padArtDraw(pd)); PADART.q.clear(); }
 function padArtDraw(pd) {
-  const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
+  const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
   const cv = PADART.cv || (PADART.cv = document.createElement('canvas')); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); padArtPaint(g, p, W, H, dpr); img.src = cv.toDataURL(); }
 function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const col = PAD_COLORS[p.color], x0 = 2, w = W - 4, mid = H / 2, A = H * .46;
   if (p.src === 'audio') { audSongPaint(g, P.pads.indexOf(p), x0, 0, w, H, col, { fit: 1, alpha: document.documentElement.dataset.finish === 'silver' ? .8 : .55 }); return; }
@@ -8876,7 +8885,7 @@ function windowPeaks(s, a, b, W) {
 /* ---------- drawing ---------- */
 function drawChop() {
   const cv = CV.cv; if (!cv || !cv.isConnected || !chopShown()) return;
-  const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), small = H < 96;
+  const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), small = H < 96;
   const zoomed = CV.b - CV.a < .999, OV_H = CV.ov = zoomed ? (small ? 8 : 14) : 0, FOOT = small ? 0 : 22;   // the overview strip only while zoomed in; the captions under it
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } CV.W = W; CV.H = H;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
@@ -10839,7 +10848,7 @@ let SYN_CAP = null;   // a screen's captions, drawn last on the screen's own col
 function drawSynDisp0(cv, sc) { SYN_CAP = []; try { drawSynDisp1(cv, sc); } finally { const q = SYN_CAP; SYN_CAP = null; q.forEach(f => f()); } }
 function drawSynDisp1(cv, sc) {
   const pi = UI.pad, S = synOf(pi);
-  const r = innerBox(cv.parentNode), dpr = sc && sc.pixel ? 1 : Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, r.height);
+  const r = innerBox(cv.parentNode), dpr = sc && sc.pixel ? 1 : Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, r.height);
   cv.parentNode.classList.toggle('gone', H < 34); if (H < 34) return;   // too small to read: the screen steps aside until there's room
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.shadowBlur = 0; g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
@@ -11368,7 +11377,7 @@ function drawParts() { const pi = UI.pad, L = synParts(pi, synTab()); if (!L) re
     if (pn._chips) pn._chips.forEach((c, i) => { c.classList.toggle('on', !!p.chips[i].on); c.setAttribute('aria-pressed', p.chips[i].on ? 'true' : 'false'); });
     else { const bh = esc(p.big || '') + (p.sub ? '<small>' + esc(p.sub) + '</small>' : ''); if (pn._big.innerHTML !== bh) pn._big.innerHTML = bh; }
     if (pn._cap.textContent !== p.foot) pn._cap.textContent = p.foot; if (pn._chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
-    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
+    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); }); }
 const OSC_MEM = new WeakMap();   // the level an oscillator had before its key turned it off (this session only)
 function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
@@ -11382,7 +11391,7 @@ function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
     c.append(hd, cvw, ln); box.append(c); }
   return box; }
 function drawWtAB() { const pi = UI.pad, S = synOf(pi); if (!S) return; const col = (ENG_COL.wt || [0, COL.accent])[1];
-  document.querySelectorAll('.oscab canvas').forEach(cv => { const o = cv.dataset.o, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+  document.querySelectorAll('.oscab canvas').forEach(cv => { const o = cv.dataset.o, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1);
     const t = tableFor(S.wt && S.wt[o]); if (!t) return; const v = id => S.p[id] ?? TFSYN_ID[id].d, pos = v('w' + o + 'p'), lv = v('w' + o + 'l'), len = wtLen(3), A = t.lv[3], fi = pos * (t.F - 1), f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1);
@@ -11413,7 +11422,7 @@ const SYN_OSCV = {
 function foot(g, W, H, t) { g.fillStyle = COL.dim; g.font = `400 9.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(t, W - 2, H - 1); g.textAlign = 'left'; }
 function oscView(pi, tab) { const box = h('div', 'oscab'); box.dataset.v = tab; SYN_OSCV[tab](pi).forEach(c => box.append(c)); if (tab === 'gc') { const cv = box.querySelector('canvas'); cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); } return box; }
 function drawOscView() { const pi = UI.pad, col = (ENG_COL[engOf(pi)] || [0, COL.accent])[1];
-  document.querySelectorAll('.oscab canvas').forEach(cv => { if (!cv._dw) return; const r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 8) return;
+  document.querySelectorAll('.oscab canvas').forEach(cv => { if (!cv._dw) return; const r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 8) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1); cv._dw(g, W, H, col, cv); }); }
 // on/off keys: off puts the part's amount to zero (or its off value); on brings back what it had
 function oscKeys(pi, tab) { const kr = h('div', 'abkeys'), S = synOf(pi), mem = OSC_MEM.get(S) || {}; OSC_MEM.set(S, mem);
@@ -12147,7 +12156,7 @@ function renderAudioEd(V, w, sd, row, bar) {   // the Timeline's shell (deck, ta
   const wrap = h('div', 'tlwrap'), cv = h('canvas', 'navc'); cv.setAttribute('aria-label', 'Audio editor'); cv._ctl = audCtl; cv._draw = audDraw; wrap.append(cv);
   if (isPx()) sd.append(row, wrap); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
   AED.cv = cv; audBind(cv); requestAnimationFrame(() => { audSize(); if (AED.fitFor !== UI.scene || !AED.zoom) audFitScene(UI.scene); audDraw(); }); }
-function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(2, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
+function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(3, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
 // the view: one scene across the width (as on the timeline), zoom out toward the whole song
 function audFitScene(si) { const lay = audLayout(), e = lay.find(x => x.scene === si) || lay[0], vw = Math.max(40, AED.W - LABEL_W); AED.fitFor = si;
   if (!e) { AED.zoom = vw / 8; AED.sx = 0; return; } AED.zoom = vw / Math.max(.5, e.len * 1.02); AED.sx = e.at - e.len * .01; if (AED.cur < e.at || AED.cur > e.at + e.len * e.reps) AED.cur = e.at; }
@@ -12723,7 +12732,7 @@ function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
   const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
   const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : p.src === 'audio' ? audSongSig(d._pi) : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
-  const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
   if (p.src === 'audio' && audSongPaint(g, d._pi, 0, 0, W, H, col, { scenes: 1, labels: 1, foot: 1 })) return;
@@ -12822,10 +12831,10 @@ function sOutline(g, pk, i0, i1, X, mid, A, col, lw, al) { const up = [], dn = [
 // rather than a comb of cycles. Each column takes the loudest of its neighbours (R either side).
 function sFill(g, pk, i0, i1, X, mid, A, col, al, R = 3) { const n = pk.length >> 1, amp = k => Math.max(Math.abs(pk[k * 2]), Math.abs(pk[k * 2 + 1])); g.fillStyle = col; g.globalAlpha = al;
   for (let i = Math.max(0, i0); i <= i1 && i < n; i++) { let a = 0; for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k++) a = Math.max(a, amp(k)); const hh = Math.max(1, Math.round(a * A)); g.fillRect(Math.round(X(i)), Math.round(mid) - hh, 1, hh * 2); } g.globalAlpha = 1; }
-function sndCanvas(cv) { const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+function sndCanvas(cv) { const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); return { g, W, H }; }
 // a canvas in the Sound page's display: at most two pixels per point, like the rest of it
-function sndPrep(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+function sndPrep(cv) { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H }; }
 const sndEmpty = (g, W, H, t) => vText(g, t, W / 2, H / 2, COL.dim, 'center', 11, 400);
 
@@ -13540,7 +13549,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-12-21', ['Crisp small text on the screens, timeline and scene strip again, and smoother knobs drawn at the phone\'s full resolution.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
+  ['2026-12-21', ['Every screen, the timeline and the analyzer draw at the phone\'s full resolution, so their text is sharp, and the knobs keep a clean pixel look with rings that line up on every row.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
   ['2026-12-21', ['Knobs sit in balanced, centred rows on every device, and actions like Output, Effects, Freeze and Preset are menu lines under them.', 'The EQ effect has five bands now: pick a band under the screen and its knobs follow. The Clean console EQ wears its band colours.', 'A cleaner tempo readout; tap the level line under the top bar for the master analyzer.', 'Bigger keys everywhere, nothing scrolls inside a device, flat wood sides, and a new pixel grain screen on Granular.']],
   ['2026-12-20', ['Scenes scroll again past eight; a Drive ring on each mixer strip when a console is on; an Analyzer button at the top of the mixer.', 'Menu › Appearance in the Classic look now has a Look switch back to Pixel.', 'Sharper, lighter pixel text, brighter greys and borders so everything reads at a glance, a steady level meter, and tidier empty pads.', 'A new look: the whole app on a low-res screen, with a true pixel font, pixel knobs and icons, and a scene strip with a map of each scene on every page.', 'Themes: Paper and seven more under Menu › Appearance. Pads take their colour from what they are (drums, bass, keys, leads, vox and FX). Classic brings the old look back.', 'Each sound engine has its own faceplate again, with a lo-fi screen that shows its picture and every knob’s value.', 'Mixer: eight full-height strips with pan, fader, mute, solo, effects and output on each. Tap the selected strip’s name for output, effects, analyzer, drive and its sound. Sends and Master are one tap away.', 'Menus and sheets open from the bottom over the page.']],
   ['2026-12-19', ['Sound and Mixer pages are one faceplate now: the display sits in it behind glass, and every control has a small window under it with its short name and value, so the screen keeps its room for the picture.', 'Mixer: one tap to any bank (A, B, C, D, groups, buses, returns, then 1–8 or 9–16), right under the console’s name.', 'Sampler: one key steps through One-shot, Gate and Loop, so the row keeps four keys.', 'Edges and corners line up: the faceplate and the page-key tray share one width, one margin and one corner, and every key column lines up from the windows down to the page keys.']],

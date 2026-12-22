@@ -67,7 +67,7 @@ function windowPeaks(s, a, b, W) {
 /* ---------- drawing ---------- */
 function drawChop() {
   const cv = CV.cv; if (!cv || !cv.isConnected || !chopShown()) return;
-  const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), small = H < 96;
+  const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), small = H < 96;
   const zoomed = CV.b - CV.a < .999, OV_H = CV.ov = zoomed ? (small ? 8 : 14) : 0, FOOT = small ? 0 : 22;   // the overview strip only while zoomed in; the captions under it
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } CV.W = W; CV.H = H;
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
