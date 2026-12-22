@@ -12,8 +12,12 @@ function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys'); list = list.fi
     if (n <= 4 && gi >= 0 && list.indexOf(k) > gi) b.style.gridColumn = String(5 - tail + (list.indexOf(k) - gi - 1)); r.append(b); i++; }
   w.append(r); return r; }
 // a page's parts, picked on the screen: outlined keys under its tabs, one tap each, like the Mixer's banks (2026-12-19)
-function sndSub(w, list) { const sd = w.querySelector(':scope>.sd'); if (!sd) return null; const r = h('div', 'sdparts');
-  for (const k of list.filter(x => x && x !== '|')) { const [l, fn, on] = k, b = btn(esc(l), fn, 'tk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); r.append(b); }
+function sndSub(w, list) { const ks = list.filter(x => x && x !== '|'), sd = w.querySelector(':scope>.sd');
+  if (!sd) {   // the pixel look: the faceplate's section line carries the page's parts as keys (Osc 1 · Osc 2 · Sub · Noise, Amp · Env 2 · Env 3, LFO 1 … Macros)
+    const sec = w.querySelector('.pxdev > .pxsec'); if (!sec || !ks.length) return null; sec.textContent = ''; sec.classList.add('keys'); sec.setAttribute('role', 'group');
+    for (const [l, fn, on] of ks) { const b = btn(esc(l), fn, 'pxsk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); sec.append(b); } return sec; }
+  const r = h('div', 'sdparts');
+  for (const k of ks) { const [l, fn, on] = k, b = btn(esc(l), fn, 'tk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); r.append(b); }
   const at = sd.querySelector(':scope>.sdtabs'); if (at) at.after(r); else sd.append(r); return r; }
 // the keys under a pad's controls: the page's own actions first, then Mute, Solo, Effects and Mixer, until there are four
 function padActs(pi, own = []) { const C = P.chans[pi], ms = k => () => { pushUndo('chan:' + pi); C[k] = !C[k]; syncChan(pi); markDirty(); renderView(); };
@@ -122,7 +126,7 @@ function mixPic(pi) {
   cards.classList.add(n > 4 ? 'two' : 'one'); cards.style.setProperty('--n', Math.max(1, n > 4 ? Math.ceil((n + (n < NSLOTS ? 1 : 0)) / 2) : n + (n < NSLOTS ? 1 : 0)));
   C.fx.forEach((f, s) => { const md = f.mode ? FX_DEFS[f.type].modes[f.mode].n : null, cur = s === (UI.fxCh === pi ? clamp(UI.fxSlot, 0, n - 1) : 0), b = h('button', 'mfx' + (f.on ? '' : ' off') + (cur ? ' cur' : '')), cv = h('canvas');
     b.innerHTML = `<span data-short="${esc(FX_DEFS[f.type].short)}">${esc(FX_DEFS[f.type].name || FX_DEFS[f.type].short)}</span>`; b.append(cv); b.onclick = () => openFxAt(pi, s); b.setAttribute('aria-label', 'Effect ' + (s + 1) + ': ' + (FX_DEFS[f.type].name || FX_DEFS[f.type].short) + (md ? ', ' + md : '')); cv._fx = s; cards.append(b); new ResizeObserver(() => { const ff = P.chans[pi].fx[s]; if (ff && cv.isConnected) drawFxThumb(cv, ff, cv.parentNode.classList.contains('cur') ? engCol(pi) : COL.ink); }).observe(cv); });
-  if (n < NSLOTS) { const add = btn('+ add', () => openFxAt(pi, n), 'mfx add'); add.setAttribute('aria-label', 'Add an effect'); cards.append(add); }
+  if (n < NSLOTS) { const add = btn(n ? '+ add' : '+ Add effect', () => openFxAt(pi, n), 'mfx add'); add.setAttribute('aria-label', 'Add an effect'); cards.append(add); }
   const foot = h('div', 'mixcap'); let d = tfDest(P, pi); const path = []; while (d >= 0 && d !== TF.SPEAKER && path.length < 6) { path.push(chanName(d)); d = tfDest(P, d); } if (d === TF.SPEAKER) path.push('Speaker');
   foot.innerHTML = `<span>${esc([P.pads[pi].name || padLabel(pi), ...path].join(' › '))}</span><span>${n ? 'tap an effect to open it' : 'no effects yet'}</span>`;
   const row = h('div', 'mixrow'), lw = h('div', 'mixlw'); lw.append(left); row.append(lw, cards); box.append(row, foot);
@@ -149,6 +153,16 @@ function drawFxThumb(cv, f, acc) { const { g, W, H } = sndPrep(cv); g.clearRect(
 }
 function drawMixLeft() {
   const cv = MIXPIC.cv; if (!cv || !cv.isConnected) return; const pi = MIXPIC.pi, C = P.chans[pi], acc = engCol(pi), { g, W, H } = sndPrep(cv); g.clearRect(0, 0, W, H);
+  if (H < 90) {   // a short screen (the pixel look): level, pan and the two sends side by side, each named underneath
+    const y0 = 5, hh = H - 19, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1)), ly = H - 4;
+    for (let k = 0; k < 2; k++) { const x = 6 + k * 7; g.fillStyle = COL.line; g.fillRect(x, y0, 5, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
+      g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 5, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 5, y0 + hh - Yd(r)); g.globalAlpha = 1; }
+    const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120; g.fillStyle = acc; g.fillRect(3, Math.round(Yd(vdb)) - 1, 18, 2); vText(g, 'lvl', 3, ly, COL.mute, 'left', 10.5, 400);
+    const R = Math.max(7, Math.min(13, (hh - 2) / 2)), px = 42 + R, py = y0 + hh / 2; g.lineWidth = 3; g.beginPath(); g.arc(px, py, R, Math.PI * .75, Math.PI * 2.25); g.strokeStyle = COL.line; g.stroke();
+    const a = Math.PI * 1.5 + (C.pan - .5) * Math.PI * 1.5; g.beginPath(); g.arc(px, py, R, Math.min(a, Math.PI * 1.5), Math.max(a, Math.PI * 1.5) + (Math.abs(C.pan - .5) < .01 ? .04 : 0)); g.strokeStyle = acc; g.stroke(); g.lineWidth = 1;
+    vText(g, 'pan ' + panFmt(C.pan), 42, ly, COL.mute, 'left', 10.5, 400);
+    const sx = Math.max(px + R + 12, 120), sw = W - sx - 6; if (sw > 14) { [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sy = y0 + hh * (k ? .72 : .3); vText(g, nm, sx, sy + 4, COL.mute, 'left', 10.5, 400); g.fillStyle = COL.line; g.fillRect(sx + 10, sy, sw - 10, 3); g.fillStyle = acc; g.fillRect(sx + 10, sy, (sw - 10) * clamp(v, 0, 1), 3); }); }
+    return; }
   const y0 = 10, hh = H - 24, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
   for (let k = 0; k < 2; k++) { const x = 8 + k * 9; g.fillStyle = 'rgba(236,231,220,.08)'; g.fillRect(x, y0, 6, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
     g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 6, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 6, y0 + hh - Yd(r)); g.globalAlpha = 1; }

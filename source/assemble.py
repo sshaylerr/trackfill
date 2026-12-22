@@ -39,7 +39,7 @@ head = """<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Trackfill">
+<meta name="apple-mobile-web-app-title" content="TurboTrack">
 <meta name="theme-color" content="#1B1B19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -53,8 +53,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!had) return;
-    if (Date.now() - t0 < 20000 && !T.playing && !UI.sheet) { try { saveNow(); } catch (e) {} toast('Updating Trackfill…'); setTimeout(() => location.reload(), 700); }
-    else toast('An update is ready: close and reopen Trackfill to use it');
+    if (Date.now() - t0 < 20000 && !T.playing && !UI.sheet) { try { saveNow(); } catch (e) {} toast('Updating TurboTrack 2000…'); setTimeout(() => location.reload(), 700); }
+    else toast('An update is ready: close and reopen TurboTrack 2000 to use it');
   });
 }
 </script>"""

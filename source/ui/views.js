@@ -25,7 +25,7 @@ function renderPads(V) {
   bindPadGrid(grid);   // touches land on the grid and go to the nearest pad (see bindPadGrid)
   const chop = padChop(); if (chop) w.classList.add('chopping');
   const [pd, pk] = padInst(!!chop); const dp = $('#dpad'); dp.innerHTML = ''; dp.append(...pd.childNodes); dp._pi = pd._pi; dp.className = 'pdsp';   // the picked pad joins the song display; its 4 knobs sit under it (ui/inst.js)
-  w.append(pk, top); if (chop) w.append(chopWave(UI.pad)); w.append(grid); V.append(w); refreshPadDots(); if (chop) requestAnimationFrame(drawChop); requestAnimationFrame(() => { padArtFit(); pdDraw(true); });
+  w.append(pk, top); if (chop) w.append(chopWave(UI.pad)); w.append(grid); V.append(w); refreshPadDots(); requestAnimationFrame(padArtFit); if (chop) requestAnimationFrame(drawChop); requestAnimationFrame(() => { padArtFit(); pdDraw(true); });
 }
 
 function impKey() { const b = btn('<span class="kl">Import</span><svg viewBox="0 0 24 24"><path d="M11 4h2v9.2l3.3-3.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>', () => pickAudio(null), 'key sm imp'); b.setAttribute('aria-label', 'Import'); return b; }   // narrow: just its icon
@@ -369,7 +369,7 @@ function strip2(c, con, after) {
     el.append(top, fd, ms, nm); el._fd = fd; }
   else { el.append(nm, fd, ms); el._fd = fd; }
   if (isPx() && c !== MASTER) { const n = (C.fx || []).length, fb = btn('FX' + n, () => openFx(c), 'sfx' + (n ? ' has' : '')); fb.setAttribute('aria-label', chanLabel(c) + ' effects');   // the pixel look: each strip's effects one tap away, and where it goes
-    const d = tfDest(P, c), rt = btn(d === MASTER ? '>MST' : d < 0 ? '-' : '>' + chanName(d).slice(0, 3).toUpperCase(), () => { if (c < R0) openOutputPicker(c); }, 'sroute'); rt.setAttribute('aria-label', chanLabel(c) + ' output'); el.insertBefore(fb, nm); el.insertBefore(rt, nm); }
+    const d = tfDest(P, c), rt = btn(d === MASTER ? '>MST' : d === TF.SPEAKER ? '>SPK' : d < 0 || d >= NCHANS ? '-' : '>' + chanName(d).slice(0, 3).toUpperCase(), () => { if (c < R0) openOutputPicker(c); }, 'sroute'); rt.setAttribute('aria-label', chanLabel(c) + ' output'); el.insertBefore(fb, nm); el.insertBefore(rt, nm); }
   return el;
 }
 function mixSwipe(dir) { const n = clamp(UI.mixPage + dir, 0, MIX_PAGES.length - 1); if (n === UI.mixPage) return; UI.mixPage = n; UI.mixSel = mixChans(n)[0]; UI.mixSlide = dir > 0 ? 'L' : 'R'; haptic(); renderView(); }
@@ -392,7 +392,7 @@ function stripEl(c) {
   else if (cx) { const t = btn(ceqThumb(C), () => { UI.mixSel = c; if (isPad) UI.pad = c; UI.mixFollow = UI.pad; UI.mixMode = 'eq'; renderView(); }, 'eqt'); t.dataset.c = c; t.setAttribute('aria-label', chanLabel(c) + ' EQ'); el.append(nm, t, fd, pan, ms); }
   else el.append(nm, fd, pan, ms);
   if (isPx() && c !== MASTER) { const n = (C.fx || []).length, fb = btn('FX' + n, () => openFx(c), 'sfx' + (n ? ' has' : '')); fb.setAttribute('aria-label', chanLabel(c) + ' effects');   // the pixel look: each strip's effects one tap away, and where it goes
-    const d = tfDest(P, c), rt = h('span', 'sroute', d === MASTER ? '>MST' : d < 0 ? '—' : '>' + chanName(d).slice(0, 3).toUpperCase()); el.insertBefore(rt, ms); el.insertBefore(fb, rt); }
+    const d = tfDest(P, c), rt = h('span', 'sroute', d === MASTER ? '>MST' : d === TF.SPEAKER ? '>SPK' : d < 0 ? '—' : '>' + chanName(d).slice(0, 3).toUpperCase()); el.insertBefore(rt, ms); el.insertBefore(fb, rt); }
   return el;
 }
 function detailEl(c, slim) {   // slim (a console's EQ and Comp views): the analyzer, output and effects in one row; sends, pan and drive are on the Faders view
@@ -563,7 +563,7 @@ function renderFx(V) {
   if (c >= G0 && c < MASTER) { const nm = h('input'); nm.value = C.name; nm.maxLength = 14; nm.setAttribute('aria-label', 'Channel name'); nm.onfocus = () => pushUndo('chan:' + c); nm.oninput = () => { C.name = nm.value; markDirty(); }; head.append(nm); }
   else { const b = h('div', 'lcdbox', esc(chanName(c))); b.style.flex = '1'; head.append(b); }
   const slots = h('div', 'slots'); UI.fxSlot = clamp(UI.fxSlot, 0, Math.min(NSLOTS - 1, C.fx.length));
-  for (let s = 0; s < NSLOTS; s++) { const f = C.fx[s], md = f && f.mode ? FX_DEFS[f.type].modes[f.mode].n : null, k = btn(`<span class="led"></span><span class="lcd" style="font-size:8px;color:var(--dim)">${s + 1}</span>${f ? '<span class="fxn" data-alt="' + esc(FX_DEFS[f.type].short) + '">' + esc(md || FX_DEFS[f.type].short) + '</span>' : (s === C.fx.length ? '+' : '')}`,
+  for (let s = 0; s < NSLOTS; s++) { const f = C.fx[s], md = f && f.mode ? FX_DEFS[f.type].modes[f.mode].n : null, k = btn(`<span class="led"></span><span class="lcd" style="font-size:8px;color:var(--dim)">${s + 1}</span>${f ? fxSlotName(f, md) : (s === C.fx.length ? '+' : '')}`,
       () => { if (s <= C.fx.length) { UI.fxSlot = s; renderView(); } }, 'key' + (s === UI.fxSlot ? ' cur' : '') + (f && f.on ? ' lit' : ''));
     if (f) { const lk = fxLook(f.type, f.mode | 0); k.style.boxShadow = `inset 0 -3px 0 ${lk.ring}, 0 2px 0 #050506`; }
     if (C.par && s >= C.par[0] && s <= C.par[1]) { k.classList.add('par'); k.style.boxShadow = (k.style.boxShadow ? k.style.boxShadow + ', ' : '') + 'inset 0 3px 0 var(--accent)'; }   // the parallel section: a bar along the top of its slots
@@ -643,7 +643,7 @@ function openSoundTools(pi) {
   openSheet(padLabel(pi) + ' tools', card => {
     // sound in (load, pick, bounce), then its edits, then the pad's colour; clearing it comes last
     const g = h('div', 'g2');
-    g.append(btn('Load files… <span class="lsub">from Files or Photos</span>', () => { closeSheet(); pickAudio(pi); }), btn('Library… <span class="lsub">built-in and your sounds</span>', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here <span class="lsub">the scene as one sound on this pad</span>', () => { closeSheet(); bounceScene(); }));
+    g.append(btn('Load files… <span class="lsub">from Files or Photos</span>', () => { closeSheet(); pickAudio(pi); }), btn('Library… <span class="lsub">built-in and your sounds</span>', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here <span class="lsub">the scene as one sound</span>', () => { closeSheet(); bounceScene(); }));
     card.append(h('div', 'sec', 'Sound'), g);
     if (pad.sample && pad.src !== 'drum' && pad.src !== 'synth') {   // edits: settings on the pad, the sample itself never changes
       card.append(h('div', 'sec', 'Edits'));
@@ -655,7 +655,7 @@ function openSoundTools(pi) {
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); hint('Edits reset'); }));
       card.append(e, h('p', 'note', 'Start and End crop it. Nothing here changes the sample: switch any of it off and the original is back.'), re); }
     card.append(h('div', 'sec', 'Pad colour'));
-    const t = h('div', 'tgrid'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
+    const t = h('div', 'tgrid pcols'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));
     card.append(t, h('div', 'sec', 'Pad'), cl);
   });
@@ -721,3 +721,8 @@ function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.
   for (let c = 0; c < cols; c++) { const k = at(c); g.lineTo(x0 + w * c / cols, mid - Math.max(.02, a[k * 2 + 1]) * A); }
   for (let c = cols - 1; c >= 0; c--) { const k = at(c); g.lineTo(x0 + w * c / cols, mid - Math.min(-.02, a[k * 2]) * A); } g.closePath(); g.fill();
 }
+
+// an insert key's name: the mode if it has one, else the effect's short name; on a narrow key, the short name, then four letters
+const FX_TINY = { Chorus: 'Chor', Filter: 'Filt', Delay: 'Dly', Crush: 'Crsh', Trans: 'Trns', Phase: 'Phas', Limit: 'Lim', Multi: 'MB', Steps: 'Stps', Vinyl: 'Vnyl', Shape: 'Shpe', Pitch: 'Ptch', Shift: 'Shft', Image: 'Img', 'De-ess': 'DeEs', Hyper: 'Hypr' };
+function fxSlotName(f, md) { const sh = FX_DEFS[f.type].short, tiny = FX_TINY[sh] || sh, first = md || sh, alts = [sh, tiny].filter((x, i, a) => x !== first && a.indexOf(x) === i);
+  return '<span class="fxn"' + (alts[0] ? ' data-alt="' + esc(alts[0]) + '"' : '') + (alts[1] ? ' data-alt2="' + esc(alts[1]) + '"' : '') + '>' + esc(first) + '</span>'; }
