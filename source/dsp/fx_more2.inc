@@ -201,3 +201,49 @@ static void fx_tame(Fx* f, float* L, float* R, i32 n) {
     for (i32 i = 0; i < m; i++) { float wl = l[i], wr = r[i]; if (lis) { wl = t->dl[i] - wl; wr = t->dr[i] - wr; } l[i] = t->dl[i] + (wl - t->dl[i]) * mix; r[i] = t->dr[i] + (wr - t->dr[i]) * mix; } }
   for (i32 j = 0; j < TM_SL; j++) f->vis[j] = floorf_(clampf(fexp(t->sl[j].lf * 0.693147181f), 0.f, 30000.f)) + minf(0.99f, -t->sl[j].g / 20.f);
 }
+
+/* Hyper: a stack of 2 to 8 detuned copies of the sound, spread across the stereo field, then Dimension, a widener. Our own design.
+   Hyper: each voice is a short delay (7 to 16 ms, a different one per voice) swept by its own sine, at its own multiple of Rate and its
+   own starting phase, so the voices never line up. The sweep depth is worked out so the pitch moves by Detune (up to 35 cents) either
+   way; at very slow rates it is capped by the voice's delay, so the detune gets a little gentler there. Voices take the middle of the
+   sound and are panned evenly from left to right by Spread (equal power, scaled by sqrt(2/N) so the level holds); the input's own
+   sides pass through as they were. Low cut keeps everything below it dry and untouched, so the bass stays solid and in mono.
+   Dimension: four short echoes of the middle (4 to 16 ms × Size), alternately added and taken away, band-limited to 200 Hz to 8 kHz,
+   added to the left and taken from the right: the sound gets wider and roomier, and L + R (mono) is exactly what came in.
+   Params: 0 Rate, 1 Detune, 2 Voices (2–8), 3 Spread, 4 Mix, 5 Low cut, 6 Size, 7 Dimension. */
+enum { HY_LEN = 8192, HY_V = 8 };
+struct HyperSt { float bm[HY_LEN], dm[HY_LEN]; float ph[HY_V], dph[4]; BQ2 lcD, lcW, dhp, dlp; float lcF; u32 w, dw; i32 set; };
+static const float HY_RM[HY_V] = { 1.f, .83f, 1.19f, .71f, 1.31f, .91f, 1.09f, .77f };
+static const float HY_MS[HY_V] = { 7.1f, 12.3f, 9.7f, 14.9f, 8.4f, 16.2f, 10.8f, 11.6f };
+static const float HY_P0[HY_V] = { 0.f, .37f, .71f, .13f, .53f, .89f, .29f, .61f };
+static const float DM_MS[4] = { 4.3f, 7.9f, 11.7f, 16.1f }, DM_G[4] = { .5f, -.42f, .36f, -.3f }, DM_R[4] = { .23f, .31f, .19f, .27f };
+static inline float hyRead(const float* b, u32 w, float d) { float rp = (float)w - d; if (rp < 0) rp += HY_LEN; u32 i0 = (u32)rp; const float fr = rp - (float)i0; i0 &= HY_LEN - 1; const u32 i1 = (i0 + 1) & (HY_LEN - 1); return b[i0] + (b[i1] - b[i0]) * fr; }
+static void fx_hyper(Fx* f, float* L, float* R, i32 n) {
+  HyperSt* t = (HyperSt*)f->st; float* s = f->s;
+  const float rate = expmap(s[0], 0.05f, 5.f), cents = s[1] * 35.f, spread = s[3], mix = s[4], lcf = expmap(s[5], 20.f, 800.f), size = linmap(s[6], 0.3f, 2.f), dim = s[7], nrm = epMix(mix);
+  const i32 N = 2 + disc(s[2], 7);
+  if (!t->set) { for (i32 k = 0; k < HY_V; k++) t->ph[k] = HY_P0[k]; for (i32 j = 0; j < 4; j++) t->dph[j] = 0.25f * (float)j; bq2Set(&t->dhp, BQ_HP, 200.f, 0.707f, 0.f); bq2Set(&t->dlp, BQ_LP, 8000.f, 0.707f, 0.f); t->lcF = -1.f; t->set = 1; }
+  if (fabsf_(lcf - t->lcF) > 0.01f * lcf) { bq2Set(&t->lcD, BQ_HP, lcf, 0.707f, 0.f); bq2Set(&t->lcW, BQ_HP, lcf, 0.707f, 0.f); t->lcF = lcf; }
+  float gl[HY_V], gr[HY_V], base[HY_V], dep[HY_V], inc[HY_V]; const float sc = sqrtf_(2.f / (float)N);
+  for (i32 k = 0; k < N; k++) {
+    const float pos = spread * (-1.f + 2.f * (float)k / (float)(N - 1)), a = (pos + 1.f) * 0.78539816f; gl[k] = fcos(a) * sc; gr[k] = fsin(a) * sc;
+    const float fr = rate * HY_RM[k]; base[k] = HY_MS[k] * 0.001f * SR; inc[k] = fr / SR;
+    dep[k] = mind(cents / 1731.234f * SR / (6.28318531f * fr), mind(base[k] - 0.002f * SR, 0.006f * SR)); }
+  float dd[4]; for (i32 j = 0; j < 4; j++) dd[j] = DM_MS[j] * size * 0.001f * SR; const float dinc = 1.f / SR;
+  for (i32 i = 0; i < n; i++) {
+    const float xl = L[i], xr = R[i], m = 0.5f * (xl + xr), sd = 0.5f * (xl - xr);
+    t->bm[t->w] = m; float wl = 0.f, wr = 0.f;
+    for (i32 k = 0; k < N; k++) { t->ph[k] += inc[k]; if (t->ph[k] >= 1.f) t->ph[k] -= 1.f;
+      const float v = hyRead(t->bm, t->w, base[k] + dep[k] * fsin(6.28318531f * t->ph[k])); wl += v * gl[k]; wr += v * gr[k]; }
+    t->w = (t->w + 1) & (HY_LEN - 1);
+    wl += sd; wr -= sd;   // the input's own sides come through
+    const float hdl = bq2(&t->lcD, 0, xl + 1e-18f), hdr = bq2(&t->lcD, 1, xr + 1e-18f), hwl = bq2(&t->lcW, 0, wl + 1e-18f), hwr = bq2(&t->lcW, 1, wr + 1e-18f);
+    float yl = (xl - hdl) + (hdl + (hwl - hdl) * mix) * nrm, yr = (xr - hdr) + (hdr + (hwr - hdr) * mix) * nrm;
+    if (dim > 0.0005f) {
+      t->dm[t->dw] = 0.5f * (yl + yr); float e = 0.f;
+      for (i32 j = 0; j < 4; j++) { t->dph[j] += DM_R[j] * dinc; if (t->dph[j] >= 1.f) t->dph[j] -= 1.f; e += DM_G[j] * hyRead(t->dm, t->dw, dd[j] * (1.f + 0.015f * fsin(6.28318531f * t->dph[j]))); }
+      e = bq2(&t->dlp, 0, bq2(&t->dhp, 0, e + 1e-18f)) * dim * 0.85f; yl += e; yr -= e;
+    } else t->dm[t->dw] = 0.5f * (yl + yr);
+    t->dw = (t->dw + 1) & (HY_LEN - 1);
+    L[i] = yl; R[i] = yr; }
+}

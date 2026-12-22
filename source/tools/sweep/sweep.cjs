@@ -133,6 +133,7 @@ const S=[
 ['fx31','closeSheet();P.chans[0].fx=[newFx(31)];UI.fxSlot=0;openFx(0,"mix")'],
 ['fx32','closeSheet();P.chans[0].fx=[newFx(32)];UI.fxSlot=0;openFx(0,"mix")'],
 ['fx33','closeSheet();P.chans[0].fx=[newFx(33)];UI.fxSlot=0;openFx(0,"mix")'],
+['fx34','closeSheet();P.chans[0].fx=[newFx(34,{7:.4})];UI.fxSlot=0;openFx(0,"mix")'],
 ];
 const only=process.argv[3]?process.argv[3].split(','):null;
 for(const [n,code] of S){if(only&&!only.includes(n))continue;await p.evaluate(()=>{TXT.length=0});try{await p.evaluate(`(()=>{${code};try{renderScenes()}catch(e){}})()`);}catch(e){errs.push(n+': '+e.message.split('\n')[0].slice(0,120));}await p.waitForTimeout(450);await p.screenshot({path:`/tmp/sw/${tag}-${n}.png`});
