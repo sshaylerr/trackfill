@@ -4285,6 +4285,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-21', [
+    'Multiband (old): Squash with every gain turned up no longer sets off the safety mute; its output now bends softly past +18 dB instead.',
     'Screens: lines and shapes on the synth, drum, sample and effect screens step on the same pixel grid as the knobs, so the drawings match the rest of the pixel look.',
     'Messages show in the top display where the scene name sits, then the name comes back; tap one to clear it. Messages that only repeated what the screen shows are gone, and problems that need you open a small panel with the fix as a button.',
     'Pads: pick a pad\'s colour in Edit › Pad (Auto goes back to colouring by sound). The playhead on the Pads page drawing is back.',

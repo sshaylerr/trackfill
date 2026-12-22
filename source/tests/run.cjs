@@ -825,6 +825,13 @@ const order = P => { const o = []; P.scenes.forEach((s, i) => { if (Object.value
     const lo = await run(60, hy({ 1: 1, 2: 1, 4: 1, 5: 1 })), lod = await run(60), loDiff = db(lo.L.map((v, i) => v - lod.L[i])) - db(lod.L);
     const dm = await run(440, hy({ 4: 0, 7: 1 })), mono = db(dm.L.map((v, i) => (v + dm.R[i]) / 2 - dry.L[i])) - dl, dwid = db(dm.L.map((v, i) => v - dm.R[i])) - dl;
     ok(Math.abs(lvl) < 1.5 && wid > -12 && pure < .9 && loDiff < -30 && mono < -80 && dwid > -20, `Hyper thickens at an even level and widens (level ${lvl.toFixed(2)} dB, sides ${wid.toFixed(1)} dB, pure tone ${(pure * 100).toFixed(0)}%), Low cut leaves 60 Hz dry (${loDiff.toFixed(1)} dB), Dimension keeps mono (${mono.toFixed(1)} dB) and widens (sides ${dwid.toFixed(1)} dB)`); }
+  { // the old Multiband's Squash with every gain up and Downward off stays under the master's safety mute (it used to trip it); a normal setting is untouched by the ceiling
+    const n = 96000, d = new Int16Array(n); for (let i = 0; i < n; i++) d[i] = Math.round(20000 * Math.sin(2 * Math.PI * 110 * i / 48000));
+    const run = async p => { const Q = M.newProject(true); Object.assign(Q.pads[0], { sample: 'mb', mode: 'one', rel: .001 }); const f = M.newFx(M.FX_TYPES.MBAND, null, 1); Object.assign(f.p, p); Q.chans[0].fx = [f]; Q.scenes[0] = Object.assign(M.emptyScene(), { bars: 1, notes: { 0: [{ t: 0, len: 24, p: 0, v: 1 }] } }); Q.bpm = 120;
+      return (await H.tfRenderOffline(wasm, Q, new Map([['mb', { id: 'mb', data: d, frames: n, ch: 1, sr: 48000 }]]), { order: [{ scene: 0, reps: 1 }], tail: 0 })).L; };
+    const rms = L => { let e = 0; for (let i = 48000; i < 88000; i++) e += L[i] ** 2; return 10 * Math.log10(e / 40000 + 1e-30); };
+    const hot = rms(await run({ 0: .272, 1: .037, 2: .578, 3: 0, 4: 0, 5: .006, 6: 1, 7: .8, 8: .584, 9: 0, 10: .8 })), plain = rms(await run({}));
+    ok(hot > -6 && plain > -30, `Multiband Squash flat out keeps playing instead of tripping the safety mute (${hot.toFixed(1)} dB; default ${plain.toFixed(1)} dB)`); }
   { // a parallel section: its inserts work on a copy, blended back with the untouched sound (0 untouched only, 50% both full, 100% processed only)
     const n = 24000, d = new Int16Array(n); for (let i = 0; i < n; i++) d[i] = Math.round(4000 * Math.sin(2 * Math.PI * 440 * i / 48000));
     const run = async (par, lv) => { const Q = M.newProject(true); Object.assign(Q.pads[0], { sample: 'pt', mode: 'one', rel: .001 }); const u = M.newFx(M.FX_TYPES.UTIL); u.p[0] = .625; Q.chans[0].fx = [u]; Q.chans[0].par = par; Q.chans[0].pdl = lv[0]; Q.chans[0].pwl = lv[1];
