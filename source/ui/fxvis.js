@@ -188,6 +188,13 @@ function drawFxVis(cv, c, s) {
       const span = Math.max(2, 2 / Math.max(.05, lfos[0][0])), X = t => 10 + (W - 20) * t / span, mid = top + h / 2; g.fillStyle = K.line; g.fillRect(0, Math.round(mid), W, 1);
       for (const [r, d, ph, col, tri] of lfos) { g.beginPath(); for (let k = 0; k <= 200; k++) { const t = span * k / 200, u = (r * t + ph) % 1, v = tri ? (u < .5 ? u * 4 - 1 : 3 - u * 4) : Math.sin(2 * Math.PI * u), y = mid - (h / 2 - 6) * d * v; k ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.strokeStyle = col; g.lineWidth = 2; g.stroke(); }
       T2(label, W - 8, top + 8, K.mute, 'right', 10.5); break; }
+    case T.HYPER: {   // each voice's pitch over time, coloured from left (ring) to right (alt) by where it sits; the grey line is 0 cents
+      const rate = ex(p[0], .05, 5), ct = p[1] * 35, N = 2 + dsc(p[2], 7), RM = [1, .83, 1.19, .71, 1.31, .91, 1.09, .77], MS = [7.1, 12.3, 9.7, 14.9, 8.4, 16.2, 10.8, 11.6], P0 = [0, .37, .71, .13, .53, .89, .29, .61];
+      const span = Math.min(8, Math.max(2, 2 / rate)), X = t => 10 + (W - 20) * t / span, mid = top + h / 2, amp = h / 2 - 8; g.fillStyle = K.line; g.fillRect(0, Math.round(mid), W, 1);
+      for (let k = 0; k < N; k++) { const fr = rate * RM[k], dep = Math.min(ct / 1731.234 * 48000 / (2 * Math.PI * fr), Math.min(MS[k] * 48 - 96, 288)), c = dep * 2 * Math.PI * fr / 48000 * 1731.234, pos = N > 1 ? k / (N - 1) : .5;
+        g.beginPath(); for (let i = 0; i <= 160; i++) { const t = span * i / 160, y = mid - amp * (c / 35) * Math.cos(2 * Math.PI * (fr * t + P0[k])); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+        g.strokeStyle = hexMix(K.acc, K.alt, p[3] > .01 ? pos : .5); g.globalAlpha = .45 + .55 * pos; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1; }
+      T2(N + ' voices · ±' + ct.toFixed(1) + ' ct' + (p[7] > .005 ? ' · Dimension ' + Math.round(p[7] * 100) + '%' : ''), W - 8, top + 8, K.mute, 'right', 10.5); break; }
     case T.CRUSH: { let steps, hold, label;
       if (m === 0) { const bits = lin(p[0], 16, 2); steps = Math.pow(2, bits) / 2; hold = ex(p[1], 1, 50); label = bits.toFixed(1) + ' bit · ÷' + hold.toFixed(1); }
       else if (m === 1) { steps = 2047; hold = fxSR() / 26040 * 6; label = '12-bit · 26 kHz · ' + fmtHz(ex(p[1], 500, 18000)) + ' Hz'; }

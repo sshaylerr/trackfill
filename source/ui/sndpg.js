@@ -134,7 +134,7 @@ function drawMixCards(cards, pi) { if (!cards.isConnected) return; const C = P.c
 // an effect's card: the shape of what it does, as one fine line (its full picture, with grid and words, is one tap away)
 const FXT = (() => { const T = FX_TYPES, m = {}; const set = (k, ...ts) => ts.forEach(t => m[t] = k);
   set('eq', T.EQ, T.AIR, T.TAME, T.DEESS); set('sat', T.SAT, T.CLIP, T.TAPE, T.GRIN, T.DIST, T.INFL, T.LIMIT); set('comp', T.COMP, T.MBAND, T.MBD, T.DUCK, T.GATE, T.TRANS);
-  set('filt', T.FILTER, T.RESO); set('dly', T.DELAY); set('verb', T.REVERB); set('wave', T.CHORUS, T.PHASER, T.APAN, T.LFOT, T.FSHIFT, T.RING, T.PITCH, T.DISP, T.VINYL); set('steps', T.CRUSH, T.STEP); set('flat', T.UTIL, T.IMAGER); return m; })();
+  set('filt', T.FILTER, T.RESO); set('dly', T.DELAY); set('verb', T.REVERB); set('wave', T.CHORUS, T.HYPER, T.PHASER, T.APAN, T.LFOT, T.FSHIFT, T.RING, T.PITCH, T.DISP, T.VINYL); set('steps', T.CRUSH, T.STEP); set('flat', T.UTIL, T.IMAGER); return m; })();
 function drawFxThumb(cv, f, acc) { const { g, W, H } = sndPrep(cv); g.clearRect(0, 0, W, H); if (W < 8 || H < 8) return; const k = FXT[f.type] || 'flat', col = acc, al = acc === COL.ink ? (f.on ? .75 : .35) : 1, pts = [], N = 48, X = u => 2 + u * (W - 4), Y = v => 3 + (1 - v) * (H - 6);
   const curve = fn => { for (let i = 0; i <= N; i++) { const u = i / N; pts.push([X(u), Y(fn(u))]); } sLine(g, pts, col, 1.3, al); };
   if (k === 'sat') { sLine(g, [[X(0), Y(0)], [X(1), Y(1)]], COL.ink, 1, .3, [2, 3]); curve(u => .5 + Math.tanh((u * 2 - 1) * 2.6) * .42); }

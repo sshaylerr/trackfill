@@ -38,7 +38,7 @@ const IK_AB = { Volume: 'VOL', Pan: 'PAN', 'Send A': 'SND A', 'Send B': 'SND B',
   Algorithm: 'ALGO', 'FM depth': 'FM', 'Vel → depth': 'VEL', Amount: 'AMT', Position: 'POS', 'Warp amt': 'AMT', Density: 'DENS', 'Pitch spread': 'P SPR', Stereo: 'STER',
   Crossover: 'XOVER', 'Drive mode': 'MODE', 'Odd / even': 'ODD', 'Drop time': 'TIME', 'Drop curve': 'CURVE', 'Vel → drop': 'VEL', 'Click tone': 'TONE', 'Bend range': 'RANGE',
   'Pitch bend': 'BEND', 'Vel → tone': 'VEL', Length: 'LEN', Colour: 'COLOR', 'Speed up': 'SPEED', Machine: 'MACH', Stretch: 'STRCH', 'Fade in': 'IN', 'Fade out': 'OUT',
-  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO' };
+  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM' };
 const ikAb = t => { t = (t || '').trim(); return (IK_AB[t] || (t.length <= 6 ? t : t.split(/\s+/)[0].slice(0, 5))).toUpperCase(); };
 // the value, said short: no "dB" (the name says it), no ".0" on a percentage
 const ikShort = t => (t || '').trim().replace(/\s*dB$/, '').replace(/^(-?\d+)\.0%$/, '$1%').replace(/^(-?\d+(?:\.\d*[1-9])?)\.?0*\s*kHz$/, '$1k').replace(/^(-?\d+)\.0+\s*(st|ct)$/, '$1 $2');
