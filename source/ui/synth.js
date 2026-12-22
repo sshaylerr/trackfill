@@ -359,7 +359,7 @@ let SYN_CAP = null;   // a screen's captions, drawn last on the screen's own col
 function drawSynDisp0(cv, sc) { SYN_CAP = []; try { drawSynDisp1(cv, sc); } finally { const q = SYN_CAP; SYN_CAP = null; q.forEach(f => f()); } }
 function drawSynDisp1(cv, sc) {
   const pi = UI.pad, S = synOf(pi);
-  const r = innerBox(cv.parentNode), dpr = sc && sc.pixel ? 1 : Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, r.height);
+  const r = innerBox(cv.parentNode), dpr = sc && sc.pixel ? 1 : Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, r.height);
   cv.parentNode.classList.toggle('gone', H < 34); if (H < 34) return;   // too small to read: the screen steps aside until there's room
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.shadowBlur = 0; g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
@@ -888,7 +888,7 @@ function drawParts() { const pi = UI.pad, L = synParts(pi, synTab()); if (!L) re
     if (pn._chips) pn._chips.forEach((c, i) => { c.classList.toggle('on', !!p.chips[i].on); c.setAttribute('aria-pressed', p.chips[i].on ? 'true' : 'false'); });
     else { const bh = esc(p.big || '') + (p.sub ? '<small>' + esc(p.sub) + '</small>' : ''); if (pn._big.innerHTML !== bh) pn._big.innerHTML = bh; }
     if (pn._cap.textContent !== p.foot) pn._cap.textContent = p.foot; if (pn._chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
-    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
+    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); }); }
 const OSC_MEM = new WeakMap();   // the level an oscillator had before its key turned it off (this session only)
 function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
@@ -902,7 +902,7 @@ function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
     c.append(hd, cvw, ln); box.append(c); }
   return box; }
 function drawWtAB() { const pi = UI.pad, S = synOf(pi); if (!S) return; const col = (ENG_COL.wt || [0, COL.accent])[1];
-  document.querySelectorAll('.oscab canvas').forEach(cv => { const o = cv.dataset.o, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+  document.querySelectorAll('.oscab canvas').forEach(cv => { const o = cv.dataset.o, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1);
     const t = tableFor(S.wt && S.wt[o]); if (!t) return; const v = id => S.p[id] ?? TFSYN_ID[id].d, pos = v('w' + o + 'p'), lv = v('w' + o + 'l'), len = wtLen(3), A = t.lv[3], fi = pos * (t.F - 1), f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1);
@@ -933,7 +933,7 @@ const SYN_OSCV = {
 function foot(g, W, H, t) { g.fillStyle = COL.dim; g.font = `400 9.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(t, W - 2, H - 1); g.textAlign = 'left'; }
 function oscView(pi, tab) { const box = h('div', 'oscab'); box.dataset.v = tab; SYN_OSCV[tab](pi).forEach(c => box.append(c)); if (tab === 'gc') { const cv = box.querySelector('canvas'); cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); } return box; }
 function drawOscView() { const pi = UI.pad, col = (ENG_COL[engOf(pi)] || [0, COL.accent])[1];
-  document.querySelectorAll('.oscab canvas').forEach(cv => { if (!cv._dw) return; const r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 8) return;
+  document.querySelectorAll('.oscab canvas').forEach(cv => { if (!cv._dw) return; const r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 8) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1); cv._dw(g, W, H, col, cv); }); }
 // on/off keys: off puts the part's amount to zero (or its off value); on brings back what it had
 function oscKeys(pi, tab) { const kr = h('div', 'abkeys'), S = synOf(pi), mem = OSC_MEM.get(S) || {}; OSC_MEM.set(S, mem);

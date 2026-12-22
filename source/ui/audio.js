@@ -83,7 +83,7 @@ function renderAudioEd(V, w, sd, row, bar) {   // the Timeline's shell (deck, ta
   const wrap = h('div', 'tlwrap'), cv = h('canvas', 'navc'); cv.setAttribute('aria-label', 'Audio editor'); cv._ctl = audCtl; cv._draw = audDraw; wrap.append(cv);
   if (isPx()) sd.append(row, wrap); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
   AED.cv = cv; audBind(cv); requestAnimationFrame(() => { audSize(); if (AED.fitFor !== UI.scene || !AED.zoom) audFitScene(UI.scene); audDraw(); }); }
-function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(2, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
+function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(3, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
 // the view: one scene across the width (as on the timeline), zoom out toward the whole song
 function audFitScene(si) { const lay = audLayout(), e = lay.find(x => x.scene === si) || lay[0], vw = Math.max(40, AED.W - LABEL_W); AED.fitFor = si;
   if (!e) { AED.zoom = vw / 8; AED.sx = 0; return; } AED.zoom = vw / Math.max(.5, e.len * 1.02); AED.sx = e.at - e.len * .01; if (AED.cur < e.at || AED.cur > e.at + e.len * e.reps) AED.cur = e.at; }

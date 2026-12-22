@@ -203,7 +203,7 @@ function samplePeaks(s, W) { if (s._pk && s._pk.w === W) return s._pk.a; const d
   for (let x = 0; x < W; x++) { const i0 = Math.floor(x * n / W), i1 = Math.floor((x + 1) * n / W); let mn = 0, mx = 0; for (let i = i0; i < i1; i += stride) { const v = d[i * ch] / 32768; if (v < mn) mn = v; if (v > mx) mx = v; } a[x * 2] = mn; a[x * 2 + 1] = mx; }
   s._pk = { w: W, a }; return a; }
 function drawDisp() {
-  const cv = dispCv; if (!cv || !cv.isConnected || UI.view !== 'sound') return; const r = innerBox(cv.parentNode), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = r.height;
+  const cv = dispCv; if (!cv || !cv.isConnected || UI.view !== 'sound') return; const r = innerBox(cv.parentNode), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = r.height;
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
   const pi = UI.pad, pad = P.pads[pi], s = SAMPLES.get(pad.sample), col = PAD_COLORS[pad.color];
   if (pad.src === 'audio') { drawAudioDisp(g, W, H); return; }
@@ -698,7 +698,7 @@ function padArtWant(pd, pi) { const p = P.pads[pi], sig = UI.keys ? '' : padArtS
   if (!cv) { cv = h('img', 'pw'); cv.alt = ''; pd.prepend(cv); } PADART.q.add(pd); if (!PADART.raf) PADART.raf = requestAnimationFrame(padArtRun); }
 function padArtRun() { PADART.raf = 0; for (const pd of PADART.q) if (pd.isConnected) guarded('padArt', () => padArtDraw(pd)); PADART.q.clear(); }
 function padArtDraw(pd) {
-  const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
+  const img = pd.querySelector('.pw'), p = P.pads[pd._pi]; if (!img || !p) return; const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(img.clientWidth), H = Math.round(img.clientHeight); if (W < 8 || H < 8) return;
   const cv = PADART.cv || (PADART.cv = document.createElement('canvas')); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); padArtPaint(g, p, W, H, dpr); img.src = cv.toDataURL(); }
 function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const col = PAD_COLORS[p.color], x0 = 2, w = W - 4, mid = H / 2, A = H * .46;
   if (p.src === 'audio') { audSongPaint(g, P.pads.indexOf(p), x0, 0, w, H, col, { fit: 1, alpha: document.documentElement.dataset.finish === 'silver' ? .8 : .55 }); return; }
