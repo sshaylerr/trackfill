@@ -298,11 +298,13 @@ function renderMixPx(V, chs) {
 }
 function mixPxHead(con) {
   const mode = UI.mixMode || 'faders', hd = h('div', 'mxhd'), r1 = h('div', 'mxr'), r2 = h('div', 'mxr');
-  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
+  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'tk mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
   const an = btn('Analyzer', () => openAnalyzer(UI.mixSel), 'tk man'); an.setAttribute('aria-label', 'Analyzer for the selected channel');
   r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))), an);
+  const tabs = h('div', 'sdtabs mxtabs');   // the same tabs as the Timeline's Notes / Keys / Auto
   for (const [id, name] of [...CON_MODES, ['sends', 'Sends']]) { const off = con === 'none' && (id === 'eq' || id === 'bus'), on = id === 'sends' ? !!UI.mxSends && mode === 'faders' : id === mode && !(id === 'faders' && UI.mxSends);
-    const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; UI.mixMode = 'faders'; renderView(); return; } UI.mixMode = id; renderView(); }, 'tk' + (on ? ' on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); r2.append(b); }
+    const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; UI.mixMode = 'faders'; renderView(); return; } UI.mixMode = id; renderView(); }, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); tabs.append(b); }
+  r2.append(tabs);
   const mb = btn('Master ›', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
   hd.append(r1, r2); return hd;
 }
@@ -542,9 +544,11 @@ function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); if (eq5On(f
 // the pixel look: an effect as a faceplate like the synths: its controls on the line above, then a plate in its own colour with the
 // picture on a lo-fi screen and the knobs, each with its own window
 function hexMix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+// how bright a colour reads (0 to 1): a dark ring's labels are darkened less, so they stay readable on its window
+const ringLum = hx => { const v = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
 function pxFxPlate(c, s, f, fh, dev, g, rows) {
   const D = FX_DEFS[f.type], m = f.mode | 0, md = D.modes[m] || D.modes[0], lk = fxLook(f.type, m), ring = /^#[0-9a-f]{6}$/i.test(lk.ring || '') ? lk.ring : '#E8913A';
-  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent' };
+  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent' };
   const w = h('div', 'soundView inst fxpx'), sd = h('div', 'sd'), hd = h('div', 'sdh fxpxh'), map = h('div');
   const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey'; hd.insertBefore(mk, hd.children[2] || null); }
   for (const b of hd.querySelectorAll('.key')) b.classList.add('tk');
@@ -585,10 +589,12 @@ function renderFx(V) {
       if (c < NPADS && P.pads[c].src === 'synth' && P.pads[c].syn && (P.pads[c].syn.mods || []).some(m => m.d === `fx:${s}:${i}`)) el.classList.add('modded');   // moved by the pad's synth (Map)
       el.dataset.p = prm.n; return el; };
     if (f.type === FX_TYPES.STEP) dev.append(stepPalette(c, s));
-    if (f.type === FX_TYPES.MBD) { dev.classList.add('mbdev'); dev.append(mbdPanel(c, s, f, redrawVis)); }
+    if (f.type === FX_TYPES.MBD && !isPx()) { dev.classList.add('mbdev'); dev.append(mbdPanel(c, s, f, redrawVis)); }
     else if (isPx()) for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach(el => g.append(el)); for (let k = els.length; k < 4; k++) g.append(blankCell()); }   // the pixel look: rows of four, as on the synths
     else for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach((el, k) => { el.style.gridColumn = (k ? 'auto' : (4 - els.length + 1)) + ' / span 2'; g.append(el); }); }   // a short row sits in the middle
-    if (f.type !== FX_TYPES.MBD) dev.append(g);
+    if (f.type !== FX_TYPES.MBD || isPx()) dev.append(g);
+    if (f.type === FX_TYPES.MBD && isPx()) { const bk = h('div', 'pxcsw eqbands'), cur = UI.mbBand == null ? 1 : UI.mbBand;   // the pixel look: Low / Mid / High / Setup keys under the screen, as the EQ's bands
+      MBD_TABS.forEach((n, k) => { const b = btn(esc(n), () => { UI.mbBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n === 'Setup' ? 'Splits and detector' : n + ' band'); bk.append(b); }); dev.append(bk); }
     if (f.type === FX_TYPES.FILTER && (f.mode | 0) > 0) { const r = h('div', 'g2 lfoRow'); r.append(btn('LFO shape… <span class="lsub">' + (f.lfo && f.lfo.length ? 'drawn' : 'sine') + '</span>', () => openFilterLfo(c, s), 'key')); dev.append(r); }   // the filter's LFO, drawn like the Shaper   // Step FX: pick an action, then tap steps on the screen
     if (eq5On(f)) { const bk = h('div', 'pxcsw eqbands'), cur = clamp(UI.eqBand | 0, 0, 4);   // the five band keys under the screen; a band that is doing something carries a dot
       EQ5.forEach(([n, ix], k) => { const gi = ix[1], live = Math.abs((f.p[gi] ?? .5) - .5) > .003, b = btn(esc(n) + (live ? '<i></i>' : ''), () => { UI.eqBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n + ' band'); bk.append(b); });

@@ -9,7 +9,7 @@ function openKeysSheet(pi = UI.pad) {
     const opts = (list, cur, fn, cls = 'g3') => { const g = h('div', cls); for (const [v, l] of list) g.append(btn(l, () => fn(v), 'btn' + (cur === v ? ' on' : ''))); body.append(g); return g; };
     const change = (ch, scope = 'pad:' + pi) => { pushUndo(scope); setKx(pi, ch); draw(); refreshPadDots(); };
     function draw() {
-      const top = card.scrollTop; body.innerHTML = ''; const kx = kxOf(pi), pk = padKey(pi), fl = useFlats(pk.root, scaleOf(pk.scale)[1]);
+      const top = sheetScroller(card).scrollTop; body.innerHTML = ''; const kx = kxOf(pi), pk = padKey(pi), fl = useFlats(pk.root, scaleOf(pk.scale)[1]);
       sec('This pad plays');
       opts([['notes', 'Notes'], ['scale', 'Scale'], ['chords', 'Chords'], ['levels', '16 Levels']], kx.mode, v => {
         if (v === 'chords' && (pad.voice !== 'poly' || pad.poly < 10)) { pushUndo('pad:' + pi); const was = pad.voice; pad.voice = 'poly'; pad.poly = Math.max(pad.poly, 10); syncPad(pi);
@@ -48,7 +48,7 @@ function openKeysSheet(pi = UI.pad) {
         const lb = btn(kx.latch ? 'Latch: on' : 'Latch: off', () => { if (kx.latch) stopLatch(); change({ latch: !kx.latch }); }, 'btn' + (kx.latch ? ' on' : '')); ag.append(lb); body.append(ag);
         body.append('');
       }
-      card.scrollTop = top;
+      sheetScroller(card).scrollTop = top;
     }
     draw();
   });

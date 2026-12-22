@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-LllYiGucUx2HchkjoO6x64sH8XQrhavvoCo3vUgAmz4=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-PCsGNJMxVt6mZjo/Jf++/8SFyupWqlpwNyz+0KL1eF4=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-LllYiGucUx2HchkjoO6x64sH8XQrhavvoCo3vUgAmz4=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-X1002qmHE0wzGfL5xq0SFsfsWTY9uzl/LCgEBvKfLlw=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1899,7 +1899,7 @@ html[data-rd][data-px] #app #scenes .slot.sel{box-shadow:inset 0 0 0 var(--g) va
 html[data-rd][data-px] #app .tk.off{color:var(--px-lo)!important}
 html[data-px] #view .padsView .pad.kp .nm,html[data-px] #view .padsView .pad.kp .nm.fit{position:static!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;max-width:100%!important;text-align:left!important;transform:none!important;margin:0!important;overflow:hidden;white-space:nowrap}
 html[data-rd][data-px] #app .pad.kp:not(.kroot){box-shadow:none!important}
-html[data-rd][data-px] #app .pad.kp.kout .nm{color:var(--px-lo)!important}
+html[data-rd][data-px] #app .pad.kp.kout .nm{color:var(--px-dm)!important;opacity:.6}
 /* the pixel look's effects page: a header line, the eight inserts as a row of cells, then the effect's faceplate */
 html[data-px] #view .fxView{display:flex;flex-direction:column;gap:calc(4*var(--u));padding:0!important;min-height:0;flex:1}
 html[data-px] #view .fxView .shead{display:flex;align-items:center;gap:calc(4*var(--u));height:calc(16*var(--u));margin:0!important;padding:0!important;background:none!important}
@@ -2185,7 +2185,7 @@ html[data-skin="desk"]{--w-face:#C0C0C0;--w-hi:#FFFFFF;--w-lt:#DFDFDF;--w-sh:#80
   --w-well:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-dk),inset -2px -2px 0 var(--w-lt)}
 html[data-skin="desk"][data-px] body{background:var(--w-desk)!important}
 html[data-skin="desk"][data-px] :is(#app,#sheet .card){--px-bg:#C0C0C0;--px-pn:#C0C0C0;--px-pn2:#D4D0C8;--px-ln:#808080;--px-tx:#000;--px-dm:#3A3A3A;--px-hi:#000;--px-mid:#3A3A3A;--px-lo:#7A7A7A;--ink:#000;--mute:#3A3A3A;--dim:#7A7A7A;--line:#808080;--panel:#C0C0C0;--raised:#D4D0C8;--print:#3A3A3A;--accent:#000080;color:#000}
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini){--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296;--dim:#5C5A53;--line:#46443E;--accent:#F2B33D;color:#E9E6DC}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini,.padsView .chopwave){--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296;--dim:#5C5A53;--line:#46443E;--accent:#F2B33D;color:#E9E6DC}
 html[data-skin="desk"][data-px] #app{background:var(--w-face)!important;box-shadow:var(--w-up)!important;padding-left:4px!important;padding-right:4px!important}
 html[data-skin="desk"][data-px] #view,html[data-skin="desk"][data-px] #deck,html[data-skin="desk"][data-px] #view>*{background-color:transparent}
 /* the title bar */
@@ -2254,7 +2254,7 @@ html[data-skin="mpc"][data-rd][data-px] #app .pad.sel .nm{background:none!import
 html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 1px #2A2C2F,0 0 10px color-mix(in srgb,var(--pc) 60%,transparent)!important}
 /* Desktop screens (2026-12-21): white sunken fields with dark print, like the period's list boxes. The dark displays are turned by a
    lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.padsView .chopwave){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
 
 /* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
@@ -2295,6 +2295,31 @@ html[data-px] #view .tlrow .tlhd{height:var(--tapC)!important}
 html[data-px] #view .seqView{padding-bottom:0!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;transition:none!important}   /* after the Charcoal pad colours, so a hit still fills the pad */
 html[data-px] :is(#app,#sheet) .kw.haspxk,html[data-px] #view .pxdev :is(.knob.ik,.idet) .kw.haspxk{box-shadow:none!important;background:none!important;border-color:transparent!important} html[data-px] :is(#app,#sheet) .kw.haspxk>:not(canvas){visibility:hidden!important}   /* the canvas draws the whole knob: no second outline from the box under it */
+/* 2026-12-21d: the Mixer's top rows use the Timeline's parts: Faders / EQ / Comp / Sends are the same tabs as Notes / Keys / Auto,
+   and the console picker is a key like the lane picker */
+html[data-px] #app #view .mxp .mxr .mxtabs{display:flex!important;flex:0 1 auto!important;gap:calc(2*var(--u))!important;height:var(--tapC)!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+html[data-px] #app #view .mxp .mxr .mxtabs>*{flex:none!important;height:var(--tapC)!important;min-height:0!important;margin:0!important;padding:0 calc(4*var(--u))!important}
+html[data-px] #app #view .mxp .mxr .mxtabs>.off{opacity:.5}
+html[data-px] #app #view .mxp .mxr .mxt.tk{padding:0 calc(4*var(--u))!important;gap:calc(3*var(--u))}
+html[data-px] #sheet .card{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html[data-px] #sheet .card>.shTitle{position:relative!important;flex:none!important}
+html[data-px] #sheet .card>.shBody{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 calc(-1*var(--sbx,0px));padding:0 var(--sbx,0px)}
+/* 2026-12-21e: a sweep of every page, menu and effect in all three finishes. One corner style everywhere (square; Workstation's small
+   rounding), lists with room at their edges, selected rows that stay readable on Desktop, and the last panels still in the old look */
+html[data-px]{--pxr:0px} html[data-px][data-skin="mpc"]{--pxr:2px}
+html[data-px] :is(#app,#sheet) :is(.slot.add .srow,.fxvis,.chopwave,.anbody,.fxli,.sdseg,.edview,.lnb,.lnch,.lnpad,.drow,.mbband,.tgrid>button){border-radius:var(--pxr)!important}
+html[data-px] #sheet .card :is(.tk,.chip){border-radius:var(--pxr)!important}
+html[data-px] #app .padsView .chopwave{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important}
+html[data-px] #sheet .tgrid>button{background:var(--panel)!important;border:var(--g) solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;font:400 var(--px-t1)/1.15 "PxText",monospace!important;text-shadow:none!important;clip-path:none!important}
+html[data-px] #sheet .tgrid>button.on{box-shadow:inset 0 0 0 calc(2*var(--g)) var(--ink)!important;color:var(--ink)!important;border-color:var(--ink)!important}
+html[data-px] #sheet .drow{background:var(--px-pn2)!important;border:var(--g) solid var(--px-ln)!important}
+html[data-px] #sheet .drow :is(b,p){color:var(--px-tx)!important} html[data-px] #sheet .drow span:not(.st){color:var(--px-dm)!important}
+html[data-skin="desk"][data-px] #sheet .shTitle small{color:#DCE4F5!important}
+html[data-skin="desk"][data-px] #sheet :is(.li,.chip,.btn):is(.on,.sel) :is(b,span,small,i,p,div):not(:empty){color:#fff!important}
+html[data-skin="desk"][data-px] #sheet .list>.li{padding-left:calc(4*var(--u))!important;padding-right:calc(4*var(--u))!important}
+html[data-skin="desk"][data-px] #sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
+html[data-rd][data-px] #app #view .pxdev .parts .pchip{color:var(--dsb)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsb) 55%,var(--dsi))!important}   /* the parts screen is drawn through an inverting filter: its chips take the colours the other way round */
+html[data-rd][data-px] #app #view .pxdev .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
 html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 #boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bootOut .2s 8s forwards} @keyframes bootOut{to{opacity:0;visibility:hidden}}
@@ -8399,11 +8424,13 @@ function renderMixPx(V, chs) {
 }
 function mixPxHead(con) {
   const mode = UI.mixMode || 'faders', hd = h('div', 'mxhd'), r1 = h('div', 'mxr'), r2 = h('div', 'mxr');
-  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
+  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'tk mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
   const an = btn('Analyzer', () => openAnalyzer(UI.mixSel), 'tk man'); an.setAttribute('aria-label', 'Analyzer for the selected channel');
   r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))), an);
+  const tabs = h('div', 'sdtabs mxtabs');   // the same tabs as the Timeline's Notes / Keys / Auto
   for (const [id, name] of [...CON_MODES, ['sends', 'Sends']]) { const off = con === 'none' && (id === 'eq' || id === 'bus'), on = id === 'sends' ? !!UI.mxSends && mode === 'faders' : id === mode && !(id === 'faders' && UI.mxSends);
-    const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; UI.mixMode = 'faders'; renderView(); return; } UI.mixMode = id; renderView(); }, 'tk' + (on ? ' on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); r2.append(b); }
+    const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; UI.mixMode = 'faders'; renderView(); return; } UI.mixMode = id; renderView(); }, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); tabs.append(b); }
+  r2.append(tabs);
   const mb = btn('Master ›', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
   hd.append(r1, r2); return hd;
 }
@@ -8643,9 +8670,11 @@ function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); if (eq5On(f
 // the pixel look: an effect as a faceplate like the synths: its controls on the line above, then a plate in its own colour with the
 // picture on a lo-fi screen and the knobs, each with its own window
 function hexMix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+// how bright a colour reads (0 to 1): a dark ring's labels are darkened less, so they stay readable on its window
+const ringLum = hx => { const v = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
 function pxFxPlate(c, s, f, fh, dev, g, rows) {
   const D = FX_DEFS[f.type], m = f.mode | 0, md = D.modes[m] || D.modes[0], lk = fxLook(f.type, m), ring = /^#[0-9a-f]{6}$/i.test(lk.ring || '') ? lk.ring : '#E8913A';
-  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent' };
+  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent' };
   const w = h('div', 'soundView inst fxpx'), sd = h('div', 'sd'), hd = h('div', 'sdh fxpxh'), map = h('div');
   const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey'; hd.insertBefore(mk, hd.children[2] || null); }
   for (const b of hd.querySelectorAll('.key')) b.classList.add('tk');
@@ -8686,10 +8715,12 @@ function renderFx(V) {
       if (c < NPADS && P.pads[c].src === 'synth' && P.pads[c].syn && (P.pads[c].syn.mods || []).some(m => m.d === `fx:${s}:${i}`)) el.classList.add('modded');   // moved by the pad's synth (Map)
       el.dataset.p = prm.n; return el; };
     if (f.type === FX_TYPES.STEP) dev.append(stepPalette(c, s));
-    if (f.type === FX_TYPES.MBD) { dev.classList.add('mbdev'); dev.append(mbdPanel(c, s, f, redrawVis)); }
+    if (f.type === FX_TYPES.MBD && !isPx()) { dev.classList.add('mbdev'); dev.append(mbdPanel(c, s, f, redrawVis)); }
     else if (isPx()) for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach(el => g.append(el)); for (let k = els.length; k < 4; k++) g.append(blankCell()); }   // the pixel look: rows of four, as on the synths
     else for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach((el, k) => { el.style.gridColumn = (k ? 'auto' : (4 - els.length + 1)) + ' / span 2'; g.append(el); }); }   // a short row sits in the middle
-    if (f.type !== FX_TYPES.MBD) dev.append(g);
+    if (f.type !== FX_TYPES.MBD || isPx()) dev.append(g);
+    if (f.type === FX_TYPES.MBD && isPx()) { const bk = h('div', 'pxcsw eqbands'), cur = UI.mbBand == null ? 1 : UI.mbBand;   // the pixel look: Low / Mid / High / Setup keys under the screen, as the EQ's bands
+      MBD_TABS.forEach((n, k) => { const b = btn(esc(n), () => { UI.mbBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n === 'Setup' ? 'Splits and detector' : n + ' band'); bk.append(b); }); dev.append(bk); }
     if (f.type === FX_TYPES.FILTER && (f.mode | 0) > 0) { const r = h('div', 'g2 lfoRow'); r.append(btn('LFO shape… <span class="lsub">' + (f.lfo && f.lfo.length ? 'drawn' : 'sine') + '</span>', () => openFilterLfo(c, s), 'key')); dev.append(r); }   // the filter's LFO, drawn like the Shaper   // Step FX: pick an action, then tap steps on the screen
     if (eq5On(f)) { const bk = h('div', 'pxcsw eqbands'), cur = clamp(UI.eqBand | 0, 0, 4);   // the five band keys under the screen; a band that is doing something carries a dot
       EQ5.forEach(([n, ix], k) => { const gi = ix[1], live = Math.abs((f.p[gi] ?? .5) - .5) > .003, b = btn(esc(n) + (live ? '<i></i>' : ''), () => { UI.eqBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n + ' band'); bk.append(b); });
@@ -8901,8 +8932,9 @@ function drawChop() {
   const wp = windowPeaks(s, CV.a, CV.b, W), Xi = i => i;
   const [sa, sb] = c ? sliceRange(pad, sel) : [0, 0];
   if (c) { const x1 = X(sa), x2 = X(sb); g.fillStyle = acc; g.globalAlpha = .07; g.fillRect(x1, top, x2 - x1, bot - top); g.globalAlpha = 1; }
-  sOutline(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, 1, c ? .42 : .55);
-  if (c) sOutline(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1.4, 1);
+  if (isPx()) { sFill(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, c ? .3 : .5, 1); if (c) sFill(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1, 1); }   // the pixel look: solid shapes, as on the Sample page
+  else { sOutline(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, 1, c ? .42 : .55);
+    if (c) sOutline(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1.4, 1); }
   g.fillStyle = 'rgba(0,0,0,.55)'; const xs = X(pad.start), xe = X(pad.end); if (xs > 0) g.fillRect(0, top, xs, bot - top); if (xe < W) g.fillRect(xe, top, W - xe, bot - top);
   if (c) c.pts.forEach((v, k) => { const x = Math.round(X(v)); if (x < -20 || x > W) return; const on = k === sel;
     g.fillStyle = on ? acc : COL.ink; g.globalAlpha = on ? 1 : .45; g.fillRect(x - (on ? .5 : 0), top, on ? 1.5 : 1, bot - top); g.globalAlpha = 1;
@@ -9854,7 +9886,7 @@ function openKeysSheet(pi = UI.pad) {
     const opts = (list, cur, fn, cls = 'g3') => { const g = h('div', cls); for (const [v, l] of list) g.append(btn(l, () => fn(v), 'btn' + (cur === v ? ' on' : ''))); body.append(g); return g; };
     const change = (ch, scope = 'pad:' + pi) => { pushUndo(scope); setKx(pi, ch); draw(); refreshPadDots(); };
     function draw() {
-      const top = card.scrollTop; body.innerHTML = ''; const kx = kxOf(pi), pk = padKey(pi), fl = useFlats(pk.root, scaleOf(pk.scale)[1]);
+      const top = sheetScroller(card).scrollTop; body.innerHTML = ''; const kx = kxOf(pi), pk = padKey(pi), fl = useFlats(pk.root, scaleOf(pk.scale)[1]);
       sec('This pad plays');
       opts([['notes', 'Notes'], ['scale', 'Scale'], ['chords', 'Chords'], ['levels', '16 Levels']], kx.mode, v => {
         if (v === 'chords' && (pad.voice !== 'poly' || pad.poly < 10)) { pushUndo('pad:' + pi); const was = pad.voice; pad.voice = 'poly'; pad.poly = Math.max(pad.poly, 10); syncPad(pi);
@@ -9893,7 +9925,7 @@ function openKeysSheet(pi = UI.pad) {
         const lb = btn(kx.latch ? 'Latch: on' : 'Latch: off', () => { if (kx.latch) stopLatch(); change({ latch: !kx.latch }); }, 'btn' + (kx.latch ? ' on' : '')); ag.append(lb); body.append(ag);
         body.append('');
       }
-      card.scrollTop = top;
+      sheetScroller(card).scrollTop = top;
     }
     draw();
   });
@@ -12309,7 +12341,8 @@ function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = e
     AUDPIC.boxes.push({ x0, x1, si, c, at: q.at }); g.strokeStyle = on ? acc : COL.line; g.lineWidth = 1; g.strokeRect(Math.round(x0) + .5, Math.round(y0) + .5, Math.round(x1 - x0), Math.round(hh));
     if (!pk) return; const up = [], dn = [], mid = y0 + hh / 2, A = hh * .44;
     for (let px = 0; px <= x1 - x0; px++) { const f = px / Math.max(1, x1 - x0), t = c.so + (c.rev ? 1 - f : f) * c.d, k = Math.floor(t * 100), m = (pk[k] || 0) / 255; up.push([x0 + px, mid - m * A]); dn.push([x0 + px, mid + m * A]); }
-    sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45);
+    if (isPx()) { g.fillStyle = on ? acc : COL.ink; g.globalAlpha = on ? 1 : .45; for (let i = 0; i < up.length; i++) { const hh2 = Math.max(1, Math.round(mid - up[i][1])); g.fillRect(Math.round(up[i][0]), Math.round(mid) - hh2, 1, hh2 * 2); } g.globalAlpha = 1; }   // the pixel look: solid, as every other sound shape
+    else { sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45); }
     if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
   const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
   sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`], `clip ${k + 1} · bar ${bar}`); }
@@ -12689,6 +12722,8 @@ const pdTime = (f, dur) => { const v = f * dur, m = Math.floor(v / 60); return d
 const pdLen = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(1) + ' s';   // a short sound reads in ms: a kick is 180 ms, not 0.2 s
 // the waveform: drawn when something about it changes, never per frame
 function pdPeaks(g, pk, n, W, H, col, rev) { const mid = H / 2, A = H * .47, cols = Math.max(2, Math.round(W / 1.5));
+  if (isPx()) { const m = new Float32Array(W * 2); for (let x = 0; x < W; x++) { let k0 = Math.floor(x / W * n), k1 = Math.max(k0 + 1, Math.floor((x + 1) / W * n)), a = 0; for (let k = k0; k < k1 && k < n; k++) { const j = rev ? n - 1 - k : k; a = Math.max(a, Math.abs(pk[j * 2]), Math.abs(pk[j * 2 + 1])); } m[x * 2] = -a; m[x * 2 + 1] = a; }
+    sFill(g, m, 0, W - 1, x => x, mid, A, col, .85, 1); return; }   // the pixel look: the sound's body, solid and mirrored, as on the Sample page
   g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => rev ? n - 1 - k : k;
   for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
   for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1; }
@@ -12862,7 +12897,7 @@ function drawAmpPic(g, W, H, pi) {
   const atk = pad.atk, rel = pad.rel, span = gate ? atk + Math.max(.25, atk) + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = 12, bot = H - 26, Y = v => bot - (bot - top) * v;
   if (!gate) { const pk = samplePeaks(s, W), a0 = Math.floor(pad.start * W), a1 = Math.ceil(pad.end * W), up = [];
     for (let x = 0; x <= n; x += 1) { const sx = a0 + Math.floor(x / n * (a1 - a0 - 1)), idx = pad.reverse ? a1 - 1 - (sx - a0) : sx, m = Math.max(Math.abs(pk[idx * 2] || 0), Math.abs(pk[idx * 2 + 1] || 0)); up.push([SPX + x, bot - m * (bot - top) * .9]); }
-    sLine(g, up, COL.ink, 1, .35); }
+    if (isPx()) { g.fillStyle = COL.ink; g.globalAlpha = .2; for (const [x, y] of up) g.fillRect(Math.round(x), Math.round(y), 1, Math.max(1, Math.round(bot - y))); g.globalAlpha = 1; } else sLine(g, up, COL.ink, 1, .35); }   // the pixel look: the sound's body filled under the envelope
   g.fillStyle = COL.line; g.fillRect(SPX, bot, n, 1);
   const relS = gate ? atk + Math.max(.25, atk) : Math.max(atk, seg - Math.max(.005, Math.min(rel, seg / 2))), relE = gate ? relS + rel : seg;
   if (gate) { g.setLineDash([3, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(X(atk), top); g.lineTo(X(atk), bot); g.moveTo(X(relS), top); g.lineTo(X(relS), bot); g.stroke(); g.setLineDash([]); vText(g, 'held', (X(atk) + X(relS)) / 2, top + 12, COL.mute, 'center', 10.5, 400); }
@@ -13381,12 +13416,16 @@ function placeSheet() { const S = $('#sheet'); if (S.hidden) return; const app =
   if (isPx()) { const card = S.querySelector('.card'), tp = $('#top'); if (card && tp) { card.style.removeProperty('max-height'); const lim = tp.getBoundingClientRect().top, cb = card.getBoundingClientRect().bottom, mx = parseFloat(getComputedStyle(card).maxHeight) || 1e4; if (cb - lim < mx && cb > lim + 100) card.style.setProperty('max-height', Math.round(cb - lim) + 'px', 'important'); } return; }   // the pixel look's menus rise from the bottom no higher than the top bar, which already sits clear of a phone's status bar
   sl = Math.max(0, sl); sr = Math.min(document.documentElement.clientWidth, sr); Object.assign(S.style, { left: sl + 'px', top: top + 'px', width: (sr - sl) + 'px', height: (v.bottom - top) + 'px' }); }
 /* Menus opened from another menu get a Back key to it (the d-pad's Back does the same); the one they came from is rebuilt fresh. */
+// the pixel look: a menu's title bar holds still and only the list under it scrolls (anything added to the menu later joins the list)
+function sheetWrap(card) { const bd = h('div', 'shBody'), mv = () => { for (const e of [...card.children]) if (e !== bd && !e.classList.contains('shTitle')) bd.append(e); };
+  mv(); card.append(bd); if (card._mo) card._mo.disconnect(); card._mo = new MutationObserver(() => { if (bd.isConnected) mv(); }); card._mo.observe(card, { childList: true }); }
+const sheetScroller = card => (card && card.querySelector(':scope > .shBody')) || card;
 function openSheet(title, build, onClose) { const from = UI.justClosed && UI.justClosed.title !== title ? UI.justClosed : null; UI.justClosed = null;
   if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } UI.sheetClose = onClose || null; navReset(); const S = $('#sheet'), card = S.querySelector('.card'); card.innerHTML = ''; const hd = h('div', 'shTitle');
   UI.sheetCur = { title, build, onClose, back: from }; UI.sheetBack = from ? () => { const b = from; closeSheet(); UI.justClosed = b.back; openSheet(b.title, b.build, b.onClose); } : null;
   if (from) { const bk = btn('‹ Back', UI.sheetBack, 'btn sm shBack'); bk.setAttribute('aria-label', 'Back to ' + from.title); hd.append(bk); }
   const cut = title.indexOf(' · '), tt = h('div', 'shtt'); tt.append(h('span', '', esc(cut > 0 ? title.slice(0, cut) : title))); if (cut > 0) tt.append(h('small', '', esc(title.slice(cut + 3))));   // "Keys · Hoover": the name, and what it's for underneath, like the sound browser
-  hd.append(tt, btn('Close', closeSheet, 'btn sm')); card.append(hd); build(card); S.hidden = false; UI.sheet = true; placeSheet(); fitFonts(card); card.scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
+  hd.append(tt, btn('Close', closeSheet, 'btn sm')); card.append(hd); build(card); if (isPx()) sheetWrap(card); S.hidden = false; UI.sheet = true; placeSheet(); fitFonts(card); card.scrollTop = 0; sheetScroller(card).scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
 function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; renderScenes(); renderView(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 function confirmBtn(label, again, fn, cls = 'btn warn') { const b = btn(label, e => { if (e) e.stopPropagation(); if (b._armed) { fn(); return; } b._armed = true; b.textContent = again; setTimeout(() => { b._armed = false; b.textContent = label; }, 3000); }, cls); return b; }
@@ -13549,7 +13588,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
-  ['2026-12-21', ['Every screen, the timeline and the analyzer draw at the phone\'s full resolution, so their text is sharp, and the knobs keep a clean pixel look with rings that line up on every row.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
+  ['2026-12-21', ['The Mixer\'s Faders, EQ, Comp and Sends are tabs like the Timeline\'s, and menus keep their title bar in place while the list scrolls. Every sound is a solid shape, now on the Chop display and Pads strip too. The Multiband effect has the pixel layout with band keys, the FM Tone and Envelope switch shows its labels again, and Desktop\'s selected rows, pad pickers and engine check are easy to read. Square corners everywhere.', 'Every screen, the timeline and the analyzer draw at the phone\'s full resolution, so their text is sharp, and the knobs keep a clean pixel look with rings that line up on every row.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
   ['2026-12-21', ['Knobs sit in balanced, centred rows on every device, and actions like Output, Effects, Freeze and Preset are menu lines under them.', 'The EQ effect has five bands now: pick a band under the screen and its knobs follow. The Clean console EQ wears its band colours.', 'A cleaner tempo readout; tap the level line under the top bar for the master analyzer.', 'Bigger keys everywhere, nothing scrolls inside a device, flat wood sides, and a new pixel grain screen on Granular.']],
   ['2026-12-20', ['Scenes scroll again past eight; a Drive ring on each mixer strip when a console is on; an Analyzer button at the top of the mixer.', 'Menu › Appearance in the Classic look now has a Look switch back to Pixel.', 'Sharper, lighter pixel text, brighter greys and borders so everything reads at a glance, a steady level meter, and tidier empty pads.', 'A new look: the whole app on a low-res screen, with a true pixel font, pixel knobs and icons, and a scene strip with a map of each scene on every page.', 'Themes: Paper and seven more under Menu › Appearance. Pads take their colour from what they are (drums, bass, keys, leads, vox and FX). Classic brings the old look back.', 'Each sound engine has its own faceplate again, with a lo-fi screen that shows its picture and every knob’s value.', 'Mixer: eight full-height strips with pan, fader, mute, solo, effects and output on each. Tap the selected strip’s name for output, effects, analyzer, drive and its sound. Sends and Master are one tap away.', 'Menus and sheets open from the bottom over the page.']],
   ['2026-12-19', ['Sound and Mixer pages are one faceplate now: the display sits in it behind glass, and every control has a small window under it with its short name and value, so the screen keeps its room for the picture.', 'Mixer: one tap to any bank (A, B, C, D, groups, buses, returns, then 1–8 or 9–16), right under the console’s name.', 'Sampler: one key steps through One-shot, Gate and Loop, so the row keeps four keys.', 'Edges and corners line up: the faceplate and the page-key tray share one width, one margin and one corner, and every key column lines up from the windows down to the page keys.']],

@@ -83,8 +83,9 @@ function drawChop() {
   const wp = windowPeaks(s, CV.a, CV.b, W), Xi = i => i;
   const [sa, sb] = c ? sliceRange(pad, sel) : [0, 0];
   if (c) { const x1 = X(sa), x2 = X(sb); g.fillStyle = acc; g.globalAlpha = .07; g.fillRect(x1, top, x2 - x1, bot - top); g.globalAlpha = 1; }
-  sOutline(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, 1, c ? .42 : .55);
-  if (c) sOutline(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1.4, 1);
+  if (isPx()) { sFill(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, c ? .3 : .5, 1); if (c) sFill(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1, 1); }   // the pixel look: solid shapes, as on the Sample page
+  else { sOutline(g, wp, 0, W - 1, Xi, mid, amp, COL.ink, 1, c ? .42 : .55);
+    if (c) sOutline(g, wp, Math.max(0, Math.floor(X(sa))), Math.min(W - 1, Math.ceil(X(sb))), Xi, mid, amp, acc, 1.4, 1); }
   g.fillStyle = 'rgba(0,0,0,.55)'; const xs = X(pad.start), xe = X(pad.end); if (xs > 0) g.fillRect(0, top, xs, bot - top); if (xe < W) g.fillRect(xe, top, W - xe, bot - top);
   if (c) c.pts.forEach((v, k) => { const x = Math.round(X(v)); if (x < -20 || x > W) return; const on = k === sel;
     g.fillStyle = on ? acc : COL.ink; g.globalAlpha = on ? 1 : .45; g.fillRect(x - (on ? .5 : 0), top, on ? 1.5 : 1, bot - top); g.globalAlpha = 1;
