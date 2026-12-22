@@ -1,6 +1,6 @@
 {
-  "name": "Trackfill",
-  "short_name": "Trackfill",
+  "name": "TurboTrack 2000",
+  "short_name": "TurboTrack",
   "description": "A pocket sampler and sequencer.",
   "start_url": "./",
   "scope": "./",

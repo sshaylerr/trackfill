@@ -8,7 +8,7 @@ function midiChunk(id, bytes) { const n = bytes.length; return [...id].map(c => 
 function midiTrack(events) { events.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const out = []; let last = 0;
   for (const [t, , b] of events) { out.push(...midiVlq(t - last), ...b); last = t; } out.push(0, 0xff, 0x2f, 0); return out; }
 function midiExport(order) {
-  const PPQ = TF.PPQ, cond = [[0, 0, [0xff, 0x03, ...midiVlq(midiText(P.name || 'Trackfill').length), ...midiText(P.name || 'Trackfill')]], [0, 0, [0xff, 0x58, 4, 4, 2, 24, 8]]], pads = new Map();
+  const PPQ = TF.PPQ, cond = [[0, 0, [0xff, 0x03, ...midiVlq(midiText(P.name || 'TurboTrack 2000').length), ...midiText(P.name || 'TurboTrack 2000')]], [0, 0, [0xff, 0x58, 4, 4, 2, 24, 8]]], pads = new Map();
   const tempo = (t, bpm) => { const us = Math.round(60e6 / bpm); cond.push([Math.round(t), 1, [0xff, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]]); };
   let base = 0, lastBpm = null;
   for (const { scene, reps } of order) { const sc = P.scenes[scene], len = sc.bars * BAR;
