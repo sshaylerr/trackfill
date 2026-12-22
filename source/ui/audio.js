@@ -35,7 +35,7 @@ function audImport(pi) { const inp = document.createElement('input'); inp.type =
 async function audImportFile(pi, f) {
   if (!f) return; ensureAudio(); toast('Reading ' + tfName(f.name, 30) + '…'); let buf;
   try { const ab = await f.arrayBuffer(); buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); } catch (e) { toast('That file isn\'t audio this browser can play'); return; }
-  const left = AUD_MAX_SEC - audUsedSec(); if (left < 1) { toast(`Audio tracks hold ${AUD_MAX_SEC / 60} minutes of recordings per project, and that's used up`); return; }
+  const left = AUD_MAX_SEC - audUsedSec(); if (left < 1) { alertNote(`Audio tracks hold ${AUD_MAX_SEC / 60} minutes of recordings per project, and that's used up`); return; }
   const secs = Math.min(buf.duration, left), chans = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(buf.getChannelData(c));
   const id = addUserSample(f.name.replace(/\.[^.]+$/, ''), buf.sampleRate, chans.length, interleave(chans, Math.floor(secs * buf.sampleRate)), { aud: 1 });
   const pos = audPosOf(AED.cur); pushUndo('all'); const c = { s: id, t: pos.tick, so: 0, d: secs, g: 0, fi: 0, fo: 0, rev: false, wm: 'off', bpm: 0 }; audPut(pos.scene, c, pi);
@@ -65,7 +65,7 @@ function audDuplicate() { const x = audSelInfo(); if (!x) return; pushUndo('all'
   audPut(pos.scene, n); AED.sel = { si: pos.scene, c: n }; AED.cur = audClipSec(pos.scene, n, lay); audSyncAll(); markDirty(); audRedraw(); hint('Duplicated after it'); }
 function audSet(k, v) { const x = audSelInfo(); if (!x) return; x.c[k] = v; syncScene(x.si); if (k === 'wm' || k === 'bpm' || k === 'so' || k === 'd') audStretchSoon(); markDirty(); audRedraw(); }
 function audCopy() { const x = audSelInfo(); if (!x) { toast('Tap a clip first'); return; } setClip('clip', (SAMPLES.get(x.c.s) || {}).name || 'Clip', x.c); }
-function audPaste() { if (!clipIs('clip')) return; pushUndo('all'); const pos = audPosOf(AED.cur), c = Object.assign(clone(CLIP.data), { t: pos.tick }); audPut(pos.scene, c); AED.sel = { si: pos.scene, c }; audSyncAll(); markDirty(); audRedraw(); toast('Pasted at the cursor'); }
+function audPaste() { if (!clipIs('clip')) return; pushUndo('all'); const pos = audPosOf(AED.cur), c = Object.assign(clone(CLIP.data), { t: pos.tick }); audPut(pos.scene, c); AED.sel = { si: pos.scene, c }; audSyncAll(); markDirty(); audRedraw(); hint('Pasted at the cursor'); }
 // the clip as its own sound on the next empty pad, to chop or play
 function audToPad() { const x = audSelInfo(); if (!x) return; const s = SAMPLES.get(x.c.s); if (!s) return; const to = P.pads.findIndex((p, i) => i !== UI.pad && !hasSound(p) && p.src !== 'audio'); if (to < 0) { toast('No empty pad left'); return; }
   const a = Math.floor(x.c.so * s.sr), n = Math.max(1, Math.min(s.frames - a, Math.round(x.c.d * s.sr))), data = s.data.slice(a * s.ch, (a + n) * s.ch); if (x.c.rev) for (let i = 0, j = n - 1; i < j; i++, j--) for (let k = 0; k < s.ch; k++) { const t = data[i * s.ch + k]; data[i * s.ch + k] = data[j * s.ch + k]; data[j * s.ch + k] = t; }
