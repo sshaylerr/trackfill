@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-JxfDRYBP9BM0r3I3NnA/fA/ch3ayX9RZUueWIhJJkPc=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-VmSaq/5QO58myI8az8zWEO/O7Yp6LW6kzf+YxTtv28s=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2376,6 +2376,11 @@ html[data-skin="desk"][data-px] #alertn#alertn .btn.fix{outline:1px solid #000;o
 html[data-skin="mpc"][data-px] #alertn#alertn .btn{color:#16181A!important;box-shadow:inset 0 0 0 var(--g) #5E6464!important}
 html[data-skin="mpc"][data-px] #alertn#alertn .btn.fix{box-shadow:inset 0 0 0 var(--g) #16181A!important}
 html[data-skin="mpc"][data-px] .alertn{background:#B4BABA;color:#16181A;box-shadow:inset 0 0 0 var(--g) #16181A,calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.35)}
+/* the timeline in the pixel look: a playing note gets a solid bright edge, no blur; the row's lamp and the playhead are flat (Desktop and Workstation draw the timeline through an inverting filter, so these colours flip there by themselves) */
+html[data-px] .litn{border-radius:0!important;background:rgba(255,255,255,.3)!important;box-shadow:inset 0 0 0 max(var(--u),2px) #fff!important}
+html[data-px] .litr i{box-shadow:none!important;border-radius:0!important}
+html[data-px] .tlhead{width:max(var(--u),2px)!important;background:var(--accent)!important;box-shadow:none!important}
+html[data-px] #bPlay::before{display:none!important}   /* the panic blink is drawn in the play key's own pixel icon */
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
 html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 #boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bootOut .2s 8s forwards} @keyframes bootOut{to{opacity:0;visibility:hidden}}
@@ -5818,7 +5823,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
 // the top bar's icons, drawn on the screen's pixels as the mockup draws them
 const PX_ICO = { bPlay: 20, bRec: 20, bUndo: 18, bEdit: 18, bPanel: 18, bMenu: 18 };
 function pxIcons() { const cs = getComputedStyle(document.getElementById('top') || document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
-  for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = on ? (cs.getPropertyValue('--px-ion').trim() || BG) : T0;
+  for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = b.classList.contains('pnk') ? '#F0402C' : on ? (cs.getPropertyValue('--px-ion').trim() || BG) : T0;
     let cv = b.querySelector(':scope > canvas.pxi'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'pxi'; b.append(cv); }
     if (RD()) { pxIconFine(b, cv, kind, PX_ICO[id], T1, D); continue; }
     const w = PX_ICO[id], sig = [kind, w, T1, D, PXU, b.classList.contains('armed'), b.classList.contains('on')].join('|'); if (cv._sig === sig) continue; cv._sig = sig;
@@ -6463,7 +6468,8 @@ const rangeStr = (a, b) => a % BAR || b % BAR ? `from ${posStr(a).split('.').sli
 // the click: off, only while recording is armed, or always. It plays on the engine's clock, so it is sample-accurate, and never reaches exports.
 function sendClick() { send({ t: 'click', on: UI.click === 'always' || (UI.click === 'rec' && T.rec), vol: UI.clickVol }); $('#bTempo').classList.toggle('clk', UI.click === 'always' || (UI.click === 'rec' && T.rec)); }
 function stop() { T.playing = false; if (T.rec) { T.rec = false; sendClick(); } send({ t: 'stop' }); for (const k in HELD) delete HELD[k]; updateTransport(); updatePlayingSlot(null); if (UI.view === 'seq') drawTL(); }
-function panic(msg) { T.playing = false; send({ t: 'panic' }); KEYS.latch = null; KEYS.arpN = null; for (const k in HELD) delete HELD[k]; METER.l = METER.r = 0; METER.clip = false; drawMeter(); updateTransport(); updatePlayingSlot(null); if (msg) toast(msg); const pb = $('#bPlay'); pb.classList.remove('panic'); void pb.offsetWidth; pb.classList.add('panic'); clearTimeout(panic.tm); panic.tm = setTimeout(() => pb.classList.remove('panic'), 1300); }   // no popup: the play key's lamp blinks red twice
+function panic(msg) { T.playing = false; send({ t: 'panic' }); KEYS.latch = null; KEYS.arpN = null; for (const k in HELD) delete HELD[k]; METER.l = METER.r = 0; METER.clip = false; drawMeter(); updateTransport(); updatePlayingSlot(null); if (msg) toast(msg); const pb = $('#bPlay'); pb.classList.remove('panic'); void pb.offsetWidth; pb.classList.add('panic'); clearTimeout(panic.tm); panic.tm = setTimeout(() => pb.classList.remove('panic'), 1300);
+  if (isPx()) { (panic.bl || []).forEach(clearTimeout); panic.bl = [0, 300, 600, 900].map((t, i) => setTimeout(() => { pb.classList.toggle('pnk', !(i & 1)); pxIcons(); }, t)); } }   // no popup: the play key's lamp blinks red twice
 /* The audio clock as heard: the moment leaving the speaker right now, on the context's clock. The output timestamp pairs a moment the
    speaker played with the page's own clock, so it runs smooth and true between audio blocks (the context's clock on the page steps, and on
    some phones lags); without it, the context's clock less its reported latency. Everything that shows sound (playhead, lit notes, pad
@@ -7156,6 +7162,13 @@ function drawNotesLane(g) {
   drawGrid(g, RULER_H, H);
   const drawNote = (n, pi, r, selected) => { const y = row2y(r), x1 = t2x(n.t), x2 = t2x(n.t + n.len); if (x2 < LABEL_W || x1 > W || y + rh < RULER_H || y > H) return;
     const col = PAD_COLORS[P.pads[pi].color], a = .4 + .6 * n.v, w = Math.max(4, x2 - x1 - 1), yt = y + 2, hb = rh - 4;
+    if (isPx()) {   // the pixel look: a square block on whole pixels, no halo; a darker edge of one grid unit keeps neighbours apart; selected gets a solid ring
+      const u = Math.max(1, Math.round(PXU)), X1 = Math.round(x1), X2 = Math.max(X1 + 2 * u, Math.round(x1 + w)), Y1 = Math.round(yt), Y2 = Math.round(yt + hb);
+      g.fillStyle = col; g.globalAlpha = .45 + .55 * n.v; g.fillRect(X1, Y1, X2 - X1, Y2 - Y1); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(X1, Y2 - u, X2 - X1, u); g.fillRect(X2 - u, Y1, u, Y2 - Y1 - u);
+      if (selected) { g.fillStyle = NAV.held ? COL.accent : COL.ink; g.fillRect(X1 - u, Y1 - u, X2 - X1 + 2 * u, u); g.fillRect(X1 - u, Y2, X2 - X1 + 2 * u, u); g.fillRect(X1 - u, Y1, u, Y2 - Y1); g.fillRect(X2, Y1, u, Y2 - Y1);
+        if (NAV.held) { g.fillRect(X2 - 2 * u, Y1, 2 * u, Y2 - Y1); } }
+      return; }
     const shape = (dx = 0) => { g.beginPath(); if (g.roundRect) g.roundRect(x1 + dx, yt + dx, w - 2 * dx, hb - 2 * dx, 2); else g.rect(x1 + dx, yt + dx, w - 2 * dx, hb - 2 * dx); };
     g.fillStyle = col; g.globalAlpha = .1 * a; g.beginPath(); if (g.roundRect) g.roundRect(x1 - 2, yt - 2, w + 4, hb + 4, 4); else g.rect(x1 - 2, yt - 2, w + 4, hb + 4); g.fill();
     g.globalAlpha = a; shape(); g.fill();   // a flat note in its pad's colour, dimmer the quieter it is, in a faint halo
@@ -13798,6 +13811,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-21', [
+    'Timeline: notes are square pixel blocks with a crisp edge, a playing note gets a solid bright outline, and the playhead is a flat line. Panic blinks the play key\'s own triangle red.',
     'Multiband (old): Squash with every gain turned up no longer sets off the safety mute; its output now bends softly past +18 dB instead.',
     'Screens: lines and shapes on the synth, drum, sample and effect screens step on the same pixel grid as the knobs, so the drawings match the rest of the pixel look.',
     'Messages show in the top display where the scene name sits, then the name comes back; tap one to clear it. Messages that only repeated what the screen shows are gone, and problems that need you open a small panel with the fix as a button.',
