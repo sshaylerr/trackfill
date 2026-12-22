@@ -13,7 +13,7 @@ function putPad(pi, src) {
   P.pads[pi] = pad; P.chans[pi] = Object.assign(defaultChan(pi), chan);
   syncPad(pi); syncChan(pi); P.scenes.forEach((_, i) => syncScene(i)); markDirty();
 }
-function pastePad(pi) { if (!clipIs('pad')) return; pushUndo('all'); putPad(pi, CLIP.data); renderAll(); toast(`Pasted onto ${padLabel(pi)}`); }
+function pastePad(pi) { if (!clipIs('pad')) return; pushUndo('all'); putPad(pi, CLIP.data); renderAll(); hint(`Pasted onto ${padLabel(pi)}`); }
 function duplicatePad(pi) {
   let to = -1; for (let k = 1; k < NPADS; k++) { const j = (pi + k) % NPADS; if (!padUsed(P.pads[j]) && !Object.values(P.scenes).some(s => s.notes[j] && s.notes[j].length)) { to = j; break; } }
   if (to < 0) { toast('No empty pad left to duplicate into'); return; }
@@ -46,12 +46,12 @@ function swapPads(a, b) {
   for (const C of P.chans) for (const f of C.fx || []) if (f.trig) f.trig = f.trig.map(m);
   syncProject(); markDirty(); renderAll(); hint(`Swapped ${padLabel(a)} and ${padLabel(b)}`);
 }
-function clearPads(list, what) { pushUndo('all'); for (const pi of list) { if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); } markDirty(); renderAll(); toast(`${what} cleared (notes are kept)`); }
-function clearPad(pi) { pushUndo('all'); if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); markDirty(); renderAll(); toast(`${padLabel(pi)} cleared (its notes are kept)`); }
+function clearPads(list, what) { pushUndo('all'); for (const pi of list) { if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); } markDirty(); renderAll(); hint(`${what} cleared (notes are kept)`); }
+function clearPad(pi) { pushUndo('all'); if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); markDirty(); renderAll(); hint(`${padLabel(pi)} cleared (its notes are kept)`); }
 
 /* ----- scenes ----- */
 function copyScene(i) { setClip('scene', `Scene ${i + 1}${P.scenes[i].name ? ' · ' + P.scenes[i].name : ''}`, P.scenes[i]); }
-function pasteScene(i) { if (!clipIs('scene')) return; pushUndo('scene:' + i); P.scenes[i] = clone(CLIP.data); syncScene(i); markDirty(); renderAll(); toast(`Pasted into scene ${i + 1}`); }
+function pasteScene(i) { if (!clipIs('scene')) return; pushUndo('scene:' + i); P.scenes[i] = clone(CLIP.data); syncScene(i); markDirty(); renderAll(); hint(`Pasted into scene ${i + 1}`); }
 // scenes move: frozen clips (stored per scene) move with them
 function remapScenes(map) { for (const p of P.pads) if (p.frz) { const f = {}; for (const k in p.frz) { const t = map(+k); if (t != null) f[t] = p.frz[k]; } p.frz = f; } }
 function sceneIdx(map) { const tl = UI.tl; for (const o of [tl.loop, tl.start]) if (o && o.scene != null) { const t = map(o.scene); if (t == null) { if (o === tl.loop) tl.loop = null; else tl.start = null; } else o.scene = t; } }
@@ -68,7 +68,7 @@ function moveScene(i, d) {
   const j = i + d; if (j < 0 || j >= P.scenes.length) return; pushUndo('all'); [P.scenes[i], P.scenes[j]] = [P.scenes[j], P.scenes[i]]; remapScenes(k => k === i ? j : k === j ? i : k);
   syncProject(); markDirty(); selectScene(j); renderAll();
 }
-function clearScene(i) { pushUndo('scene:' + i); P.scenes[i] = Object.assign(emptyScene(), { bars: P.scenes[i].bars }); syncScene(i); markDirty(); renderAll(); toast(`Scene ${i + 1} cleared`); }
+function clearScene(i) { pushUndo('scene:' + i); P.scenes[i] = Object.assign(emptyScene(), { bars: P.scenes[i].bars }); syncScene(i); markDirty(); renderAll(); hint(`Scene ${i + 1} cleared`); }
 
 /* ----- timeline bars: notes (bank view: the bank's 16 pads; keys view: this pad) and automation ----- */
 const EDR = { from: 0, len: 1 };   // bars, remembered while the sheet is open
@@ -95,13 +95,13 @@ function putBars(si, at, d, targetPad) {
 }
 function copyBars() { const s = barsScope(), t0 = EDR.from * BAR, t1 = Math.min(sceneLen(UI.scene), t0 + EDR.len * BAR);
   setClip('bars', `${EDR.len} bar${EDR.len > 1 ? 's' : ''} · ${s.desc}`, grabBars(UI.scene, t0, t1, s)); }
-function pasteBars() { if (!clipIs('bars')) return; pushUndo('scene:' + UI.scene); putBars(UI.scene, EDR.from * BAR, CLIP.data, UI.tl.mode === 'keys' ? UI.pad : null); afterEdit(); toast(`Pasted at bar ${EDR.from + 1}`); }
+function pasteBars() { if (!clipIs('bars')) return; pushUndo('scene:' + UI.scene); putBars(UI.scene, EDR.from * BAR, CLIP.data, UI.tl.mode === 'keys' ? UI.pad : null); afterEdit(); hint(`Pasted at bar ${EDR.from + 1}`); }
 // duplicate: the range again straight after itself, growing the scene if needed (up to 16 bars)
 function duplicateBars() {
   const sc = P.scenes[UI.scene], s = barsScope(), t0 = EDR.from * BAR, len = Math.min(EDR.len, sc.bars - EDR.from), at = t0 + len * BAR;
   if (len <= 0) return; const need = EDR.from + len * 2; if (need > 16) { toast('A scene can be at most 16 bars'); return; }
   pushUndo('scene:' + UI.scene); const d = grabBars(UI.scene, t0, t0 + len * BAR, s); if (need > sc.bars) { sc.bars = need; UI.tl.zoom = null; }
-  putBars(UI.scene, at, d, null); EDR.from += len; afterEdit(); renderScenes(); toast(`Bars ${EDR.from - len + 1}–${EDR.from} copied to ${EDR.from + 1}–${EDR.from + len}`);
+  putBars(UI.scene, at, d, null); EDR.from += len; afterEdit(); renderScenes(); hint(`Bars ${EDR.from - len + 1}–${EDR.from} copied to ${EDR.from + 1}–${EDR.from + len}`);
 }
 function clearBars() { const sc = P.scenes[UI.scene], s = barsScope(), t0 = EDR.from * BAR, t1 = t0 + EDR.len * BAR; pushUndo('scene:' + UI.scene);
   for (const pi of s.pads) if (sc.notes[pi]) { touchPad(pi); sc.notes[pi] = sc.notes[pi].filter(n => n.t < t0 - 1e-6 || n.t >= t1 - 1e-6); if (!sc.notes[pi].length) delete sc.notes[pi]; }
@@ -180,7 +180,7 @@ function duplicateFx(c, s) { const fx = P.chans[c].fx; if (!fx[s]) return; if (f
 function copyChain(c) { setClip('chain', `Effects of ${chanName(c)} (${P.chans[c].fx.length})`, P.chans[c].fx); }
 function pasteChain(c) { if (!clipIs('chain')) return; pushUndo('chan:' + c); P.chans[c].fx = clone(CLIP.data).slice(0, NSLOTS); UI.fxSlot = 0; fxChanged(c); }
 function copyChan(c) { const C = P.chans[c]; setClip('chan', `Channel ${chanName(c)}`, { vol: C.vol, pan: C.pan, sa: C.sa, sb: C.sb, fx: C.fx }); }
-function pasteChan(c) { if (!clipIs('chan')) return; pushUndo('chan:' + c); Object.assign(P.chans[c], clone(CLIP.data)); fxChanged(c); toast(`Pasted onto ${chanName(c)} (name and routing kept)`); }
+function pasteChan(c) { if (!clipIs('chan')) return; pushUndo('chan:' + c); Object.assign(P.chans[c], clone(CLIP.data)); fxChanged(c); hint(`Pasted onto ${chanName(c)} (name and routing kept)`); }
 
 /* ----- the Edit sheet: a few tabs, one grid of keys each, nothing to scroll; a small overview of the scene shows each edit land ----- */
 function editContext() {
@@ -238,13 +238,19 @@ function openEdit() {
           key('Copy', copyBars), key('Paste', pasteBars, clipIs('bars'), { stay: 1 }), key('Duplicate', duplicateBars, EDR.from + EDR.len * 2 <= 16, { stay: 1, cls: 'hot' }), key('Clear', clearBars, true, { stay: 1, cls: 'warn' }),
           // the loop range and start point, as the ruler sets them by touch
           ...(() => { const a = EDR.from * BAR, b = Math.min(sc.bars, EDR.from + EDR.len) * BAR, L = tl.loop, looping = L && L.on && L.scene === UI.scene && L.a === a && L.b === b, S = tl.start && tl.start.scene === UI.scene ? tl.start.t : 0;
-            return [key(looping ? 'Loop off' : 'Loop ' + (EDR.len > 1 ? 'these bars' : 'this bar'), () => { tl.loop = looping ? Object.assign(L, { on: false }) : { scene: UI.scene, a, b, on: true }; sendRange(); toast(tl.loop.on ? `Loop ${rangeStr(a, b)}` : 'Loop off'); }, true, { stay: 1, w: 2, cls: looping ? 'on' : '' }),
-              key(S === a && a > 0 ? 'Start: from bar 1' : 'Start at bar ' + (EDR.from + 1), () => { tl.start = S === a || a === 0 ? null : { scene: UI.scene, t: a }; toast(tl.start ? `Plays from bar ${EDR.from + 1}` : 'Plays from the start'); }, true, { stay: 1, w: 2 })]; })()); }
+            return [key(looping ? 'Loop off' : 'Loop ' + (EDR.len > 1 ? 'these bars' : 'this bar'), () => { tl.loop = looping ? Object.assign(L, { on: false }) : { scene: UI.scene, a, b, on: true }; sendRange(); hint(tl.loop.on ? `Loop ${rangeStr(a, b)}` : 'Loop off'); }, true, { stay: 1, w: 2, cls: looping ? 'on' : '' }),
+              key(S === a && a > 0 ? 'Start: from bar 1' : 'Start at bar ' + (EDR.from + 1), () => { tl.start = S === a || a === 0 ? null : { scene: UI.scene, t: a }; hint(tl.start ? `Plays from bar ${EDR.from + 1}` : 'Plays from the start'); }, true, { stay: 1, w: 2 })]; })()); }
       if (tab === 'Pad') { const pi = UI.view === 'mix' ? UI.mixSel : UI.pad;
         grid(key('Copy', () => copyPad(pi)), key('Paste', () => pastePad(pi), clipIs('pad')), key('Duplicate', () => duplicatePad(pi), hasSound(P.pads[pi]), { cls: 'hot' }), confirmBtn('Clear', 'Again', () => { closeSheet(); clearPad(pi); }),
           key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 2 }),
           key('Duplicate + notes', () => duplicatePadAll(pi), padUsed(P.pads[pi]) || P.scenes.some(sc => sc.notes[pi] && sc.notes[pi].length), { w: 2, cls: 'hot' }),
-          key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 2 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 2 })); }
+          key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 2 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 2 }));
+        const cr = h('div', 'edcols'); cr.setAttribute('role', 'group'); cr.setAttribute('aria-label', 'Pad colour');   // the pad's colour: eight swatches, the current one marked
+        const man = !!P.pads[pi].cman;   // picked by hand; Auto goes back to the colour of what the pad holds (kick, bass…)
+        PAD_COLORS.forEach((c, i) => { const on = man && P.pads[pi].color === i, b = btn('', () => { pushUndo('pad:' + pi); P.pads[pi].color = i; P.pads[pi].cman = true; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sw' + (on ? ' on' : ''));
+          b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); cr.append(b); });
+        const au = btn('Auto', () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sm au' + (man ? '' : ' on')); au.setAttribute('aria-pressed', man ? 'false' : 'true'); cr.append(au);
+        body.append(h('div', 'sec edsec', 'Colour'), cr); }
       if (tab === 'Channel') { const c = UI.mixSel;
         grid(key('Copy', () => copyChan(c)), key('Paste', () => pasteChan(c), clipIs('chan')), key('Copy FX', () => copyChain(c), P.chans[c].fx.length > 0), key('Paste FX', () => pasteChain(c), clipIs('chain'))); }
       if (tab === 'Effect') { const c = UI.fxCh, s = UI.fxSlot, f = P.chans[c].fx[s];

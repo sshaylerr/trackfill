@@ -64,7 +64,7 @@ function brMore(pi, o) { const S = synOf(pi), cur = (S.wt || {})[o], fid = 'w' +
     st.append(h('div', 'sec', 'This table')); l = h('div', 'g2'); const noF = (S.p[fid] ?? 'Keep') === 'Remove';
     l.append(btn(noF ? 'Fundamental: removed' : 'Fundamental: kept', () => { pushUndo('pad:' + pi); synSet(pi, fid, noF ? 'Keep' : 'Remove'); closeSheet(); renderView(); }, 'btn' + (noF ? ' on' : '')));
     for (const [tool, label] of [['nolow', 'Remove low harmonics'], ['smooth', 'Smooth'], ['align', 'Phase align'], ['normalize', 'Normalize']])
-      l.append(btn(label, () => { const t0 = tableRaw(cur); if (!t0) return; closeSheet(); const src = SAMPLES.get(cur), id = saveUserTable(tableName(cur).slice(0, 16) + ' · ' + label.split(' ')[0].toLowerCase(), wtTool(t0.raw, t0.F, tool), t0.F, { folder: src && src.folder }); setTable(pi, o, id); toast(`Made "${tableName(id)}"`); }));
+      l.append(btn(label, () => { const t0 = tableRaw(cur); if (!t0) return; closeSheet(); const src = SAMPLES.get(cur), id = saveUserTable(tableName(cur).slice(0, 16) + ' · ' + label.split(' ')[0].toLowerCase(), wtTool(t0.raw, t0.F, tool), t0.F, { folder: src && src.folder }); setTable(pi, o, id); hint(`Made "${tableName(id)}"`); }));
     st.append(l, h('div', 'sec', 'Library'));
     st.append(btn('Scan library <span class="lsub">work out the tags of every table again from its sound (your own tags stay)</span>', () => { closeSheet(); brScan(); }, 'btn')); }); }
 async function brScan() { const mine = [...SAMPLES.values()].filter(s => s.wt); toast(`Scanning ${mine.length} table${mine.length === 1 ? '' : 's'}…`); let n = 0;

@@ -1655,7 +1655,8 @@ html[data-px] #app #dpad .pdl{display:flex;align-items:center;gap:calc(4*var(--u
 html[data-px] #app #dpad .pdl span{color:var(--px-dm)!important}
 html[data-px] #app #dpad .pdv{margin-left:auto;background:none!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;padding:0!important;height:auto!important}
 html[data-px] #app #dpad .pdw{height:calc(26*var(--u))!important;margin:calc(3*var(--u)) 0 0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-html[data-px] #app #dpad .pdph{display:none!important}
+html[data-px] #app #dpad .pdph{width:max(var(--u),2px)!important;left:0!important;background:var(--accent)!important;border-radius:0!important}   /* the playhead while the picked pad sounds (2026-12-21: it had been hidden in the pixel look by mistake) */
+html[data-skin="mpc"][data-px] #app #dpad .pdph{background:#16181A!important}
 html[data-px] #app .padsView .pdk{background:var(--px-pn)!important;margin-top:calc(-6*var(--u))!important;padding:calc(4*var(--u)) calc(6*var(--u)) calc(5*var(--u))!important;gap:0!important;
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,0 calc(100% - var(--u)))}
 html[data-px] #app .pdk .knob.ik{gap:var(--u)!important;padding:0!important}
@@ -2284,9 +2285,10 @@ html[data-px] #sheet .drow :is(b,p){color:var(--px-tx)!important} html[data-px] 
 html[data-skin="desk"][data-px] #sheet .shTitle small{color:#DCE4F5!important}
 html[data-skin="desk"][data-px] #sheet :is(.li,.chip,.btn):is(.on,.sel) :is(b,span,small,i,p,div):not(:empty){color:#fff!important}
 html[data-skin="desk"][data-px] #sheet .list>.li{padding-left:calc(4*var(--u))!important;padding-right:calc(4*var(--u))!important}
+html[data-skin="desk"][data-px] #sheet .st.ok{color:#007000!important} html[data-skin="desk"][data-px] #sheet .st.fail{color:#B00000!important}
 html[data-skin="desk"][data-px] #sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
-html[data-rd][data-px] #app #view .pxdev .parts .pchip{color:var(--dsb)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsb) 55%,var(--dsi))!important}   /* the parts screen is drawn through an inverting filter: its chips take the colours the other way round */
-html[data-rd][data-px] #app #view .pxdev .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
+html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip{color:var(--dsb)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsb) 55%,var(--dsi))!important}   /* FM's parts screen is drawn through an inverting filter: its chips take the colours the other way round (the other screens keep the plain chip colours above) */
+html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
 html[data-px] #view .fxView .fxPanel:has(.fxli){overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}   /* the list of devices to add is a picker: it scrolls, like the sound browser */
 html[data-px] #app #view .sbpg>.sbkeys{height:auto!important;min-height:0!important;flex:none!important;align-items:stretch}   /* the browser's keys sit in their own row, at the same height as every page's bottom row */
 /* the drum's edit pages (2026-12-21): Quick · Body · Attack · Noise chips at the top of its screen, as on the synths' part screens */
@@ -2298,6 +2300,48 @@ html[data-rd][data-px] #view .pxdev .drchips{gap:calc(3*var(--u))!important;padd
 html[data-rd][data-px] #app #view .pxdev .drchips .pchip{height:max(calc(18*var(--u)),30px)!important;padding:0 calc(2*var(--u))!important;border-radius:var(--pxr,0)!important;background:none!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 45%,var(--dsb))!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 html[data-rd][data-px] #app #view .pxdev .drchips .pchip.on{background:var(--dsi)!important;color:var(--dsb)!important;box-shadow:none!important}
 html[data-px] #app #view .pxw>.sdh.maph{height:auto!important;align-items:center!important}   /* Map: the line of sources wraps under the name and keys, and the faceplate makes room for it */
+/* editable names (2026-12-21): the pad's name on the Sound page and a group's or bus's name on its effects page are boxes, like the
+   project's name in the menu, so you can see they can be typed in */
+html[data-px] #app #view .pxw>.sdh .sdn,html[data-px] #app #view .fxView .shead>input{background:var(--px-bg)!important;border:0!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important;padding:0 calc(4*var(--u))!important;box-sizing:border-box!important;color:var(--px-tx)!important}
+html[data-px] #app #view .pxw>.sdh .sdn{width:calc(var(--nl,6)*8*var(--u) + 8*var(--u))!important;max-width:calc(78*var(--u))!important;height:var(--tapC)!important}
+html[data-px] #app #view .fxView .shead>input{height:var(--tapC)!important;align-self:center}
+html[data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input)::placeholder{color:var(--px-dm)!important;opacity:1}
+html[data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input):focus{outline:0!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx)!important}
+html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input){background:#fff!important;color:#000!important;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff,inset 2px 2px 0 #0A0A0A,inset -2px -2px 0 #DFDFDF!important}   /* Desktop: a white, sunken text field */
+html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input)::placeholder{color:#808080!important}
+/* Edit › Pad › Colour: eight swatches in one row, the pad's own marked (2026-12-21) */
+#sheet .edcols{display:grid;grid-template-columns:repeat(8,1fr) 1.8fr;gap:6px} #sheet .edcols .btn.au{min-width:0;padding:0} #sheet .edcols .btn.sw{height:36px;min-width:0;padding:0;background:var(--sw)!important;border:0}
+#sheet .edcols .btn.sw.on{box-shadow:inset 0 0 0 3px var(--bg),0 0 0 2px var(--ink)!important}
+html[data-px] #sheet .card .edcols{gap:calc(3*var(--u))!important} html[data-px] #sheet .card .edcols .btn.au{height:var(--tapA)!important} html[data-px] body #sheet .card .edcols .btn.sw.sw{height:var(--tapA)!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important;background:var(--sw)!important}
+html[data-px] body #sheet .card .edcols .btn.sw.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
+/* Workstation draws its menus through a monochrome LCD filter: the pad colour menu filters each part but the swatches, so they show their colours */
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols){filter:none!important;background:#B4BABA!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{filter:var(--m-lcd)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) :is(.shBody,.edit){background:none!important;filter:none!important}
+html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw{background:var(--sw)!important;border:0!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important}
+html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{box-shadow:inset 0 0 0 calc(2*var(--g)) #16181A,inset 0 0 0 calc(3*var(--g)) #B4BABA!important}
+html[data-skin="desk"][data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{box-shadow:inset 0 0 0 calc(2*var(--g)) #000,inset 0 0 0 calc(3*var(--g)) #fff!important}
+html[data-skin="desk"][data-px] #sheet#sheet .card .btn:is(.on,.sel) :is(i,span,b,small):not(:empty){color:#fff!important;opacity:1!important}   /* Desktop: a picked row is navy, so all its words are white */
+html[data-skin="desk"][data-px] #sheet#sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
+/* messages (pixel look): in the top display, where the scene's name sits, then the name comes back. Problems that need you: a small panel that stays until closed */
+html[data-px] #app #note.intop,html[data-px] #note.intop{position:fixed!important;bottom:auto!important;transform:none!important;margin:0!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 calc(3*var(--u))!important;gap:calc(4*var(--u))!important;z-index:60;text-shadow:none!important;transition:opacity .08s steps(2)!important;font:400 var(--px-t1)/1 var(--font-ui)!important;box-sizing:border-box}
+html[data-px] #note.intop::before{width:calc(2*var(--u))!important;height:calc(2*var(--u))!important;border-radius:0!important;box-shadow:none!important;background:var(--accent)!important}
+html[data-skin="mpc"][data-px] #note.intop::before{background:currentColor!important}
+.alertn{position:fixed;left:50%;transform:translateX(-50%);top:60px;z-index:61;width:min(92vw,360px);box-sizing:border-box;padding:10px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5);font:500 13px/1.35 var(--font-ui)}
+.alertn p{margin:0 0 9px} .alertn .arow{display:flex;justify-content:flex-end;gap:8px} .alertn .btn{min-width:72px}
+html[data-px] .alertn{width:min(92vw,calc(176*var(--u)));padding:calc(5*var(--u)) calc(6*var(--u));background:var(--px-bg);color:var(--px-tx);border:0;border-radius:0;box-shadow:inset 0 0 0 var(--g) var(--px-tx),calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.45);font:400 var(--px-t1)/1.35 var(--font-ui)}
+html[data-px] .alertn p{margin:0 0 calc(5*var(--u));border-left:calc(2*var(--u)) solid var(--accent);padding-left:calc(4*var(--u))}
+html[data-px] #alertn#alertn .btn{height:var(--tapC,32px);min-width:calc(40*var(--u));font:400 var(--px-t1)/1 var(--font-ui)!important;border-radius:0!important}
+html[data-skin="desk"][data-px] .alertn{background:#D4D0C8;color:#000;box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #DFDFDF,2px 2px 0 rgba(0,0,0,.35)}
+html[data-skin="desk"][data-px] .alertn p{border-left-color:#000080}
+html[data-px] #alertn#alertn .btn{background:transparent!important;color:var(--px-tx)!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;border:0!important}
+html[data-px] #alertn#alertn .btn.fix{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
+html[data-skin="desk"][data-px] #alertn#alertn .btn{background:#C0C0C0!important;color:#000!important;box-shadow:inset -1px -1px 0 #0A0A0A,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #DFDFDF!important}
+html[data-skin="desk"][data-px] #alertn#alertn .btn.fix{outline:1px solid #000;outline-offset:-1px}
+html[data-skin="mpc"][data-px] #alertn#alertn .btn{color:#16181A!important;box-shadow:inset 0 0 0 var(--g) #5E6464!important}
+html[data-skin="mpc"][data-px] #alertn#alertn .btn.fix{box-shadow:inset 0 0 0 var(--g) #16181A!important}
+html[data-skin="mpc"][data-px] .alertn{background:#B4BABA;color:#16181A;box-shadow:inset 0 0 0 var(--g) #16181A,calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.35)}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
 html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 #boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bootOut .2s 8s forwards} @keyframes bootOut{to{opacity:0;visibility:hidden}}
@@ -2433,6 +2477,52 @@ function pxDisc(g, cx, cy, r, c) { g.fillStyle = c; for (let y = -r; y < r; y++)
 function pxRing(g, cx, cy, r0, r1, c, a0, a1) { g.fillStyle = c; for (let y = -r1; y < r1; y++) for (let x = -r1; x < r1; x++) { const d = (x + .5) ** 2 + (y + .5) ** 2; if (d <= r1 * r1 && d > r0 * r0) { const a = Math.atan2(x + .5, -(y + .5)) * 180 / Math.PI; if (a >= a0 && a <= a1) g.fillRect(cx + x, cy + y, 1, 1); } } }
 function pxLine(g, x0, y0, x1, y1, c) { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; g.fillStyle = c;
   for (let n = 0; n < 200; n++) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+/* the pixel look's drawings (2026-12-21): lines and filled shapes on the sound pages, the synths' part screens and the effect
+   pictures are laid on the same grid as the knobs (2 phone pixels on a 3x screen), square-ended and without smoothing, so they
+   read as pixel art like the rest. Text stays as it is (the pixel font, sharp). The path is recorded alongside the canvas's own,
+   so clipping and anything else that uses it still works; only stroke() and fill() are drawn by hand. */
+const PXDRAW = (() => { const C = CanvasRenderingContext2D.prototype, N = {}, S = new WeakMap();
+  for (const k of ['beginPath', 'moveTo', 'lineTo', 'closePath', 'arc', 'rect', 'quadraticCurveTo', 'bezierCurveTo', 'ellipse', 'stroke', 'fill']) N[k] = C[k];
+  const on = g => { const cv = g.canvas; if (!cv || !document.documentElement.hasAttribute('data-px')) return false; let f = cv._pxd;
+    if (f === undefined || cv._pxdT !== PXDRAW.gen) { f = cv._pxd = !!(cv.closest && cv.closest('.pxdev, .fxView, #dpad, .sbpg, .chopwave, .anbody, .fxvis') && !cv.closest('.kw')); cv._pxdT = PXDRAW.gen; } return f; };
+  const st = g => { let s = S.get(g); if (!s) { s = { subs: [], cur: null }; S.set(g, s); } return s; };
+  const pt = (g, x, y) => { const s = st(g); let m = s.m; const cv = g.canvas; if (!m || s.mw !== cv.width || s.mh !== cv.height) { m = s.m = g.getTransform(); s.mw = cv.width; s.mh = cv.height; } return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };   // the transform is read once, until something changes it
+  for (const k of ['setTransform', 'resetTransform', 'translate', 'scale', 'rotate', 'transform', 'restore']) { const f = C[k]; if (f) C[k] = function () { const s = S.get(this); if (s) s.m = null; return f.apply(this, arguments); }; }
+  const add = (g, x, y, nw) => { const s = st(g), p = pt(g, x, y); if (nw || !s.cur) { s.cur = [p]; s.subs.push(s.cur); } else s.cur.push(p); };
+  C.beginPath = function () { if (on(this)) { const s = st(this); s.subs = []; s.cur = null; } return N.beginPath.call(this); };
+  C.moveTo = function (x, y) { if (on(this)) add(this, x, y, true); return N.moveTo.call(this, x, y); };
+  C.lineTo = function (x, y) { if (on(this)) add(this, x, y); return N.lineTo.call(this, x, y); };
+  C.closePath = function () { if (on(this)) { const s = st(this); if (s.cur && s.cur.length) { s.cur.push(s.cur[0].slice()); s.cur.closed = true; } } return N.closePath.call(this); };
+  C.rect = function (x, y, w, h) { if (on(this)) { add(this, x, y, true); add(this, x + w, y); add(this, x + w, y + h); add(this, x, y + h); add(this, x, y); st(this).cur.closed = true; } return N.rect.call(this, x, y, w, h); };
+  C.arc = function (x, y, r, a0, a1, ccw) { if (on(this)) { let d = a1 - a0; if (ccw) { if (d > 0) d -= Math.PI * 2 * Math.ceil(d / (Math.PI * 2)); } else if (d < 0) d += Math.PI * 2 * Math.ceil(-d / (Math.PI * 2)); if (Math.abs(d) > Math.PI * 2) d = Math.sign(d) * Math.PI * 2;
+      const n = Math.max(6, Math.ceil(Math.abs(d) * Math.max(4, r) / 2)), s = st(this); for (let i = 0; i <= n; i++) { const a = a0 + d * i / n; add(this, x + r * Math.cos(a), y + r * Math.sin(a), i === 0 && !s.cur); } }
+    return N.arc.call(this, x, y, r, a0, a1, ccw); };
+  C.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { if (on(this)) { const n = 48, s = st(this); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, cx = rx * Math.cos(a), cy = ry * Math.sin(a); add(this, x + cx * Math.cos(rot) - cy * Math.sin(rot), y + cx * Math.sin(rot) + cy * Math.cos(rot), i === 0 && !s.cur); } }
+    return N.ellipse.apply(this, arguments); };
+  const last = g => { const s = st(g); return s.cur && s.cur.length ? s.cur[s.cur.length - 1] : null; }, inv = (g, p) => { const m = g.getTransform().inverse(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]; };
+  C.quadraticCurveTo = function (cx, cy, x, y) { if (on(this)) { const l = last(this); if (l) { const [x0, y0] = inv(this, l); for (let i = 1; i <= 16; i++) { const t = i / 16, u = 1 - t; add(this, u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y); } } else add(this, x, y, true); } return N.quadraticCurveTo.call(this, cx, cy, x, y); };
+  C.bezierCurveTo = function (ax, ay, bx, by, x, y) { if (on(this)) { const l = last(this); if (l) { const [x0, y0] = inv(this, l); for (let i = 1; i <= 24; i++) { const t = i / 24, u = 1 - t; add(this, u * u * u * x0 + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * x, u * u * u * y0 + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * y); } } else add(this, x, y, true); } return N.bezierCurveTo.call(this, ax, ay, bx, by, x, y); };
+  const cellPx = () => { const dd = realDpr() || 1, dq = Math.max(1, Math.round((PXG || 1 / dd) * dd)); return dq >= 3 ? 2 : dq; };
+  // one stroke: walk each line in small steps and light every cell it passes, as thick as the line (in cells); dashes by distance
+  C.stroke = function (p2) { if (p2 || !on(this)) return N.stroke.apply(this, arguments); const s = st(this); if (!s.subs.length) return;
+    const q = cellPx(), m = this.getTransform(), sc = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1, th = Math.max(1, Math.round(this.lineWidth * sc / q)), dash = this.getLineDash().map(x => x * sc), dl = dash.reduce((a, b) => a + b, 0), cells = [], o = th >> 1;
+    for (const sub of s.subs) { let dist = this.lineDashOffset * sc; for (let i = 1; i < sub.length; i++) { const [x0, y0] = sub[i - 1], [x1, y1] = sub[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / q * 1.5));
+        for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const t = k / n, d = dist + L * t; if (dl > 0) { let r = d % dl, j = 0; while (r >= dash[j]) { r -= dash[j]; j = (j + 1) % dash.length; } if (j & 1) continue; }
+          const cx = Math.floor((x0 + (x1 - x0) * t) / q) - o, cy = Math.floor((y0 + (y1 - y0) * t) / q) - o; for (let u = 0; u < th; u++) for (let v = 0; v < th; v++) cells.push((cy + v + 32768) * 65536 + (cx + u + 32768)); } dist += L; } }
+    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); this.fillStyle = this.strokeStyle; const all = Float64Array.from(cells).sort(), pa = new Path2D(); let i = 0;   // cells in reading order, so a row's neighbours go down as one rect
+    while (i < all.length) { const c = all[i], cy = Math.floor(c / 65536), cx = c - cy * 65536; let j = i + 1, e = c; while (j < all.length && (all[j] === e || all[j] === e + 1)) e = all[j++]; pa.rect((cx - 32768) * q, (cy - 32768) * q, (e - c + 1) * q, q); i = j; } N.fill.call(this, pa); this.restore(); };   // every cell once (repeats are merged), so a see-through line stays even
+  // one fill: the shape's rows of cells, each lit where its centre is inside (even-odd), so edges step instead of blurring
+  C.fill = function (a, b) { if (a instanceof Path2D || !on(this)) return N.fill.apply(this, arguments); const s = st(this); if (!s.subs.length) return;
+    const q = cellPx(), edges = []; let y0 = Infinity, y1 = -Infinity;
+    for (const sub of s.subs) for (let i = 0; i < sub.length; i++) { const p = sub[i], r = sub[(i + 1) % sub.length]; if (!sub.closed && i === sub.length - 1) { edges.push([p, sub[0]]); } else if (i < sub.length - 1 || sub.closed) edges.push([p, r]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    if (!(y1 > y0)) return; const r0 = Math.floor(y0 / q), rows = Array.from({ length: Math.floor(y1 / q) - r0 + 1 }, () => []);
+    for (const [p, r] of edges) { const lo = Math.min(p[1], r[1]), hi = Math.max(p[1], r[1]); if (hi === lo) continue;   // each edge only visits the rows it crosses
+      for (let cy = Math.max(r0, Math.ceil(lo / q - .5)); (cy + .5) * q < hi && cy - r0 < rows.length; cy++) { const yc = (cy + .5) * q; if (yc >= lo) rows[cy - r0].push(p[0] + (yc - p[1]) / (r[1] - p[1]) * (r[0] - p[0])); } }
+    const pa = new Path2D();
+    rows.forEach((xs, k) => { const cy = r0 + k; xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) { const a0 = Math.round(xs[i] / q), a1 = Math.round(xs[i + 1] / q); if (a1 > a0) pa.rect(a0 * q, cy * q, (a1 - a0) * q, q); else if (xs[i + 1] - xs[i] > q * .3) pa.rect(a0 * q, cy * q, q, q); } });
+    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); N.fill.call(this, pa);
+    this.restore(); };
+  return { gen: 0 }; })();
 function pxKnobPaint(el) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !cv || !kw.isConnected) return; const w = kw.clientWidth; if (!w) return;
   const dev = el.closest('.pxdev'), D = Math.max(8, Math.round(w / PXG)), pad = dev ? (RD() ? 4 : 3) : 0, W = D + pad * 2, deg0 = parseFloat(el.style.getPropertyValue('--kr')), deg = isNaN(deg0) ? -135 : deg0;
   const kr = kw.getBoundingClientRect(), kd = realDpr() || 1, sig = [W, deg, (kr.left * kd % 1).toFixed(2), (kr.top * kd % 1).toFixed(2), RD(), el.style.getPropertyValue('--mlo'), el.style.getPropertyValue('--mhi'), el.style.getPropertyValue('--mcol'), dev ? dev.dataset.dev : el.closest('.mxp') ? (el.closest('.sdrv') ? 'd' : 'm') : 'a', UI.pxTheme, el.classList.contains('drag'), el.style.getPropertyValue('--cap')].join('|'); if (cv._sig === sig) return; cv._sig = sig;
@@ -2634,11 +2724,25 @@ const INFO = { msg: '', until: 0, t: 0, last: '', el: null };
 // messages: with the d-pad open they show in its window; otherwise they slide in over the level meter, top left. A long one runs past; a tap puts it away.
 function toast(msg) { msg = String(msg); INFO.last = msg; clearTimeout(INFO.t); if (INFO.el && INFO.el.id === 'pinfo') { INFO.msg = ''; INFO.el.classList.remove('msg'); }
   const inPanel = UI.panel, el = inPanel ? $('#pinfo') : $('#note'); INFO.el = el; INFO.msg = inPanel ? msg : '';
-  el.classList.add('msg'); el.textContent = ''; const box = h('span', 'clip'), run = h('span', 'run'); run.textContent = msg; box.append(run); el.append(box);
-  if (!inPanel) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
-  const over = Math.ceil(run.getBoundingClientRect().width - box.getBoundingClientRect().width); let ms = 2400 + Math.max(0, msg.length - 40) * 45;
-  if (over > 0) { const sec = over / 40; run.style.transition = `transform ${sec.toFixed(2)}s linear 1s`; requestAnimationFrame(() => requestAnimationFrame(() => { run.style.transform = `translateX(${-over}px)`; })); ms = Math.max(ms, 1000 + sec * 1000 + 1500); }
+  const wait = /…/.test(msg);   // work under way ("Rendering… 40%"): it stays up until the next message says it's done
+  const was = !inPanel && el.classList.contains('show') && el.dataset.wait === '1';
+  el.classList.add('msg'); el.textContent = ''; el.dataset.wait = wait ? '1' : ''; const box = h('span', 'clip'), run = h('span', 'run'); run.textContent = msg; box.append(run); el.append(box);
+  if (!inPanel) { noteSeat(el); if (!was) { el.classList.remove('show'); void el.offsetWidth; } el.classList.add('show'); }
+  const over = Math.ceil(run.getBoundingClientRect().width - box.getBoundingClientRect().width); let ms = 2200 + Math.max(0, msg.length - 30) * 45;
+  if (over > 0) { const sec = over / 40; run.style.transition = `transform ${sec.toFixed(2)}s linear .8s`; requestAnimationFrame(() => requestAnimationFrame(() => { run.style.transform = `translateX(${-over}px)`; })); ms = Math.max(ms, 800 + sec * 1000 + 1500); }
+  if (wait) ms = Math.max(ms, 20000);   // (each step of the work says so again; a quiet 20 s means it ended without a word)
   INFO.until = Date.now() + ms; INFO.t = setTimeout(noteDone, ms); }
+// with the pixel look, a message takes the place of the scene's name in the top display, in the display's own colours
+function noteSeat(el) { const d = isPx() && $('#top .dpos'), r = d && d.getBoundingClientRect();
+  if (!r || !r.width) { el.classList.remove('intop'); el.style.cssText = ''; return; }
+  let bg = '', x = d; while (x && x !== document.body) { const c = getComputedStyle(x); if (c.backgroundImage !== 'none' || (c.backgroundColor && !/rgba\(.*, 0\)|transparent/.test(c.backgroundColor))) { bg = c.backgroundImage !== 'none' ? c.backgroundImage : c.backgroundColor; if (c.backgroundImage !== 'none') { const t = x.getBoundingClientRect(); el.style.backgroundSize = t.width + 'px ' + t.height + 'px'; el.style.backgroundPosition = (t.left - r.left) + 'px ' + (t.top - r.top) + 'px'; } break; } x = x.parentElement; }
+  el.classList.add('intop'); Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', background: bg || '', color: getComputedStyle($('#dScene')).color }); if (bg && bg.includes('gradient')) { el.style.backgroundImage = bg; } }
+// a problem that needs you: a small panel under the top display that stays until it's closed, with the fix as a button when there is one
+function alertNote(msg, fix) { msg = String(msg); INFO.last = msg; let a = $('#alertn'); if (a) a.remove();
+  a = h('div', 'alertn'); a.id = 'alertn'; a.setAttribute('role', 'alert'); a.append(h('p', '', msg)); const row = h('div', 'arow');
+  if (fix) row.append(btn(fix[0], () => { a.remove(); fix[1](); }, 'btn sm fix'));
+  row.append(btn('Close', () => a.remove(), 'btn sm')); a.append(row); document.body.append(a);
+  const d = $('#top'), r = d && d.getBoundingClientRect(); if (r && r.height) a.style.top = (r.bottom + 6) + 'px'; }
 // a state the control already shows (a lamp, a value, the screen): said only in the d-pad's window, where you aren't looking at the control
 function hint(msg) { if (UI.panel) toast(msg); }
 function noteDone() { clearTimeout(INFO.t); const el = INFO.el; INFO.el = null; if (!el) return; if (el.id === 'pinfo') { INFO.msg = ''; el.classList.remove('msg'); updatePanel(); } else el.classList.remove('show'); }
@@ -2687,7 +2791,7 @@ const DB = { db: null, ok: false,
   req(store, mode, fn) { return new Promise(res => { if (!this.db) return res(undefined); try { const tx = this.db.transaction(store, mode), q = fn(tx.objectStore(store)); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => res(undefined); } catch (e) { res(undefined); } }); },
   get(store, key) { return this.req(store, 'readonly', s => s.get(key)); },
   // a write that doesn't land (storage full, or the browser refused) says so once a minute, so nobody thinks unsaved work is safe
-  put(store, key, val) { return this.req(store, 'readwrite', s => s.put(val, key)).then(r => { if (r !== undefined || !this.db) return true; const t = Date.now(); if (t - (this.warned || 0) > 60000) { this.warned = t; toast('Couldn\'t save to this device (storage may be full). Save a backup from Projects.'); } return false; }); },
+  put(store, key, val) { return this.req(store, 'readwrite', s => s.put(val, key)).then(r => { if (r !== undefined || !this.db) return true; const t = Date.now(); if (t - (this.warned || 0) > 60000) { this.warned = t; alertNote('Couldn\'t save to this device. Storage may be full.', ['Back up', backupAll]); } return false; }); },
   del(store, key) { return this.req(store, 'readwrite', s => s.delete(key)); },
   all(store) { return this.req(store, 'readonly', s => s.getAll()).then(r => r || []); } };
 /* ================= projects: autosaved songs, snapshots, templates =================
@@ -2704,14 +2808,14 @@ async function projList(kind = 'project') { return (await DB.all('pmeta')).filte
 async function projCreate(p, kind = 'project') { const id = newId(), now = Date.now(); await DB.put('projects', id, { id, data: JSON.parse(JSON.stringify(p)) });
   await DB.put('pmeta', id, Object.assign(projMeta(p, kind), { id, created: now, modified: now })); return id; }
 // open one: the current one is saved first; the version being opened joins its snapshots (the last 5 are kept)
-async function projOpen(id, quiet) { const rec = await DB.get('projects', id), meta = await DB.get('pmeta', id); if (!rec || !rec.data) { toast('That project could not be read'); return false; }
+async function projOpen(id, quiet) { const rec = await DB.get('projects', id), meta = await DB.get('pmeta', id); if (!rec || !rec.data) { alertNote('That project could not be read'); return false; }
   if (T.playing) stop(); if (PROJ.id && PROJ.id !== id) await projSave();
   const sk = 'snap:' + id, sn = (await DB.get('projects', sk)) || { id: sk, list: [] };
   if (!sn.list.length || sn.list[sn.list.length - 1].at !== (meta && meta.modified)) { sn.list.push({ at: meta ? meta.modified : Date.now(), data: rec.data }); while (sn.list.length > 5) sn.list.shift(); await DB.put('projects', sk, sn); }
   PROJ.id = id; PROJ.created = meta ? meta.created : Date.now(); await DB.put('kv', 'current', id);
   UNDO.length = 0; REDO.length = 0; P = migrate(rec.data); await warmBuiltins(P); afterLoad(); if (!quiet) hint('Opened ' + (P.name || 'project')); return true; }
 // start a new song from a project object (a template, the demo, a kit): it becomes a new project and opens
-async function projNew(p, name) { if (name) p.name = name; const id = await projCreate(p); await projOpen(id, true); toast((p.name || 'New project') + ' · new project'); }
+async function projNew(p, name) { if (name) p.name = name; const id = await projCreate(p); await projOpen(id, true); hint((p.name || 'New project') + ' · new project'); }
 async function projBoot() {
   let cur = await DB.get('kv', 'current'), rec = cur && await DB.get('projects', cur);
   if (!rec) { const old = await DB.get('kv', 'project');   // the single project from before projects existed becomes the first one
@@ -2749,13 +2853,13 @@ function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div
     if (tpl.length) { st.append(h('div', 'sec', 'Your templates')); const t = h('div', 'list');
       for (const m of tpl) { const li = projRow(m, async () => { closeSheet(); const r = await DB.get('projects', m.id); if (r) projNew(migrate(r.data), m.name + ' ' + new Date().toLocaleDateString()); }); t.append(li); } st.append(t);
       const d = h('div', 'g2'); d.append(btn('Delete a template…', () => { closeSheet(); openTplDelete(tpl); })); st.append(d); } }); }
-function openTplDelete(tpl) { openSheet('Delete a template', card => { const l = h('div', 'list'); for (const m of tpl) { const li = projRow(m, () => {}); const x = confirmBtn('Delete', 'Tap again', async () => { await DB.del('projects', m.id); await DB.del('pmeta', m.id); await projCleanSamples(); closeSheet(); toast('Template deleted'); }); x.classList.add('sm'); li.append(x); l.append(li); } card.append(l); }); }
+function openTplDelete(tpl) { openSheet('Delete a template', card => { const l = h('div', 'list'); for (const m of tpl) { const li = projRow(m, () => {}); const x = confirmBtn('Delete', 'Tap again', async () => { await DB.del('projects', m.id); await DB.del('pmeta', m.id); await projCleanSamples(); closeSheet(); hint('Template deleted'); }); x.classList.add('sm'); li.append(x); l.append(li); } card.append(l); }); }
 function projActions(m) { openSheet(m.name, card => { const st = h('div', 'stack'); card.append(st);
   const g = h('div', 'g2'); g.append(btn('Rename', () => textSheet('Rename project', P.name, n => { pushUndo('song'); P.name = n; markDirty(); renderAll(); })), btn('Duplicate', async () => { closeSheet(); await projSave(); await projNew(JSON.parse(JSON.stringify(P)), (P.name || 'Project') + ' copy'); }),
     btn('Snapshots', () => openSnapshots(m.id)), btn('Share project file', () => { closeSheet(); saveBackup(); }), btn('Save as template', () => textSheet('Template name', P.name, async n => { await projCreate(Object.assign(JSON.parse(JSON.stringify(P)), { name: n }), 'template'); toast('Template saved: ' + n); })));
   st.append(g); const del = confirmBtn('Delete this project', 'Tap again: delete it for good', async () => { closeSheet(); const others = (await projList()).filter(x => x.id !== m.id);
       await DB.del('projects', m.id); await DB.del('projects', 'snap:' + m.id); await DB.del('pmeta', m.id); PROJ.id = null;
-      if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(); toast('Deleted ' + m.name); });
+      if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(); hint('Deleted ' + m.name); });
   st.append(del); }); }
 async function openSnapshots(id) { const sn = await DB.get('projects', 'snap:' + id); const list = sn ? sn.list.slice().reverse() : [];
   openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet: one is kept each time you open this project.')); return; }
@@ -2914,7 +3018,7 @@ function ensureAudio() {
     if (!ctx) newContext();
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     setTimeout(updateSoundChip, 80); return true;
-  } catch (e) { console.error(e); toast('Sound could not start on this device'); return false; }
+  } catch (e) { console.error(e); alertNote('Sound could not start on this device', ['Engine check', openDiag]); return false; }
 }
 function newContext() { const AC = window.AudioContext || window.webkitAudioContext; const c = ctx = new AC({ latencyHint: 'interactive' });
   c.onstatechange = () => { if (c.state === 'interrupted' && c === ctx) AUD.dirty = true; if (c.state === 'running' && c === ctx) { AUD.runAt = performance.now(); upPump(); } updateSoundChip(); }; startEngine(); }
@@ -2929,7 +3033,7 @@ async function restartAudio(manual) {
   const was = T.playing; if (was) stop(); KEYS.latch = null; KEYS.arpN = null; for (const k in HELD) delete HELD[k];
   const old = ctx; ctx = null; ENG.node = null; ENG.ready = false; ENG.slept = false; ENG.sent.clear(); UPQ.jobs.length = 0;
   try { old.onstatechange = null; await old.close(); } catch (e) {}
-  try { unmuteIOS(); newContext(); if (manual) ctx.resume().catch(() => {}); } catch (e) { AUD.restarting = false; toast('Sound could not restart: ' + (e.message || e)); return; }
+  try { unmuteIOS(); newContext(); if (manual) ctx.resume().catch(() => {}); } catch (e) { AUD.restarting = false; alertNote('Sound could not restart: ' + (e.message || e), ['Engine check', openDiag]); return; }
   const t0 = Date.now(); while (!ENG.ready && !ENG.err && Date.now() - t0 < 4000) await new Promise(r => setTimeout(r, 50));
   AUD.restarting = false; scopeWant(); updateSoundChip();
   if (manual) { await new Promise(r => setTimeout(r, 250)); toast(ENG.ready ? `Audio restarted · ${ctx.sampleRate} Hz · base ${((ctx.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((ctx.outputLatency || 0) * 1000).toFixed(1)} ms` : 'Audio could not restart: ' + (ENG.err || 'no answer')); }
@@ -2955,12 +3059,12 @@ async function startEngine() {
     node.port.onmessage = e => onEngine(e.data);
     ENG.node = node; ENG.sent.clear(); UPQ.jobs.length = 0; syncProject(); sendClick();
   } catch (e) { if (ctx !== c0) return;   // this one was replaced by a restart while it loaded: not a real failure
-    ENG.err = e.message || String(e); ENG.errLog = (ENG.errLog || []).concat('start: ' + ENG.err).slice(-5); console.error(e); toast('The audio engine could not start: ' + ENG.err); }
+    ENG.err = e.message || String(e); ENG.errLog = (ENG.errLog || []).concat('start: ' + ENG.err).slice(-5); console.error(e); alertNote('The audio engine could not start: ' + ENG.err, ['Engine check', openDiag]); }
 }
 // anything that goes wrong in the page itself: kept for Engine check, and said once a minute at most (the app carries on)
 const APPERR = { log: [], said: 0 };
 function appError(msg) { msg = String(msg || 'unknown').slice(0, 160); APPERR.log = APPERR.log.concat(new Date().toTimeString().slice(0, 8) + ' ' + msg).slice(-8);
-  if (Date.now() - APPERR.said > 60000) { APPERR.said = Date.now(); try { toast('Something went wrong: ' + msg.slice(0, 80) + ' · Engine check has the details'); } catch (e) {} } }
+  if (Date.now() - APPERR.said > 60000) { APPERR.said = Date.now(); try { alertNote('Something went wrong: ' + msg.slice(0, 80), ['Engine check', openDiag]); } catch (e) {} } }
 addEventListener('error', e => { if (e.message && !/ResizeObserver loop/.test(e.message)) appError(e.message + (e.lineno ? ' (line ' + e.lineno + ')' : '')); });
 addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.name === 'AbortError' || r.name === 'NotAllowedError')) return; appError(r && r.message ? r.message : r); });   // a cancelled share or a blocked play is not a fault
 // the last 50 things done, for Engine check's Copy results: what was tapped and where, so a problem can be traced back to the steps before it
@@ -2986,12 +3090,12 @@ function onEngine(m) {
   else if (m.t === 'trip') {
     const n = Date.now(), who = m.ch === MASTER ? 'the master output' : chanName(m.ch);
     if (m.ch === MASTER) { T.playing = false; updateTransport(); }
-    toast(`Safety mute on ${who}: ${m.why === 1 ? 'it produced invalid audio' : 'levels ran away'}. It has been reset.` + (n - lastTrip < 4000 ? ' Check feedback, resonance and drive.' : ''));
+    alertNote(`Safety mute on ${who}: ${m.why === 1 ? 'it produced invalid audio' : 'levels ran away'}. It has been reset.` + (n - lastTrip < 4000 ? ' Check feedback, resonance and drive.' : ''));
     lastTrip = n; trail('safety mute: ' + who + (m.why === 1 ? ' (invalid audio)' : ' (runaway level)')); TRAIL.trips = TRAIL.trips.concat(new Date().toTimeString().slice(0, 8) + ' ' + who + (m.why === 1 ? ': invalid audio' : ': runaway level') + ' · effects ' + ((P.chans[m.ch] || {}).fx || []).filter(f => f.on).map(f => (FX_DEFS[f.type] || {}).name + (FX_DEFS[f.type] && FX_DEFS[f.type].modes.length > 1 ? ' ' + FX_DEFS[f.type].modes[f.mode || 0].n : '')).join(', ')).slice(-8);
   } else if (m.t === 'err' && /^display data/.test(m.msg)) { appError(m.msg); SCOPE.key = null; setTimeout(() => { if (typeof scopeWant === 'function') scopeWant(); }, 500);   // the engine dropped a display's numbers: ask for them again (sound was never affected)
-  } else if (m.t === 'err') { ENG.err = m.msg; ENG.errLog = (ENG.errLog || []).concat(m.msg).slice(-5); toast('Audio engine error: ' + m.msg + ' · Engine check has the details'); }
+  } else if (m.t === 'err') { ENG.err = m.msg; ENG.errLog = (ENG.errLog || []).concat(m.msg).slice(-5); alertNote('Audio engine error: ' + m.msg, ['Engine check', openDiag]); }
   else if (m.t === 'oom') { const freed = engineTidy(true); if (freed && m.key && !ENG.oomRetry.has(m.key)) { ENG.oomRetry.add(m.key); ENG.sent.delete('T' + m.key); ENG.sent.delete(m.key); ensureTable(m.key); ensureSample(m.key, true); setTimeout(() => ENG.oomRetry.delete(m.key), 5000); }
-    else toast('Out of memory: remove unused sounds or effects, or freeze pads'); }
+    else alertNote('Out of memory: remove unused sounds or effects, or freeze pads'); }
 }
 async function getModule() { if (!wasmModule) wasmModule = await WebAssembly.compile(WASM_BYTES); return wasmModule; }
 async function renderOffline(order, tail, tap, onProgress, opts = {}) {
@@ -3187,7 +3291,7 @@ async function freezePad(pi) {
     for (const i of scenes) { const r = await renderOffline([{ scene: i, reps: 1 }], 2, pi); frz[i] = addUserSample(`Freeze ${padLabel(pi)} s${i + 1}`, r.sr, 2, interleave([r.L, r.R], r.L.length), { frz: true }); }
     const old = P.pads[pi].frz; P.pads[pi].frz = frz; if (old) Object.values(old).forEach(deleteSample);
     syncPad(pi); markDirty(); renderView(); toast(`${padLabel(pi)} frozen: its sound and effects now play from audio`);
-  } catch (e) { console.error(e); toast('Freeze failed: ' + e.message); }
+  } catch (e) { console.error(e); alertNote('Freeze failed: ' + e.message); }
   busy = false;
 }
 
@@ -3264,7 +3368,7 @@ function updateSoundChip() { const need = !ctx || ctx.state !== 'running'; docum
   if (!need) { ENG.slept = false; WAKE.off = false; WAKE.fails = 0; } }
 function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.hold) return; WAKE.hold = true; ensureAudio();
   // if sound can't start (the browser refuses), say so once after two tries and stop asking
-  setTimeout(() => { WAKE.hold = false; if (ctx && ctx.state === 'running') { WAKE.fails = 0; updateSoundChip(); return; } if (++WAKE.fails >= 2) { WAKE.off = true; updateSoundChip(); toast('Sound could not start: try closing and reopening the app'); } }, 1200); }
+  setTimeout(() => { WAKE.hold = false; if (ctx && ctx.state === 'running') { WAKE.fails = 0; updateSoundChip(); return; } if (++WAKE.fails >= 2) { WAKE.off = true; updateSoundChip(); alertNote('Sound could not start: try closing and reopening the app'); } }, 1200); }
 for (const ev of ['pointerdown', 'touchend']) document.addEventListener(ev, wakeTouch, true);
 const WAKE = { hold: false, fails: 0, off: false };
 
@@ -3459,7 +3563,7 @@ function padDown(cell, hk = cell) {   // hk: the key this press is held under (t
   const chop = padChop();
   const fromStrip = typeof hk === 'string' && hk[0] === 's', flash = fromStrip ? () => {} : c => queueMicrotask(() => flashCell(c)); if (!fromStrip) queueMicrotask(() => padHeld(cell, true));   // the panel's pads light themselves, never the big grid; lighting up waits until every finger's note is sent
   if (UI.keys) { pi = UI.pad; if (!fromStrip) UI.keyCell = cell; if (chop) { semi = cell; if (cell >= chop.pts.length) { flash(cell); return hk; } } else { kc = keyCell(cell); if (kc.none) { flash(cell); return hk; } semi = kc.semi; } }
-  else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); toast('Swap cancelled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
+  else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); hint('Swap cancelled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
   else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; requestAnimationFrame(() => { refreshPadDots(); updatePanel(); }); } }   // screen updates wait until the note is sent
   const pad = P.pads[pi]; flash(cell); if (pad && pad.src === 'audio') { toast('Audio track: its clips play with the song (Timeline › Keys edits them)'); return hk; }
   if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad. Tap Import, or load a sound in the Sound tab.'); return hk; }   // on the Pads page the display already says so
@@ -3752,7 +3856,7 @@ function moveSelRows(d) { const tl = UI.tl, sc = P.scenes[UI.scene], items = sel
 // hear the selection: its first chord (every note starting with the earliest one, up to 8)
 function auditionSel() { const items = selItems(); if (!items.length || !ENG.node) return; const t0 = Math.min(...items.map(x => x.n.t));
   for (const x of items.filter(x => x.n.t - t0 < STACK_T).slice(0, 8)) { const pad = P.pads[x.pi]; if (!hasSound(pad)) continue; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(x.pi)); send({ t: 'hit', pad: x.pi, semi: x.n.p, vel: x.n.v, gate: .3, tag: 0 }); } }
-function selectAll() { const tl = UI.tl; setGroup(notesInBox(0, tlLen(), 0, maxRow())); if (tl.sel && tl.mode === 'bank') UI.pad = tl.sel.pi; drawTL(); updatePanel(); haptic(); { const c = selItems().length; toast(c + (c === 1 ? ' note' : ' notes')); }; }
+function selectAll() { const tl = UI.tl; setGroup(notesInBox(0, tlLen(), 0, maxRow())); if (tl.sel && tl.mode === 'bank') UI.pad = tl.sel.pi; drawTL(); updatePanel(); haptic(); { const c = selItems().length; hint(c + (c === 1 ? ' note' : ' notes')); }; }
 // one track's notes (Bank view) or one key's (Keys view) across the scene: a long press on its name, or Edit › Select row
 function selectRow(r) { const tl = UI.tl; if (r < 0 || r > maxRow()) return; setGroup(notesInBox(0, tlLen(), r, r)); if (tl.mode === 'bank') { UI.pad = UI.bank * 16 + r; tl.target = null; } tl.cursor.row = r; drawTL(); updatePanel(); haptic();
   const c = selItems().length, nm = tl.mode === 'bank' ? chanName(UI.bank * 16 + r) : KR.name(KR.p(r)); toast(c ? `${nm}: ${c} ${c === 1 ? 'note' : 'notes'}` : `${nm}: no notes in this scene`); }
@@ -3863,7 +3967,7 @@ function bindTL(cv) {
     if (d.kind === 'box') { if (!d.moved) { clearSel(); drawTL(); updatePanel(); return; }
       setGroup(notesInBox(d.bt, x2t(x), y2row(d.by - vOff()), y2row(y))); if (tl.sel && tl.mode === 'bank') UI.pad = tl.sel.pi; auditionSel(); drawTL(); updatePanel(); return; }
     if (d.kind === 'loopkey') { if (Math.hypot(x - d.x0, y - d.y0) < 10) loopToggle(); return; }
-    if (d.kind === 'ruler') { if (d.moved) { haptic(); toast(`Loop ${rangeStr(tl.loop.a, tl.loop.b)}`); return; }
+    if (d.kind === 'ruler') { if (d.moved) { haptic(); hint(`Loop ${rangeStr(tl.loop.a, tl.loop.b)}`); return; }
       const t = clamp(gridQ(x2t(x), tl.snap || BEAT), 0, tlLen() - 1), S = tl.start && tl.start.scene === UI.scene ? tl.start : null;   // a tap: the start point (again on it, or at the very start: none)
       if ((S && Math.abs(t2x(S.t) - x) < 12) || t <= 0) tl.start = null; else tl.start = { scene: UI.scene, t }; jumpTo(playFrom());
       drawTL(); return; }
@@ -4181,6 +4285,10 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-21', [
+    'Screens: lines and shapes on the synth, drum, sample and effect screens step on the same pixel grid as the knobs, so the drawings match the rest of the pixel look.',
+    'Messages show in the top display where the scene name sits, then the name comes back; tap one to clear it. Messages that only repeated what the screen shows are gone, and problems that need you open a small panel with the fix as a button.',
+    'Pads: pick a pad\'s colour in Edit › Pad (Auto goes back to colouring by sound). The playhead on the Pads page drawing is back.',
+    'Names you can edit, like the sound\'s name, look like the project name box. Wavetable and Granular\'s screen buttons show their labels again.',
     'Synths: Map\'s line of sources shows again in the pixel look, on its own row under the name (it was hidden under the faceplate).',
     'Drums: kick, snare and perc get Body, Attack and Noise pages behind the quick knobs: pitch drop, drift and the body\'s loudness, the click and overtones, and the noise or snare wires. Each starts centred on the drum as designed; drums without edits sound exactly as before.',
     'New effect: Hyper. A stack of 2 to 8 detuned voices spread across the stereo field, then Dimension for room-like width that leaves mono untouched. Low cut keeps the bass dry.','The Mixer\'s Faders, EQ, Comp and Sends are tabs like the Timeline\'s, and menus keep their title bar in place while the list scrolls. Every sound is a solid shape, now on the Chop display and Pads strip too. The Multiband effect has the pixel layout with band keys, the FM Tone and Envelope switch shows its labels again, and Desktop\'s selected rows, pad pickers and engine check are easy to read. Square corners everywhere, including behind the page keys. The list of effects to add scrolls, and the sound browser\'s keys line up with every page\'s bottom row.', 'Every screen, the timeline and the analyzer draw at the phone\'s full resolution, so their text is sharp, and the knobs keep a clean pixel look with rings that line up on every row.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
@@ -4349,7 +4457,7 @@ function shareFile(filename, data) {
 }
 async function saveFile(filename, data) { const dl = await capDownloads(); if (!dl) return shareFile(filename, data);
   try { const r = await dl.save({ filename, data }); if (r && r.status === 'saved') toast('Saved ' + filename); return true; }
-  catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Save cancelled' : c === 'rate_limited' ? 'A save is already waiting for you' : 'Couldn’t save: ' + ((e && e.message) || 'unknown error')); return false; } }
+  catch (e) { const c = e && e.code; (c === 'declined' || c === 'rate_limited' ? toast : alertNote)(c === 'declined' ? 'Save cancelled' : c === 'rate_limited' ? 'A save is already waiting for you' : 'Couldn’t save: ' + ((e && e.message) || 'unknown error')); return false; } }
 const slug = s => (s || 'trackfill').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trackfill';
 /* ---------- export: the mix or its stems, as WAV (24-bit, or 16-bit with TPDF dither) or MP3 320, at 48 or 44.1 kHz ----------
    Stems are every source that feeds the master (each group, each channel not in a group, each return), rendered with the master's
@@ -4397,11 +4505,11 @@ async function exportAudio(which) { if (exPrefs().midi) { closeSheet(); return e
         files.push({ name: `${base} - ${nm}${ext}`, data: await encodeAudio(r, ex.fmt) }); } }
     if (files.length === 1 && !(await capDownloads())) shareFile(files[0].name, new Blob([files[0].data], { type: ext === '.mp3' ? 'audio/mpeg' : 'audio/wav' }));
     else await saveFile(base + (ex.stems ? '-stems' : '') + '.zip', makeZip(files)); }
-  catch (e) { console.error(e); toast('Export failed: ' + e.message); } busy = false; }
+  catch (e) { console.error(e); alertNote('Export failed: ' + e.message); } busy = false; }
 async function bounceScene() { if (busy) return; busy = true; toast('Bouncing scene ' + (UI.scene + 1) + '…');
   try { const r = await renderOffline([{ scene: UI.scene, reps: 1 }], 1.5, -1), name = 'Bounce ' + (UI.scene + 1), id = addUserSample(name, r.sr, 2, interleave([r.L, r.R], r.L.length));
     pushUndo('pad:' + UI.pad); touchPad(UI.pad); Object.assign(P.pads[UI.pad], { sample: id, name, start: 0, end: 1, pitch: 0, fine: 0, reverse: false, mode: 'one' }); syncPad(UI.pad); markDirty(); renderView(); toast(`Scene ${UI.scene + 1} is now on ${padLabel(UI.pad)}`); }
-  catch (e) { console.error(e); toast('Bounce failed: ' + e.message); } busy = false; }
+  catch (e) { console.error(e); alertNote('Bounce failed: ' + e.message); } busy = false; }
 function i16ToB64(a) { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 // a sound from a backup file: only your own sounds (u:…) are taken, never over one you already have, and only if it adds up
 function sampleFromFile(id, s) { if (!/^u:[A-Za-z0-9_-]{1,40}$/.test(id) || SAMPLES.has(id) || !s || typeof s !== 'object') return null;
@@ -4416,7 +4524,7 @@ function b64ToI16(b) { const s = atob(b), u = new Uint8Array(s.length); for (let
 // a sound as a backup file holds it (both kinds of backup; session-only renders and built-in sounds are never written)
 const sampleToFile = s => ({ name: s.name, sr: s.sr, ch: s.ch, frz: !!s.frz, wt: s.wt || 0, folder: s.folder || '', tags: s.tags || [], atags: s.atags || [], aud: !!s.aud, added: s.added || 0, data: i16ToB64(s.data) });
 async function saveBackup() { const samples = {}; for (const id of usedSampleIds()) { const s = SAMPLES.get(id); if (s && id.startsWith('u:') && s.data instanceof Int16Array) samples[id] = sampleToFile(s); }
-  let txt; try { txt = JSON.stringify({ format: 'trackfill', version: PROJECT_VERSION, saved: new Date().toISOString(), project: P, samples }); } catch (e) { toast('This project is too big for one file on this device: try Back up all, or shorter recordings'); return; }   // (a string that big fails on some phones)
+  let txt; try { txt = JSON.stringify({ format: 'trackfill', version: PROJECT_VERSION, saved: new Date().toISOString(), project: P, samples }); } catch (e) { alertNote('This project is too big for one file on this device. Try Back up all, or shorter recordings.', ['Back up all', backupAll]); return; }   // (a string that big fails on some phones)
   await saveFile(slug(P.name) + '.trackfill.json', txt); }
 $('#fileProj').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const d = JSON.parse(await f.text());
@@ -4431,7 +4539,7 @@ $('#fileProj').addEventListener('change', async e => { const f = e.target.files 
     if (d.format !== 'trackfill' || !d.project) throw new Error('not a Trackfill backup');
     for (const [id, sm] of Object.entries(d.samples || {})) { const rec = sampleFromFile(id, sm); if (rec) { SAMPLES.set(id, rec); DB.put('samples', id, rec); ENG.sent.delete(id); } }
     closeSheet(); await projNew(migrate(d.project)); }
-  catch (err) { toast('Couldn’t open that file: ' + err.message); } });
+  catch (err) { alertNote('Couldn’t open that file: ' + err.message); } });
 
 /* ================= precision panel: select → OK → adjust → OK (keep) or BACK (cancel) =================
    Arrows move a focus ring between every control on screen by position (up/down/left/right).
@@ -4537,7 +4645,7 @@ function navArrow(dir, sh) {
 document.addEventListener('pointerdown', e => { if (UI.entry && !e.target.closest('.numbox, #panel')) UI.entry.close(); }, true);
 function navBack() {
   if (UI.entry) { UI.entry.close(); return; }
-  if (UI.swapFrom != null) { UI.swapFrom = null; refreshPadDots(); toast('Swap cancelled'); return; }
+  if (UI.swapFrom != null) { UI.swapFrom = null; refreshPadDots(); hint('Swap cancelled'); return; }
   if (NAV.mode === 'canvas') { if (!canvasCtl().back()) { NAV.mode = 'nav'; NAV.el && NAV.el.classList.remove('ne'); canvasDraw(); } return; }
   if (NAV.mode === 'edit') { navEndEdit(false); return; }
   if (UI.sheet) { if (UI.sheetBack) UI.sheetBack(); else closeSheet(); return; }
@@ -4805,10 +4913,10 @@ async function boot() {
   applyTheme(); $('#panel').classList.toggle('padsOn', !!UI.strip); $('#pStrip').textContent = UI.strip ? 'D-pad' : 'Pads'; $('#panel').classList.toggle('mirror', UI.mirror); $('#panel').hidden = !UI.panel; $('#bPanel').classList.toggle('on', UI.panel);
   renderAll(); wake(); markDirty(); setTimeout(showUpdates, 900);
   await abLoad(); brLoad(); setTimeout(abTick, 15000); setTimeout(refCleanup, 60000); setInterval(abTick, 5 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(abTick, 4000); });
-  if (!DB.ok) setTimeout(() => toast('This browser is not keeping your work between visits. Save a backup from the menu.'), 1200);
+  if (!DB.ok) setTimeout(() => alertNote('This browser is not keeping your work between visits.', ['Back up', backupAll]), 1200);
   // Safari clears a website's storage after a week unused, but never an app on the Home Screen: say so (at most once a week) when that applies
   else if (location.protocol === 'https:' && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
-    const last = await DB.get('kv', 'hsHint'); if (!last || Date.now() - last > 7 * 864e5) { DB.put('kv', 'hsHint', Date.now()); setTimeout(() => toast('Add Trackfill to your Home Screen so Safari keeps your work'), 1500); } }
+    const last = await DB.get('kv', 'hsHint'); if (!last || Date.now() - last > 7 * 864e5) { DB.put('kv', 'hsHint', Date.now()); setTimeout(() => alertNote('Add Trackfill to your Home Screen so Safari keeps your work. Share, then Add to Home Screen.'), 1500); } }
 }
 boot();
 </script>

@@ -142,7 +142,7 @@ function setDrumType(pi, type) { const pad = P.pads[pi], d = pad.drum; pushUndo(
 function pushSlot(d) { const snap = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] }))); d.slots = [snap, ...d.slots].slice(0, 4); }
 function drumMoreLike(pi) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); pushSlot(d); const v = drumVariation(d, Math.floor(Math.random() * 1e9)); v.slots = d.slots; pad.drum = v; refreshDrum(pi); renderView(); audition(pi); }
 function drumSwapSlot(pi, i) { const pad = P.pads[pi], d = pad.drum, s = d.slots[i]; if (!s) return; pushUndo('pad:' + pi); touchPad(pi); const cur = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] })));
-  const slots = d.slots.slice(); slots[i] = cur; pad.drum = Object.assign(JSON.parse(JSON.stringify(s)), { slots }); refreshDrum(pi); renderView(); audition(pi); toast('Slot ' + 'ABCD'[i]); }
+  const slots = d.slots.slice(); slots[i] = cur; pad.drum = Object.assign(JSON.parse(JSON.stringify(s)), { slots }); refreshDrum(pi); renderView(); audition(pi); hint('Slot ' + 'ABCD'[i]); }
 function openDrumModules(pi) {
   openSheet('Drum module', card => { const st = h('div', 'stack');
     for (const mod in DRUM_MODS) { const M = DRUM_MODS[mod]; st.append(btn(`<b>${M.n}</b><span>${Object.keys(M.types).length} types</span><i>${esc(drumTypesFor(mod, 'Modern').join(' · '))}</i>`, () => { closeSheet(); makeDrumPad(pi, mod, Object.keys(M.types)[0]); }, 'btn prow' + (drumOf(pi).mod === mod ? ' on' : ''))); }
@@ -163,7 +163,7 @@ function openDrumMore(pi) {
     st.append(h('div', 'sec', 'This drum')); const g2 = h('div', 'g2'); const T = M.types[d.type];
     g2.append(btn('Make from a sample…', () => { closeSheet(); pickFitSample(pi); }, 'btn hot'),
       ...(T && T.m === 'Yours' ? [btn('Rename', () => { closeSheet(); textSheet('Name', T.n, v => { v = (v || '').trim().slice(0, 24); if (!v) return; const was = T.n; T.n = v; drumTag(d); if (!pad.name || pad.name === was.slice(0, 12)) pad.name = v.slice(0, 12); userDrumsSave(); markDirty(); renderAll(); }); }),
-        btn('Remove from Yours', () => { closeSheet(); userDrumsSave(d.type); toast('Removed from Yours (this pad keeps it)'); })] : []),
+        btn('Remove from Yours', () => { closeSheet(); userDrumsSave(d.type); hint('Removed from Yours (this pad keeps it)'); })] : []),
       btn('Save to library', () => { const s = SAMPLES.get(pad.sample); if (!s) return; const id = addUserSample((pad.name || drumTypeName(d.mod, d.type)).slice(0, 24), s.sr, s.ch, s.data); closeSheet(); toast(`Saved "${SAMPLES.get(id).name}" to your sounds`); }),
       ...(T && T.x ? [btn('Layer polarity: ' + (drumLy(d).inv ? 'flipped' : 'normal'), () => { pushUndo('pad:' + pi); touchPad(pi); d.ly = Object.assign(drumLy(d), { inv: !drumLy(d).inv }); refreshDrum(pi); closeSheet(); audition(pi); }), btn('Machine…', () => { closeSheet(); openDrumMachines(pi); })] : []),
       btn('Reset to type', () => { closeSheet(); d.ly = undefined; setDrumType(pi, d.type); }), btn('Kit builder…', () => { closeSheet(); openKitBuilder(pi); }), btn('Clear slots', () => { d.slots = []; markDirty(); closeSheet(); renderView(); }),
@@ -183,7 +183,7 @@ function openKitBuilder(pi) {
     st.append(h('div', 'sec', kit ? 'Start a new kit' : 'Pick a vibe: it fills pads ' + BANKS[bank] + '01–' + BANKS[bank] + '09'));
     let grp = null, l = null;
     for (const V of DRUM_VIBES) { if (V[1] !== grp) { grp = V[1]; st.append(h('div', 'sec', grp)); l = h('div', 'g3'); st.append(l); }
-      l.append(confirmBtn(V[0], 'Replace pads?', () => { closeSheet(); toast('Building the ' + V[0] + ' kit…'); setTimeout(() => buildKit(bank, V[0]), 30); }, 'btn' + (kit && kit.vibe === V[0] ? ' on' : ''))); }
+      l.append(confirmBtn(V[0], 'Replace pads?', () => { closeSheet(); toast('Building the ' + V[0] + ' kit…'); setTimeout(() => { buildKit(bank, V[0]); noteDone(); }, 30); }, 'btn' + (kit && kit.vibe === V[0] ? ' on' : ''))); }
     st.append(''); }); }
 let kitT = 0; function scheduleKit(bank) { clearTimeout(kitT); kitT = setTimeout(() => { for (let i = 0; i < 16; i++) { const p = bank * 16 + i; if (P.pads[p].drum && P.pads[p].drum.kit) refreshDrum(p, true); } markDirty(); if (UI.view === 'sound') requestAnimationFrame(drawDrumDisp); }, 60); }
 function buildKit(bank, vibe) {

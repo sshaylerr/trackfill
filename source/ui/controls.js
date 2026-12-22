@@ -134,6 +134,6 @@ function openEntry(o, setV) { if (UI.entry) UI.entry.close(); document.querySele
   const close = () => { wrap.remove(); if (UI.entry && UI.entry.wrap === wrap) UI.entry = null; };
   const apply = () => { const m = /^\s*([+\-\u2212]?\d*[.,]?\d+)\s*[a-z%]*\s*$/i.exec(String(inp.value)), n = m ? parseFloat(m[1].replace(',', '.').replace('\u2212', '-')) : NaN;   // a number, maybe with its unit after it
     if (!isFinite(n)) { toast('Type a number'); inp.select(); return; }
-    const mn = o.min ?? 0, mx = o.max ?? 1, v = Math.max(mn, Math.min(mx, o.entry.set(n))); o.onStart && o.onStart(); setV(v); o.onEnd && o.onEnd(); close(); toast(o.label + ' ' + o.fmt(o.get())); };
+    const mn = o.min ?? 0, mx = o.max ?? 1, v = Math.max(mn, Math.min(mx, o.entry.set(n))); o.onStart && o.onStart(); setV(v); o.onEnd && o.onEnd(); close(); hint(o.label + ' ' + o.fmt(o.get())); };
   inp.onkeydown = e => { if (e.key === 'Enter') apply(); if (e.key === 'Escape') close(); };
   document.body.append(wrap); UI.entry = { wrap, apply, close }; inp.focus(); inp.select(); }
