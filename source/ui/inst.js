@@ -38,7 +38,7 @@ const IK_AB = { Volume: 'VOL', Pan: 'PAN', 'Send A': 'SND A', 'Send B': 'SND B',
   Algorithm: 'ALGO', 'FM depth': 'FM', 'Vel → depth': 'VEL', Amount: 'AMT', Position: 'POS', 'Warp amt': 'AMT', Density: 'DENS', 'Pitch spread': 'P SPR', Stereo: 'STER',
   Crossover: 'XOVER', 'Drive mode': 'MODE', 'Odd / even': 'ODD', 'Drop time': 'TIME', 'Drop curve': 'CURVE', 'Vel → drop': 'VEL', 'Click tone': 'TONE', 'Bend range': 'RANGE',
   'Pitch bend': 'BEND', 'Vel → tone': 'VEL', Length: 'LEN', Colour: 'COLOR', 'Speed up': 'SPEED', Machine: 'MACH', Stretch: 'STRCH', 'Fade in': 'IN', 'Fade out': 'OUT',
-  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM' };
+  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM', 'Drop time': 'D TIME', 'Click tone': 'C TONE', 'Click length': 'C LEN', Overtones: 'OVER', Drop: 'DROP', Tail: 'TAIL', Hold: 'HOLD', Ring: 'RING' };
 const ikAb = t => { t = (t || '').trim(); return (IK_AB[t] || (t.length <= 6 ? t : t.split(/\s+/)[0].slice(0, 5))).toUpperCase(); };
 // the value, said short: no "dB" (the name says it), no ".0" on a percentage
 const ikShort = t => (t || '').trim().replace(/\s*dB$/, '').replace(/^(-?\d+)\.0%$/, '$1%').replace(/^(-?\d+(?:\.\d*[1-9])?)\.?0*\s*kHz$/, '$1k').replace(/^(-?\d+)\.0+\s*(st|ct)$/, '$1 $2');
@@ -142,7 +142,7 @@ function pxDevice(w, pi, o, sd, id) {
   const ro = h('div', 'pxro'); if (RD()) { for (const el of [...o.grid.children]) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); } } else for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
   sd.append(lcd); if (!RD()) sd.append(ro); sd.classList.add('pxscr'); plate.append(sd);
   for (const n of o.after || []) plate.append(n);
-  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(on ? on.textContent : d.t)}</span>`); plate.append(sec, o.grid);
+  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(o.secLabel || (on ? on.textContent : d.t))}</span>`); plate.append(sec, o.grid);
   // no holes: placeholders go, and a short last row sits in the middle (an 8-column grid, each control two columns wide)
   for (const b of [...o.grid.querySelectorAll(':scope > .blank')]) b.remove();
   // actions (a cell that opens something: Output, Effects, Preset, More) leave the knobs for a row of keys under them

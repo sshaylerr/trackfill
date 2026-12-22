@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-N7Ayl6bBUPb1RJ2iQ3Bx0BaS7WqgeiRGsOqfQcK0wXE=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-fgQDaZSsroEzCmYieyOEx1DXJOZJZpknlMW0kWQdjk4=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NRbXXsDezBAY2/X+61SwM0qfsM419j4twgK7KuYL//g=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-5sbvlUr34TvkymG2TOqniiOQuUhAHIf+KXE60QqNyRQ=' 'sha256-sCQjs2OZGk44ZEfK1doC3pqgUkzoqGgNjMiLBXgj7bI=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2323,6 +2323,14 @@ html[data-rd][data-px] #app #view .pxdev .parts .pchip{color:var(--dsb)!importan
 html[data-rd][data-px] #app #view .pxdev .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
 html[data-px] #view .fxView .fxPanel:has(.fxli){overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}   /* the list of devices to add is a picker: it scrolls, like the sound browser */
 html[data-px] #app #view .sbpg>.sbkeys{height:auto!important;min-height:0!important;flex:none!important;align-items:stretch}   /* the browser's keys sit in their own row, at the same height as every page's bottom row */
+/* the drum's edit pages (2026-12-21): Quick · Body · Attack · Noise chips at the top of its screen, as on the synths' part screens */
+.disp.hasch{display:flex;flex-direction:column;gap:4px;padding-top:4px} .disp.hasch .dcv{position:relative;flex:1 1 0;min-height:0}
+.drchips{display:flex;gap:4px;flex:none;padding:0 6px} .drchips .pchip{flex:1 1 0;min-width:0;height:24px;padding:0 4px;border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.22);font:400 11px/24px var(--font-ui);color:var(--mute);cursor:pointer}
+.drchips .pchip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+html[data-rd][data-px] #view .pxdev .disp.hasch{gap:calc(3*var(--u))!important;padding-top:calc(3*var(--u))!important}
+html[data-rd][data-px] #view .pxdev .drchips{gap:calc(3*var(--u))!important;padding:0 calc(3*var(--u))!important}
+html[data-rd][data-px] #app #view .pxdev .drchips .pchip{height:max(calc(18*var(--u)),30px)!important;padding:0 calc(2*var(--u))!important;border-radius:var(--pxr,0)!important;background:none!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 45%,var(--dsb))!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+html[data-rd][data-px] #app #view .pxdev .drchips .pchip.on{background:var(--dsi)!important;color:var(--dsb)!important;box-shadow:none!important}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
 html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
 #boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:bootOut .2s 8s forwards} @keyframes bootOut{to{opacity:0;visibility:hidden}}
@@ -4496,6 +4504,39 @@ const DRUM_KNOBS = {
   clap: [['tone', 'Tone'], ['spread', 'Spread'], ['decay', 'Decay'], ['snap', 'Snap'], ['room', 'Room'], ['drive', 'Drive']],
   hats: [['pitch', 'Pitch'], ['metal', 'Metal'], ['decay', 'Decay'], ['tone', 'Tone'], ['width', 'Width'], ['drive', 'Drive']],
   perc: [['tune', 'Tune'], ['decay', 'Decay'], ['tone', 'Tone'], ['snap', 'Snap'], ['bend', 'Bend'], ['drive', 'Drive']] };
+/* the edit pages (2026-12-21): behind the six quick knobs, kick, snare and perc each get Body, Attack and Noise (Wires on a snare).
+   Every edit is a move of the fitted voice, like the quick knobs, stored in d.e (0..1, .5 = the type exactly, missing = .5), so a drum
+   with no edits, and every project from before, renders exactly as it did. Drums made from a sample keep their own Body/Layer knobs. */
+const DRUM_EDIT = (() => { const body = ['body', 'Body', [['drop', 'Drop'], ['dropT', 'Drop time'], ['drift', 'Drift'], ['atk', 'Attack'], ['hold', 'Hold'], ['dec', 'Decay']]],
+  atk = ['atk', 'Attack', [['click', 'Click'], ['ctone', 'Click tone'], ['clen', 'Click length'], ['over', 'Overtones'], ['ring', 'Ring'], ['wave', 'Wave']]],
+  nz = n => ['noise', n, [['nlvl', 'Level'], ['nlc', 'Low cut'], ['nhc', 'High cut'], ['natk', 'Attack'], ['ndec', 'Decay'], ['tail', 'Tail']]];
+  return { kick: [body, atk, nz('Noise')], snare: [body, atk, nz('Wires')], perc: [body, atk, nz('Noise')] }; })();
+const DRUM_EDIT_IDS = new Set(Object.values(DRUM_EDIT).flatMap(P => P.flatMap(q => q[2].map(k => k[0]))));
+const drumEditable = d => !!(d && DRUM_EDIT[d.mod] && DRUM_MODS[d.mod].types[d.type] && !DRUM_MODS[d.mod].types[d.type].x);
+// a drum's edits, cleaned: only known ids, 0..1, and none at all when nothing is moved
+function drumEd(d) { const o = {}; if (d && d.e && typeof d.e === 'object') for (const k in d.e) { const x = d.e[k]; if (DRUM_EDIT_IDS.has(k) && typeof x === 'number' && isFinite(x) && Math.abs(x - .5) > 1e-4) o[k] = Math.max(0, Math.min(1, x)); } return o; }
+const DV_LIM = id => { const T = typeof DV_PARAMS !== 'undefined' ? DV_PARAMS : require('./drumvoice.js').DV_PARAMS, q = T.find(r => r[0] === id); return q ? [q[1], q[2]] : [0, 1e9]; };
+// the edits as moves of the voice (u = -1..1); a part the type does not have comes in as you turn up past centre
+function drumApplyEdits(v, e) { if (!e || !Object.keys(e).length) return; const u = id => e[id] == null ? 0 : (e[id] - .5) * 2, cl = (id, x) => { const [lo, hi] = DV_LIM(id); return Math.max(lo, Math.min(hi, x)); };
+  const mul = (id, f) => { v[id] = cl(id, v[id] * f); }, up = (ids, uu, oct, add) => { for (const id of ids) { const x = v[id] || 0; v[id] = cl(id, x > 1e-4 ? x * Math.pow(2, uu * oct) : Math.max(0, uu) * add); } };
+  if (u('drop')) v.sw = cl('sw', v.sw > .5 ? v.sw * Math.pow(2, u('drop') * 1.5) : Math.max(0, u('drop')) * 36);
+  if (u('dropT')) mul('swT', Math.pow(2, u('dropT') * 2.5));
+  if (u('drift')) v.dr = cl('dr', v.dr + u('drift') * 7.5);
+  if (u('atk')) mul('tA', Math.pow(2, u('atk') * 4));
+  if (u('hold')) v.tH = cl('tH', v.tH > .002 ? v.tH * Math.pow(2, u('hold') * 2) : Math.max(0, u('hold')) * .25);
+  if (u('dec')) mul('tD', Math.pow(2, u('dec') * 2.2));
+  if (u('click')) up(['cL'], u('click'), 2, .6);
+  if (u('ctone')) mul('cF', Math.pow(2, u('ctone') * 2));
+  if (u('clen')) mul('cD', Math.pow(2, u('clen') * 2.5));
+  if (u('over')) up(['a2', 'a3', 'a4'], u('over'), 2, .35);
+  if (u('ring')) for (const id of ['d2', 'd3', 'd4']) mul(id, Math.pow(2, u('ring') * 2.2));
+  if (u('wave')) v.shape = cl('shape', v.shape + u('wave'));
+  if (u('nlvl')) up(['nL'], u('nlvl'), 2, .4);
+  if (u('nlc')) mul('nHp', Math.pow(2, u('nlc') * 3));
+  if (u('nhc')) mul('nLp', Math.pow(2, u('nhc') * 3));
+  if (u('natk')) mul('nA', Math.pow(2, u('natk') * 4));
+  if (u('ndec')) mul('nD', Math.pow(2, u('ndec') * 2.2));
+  if (u('tail')) { up(['nT'], u('tail'), 2, .3); mul('nTD', Math.pow(2, u('tail') * 1.2)); } }
 const DRUM_MOD_N = { kick: 'Kick', snare: 'Snare', clap: 'Clap', hats: 'Hats & Cymbals', perc: 'Perc & Toms' };
 // hand-made modern percussion (no reference packs for these yet): the same voice, set by ear
 const DRUM_HAND = [
@@ -4540,7 +4581,7 @@ function drumDefault(mod, type, seed) {
   return drumTag({ mod, type, mach: M.types[type].m, k, key: 'Free', seed: seed == null ? 1 : seed | 0, vj: 0, locks: [], slots: [], kit: false });
 }
 // a machine: its first type for this module (knobs back to centre, locked ones kept)
-function drumSetMachine(d, mc) { const ts = drumTypesFor(d.mod, mc); if (!ts.length) return d; d.mach = mc; d.type = ts[0]; d.vj = 0;
+function drumSetMachine(d, mc) { const ts = drumTypesFor(d.mod, mc); if (!ts.length) return d; d.mach = mc; d.type = ts[0]; d.vj = 0; delete d.e;
   DRUM_MODS[d.mod].knobs.forEach(([id]) => { if (!d.locks.includes(id)) d.k[id] = knobDef(d.mod, id); }); return drumTag(d); }
 // a layered drum's layer settings (pitch in semitones, start 0..1 of 50 ms, length 0..1 of the layer, polarity)
 const LY_DEF = { pit: 0, st: 0, len: 1, inv: false, kt: false };
@@ -4552,6 +4593,7 @@ function drumNormalize(d) {
   for (const [id] of M.knobs) if (typeof (d.k && d.k[id]) === 'number' && M.types[d.type]) o.k[id] = Math.max(0, Math.min(1, d.k[id]));   // knobs only carry over within a known type
   o.key = DRUM_KEYLOCK.includes(d.key) ? d.key : 'Free'; o.vj = Math.max(0, Math.min(1, +d.vj || 0)); o.locks = Array.isArray(d.locks) ? d.locks.filter(x => M.knobs.some(k => k[0] === x)) : []; o.kit = !!d.kit;
   if (M.types[o.type] && M.types[o.type].x && d.ly) o.ly = drumLy(d);
+  if (M.types[d.type] && drumEditable(o)) { const e = drumEd(d); if (Object.keys(e).length) o.e = e; }
   o.slots = Array.isArray(d.slots) ? d.slots.slice(0, 4).map(s => s && drumNormalize(Object.assign({}, s, { slots: [] }))).filter(Boolean) : []; return o;
 }
 function drumRng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -4592,6 +4634,7 @@ function drumVoice(d, opts = {}) {
     if (DRUM_MODS[d.mod].tuned && d.key !== 'Free' && opts.key) { const hz = layeredHz(T.x, v); v.bcT += 12 * Math.log2(keySnap(hz, d.key, opts.key) / hz); }
     if (opts.semi) { v.bcT += opts.semi; if (L.kt) v.lyP += opts.semi; }   // a note played on it: the body keeps its length and follows; the layer only with Keytrack on
     return v; }
+  if (drumEditable(d)) drumApplyEdits(v, drumEd(d));
   switch (d.mod) {
     case 'kick': v.f0 *= Math.pow(2, u('tune') * 12 / 12); v.sw *= Math.pow(2, u('punch')); v.swT *= Math.pow(2, -u('punch') * .5);
       lvl(v, ['cL'], u('click'), 2, .6); lvl(v, ['nL'], u('click'), 1.5, .2); sc(v, ['tD', 'tH', 'd2', 'nD'], Math.pow(2, u('decay') * 1.6));
@@ -4676,9 +4719,9 @@ function drumKitPiece(vibe, role, seed) {
 }
 function drumKit(vibe, seed = 1) { const V = DRUM_VIBES.find(v => v[0] === vibe) || DRUM_VIBES[0];
   return { kit: { vibe: V[0], tune: V[12], len: V[13], bright: V[14], drive: V[15], room: V[16], seed }, pieces: KIT_ROLES.map((R, i) => ({ role: R[0], d: drumKitPiece(V[0], i, seed) })) }; }
-function drumKey(d, kit, key) { const k = drumEffective(d, kit), tuned = DRUM_MODS[d.mod].tuned && d.key !== 'Free';
-  return 'd:' + d.mod + ':' + d.type + ':' + d.seed + (d.vj ? 'v' + Math.round(d.vj * 100) : '') + ':' + Object.values(k).map(v => Math.round(v * 1000)).join(',') + (tuned && key ? ':' + key.root + d.key : '') + (kit && d.kit ? ':r' + Math.round(kit.room * 100) : '') + (d.ly ? ':l' + (L => [L.pit * 100, L.st * 1000, L.len * 1000].map(Math.round).join(',') + (L.inv ? 'i' : '') + (L.kt ? 'k' : ''))(drumLy(d)) : ''); }
-if (typeof module !== 'undefined') module.exports = { drumLy, LY_DEF, layeredPitch, DRUM_SR, DRUM_PEAK, drumKind, DRUM_MODS, DRUM_KEYLOCK, DRUM_MACHINES, DRUM_MACH_N, DRUM_MACH_SUB, drumTypesFor, drumMachinesFor, drumTypeName, drumHz, drumVoice, drumSetMachine, DRUM_VIBES, KIT_ROLES,
+function drumKey(d, kit, key) { const k = drumEffective(d, kit), tuned = DRUM_MODS[d.mod].tuned && d.key !== 'Free', ed = drumEditable(d) ? drumEd(d) : {}, es = Object.keys(ed).sort().map(id => id + Math.round(ed[id] * 1000)).join(',');
+  return 'd:' + d.mod + ':' + d.type + ':' + d.seed + (d.vj ? 'v' + Math.round(d.vj * 100) : '') + ':' + Object.values(k).map(v => Math.round(v * 1000)).join(',') + (tuned && key ? ':' + key.root + d.key : '') + (kit && d.kit ? ':r' + Math.round(kit.room * 100) : '') + (d.ly ? ':l' + (L => [L.pit * 100, L.st * 1000, L.len * 1000].map(Math.round).join(',') + (L.inv ? 'i' : '') + (L.kt ? 'k' : ''))(drumLy(d)) : '') + (es ? ':e' + es : ''); }
+if (typeof module !== 'undefined') module.exports = { DRUM_EDIT, drumEd, drumEditable, drumApplyEdits, drumLy, LY_DEF, layeredPitch, DRUM_SR, DRUM_PEAK, drumKind, DRUM_MODS, DRUM_KEYLOCK, DRUM_MACHINES, DRUM_MACH_N, DRUM_MACH_SUB, drumTypesFor, drumMachinesFor, drumTypeName, drumHz, drumVoice, drumSetMachine, DRUM_VIBES, KIT_ROLES,
   drumDefault, drumNormalize, drumRender, drumVariation, drumKit, drumKitPiece, drumKey, drumEffective, keySnap, machOf, knobDef, DRUM_KIND_MOD, drumAddUser, drumRemoveUser, drumTag, dvHash };
 
 
@@ -11797,6 +11840,19 @@ function lyKnob(pi, id, label, min, max, step, coarse, big, fmt) {   // one of a
   return makeCtl({ label, min, max, step, coarse, big, def, bipolar: id === 'pit', key: 'drumly:' + pi + ':' + id, scope: 'pad:' + pi, fmt, get: () => drumLy(drumOf(pi))[id],
     set: v => { const d = drumOf(pi); d.ly = Object.assign(drumLy(d), { [id]: v }); scheduleDrum(pi); },
     onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); touchPad(pi); }, onEnd: () => { clearTimeout(drumT); drumT = 0; drumPend.clear(); refreshDrum(pi); audition(pi); } }, 'knob'); }
+// an edit knob (Body, Attack, Noise pages): centre is the drum as designed; it reads the real value the drum ends up with
+const drMs = x => { const ms = x * 1000; return (ms < 10 ? ms.toFixed(1) : Math.round(ms)) + ' ms'; };
+function drumEdFmt(d, id, val, pi) { const t = Object.assign({}, d, { e: Object.assign({}, d.e || {}, { [id]: val }) }), v = drumVoice(t, { kit: pi != null ? kitOf(pi) : null, key: P.key }), pc = x => Math.round(Math.min(2, x) * 100) + '%', hz = x => fmtHz(x) + ' Hz';
+  switch (id) { case 'drop': return v.sw < .05 ? 'none' : '+' + v.sw.toFixed(v.sw < 10 ? 1 : 0) + ' st'; case 'dropT': return drMs(v.swT); case 'drift': return (v.dr > 0 ? '+' : v.dr < 0 ? '−' : '') + Math.abs(v.dr).toFixed(1) + ' st';
+    case 'atk': return drMs(v.tA); case 'hold': return drMs(v.tH); case 'dec': return drMs(v.tD * 6.9);
+    case 'click': return pc(v.cL); case 'ctone': return hz(v.cF); case 'clen': return drMs(v.cD); case 'over': return pc(Math.max(v.a2, v.a3, v.a4)); case 'ring': return drMs(v.d2 * 6.9);
+    case 'wave': { const x = v.shape; return x < .15 ? 'Sine' : Math.abs(x - 1) < .15 ? 'Triangle' : x > 1.85 ? 'Square' : x < 1 ? 'Sine–Tri' : 'Tri–Square'; }
+    case 'nlvl': return pc(v.nL); case 'nlc': return hz(v.nHp); case 'nhc': return hz(v.nLp); case 'natk': return drMs(v.nA); case 'ndec': return drMs(v.nD * 6.9); case 'tail': return pc(v.nT); }
+  return ''; }
+function drumEdKnob(pi, id, label) {
+  return makeCtl({ label, min: 0, max: 1, step: .001, coarse: .02, big: .1, def: .5, bipolar: true, key: 'drume:' + pi + ':' + id, scope: 'pad:' + pi, fmt: v => drumEdFmt(drumOf(pi), id, v, pi),
+    get: () => { const e = drumOf(pi).e; return e && typeof e[id] === 'number' ? e[id] : .5; }, set: v => { const d = drumOf(pi); d.e = Object.assign({}, d.e || {}, { [id]: v }); scheduleDrum(pi); },
+    onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); touchPad(pi); }, onEnd: () => { clearTimeout(drumT); drumT = 0; drumPend.clear(); refreshDrum(pi); audition(pi); } }, 'knob'); }
 let drumCv = null;
 function renderDrumPage(w, pi, head, pages) {
   const pad = P.pads[pi], d = pad.drum, M = DRUM_MODS[d.mod], types = drumTypesFor(d.mod, machOf(d));
@@ -11807,7 +11863,11 @@ function renderDrumPage(w, pi, head, pages) {
   const row = h('div', 'keys synTabs drumRow'); row.append(btn('More like this', () => drumMoreLike(pi), 'key sm likeKey'));
   for (let i = 0; i < 4; i++) { const s = d.slots[i]; row.append(btn(s ? 'ABCD'[i] : '·', () => { if (s) drumSwapSlot(pi, i); }, 'key sm slotKey' + (s ? '' : ' empty'))); }
   dev.append(row);
-  const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); drumCv = cv; dev.append(disp);
+  const ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, pg = ED && ED.some(q => q[0] === UI.drumPg) ? UI.drumPg : 'quick', EP = ED && ED.find(q => q[0] === pg);
+  const disp = h('div', 'scr disp'), cv = h('canvas'); drumCv = cv; dev.append(disp);
+  if (ED) { const ch = h('div', 'drchips'); for (const [id, l] of [['quick', 'Quick'], ...ED.map(q => [q[0], q[1]])]) { const b = h('button', 'pchip' + (id === pg ? ' on' : ''), esc(l)); b.type = 'button'; b.setAttribute('aria-pressed', id === pg ? 'true' : 'false');
+      b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); UI.drumPg = id; renderView(); }); ch.append(b); }
+    const cw = h('div', 'dcv'); cw.append(cv); disp.classList.add('hasch'); disp.append(ch, cw); } else disp.append(cv);
   cv.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); audition(pi); });   // tap the drum's picture to hear it, as on the sample page
   const g = h('div', 'kgrid synGrid'), T = M.types[d.type], lyView = !!(T && T.x) && UI.drumLy === pi;
   if (lyView) {   // a layered drum's layer, laid out like a kick synth's click section: level, pitch, start, length, filter, polarity
@@ -11815,10 +11875,11 @@ function renderDrumPage(w, pi, head, pages) {
     g.append(lv ? drumKnob(pi, lv, 'Level') : h('div', 'cell'), lyKnob(pi, 'pit', 'Pitch', -24, 24, .01, .5, 1, v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) < 10 && v % 1 ? 1 : 0) + ' st'),
       lyKnob(pi, 'st', 'Start', 0, 1, .001, .02, .1, v => (v * 50).toFixed(1) + ' ms'), lyKnob(pi, 'len', 'Length', .01, 1, .001, .02, .1, v => Math.round(v * T.x.n / DRUM_SR * 1000) + ' ms'),
       tn ? drumKnob(pi, tn, 'Filter') : h('div', 'cell'), cellBtn('Keytrack', drumLy(d).kt ? 'On' : 'Off', () => { pushUndo('pad:' + pi); touchPad(pi); d.ly = Object.assign(drumLy(d), { kt: !drumLy(d).kt }); refreshDrum(pi); renderView(); }));
-  } else for (const [id, label] of M.knobs) g.append(drumKnob(pi, id, label));
+  } else if (EP) for (const [id, label] of EP[2]) g.append(drumEdKnob(pi, id, label));
+  else for (const [id, label] of M.knobs) g.append(drumKnob(pi, id, label));
   g.append(T && T.x ? cellBtn('Knobs', lyView ? 'Layer' : 'Body', () => { UI.drumLy = lyView ? -1 : pi; renderView(); }) : cellBtn('Machine', DRUM_MACH_N[machOf(d)], () => openDrumMachines(pi)),
     cellBtn('More', d.key !== 'Free' ? 'Key: ' + d.key : 'Options', () => openDrumMore(pi)));
-  const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g });
+  const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, secLabel: EP ? EP[1] : null, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g });
   const mk = mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod];
   sndSub(w, Object.keys(DRUM_MODS).map(mk)); sndKeys(w, padActs(pi, [['Kit ›', () => openKitBuilder(pi)]])); requestAnimationFrame(drawDrumDisp);
 }
@@ -11829,14 +11890,38 @@ function drawDrumDisp() {
   const { g, W, H } = sndCanvas(cv), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'Making the drum…'); return; }
   const n = W - 2 * SPX, top = 8, bot = H - 26, mid = top + (bot - top) * .56, A = (bot - top) * .42, pk = samplePeaks(s, n), dur = s.frames / s.sr;
   g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
+  const ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, pg = ED && ED.some(q => q[0] === UI.drumPg) ? UI.drumPg : 'quick', vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
+  if (pg !== 'quick') { drawDrumPart(g, W, H, s, vv, pg, acc, { n, top, bot, mid, A, dur, pk }); return; }
   const pts = []; for (let x = 0; x < n; x++) { const mn = pk[x * 2], mx = pk[x * 2 + 1]; pts.push([SPX + x, mid - (Math.abs(mx) >= Math.abs(mn) ? mx : mn) * A]); } sLine(g, pts, acc, 1.4);
-  const vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
   if (vv.tL > 0 && (d.mod === 'kick' || d.mod === 'perc' || d.mod === 'snare')) { const q = [];   // the tone's pitch over time
     for (let x = 0; x <= n; x += 2) { const t = x / n * dur, f = LX ? layeredPitch(LX, vv, t) : vv.f0 * Math.pow(2, (vv.sw * Math.exp(-t / vv.swT) + vv.dr * (1 - Math.exp(-t / Math.max(.01, vv.tD)))) / 12); q.push([SPX + x, top + 4 + (1 - Math.log(Math.max(20, f) / 20) / Math.log(100)) * (mid - top - 8) * .9]); }
     sLine(g, q, COL.ink, 1, .5, [3, 3]); }
   const parts = { kick: 'click · drop · body', snare: 'body · wires', clap: 'claps · tail', hats: 'metal · noise', perc: 'strike · body' }[d.mod] || DRUM_MODS[d.mod].n;
   sndCap(g, W, H, [parts, ...(machOf(d) !== 'Modern' ? [DRUM_MACH_N[machOf(d)]] : []), ...(d.kit ? ['in kit'] : []), ...(LX ? [vv.tL > 0 ? 'body + layer' : 'sample layer'] : [])], `${Math.round(dur * 1000)} ms${d.key && d.key !== 'Free' ? ' · tuned to ' + NOTE_NAMES[(((P.key || {}).root || 0) + (d.key === 'Fifth' ? 7 : 0)) % 12] : ''}`);
 }
+// an edit page's screen: the hit faint behind, and the part being edited drawn over it in the drum's colour
+//   Body: its loudness (attack, hold, decay) as a line, its pitch dashed. Attack: the first 60 ms, close up, with the click's and the
+//   overtones' loudness. Noise: the noise's loudness (attack, hold, decay and tail).
+function drawDrumPart(g, W, H, s, v, pg, acc, o) { const { n, top, bot, mid, A } = o, sr = s.sr;
+  const span = pg === 'atk' ? Math.min(o.dur, .06) : o.dur, X = t => SPX + t / span * n, wav = [];
+  if (pg === 'atk') { const N = Math.max(1, Math.floor(span * sr)); for (let x = 0; x < n; x++) { const i = Math.min(s.frames - 1, Math.floor(x / n * N)); wav.push([SPX + x, mid - s.data[i * s.ch] / 32768 * A]); } }
+  else for (let x = 0; x < n; x++) { const mn = o.pk[x * 2], mx = o.pk[x * 2 + 1]; wav.push([SPX + x, mid - (Math.abs(mx) >= Math.abs(mn) ? mx : mn) * A]); }
+  g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1); sLine(g, wav, COL.ink, 1, .28);
+  const env = f => { const q = []; for (let x = 0; x <= n; x += 2) { const t = x / n * span; q.push([SPX + x, mid - Math.max(0, Math.min(1.05, f(t))) * A]); } return q; };
+  const ex = (t, tau) => Math.exp(-Math.max(0, t) / Math.max(1e-5, tau)), ar = (t, a) => t < a ? t / Math.max(1e-6, a) : 1;
+  let cap = [], right = '';
+  if (pg === 'body') {
+    sLine(g, env(t => ar(t, v.tA) * (t < v.tH ? 1 : ex(t - v.tH, v.tD))), acc, 2);
+    if (v.tL > 0) { const q = []; for (let x = 0; x <= n; x += 2) { const t = x / n * span, f = v.f0 * Math.pow(2, (v.sw * Math.exp(-t / v.swT) + v.dr * (1 - Math.exp(-t / Math.max(.01, v.tD)))) / 12); q.push([SPX + x, top + 4 + (1 - Math.log(Math.max(20, f) / 20) / Math.log(1000)) * (bot - top - 8)]); } sLine(g, q, acc, 1.2, .8, [3, 3]); }
+    cap = ['body', v.sw > .05 ? 'drop ' + v.sw.toFixed(v.sw < 10 ? 1 : 0) + ' st' : 'no drop']; right = Math.round(v.f0) + ' Hz · ' + drMs(v.tD * 6.9); }
+  else if (pg === 'atk') {
+    if (v.cL > 0) sLine(g, env(t => Math.min(1, v.cL) * ex(t, v.cD)), acc, 2);
+    const ov = Math.max(v.a2, v.a3, v.a4); if (ov > 0) sLine(g, env(t => Math.min(1, ov) * ar(t, v.tA) * ex(t - v.tH, Math.max(v.d2, v.d3, v.d4))), acc, 1.2, .8, [3, 3]);
+    cap = ['attack', 'first 60 ms']; right = 'click ' + Math.round(Math.min(2, v.cL) * 100) + '% · ' + fmtHz(v.cF) + ' Hz'; }
+  else { const nz = t => { const a = ar(t, v.nA), e = t < v.nH ? 1 : ex(t - v.nH, v.nD), tl = v.nT > 0 ? v.nT * ex(t, v.nTD) : 0; return Math.min(1, v.nL) * a * Math.max(e, tl); };
+    if (v.nL > 0) sLine(g, env(nz), acc, 2);
+    cap = [(P.pads[UI.pad].drum || {}).mod === 'snare' ? 'wires' : 'noise', v.nL > 0 ? fmtHz(v.nHp) + '–' + fmtHz(v.nLp) + ' Hz' : 'off: turn Level up']; right = drMs(Math.max(v.nH + v.nD * 6.9, v.nT > 0 ? v.nTD * 6.9 : 0)); }
+  sndCap(g, W, H, cap, right); }
 function setDrumType(pi, type) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); const nd = drumDefault(d.mod, type, d.seed); nd.kit = d.kit; nd.key = d.key; nd.locks = d.locks; nd.slots = d.slots;
   for (const id of d.locks) nd.k[id] = d.k[id]; pad.drum = nd; if (!pad.name || DRUM_TYPE_NAMES.has(pad.name)) pad.name = drumTypeName(d.mod, type).slice(0, 12); refreshDrum(pi); renderView(); audition(pi); }
 function pushSlot(d) { const snap = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] }))); d.slots = [snap, ...d.slots].slice(0, 4); }
@@ -12504,7 +12589,7 @@ const IK_AB = { Volume: 'VOL', Pan: 'PAN', 'Send A': 'SND A', 'Send B': 'SND B',
   Algorithm: 'ALGO', 'FM depth': 'FM', 'Vel → depth': 'VEL', Amount: 'AMT', Position: 'POS', 'Warp amt': 'AMT', Density: 'DENS', 'Pitch spread': 'P SPR', Stereo: 'STER',
   Crossover: 'XOVER', 'Drive mode': 'MODE', 'Odd / even': 'ODD', 'Drop time': 'TIME', 'Drop curve': 'CURVE', 'Vel → drop': 'VEL', 'Click tone': 'TONE', 'Bend range': 'RANGE',
   'Pitch bend': 'BEND', 'Vel → tone': 'VEL', Length: 'LEN', Colour: 'COLOR', 'Speed up': 'SPEED', Machine: 'MACH', Stretch: 'STRCH', 'Fade in': 'IN', 'Fade out': 'OUT',
-  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM' };
+  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM', 'Drop time': 'D TIME', 'Click tone': 'C TONE', 'Click length': 'C LEN', Overtones: 'OVER', Drop: 'DROP', Tail: 'TAIL', Hold: 'HOLD', Ring: 'RING' };
 const ikAb = t => { t = (t || '').trim(); return (IK_AB[t] || (t.length <= 6 ? t : t.split(/\s+/)[0].slice(0, 5))).toUpperCase(); };
 // the value, said short: no "dB" (the name says it), no ".0" on a percentage
 const ikShort = t => (t || '').trim().replace(/\s*dB$/, '').replace(/^(-?\d+)\.0%$/, '$1%').replace(/^(-?\d+(?:\.\d*[1-9])?)\.?0*\s*kHz$/, '$1k').replace(/^(-?\d+)\.0+\s*(st|ct)$/, '$1 $2');
@@ -12608,7 +12693,7 @@ function pxDevice(w, pi, o, sd, id) {
   const ro = h('div', 'pxro'); if (RD()) { for (const el of [...o.grid.children]) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); } } else for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
   sd.append(lcd); if (!RD()) sd.append(ro); sd.classList.add('pxscr'); plate.append(sd);
   for (const n of o.after || []) plate.append(n);
-  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(on ? on.textContent : d.t)}</span>`); plate.append(sec, o.grid);
+  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(o.secLabel || (on ? on.textContent : d.t))}</span>`); plate.append(sec, o.grid);
   // no holes: placeholders go, and a short last row sits in the middle (an 8-column grid, each control two columns wide)
   for (const b of [...o.grid.querySelectorAll(':scope > .blank')]) b.remove();
   // actions (a cell that opens something: Output, Effects, Preset, More) leave the knobs for a row of keys under them
@@ -13602,6 +13687,7 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-21', [
+    'Drums: kick, snare and perc get Body, Attack and Noise pages behind the quick knobs: pitch drop, drift and the body\'s loudness, the click and overtones, and the noise or snare wires. Each starts centred on the drum as designed; drums without edits sound exactly as before.',
     'New effect: Hyper. A stack of 2 to 8 detuned voices spread across the stereo field, then Dimension for room-like width that leaves mono untouched. Low cut keeps the bass dry.','The Mixer\'s Faders, EQ, Comp and Sends are tabs like the Timeline\'s, and menus keep their title bar in place while the list scrolls. Every sound is a solid shape, now on the Chop display and Pads strip too. The Multiband effect has the pixel layout with band keys, the FM Tone and Envelope switch shows its labels again, and Desktop\'s selected rows, pad pickers and engine check are easy to read. Square corners everywhere, including behind the page keys. The list of effects to add scrolls, and the sound browser\'s keys line up with every page\'s bottom row.', 'Every screen, the timeline and the analyzer draw at the phone\'s full resolution, so their text is sharp, and the knobs keep a clean pixel look with rings that line up on every row.', 'Pads flash in their colour again in Charcoal, and menus never rise above the top bar into the phone\'s status bar.', 'The top and bottom rows of keys sit at the same heights on the Sound, Timeline and Mixer pages; the Desktop level meter holds still while it moves, and Browse is no longer cut off. A new loading screen and home-screen icon in the pixel look.', 'A late-90s desktop feel in every finish: a cleaner system pixel font, calmer device titles, light bevels on keys and sunken screens.', 'Eight pad colours again, and the level line turns red only at its tip when it gets near clipping.', 'Desktop: a taskbar under the page keys, pressed toggles, groove sliders and a sunken meter.', 'Fixes: the menu always sits in place and never scrolls sideways, the selected scene and mixer strip are no longer cut off, a clearer loop key, centred top icons.', 'Pads light up in their colour when played, and the sampler shows a filled, easy to read shape.', 'A softer Charcoal finish is the new default, and light devices take on a dark mode in it.', 'Two new finishes under Menu › Appearance › Finish: Desktop, with grey windows and bevelled keys, and Workstation, with rubber pads and a blue LCD.']],
   ['2026-12-21', ['Knobs sit in balanced, centred rows on every device, and actions like Output, Effects, Freeze and Preset are menu lines under them.', 'The EQ effect has five bands now: pick a band under the screen and its knobs follow. The Clean console EQ wears its band colours.', 'A cleaner tempo readout; tap the level line under the top bar for the master analyzer.', 'Bigger keys everywhere, nothing scrolls inside a device, flat wood sides, and a new pixel grain screen on Granular.']],
   ['2026-12-20', ['Scenes scroll again past eight; a Drive ring on each mixer strip when a console is on; an Analyzer button at the top of the mixer.', 'Menu › Appearance in the Classic look now has a Look switch back to Pixel.', 'Sharper, lighter pixel text, brighter greys and borders so everything reads at a glance, a steady level meter, and tidier empty pads.', 'A new look: the whole app on a low-res screen, with a true pixel font, pixel knobs and icons, and a scene strip with a map of each scene on every page.', 'Themes: Paper and seven more under Menu › Appearance. Pads take their colour from what they are (drums, bass, keys, leads, vox and FX). Classic brings the old look back.', 'Each sound engine has its own faceplate again, with a lo-fi screen that shows its picture and every knob’s value.', 'Mixer: eight full-height strips with pan, fader, mute, solo, effects and output on each. Tap the selected strip’s name for output, effects, analyzer, drive and its sound. Sends and Master are one tap away.', 'Menus and sheets open from the bottom over the page.']],
