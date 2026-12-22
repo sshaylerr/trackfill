@@ -664,6 +664,17 @@ const order = P => { const o = []; P.scenes.forEach((s, i) => { if (Object.value
       for (const [id] of DR.DRUM_MODS[mod].knobs) for (const v of [0, 1]) { if (v === DR.knobDef(mod, id)) continue; const d = DR.drumDefault(mod, type, 3); d.k[id] = v; const r = DR.drumRender(d, {}); if (r.L.some(x => !isFinite(x))) bad++;
         if (r.L.length === c.L.length && r.L.every((x, i) => Math.abs(x - c.L[i]) < 1e-4) && r.R.every((x, i) => Math.abs(x - c.R[i]) < 1e-4)) same.push(mod + '.' + id + '=' + v); } }
     ok(!bad && !same.length, `every drum knob works at both ends${same.length ? ' (no change: ' + same.join(', ') + ')' : ''}`); }
+  { // the edit pages: untouched (or all centred) is the drum exactly as before; every edit renders cleanly and changes the sound on some type
+    const eq = (a, b) => a.L.length === b.L.length && a.L.every((x, i) => x === b.L[i]) && a.R.every((x, i) => x === b.R[i]);
+    let same = 0, bad = 0, keyed = 0; const dead = [];
+    for (const mod in DR.DRUM_EDIT) { const types = Object.keys(DR.DRUM_MODS[mod].types).filter(t => !DR.DRUM_MODS[mod].types[t].x), ids = DR.DRUM_EDIT[mod].flatMap(q => q[2].map(k => k[0]));
+      for (const type of types) { const d = DR.drumDefault(mod, type, 3), c = DR.drumRender(d, {}), k0 = DR.drumKey(d, null, null), d2 = Object.assign({}, d, { e: Object.fromEntries(ids.map(id => [id, .5])) });
+        if (!eq(c, DR.drumRender(d2, {}))) same++; if (DR.drumKey(d2, null, null) !== k0) keyed++; }
+      for (const id of ids) { let moved = false; for (const type of types.slice(0, 12)) for (const v of [0, 1]) { const d = DR.drumDefault(mod, type, 3); d.e = { [id]: v }; const r = DR.drumRender(d, {});
+          if (r.L.some(x => !isFinite(x)) || r.L.length < 32) bad++; if (!moved && !eq(r, DR.drumRender(DR.drumDefault(mod, type, 3), {}))) moved = true; } if (!moved) dead.push(mod + '.' + id); } }
+    const d = DR.drumDefault('kick', Object.keys(DR.DRUM_MODS.kick.types)[0], 1); d.e = { dec: .8, nope: 1, drop: 'x' }; const n = DR.drumNormalize(JSON.parse(JSON.stringify(d))), s2 = DR.drumDefault('snare', Object.keys(DR.DRUM_MODS.snare.types)[0], 1);
+    const hats = DR.drumDefault('hats', Object.keys(DR.DRUM_MODS.hats.types)[0], 1); hats.e = { dec: 1 }; const hn = DR.drumNormalize(hats);
+    ok(!same && !keyed && !bad && !dead.length && n.e && n.e.dec === .8 && Object.keys(n.e).length === 1 && !s2.e && !hn.e, `drum edit pages: centred is the drum exactly as before on every kick, snare and perc (${same} differ, ${keyed} new keys), every edit renders cleanly and works${dead.length ? ' (no change: ' + dead.join(', ') + ')' : ''}, saved edits load back and stray ones are dropped`); }
   { const d = DR.drumDefault('kick', 'Boom Long', 1); d.key = 'Root'; const a = DR.drumHz(d, { key: { root: 7 } }), d2 = Object.assign({}, d, { key: 'Fifth' }), b = DR.drumHz(d2, { key: { root: 0 } });
     const m = x => ((Math.round(12 * Math.log2(x / 440) + 69) % 12) + 12) % 12; ok(m(a) === 7 && m(b) === 7, `tuned drums lock to the key (root G → ${a.toFixed(1)} Hz, fifth of C → ${b.toFixed(1)} Hz)`); }
   { const d = DR.drumDefault('snare', 'DnB Crack', 1); d.locks = ['tune', 'tone']; const v = DR.drumVariation(d, 12345); const moved = Object.keys(d.k).filter(id => Math.abs(v.k[id] - d.k[id]) > 1e-9);

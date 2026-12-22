@@ -17,6 +17,39 @@ const DRUM_KNOBS = {
   clap: [['tone', 'Tone'], ['spread', 'Spread'], ['decay', 'Decay'], ['snap', 'Snap'], ['room', 'Room'], ['drive', 'Drive']],
   hats: [['pitch', 'Pitch'], ['metal', 'Metal'], ['decay', 'Decay'], ['tone', 'Tone'], ['width', 'Width'], ['drive', 'Drive']],
   perc: [['tune', 'Tune'], ['decay', 'Decay'], ['tone', 'Tone'], ['snap', 'Snap'], ['bend', 'Bend'], ['drive', 'Drive']] };
+/* the edit pages (2026-12-21): behind the six quick knobs, kick, snare and perc each get Body, Attack and Noise (Wires on a snare).
+   Every edit is a move of the fitted voice, like the quick knobs, stored in d.e (0..1, .5 = the type exactly, missing = .5), so a drum
+   with no edits, and every project from before, renders exactly as it did. Drums made from a sample keep their own Body/Layer knobs. */
+const DRUM_EDIT = (() => { const body = ['body', 'Body', [['drop', 'Drop'], ['dropT', 'Drop time'], ['drift', 'Drift'], ['atk', 'Attack'], ['hold', 'Hold'], ['dec', 'Decay']]],
+  atk = ['atk', 'Attack', [['click', 'Click'], ['ctone', 'Click tone'], ['clen', 'Click length'], ['over', 'Overtones'], ['ring', 'Ring'], ['wave', 'Wave']]],
+  nz = n => ['noise', n, [['nlvl', 'Level'], ['nlc', 'Low cut'], ['nhc', 'High cut'], ['natk', 'Attack'], ['ndec', 'Decay'], ['tail', 'Tail']]];
+  return { kick: [body, atk, nz('Noise')], snare: [body, atk, nz('Wires')], perc: [body, atk, nz('Noise')] }; })();
+const DRUM_EDIT_IDS = new Set(Object.values(DRUM_EDIT).flatMap(P => P.flatMap(q => q[2].map(k => k[0]))));
+const drumEditable = d => !!(d && DRUM_EDIT[d.mod] && DRUM_MODS[d.mod].types[d.type] && !DRUM_MODS[d.mod].types[d.type].x);
+// a drum's edits, cleaned: only known ids, 0..1, and none at all when nothing is moved
+function drumEd(d) { const o = {}; if (d && d.e && typeof d.e === 'object') for (const k in d.e) { const x = d.e[k]; if (DRUM_EDIT_IDS.has(k) && typeof x === 'number' && isFinite(x) && Math.abs(x - .5) > 1e-4) o[k] = Math.max(0, Math.min(1, x)); } return o; }
+const DV_LIM = id => { const T = typeof DV_PARAMS !== 'undefined' ? DV_PARAMS : require('./drumvoice.js').DV_PARAMS, q = T.find(r => r[0] === id); return q ? [q[1], q[2]] : [0, 1e9]; };
+// the edits as moves of the voice (u = -1..1); a part the type does not have comes in as you turn up past centre
+function drumApplyEdits(v, e) { if (!e || !Object.keys(e).length) return; const u = id => e[id] == null ? 0 : (e[id] - .5) * 2, cl = (id, x) => { const [lo, hi] = DV_LIM(id); return Math.max(lo, Math.min(hi, x)); };
+  const mul = (id, f) => { v[id] = cl(id, v[id] * f); }, up = (ids, uu, oct, add) => { for (const id of ids) { const x = v[id] || 0; v[id] = cl(id, x > 1e-4 ? x * Math.pow(2, uu * oct) : Math.max(0, uu) * add); } };
+  if (u('drop')) v.sw = cl('sw', v.sw > .5 ? v.sw * Math.pow(2, u('drop') * 1.5) : Math.max(0, u('drop')) * 36);
+  if (u('dropT')) mul('swT', Math.pow(2, u('dropT') * 2.5));
+  if (u('drift')) v.dr = cl('dr', v.dr + u('drift') * 7.5);
+  if (u('atk')) mul('tA', Math.pow(2, u('atk') * 4));
+  if (u('hold')) v.tH = cl('tH', v.tH > .002 ? v.tH * Math.pow(2, u('hold') * 2) : Math.max(0, u('hold')) * .25);
+  if (u('dec')) mul('tD', Math.pow(2, u('dec') * 2.2));
+  if (u('click')) up(['cL'], u('click'), 2, .6);
+  if (u('ctone')) mul('cF', Math.pow(2, u('ctone') * 2));
+  if (u('clen')) mul('cD', Math.pow(2, u('clen') * 2.5));
+  if (u('over')) up(['a2', 'a3', 'a4'], u('over'), 2, .35);
+  if (u('ring')) for (const id of ['d2', 'd3', 'd4']) mul(id, Math.pow(2, u('ring') * 2.2));
+  if (u('wave')) v.shape = cl('shape', v.shape + u('wave'));
+  if (u('nlvl')) up(['nL'], u('nlvl'), 2, .4);
+  if (u('nlc')) mul('nHp', Math.pow(2, u('nlc') * 3));
+  if (u('nhc')) mul('nLp', Math.pow(2, u('nhc') * 3));
+  if (u('natk')) mul('nA', Math.pow(2, u('natk') * 4));
+  if (u('ndec')) mul('nD', Math.pow(2, u('ndec') * 2.2));
+  if (u('tail')) { up(['nT'], u('tail'), 2, .3); mul('nTD', Math.pow(2, u('tail') * 1.2)); } }
 const DRUM_MOD_N = { kick: 'Kick', snare: 'Snare', clap: 'Clap', hats: 'Hats & Cymbals', perc: 'Perc & Toms' };
 // hand-made modern percussion (no reference packs for these yet): the same voice, set by ear
 const DRUM_HAND = [
@@ -61,7 +94,7 @@ function drumDefault(mod, type, seed) {
   return drumTag({ mod, type, mach: M.types[type].m, k, key: 'Free', seed: seed == null ? 1 : seed | 0, vj: 0, locks: [], slots: [], kit: false });
 }
 // a machine: its first type for this module (knobs back to centre, locked ones kept)
-function drumSetMachine(d, mc) { const ts = drumTypesFor(d.mod, mc); if (!ts.length) return d; d.mach = mc; d.type = ts[0]; d.vj = 0;
+function drumSetMachine(d, mc) { const ts = drumTypesFor(d.mod, mc); if (!ts.length) return d; d.mach = mc; d.type = ts[0]; d.vj = 0; delete d.e;
   DRUM_MODS[d.mod].knobs.forEach(([id]) => { if (!d.locks.includes(id)) d.k[id] = knobDef(d.mod, id); }); return drumTag(d); }
 // a layered drum's layer settings (pitch in semitones, start 0..1 of 50 ms, length 0..1 of the layer, polarity)
 const LY_DEF = { pit: 0, st: 0, len: 1, inv: false, kt: false };
@@ -73,6 +106,7 @@ function drumNormalize(d) {
   for (const [id] of M.knobs) if (typeof (d.k && d.k[id]) === 'number' && M.types[d.type]) o.k[id] = Math.max(0, Math.min(1, d.k[id]));   // knobs only carry over within a known type
   o.key = DRUM_KEYLOCK.includes(d.key) ? d.key : 'Free'; o.vj = Math.max(0, Math.min(1, +d.vj || 0)); o.locks = Array.isArray(d.locks) ? d.locks.filter(x => M.knobs.some(k => k[0] === x)) : []; o.kit = !!d.kit;
   if (M.types[o.type] && M.types[o.type].x && d.ly) o.ly = drumLy(d);
+  if (M.types[d.type] && drumEditable(o)) { const e = drumEd(d); if (Object.keys(e).length) o.e = e; }
   o.slots = Array.isArray(d.slots) ? d.slots.slice(0, 4).map(s => s && drumNormalize(Object.assign({}, s, { slots: [] }))).filter(Boolean) : []; return o;
 }
 function drumRng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -113,6 +147,7 @@ function drumVoice(d, opts = {}) {
     if (DRUM_MODS[d.mod].tuned && d.key !== 'Free' && opts.key) { const hz = layeredHz(T.x, v); v.bcT += 12 * Math.log2(keySnap(hz, d.key, opts.key) / hz); }
     if (opts.semi) { v.bcT += opts.semi; if (L.kt) v.lyP += opts.semi; }   // a note played on it: the body keeps its length and follows; the layer only with Keytrack on
     return v; }
+  if (drumEditable(d)) drumApplyEdits(v, drumEd(d));
   switch (d.mod) {
     case 'kick': v.f0 *= Math.pow(2, u('tune') * 12 / 12); v.sw *= Math.pow(2, u('punch')); v.swT *= Math.pow(2, -u('punch') * .5);
       lvl(v, ['cL'], u('click'), 2, .6); lvl(v, ['nL'], u('click'), 1.5, .2); sc(v, ['tD', 'tH', 'd2', 'nD'], Math.pow(2, u('decay') * 1.6));
@@ -197,7 +232,7 @@ function drumKitPiece(vibe, role, seed) {
 }
 function drumKit(vibe, seed = 1) { const V = DRUM_VIBES.find(v => v[0] === vibe) || DRUM_VIBES[0];
   return { kit: { vibe: V[0], tune: V[12], len: V[13], bright: V[14], drive: V[15], room: V[16], seed }, pieces: KIT_ROLES.map((R, i) => ({ role: R[0], d: drumKitPiece(V[0], i, seed) })) }; }
-function drumKey(d, kit, key) { const k = drumEffective(d, kit), tuned = DRUM_MODS[d.mod].tuned && d.key !== 'Free';
-  return 'd:' + d.mod + ':' + d.type + ':' + d.seed + (d.vj ? 'v' + Math.round(d.vj * 100) : '') + ':' + Object.values(k).map(v => Math.round(v * 1000)).join(',') + (tuned && key ? ':' + key.root + d.key : '') + (kit && d.kit ? ':r' + Math.round(kit.room * 100) : '') + (d.ly ? ':l' + (L => [L.pit * 100, L.st * 1000, L.len * 1000].map(Math.round).join(',') + (L.inv ? 'i' : '') + (L.kt ? 'k' : ''))(drumLy(d)) : ''); }
-if (typeof module !== 'undefined') module.exports = { drumLy, LY_DEF, layeredPitch, DRUM_SR, DRUM_PEAK, drumKind, DRUM_MODS, DRUM_KEYLOCK, DRUM_MACHINES, DRUM_MACH_N, DRUM_MACH_SUB, drumTypesFor, drumMachinesFor, drumTypeName, drumHz, drumVoice, drumSetMachine, DRUM_VIBES, KIT_ROLES,
+function drumKey(d, kit, key) { const k = drumEffective(d, kit), tuned = DRUM_MODS[d.mod].tuned && d.key !== 'Free', ed = drumEditable(d) ? drumEd(d) : {}, es = Object.keys(ed).sort().map(id => id + Math.round(ed[id] * 1000)).join(',');
+  return 'd:' + d.mod + ':' + d.type + ':' + d.seed + (d.vj ? 'v' + Math.round(d.vj * 100) : '') + ':' + Object.values(k).map(v => Math.round(v * 1000)).join(',') + (tuned && key ? ':' + key.root + d.key : '') + (kit && d.kit ? ':r' + Math.round(kit.room * 100) : '') + (d.ly ? ':l' + (L => [L.pit * 100, L.st * 1000, L.len * 1000].map(Math.round).join(',') + (L.inv ? 'i' : '') + (L.kt ? 'k' : ''))(drumLy(d)) : '') + (es ? ':e' + es : ''); }
+if (typeof module !== 'undefined') module.exports = { DRUM_EDIT, drumEd, drumEditable, drumApplyEdits, drumLy, LY_DEF, layeredPitch, DRUM_SR, DRUM_PEAK, drumKind, DRUM_MODS, DRUM_KEYLOCK, DRUM_MACHINES, DRUM_MACH_N, DRUM_MACH_SUB, drumTypesFor, drumMachinesFor, drumTypeName, drumHz, drumVoice, drumSetMachine, DRUM_VIBES, KIT_ROLES,
   drumDefault, drumNormalize, drumRender, drumVariation, drumKit, drumKitPiece, drumKey, drumEffective, keySnap, machOf, knobDef, DRUM_KIND_MOD, drumAddUser, drumRemoveUser, drumTag, dvHash };
