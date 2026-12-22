@@ -509,6 +509,7 @@ static void mbXover(MbSt* m, float f1, float f2) {
 }
 // Classic params: Low xover, High xover, Threshold, Ratio, Below thr, Below ratio, Attack, Release, Low gain, Mid gain, High gain, Output
 // Squash params:     Low xover, High xover, Depth, Time, Upward, Downward, In gain, Low gain, Mid gain, High gain, Out gain
+static inline float mbCeil(float x) { const float T = 8.f, K = 4.f; float a = fabsf_(x); if (a <= T) return x; float y = T + K * fsat((a - T) / K); return x < 0 ? -y : y; }
 static void fx_mband(Fx* f, float* L, float* R, i32 n) {
   MbSt* m = (MbSt*)f->st; float* s = f->s; const i32 squash = f->mode == 1;
   float f1 = expmap(s[0], 60, 600), f2 = expmap(s[1], 1000, 10000); mbXover(m, f1, f2 < f1 * 2.f ? f1 * 2.f : f2);
@@ -544,6 +545,9 @@ static void fx_mband(Fx* f, float* L, float* R, i32 n) {
     }
     m->init = 1;
   }
+  // a ceiling far above any working level: with Input and the band and output gains all up and Downward off, the stack reaches +70 dB,
+  // which the master would only cut off. Past +18 dBFS the output bends smoothly toward +21.6 dBFS; below it nothing changes.
+  for (i32 i = 0; i < n; i++) { L[i] = mbCeil(L[i]); R[i] = mbCeil(R[i]); }
 }
 
 /* ================= Multiband dynamics: three bands, each with its own above and below thresholds ================= 
