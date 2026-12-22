@@ -269,6 +269,8 @@ const pdTime = (f, dur) => { const v = f * dur, m = Math.floor(v / 60); return d
 const pdLen = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(1) + ' s';   // a short sound reads in ms: a kick is 180 ms, not 0.2 s
 // the waveform: drawn when something about it changes, never per frame
 function pdPeaks(g, pk, n, W, H, col, rev) { const mid = H / 2, A = H * .47, cols = Math.max(2, Math.round(W / 1.5));
+  if (isPx()) { const m = new Float32Array(W * 2); for (let x = 0; x < W; x++) { let k0 = Math.floor(x / W * n), k1 = Math.max(k0 + 1, Math.floor((x + 1) / W * n)), a = 0; for (let k = k0; k < k1 && k < n; k++) { const j = rev ? n - 1 - k : k; a = Math.max(a, Math.abs(pk[j * 2]), Math.abs(pk[j * 2 + 1])); } m[x * 2] = -a; m[x * 2 + 1] = a; }
+    sFill(g, m, 0, W - 1, x => x, mid, A, col, .85, 1); return; }   // the pixel look: the sound's body, solid and mirrored, as on the Sample page
   g.fillStyle = col; g.globalAlpha = .8; g.beginPath(); const at = c => Math.min(n - 1, Math.floor(c / cols * n)), rv = k => rev ? n - 1 - k : k;
   for (let c = 0; c < cols; c++) g.lineTo(W * c / cols, mid - Math.max(.02, pk[rv(at(c)) * 2 + 1]) * A);
   for (let c = cols - 1; c >= 0; c--) g.lineTo(W * c / cols, mid - Math.min(-.02, pk[rv(at(c)) * 2]) * A); g.closePath(); g.fill(); g.globalAlpha = 1; }

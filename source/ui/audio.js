@@ -236,7 +236,8 @@ function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = e
     AUDPIC.boxes.push({ x0, x1, si, c, at: q.at }); g.strokeStyle = on ? acc : COL.line; g.lineWidth = 1; g.strokeRect(Math.round(x0) + .5, Math.round(y0) + .5, Math.round(x1 - x0), Math.round(hh));
     if (!pk) return; const up = [], dn = [], mid = y0 + hh / 2, A = hh * .44;
     for (let px = 0; px <= x1 - x0; px++) { const f = px / Math.max(1, x1 - x0), t = c.so + (c.rev ? 1 - f : f) * c.d, k = Math.floor(t * 100), m = (pk[k] || 0) / 255; up.push([x0 + px, mid - m * A]); dn.push([x0 + px, mid + m * A]); }
-    sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45);
+    if (isPx()) { g.fillStyle = on ? acc : COL.ink; g.globalAlpha = on ? 1 : .45; for (let i = 0; i < up.length; i++) { const hh2 = Math.max(1, Math.round(mid - up[i][1])); g.fillRect(Math.round(up[i][0]), Math.round(mid) - hh2, 1, hh2 * 2); } g.globalAlpha = 1; }   // the pixel look: solid, as every other sound shape
+    else { sLine(g, up, on ? acc : COL.ink, 1, on ? 1 : .45); sLine(g, dn, on ? acc : COL.ink, 1, on ? 1 : .45); }
     if (on && (c.fi > 0 || c.fo > 0)) { const fw = v => v / len * (x1 - x0); sLine(g, [[x0, y0 + hh], [x0 + fw(c.fi), y0], [x1 - fw(c.fo), y0], [x1, y0 + hh]], acc, 1, .6); } });
   const k = clips.findIndex(q => q.c === x.c), bar = Math.floor(audPosOf(audClipSec(si, x.c, lay), lay).tick / BAR) + 1;
   sndCap(g, W, H, [`${clips.length} clip${clips.length === 1 ? '' : 's'} in ${sc.name || 'Scene ' + (si + 1)}`], `clip ${k + 1} · bar ${bar}`); }

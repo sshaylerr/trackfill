@@ -65,7 +65,7 @@ function drawAmpPic(g, W, H, pi) {
   const atk = pad.atk, rel = pad.rel, span = gate ? atk + Math.max(.25, atk) + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = 12, bot = H - 26, Y = v => bot - (bot - top) * v;
   if (!gate) { const pk = samplePeaks(s, W), a0 = Math.floor(pad.start * W), a1 = Math.ceil(pad.end * W), up = [];
     for (let x = 0; x <= n; x += 1) { const sx = a0 + Math.floor(x / n * (a1 - a0 - 1)), idx = pad.reverse ? a1 - 1 - (sx - a0) : sx, m = Math.max(Math.abs(pk[idx * 2] || 0), Math.abs(pk[idx * 2 + 1] || 0)); up.push([SPX + x, bot - m * (bot - top) * .9]); }
-    sLine(g, up, COL.ink, 1, .35); }
+    if (isPx()) { g.fillStyle = COL.ink; g.globalAlpha = .2; for (const [x, y] of up) g.fillRect(Math.round(x), Math.round(y), 1, Math.max(1, Math.round(bot - y))); g.globalAlpha = 1; } else sLine(g, up, COL.ink, 1, .35); }   // the pixel look: the sound's body filled under the envelope
   g.fillStyle = COL.line; g.fillRect(SPX, bot, n, 1);
   const relS = gate ? atk + Math.max(.25, atk) : Math.max(atk, seg - Math.max(.005, Math.min(rel, seg / 2))), relE = gate ? relS + rel : seg;
   if (gate) { g.setLineDash([3, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(X(atk), top); g.lineTo(X(atk), bot); g.moveTo(X(relS), top); g.lineTo(X(relS), bot); g.stroke(); g.setLineDash([]); vText(g, 'held', (X(atk) + X(relS)) / 2, top + 12, COL.mute, 'center', 10.5, 400); }
