@@ -220,7 +220,7 @@ const SG_LUT = (() => { const st = [[0, 0, 0, 0], [.18, 30, 8, 60], [.4, 120, 20
 function drawSgram(g, W, H, cv) { const A = SCOPE.an, V = AN_VIEW.sgram, tilt = anPrefs().tilt || 0, w = Math.max(1, Math.round(W)), hh = Math.max(1, Math.round(H));
   let o = cv._off; if (!o || o.width !== w || o.height !== hh) { o = cv._off = document.createElement('canvas'); o.width = w; o.height = hh; cv._key = ''; }
   const right = V.right == null ? (A ? A.sgN - 1 : 0) : V.right, key = [A ? (V.right == null ? A.seq : 'held') : -1, right, V.fpp, V.fLo, V.fHi, tilt, w, hh].join();
-  if (key !== cv._key && A) { cv._key = key; const og = o.getContext('2d'), img = og.createImageData(w, hh), D = img.data, n = A.sgN, oldest = n - Math.min(AN_SGF, n), L0 = Math.log(V.fLo), L1 = Math.log(V.fHi);
+  if (key !== cv._key && A) { cv._key = key; o._fmOf = cv; o._fmT = 0; const og = o.getContext('2d'), img = og.createImageData(w, hh), D = img.data, n = A.sgN, oldest = n - Math.min(AN_SGF, n), L0 = Math.log(V.fLo), L1 = Math.log(V.fHi);
     const rb = new Int16Array(hh), ra = new Float32Array(hh);   // each row's band, and its tilt in 0.5 dB steps
     for (let y = 0; y < hh; y++) { const f = Math.exp(L1 - (L1 - L0) * (y + .5) / hh), b = Math.max(0, Math.min(TF_AN_BANDS - 1, Math.round(Math.log(f / TF_AN_LO) / Math.log(TF_AN_HI / TF_AN_LO) * TF_AN_BANDS - .5))); rb[y] = b; ra[y] = tilt * Math.log2(anF(b) / 1000) * 2; }
     const span = Math.max(1, Math.round(V.fpp));
@@ -270,7 +270,7 @@ function openRefPicker(c) {
     card.append(l, m); });
 }
 function openAnalyzer(c) {
-  SCOPE.sheet = c; SCOPE.an = null; scopeWant();
+  SCOPE.sheet = c; SCOPE.an = null; scopeWant(); { const m = document.getElementById('bMon'); if (m) m.classList.toggle('on', c === MASTER); }
   openSheet('Analyzer · ' + chanLabel(c) + ' ' + chanName(c) + (c === MASTER ? '' : ' · pre'), card => {
     const st = h('div', 'anstack'); card.append(st); const pr = anPrefs();
     const build = () => { st.innerHTML = ''; SCOPE.views = SCOPE.views.filter(v => !st.contains(v.cv) && v.cv.isConnected);
@@ -286,7 +286,7 @@ function openAnalyzer(c) {
         st.append(p); }
       requestAnimationFrame(() => scopeFrame(0)); };
     build();
-  }, () => { SCOPE.sheet = -1; SCOPE.an = null; SCOPE.shut = performance.now(); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); scopeWant(); });
+  }, () => { SCOPE.sheet = -1; SCOPE.an = null; { const m = document.getElementById('bMon'); if (m) m.classList.remove('on'); } SCOPE.shut = performance.now(); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); scopeWant(); });
 }
 // the mixer's name box: tap it to open the full analyzer for that channel (nothing is analyzed until then)
 const IC_SCOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V14h3v6zm5 0V8h3v12zm5 0v-9h3v9zm5 0V5h3v15z"/></svg>';

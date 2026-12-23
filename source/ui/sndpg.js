@@ -176,11 +176,11 @@ function drawMixLeft() {
 
 /* ----- the empty pad: the ways to give it a sound, as tiles ----- */
 function emptyPadView(pi) { const box = h('div', 'scr disp emptypg'), grid = h('div', 'etiles');
-  const tile = (t, sub, fn) => { const b = h('button', 'etile'); b.innerHTML = `<b>${esc(t)}</b><span>${esc(sub)}</span>`; b.onclick = fn; grid.append(b); };
-  tile('Browse sounds', 'every preset, your samples and the packs', () => openSoundBrowser(pi));
-  tile('Synth', 'pick one of seven engines', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); });
-  tile('Drum', 'kick, snare, hats, perc or a kit', () => openDrumModules(pi));
-  tile('Import a sample', 'from Files or Photos', () => pickAudio(pi));
-  tile('Audio track', 'vocals or a reference along the song', () => { makeAudioPad(pi); renderView(); });
-  tile('Bounce a scene', 'the scene you are on, as one sound here', () => { UI.pad = pi; bounceScene(); });
-  box.append(grid, h('div', 'ecap', 'Or play a pad from another bank and copy it here with Edit.')); return box; }
+  const tile = (t, sub, fn) => { const b = h('button', 'etile'); b.innerHTML = `<b>${esc(t)}</b>`; b.onclick = fn; grid.append(b); };
+  tile('Browse sounds', '', () => openSoundBrowser(pi));
+  tile('Synth', '', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); });
+  tile('Drum', '', () => openDrumModules(pi));
+  tile('Import a sample', '', () => pickAudio(pi));
+  tile('Audio track', '', () => { makeAudioPad(pi); renderView(); });
+  tile('Bounce a scene', '', () => { UI.pad = pi; bounceScene(); });
+  box.append(grid); return box; }

@@ -95,7 +95,7 @@ const audLane = () => { const y0 = RULER_H + AUD_SB + audBR() * 4 + 6; return { 
 // drawn in two layers: everything but the playhead goes to a canvas kept aside, so while the song plays a frame is that picture plus one line
 function audDraw(head) {
   const cv = AED.cv; if (!cv || !cv.isConnected || !AED.W) return; const W = AED.W, H = AED.H, key = AED.sx + ':' + AED.zoom + ':' + cv.width + ':' + cv.height;
-  if (!head || AED.key !== key || !AED.off) { const o = AED.off = AED.off || document.createElement('canvas'); if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } audDrawAll(o.getContext('2d')); AED.key = key; }
+  if (!head || AED.key !== key || !AED.off) { const o = AED.off = AED.off || document.createElement('canvas'); o._fmOf = cv; o._fmT = 0; if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } audDrawAll(o.getContext('2d')); AED.key = key; }
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(AED.off, 0, 0); g.setTransform(AED.dpr, 0, 0, AED.dpr, 0, 0);
   const ph = audPlaySec(audLayout()), px = ph == null ? -1 : Math.round(audX(ph)); if (px >= LABEL_W && px < W) { g.save(); g.shadowColor = tlA(COL.ink, .6); g.shadowBlur = 6; g.fillStyle = COL.ink; g.fillRect(px - .25, 0, 1.5, H); g.restore(); }
   if (T.playing && !AED.raf) AED.raf = setTimeout(() => { AED.raf = 0; if (UI.view === 'seq' && AED.cv && AED.cv.isConnected) { audFollow(); audDraw(true); } }, 50); }
@@ -133,7 +133,7 @@ function audDrawAll(g) {   // drawn as the Timeline is: fine ink grid, the ruler
     if (sel && x1 - x0 > 36) { g.fillStyle = COL.ink; for (const hx of [x0 + 4, x1 - 6]) g.fillRect(hx, mid - 9, 2, 18); }   // the trim handles
     const s = SAMPLES.get(c.s), name = (s ? s.name : 'Missing recording') + (c.rev ? ' · reversed' : '') + (r !== 1 ? ' · ×' + r.toFixed(2) : ''); g.font = '500 10px ' + FONT_UI; g.textBaseline = 'middle';
     const tx = Math.max(LABEL_W + 4, x0 + 5), tw = Math.min(g.measureText(name).width + 10, x1 - tx - 3); if (tw > 30) { g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(tx, ly0 + 4, tw, 15, 2); g.fill(); g.save(); g.beginPath(); g.rect(tx, ly0 + 4, tw - 4, 15); g.clip(); g.fillStyle = sel ? COL.ink : COL.mute; g.fillText(name, tx + 5, ly0 + 12); g.restore(); } }
-  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('Tap where it should start, then Edit › Import', LABEL_W + (W - LABEL_W) / 2, mid); g.textAlign = 'left'; }
+  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('No clips', LABEL_W + (W - LABEL_W) / 2, mid); g.textAlign = 'left'; }
   // the cursor (where Import, Paste and Split work)
   const cx = Math.round(audX(AED.cur)) + .5; g.setLineDash([3, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, RULER_H); g.lineTo(cx, H); g.stroke(); g.setLineDash([]);
   g.fillStyle = COL.accent; g.beginPath(); g.moveTo(cx - 4, RULER_H); g.lineTo(cx + 4, RULER_H); g.lineTo(cx, RULER_H + 5); g.closePath(); g.fill();
@@ -227,7 +227,7 @@ const AUDPIC = { boxes: [] };
 function bindAudioPic(cv, pi) { cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = AUDPIC.boxes.find(q => x >= q.x0 - 4 && x <= q.x1 + 4);
   if (b) { AED.sel = { si: b.si, c: b.c }; AED.cur = b.at; renderView(); } else audition(pi); }); }
 function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = engCol(pi), lay = audLayout(); AUDPIC.boxes = [];
-  if (!x) { sndEmpty(g, W, H, 'No clips yet · Import a recording, or place one in the Timeline'); return; }
+  if (!x) { sndEmpty(g, W, H, 'No clips'); return; }
   const si = x.si, e = lay.find(q => q.scene === si); if (!e) { sndEmpty(g, W, H, 'This clip\'s scene is not in the song'); return; }
   const sc = P.scenes[si], bars = sc.bars, top = 8, bot = H - 24, n = W - 2 * SPX, X = sec => SPX + n * (sec - e.at) / e.len, every = bars > 16 ? 4 : bars > 8 ? 2 : 1;
   for (let b = 0; b <= bars; b++) { const bx = Math.round(X(e.at + audTickSec(si, b * BAR))); g.fillStyle = COL.line; g.fillRect(bx, top, 1, bot - top); if (b < bars && b % every === 0) vText(g, String(b + 1), bx + 4, top + 8, COL.mute, 'left', 10, 400); }

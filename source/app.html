@@ -1636,6 +1636,7 @@ html[data-px] #view .soundView.emptyPad .sd{background:none!important;box-shadow
 html[data-px] #view .soundView.emptyPad .sd::before,html[data-px] #view .soundView.emptyPad .sd::after{display:none!important}
 html[data-px] #view .emptypg{padding:calc(2*var(--u)) 0 0!important;background:none!important}
 html[data-px] #view .etiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(4*var(--u))}
+#view .etile{text-align:center;align-items:center;justify-content:center}
 html[data-px] #view .etile{background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;padding:calc(6*var(--u))!important;gap:calc(3*var(--u))!important}
 html[data-px] #view .etile b{color:var(--px-tx)!important} html[data-px] #view .etile span{color:var(--px-dm)!important;line-height:1.25!important}
 html[data-px] #view .etile:active{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
@@ -1801,11 +1802,11 @@ html[data-px] #view .pxdev .pxscr .sdsub :is(button,.sdinfo){height:calc(9*var(-
 html[data-px] #view .pxdev .pxscr .sdsub button.on{background:var(--dsi)!important;color:var(--dsb)!important}
 html[data-px] #view .pxdev .pxscr .sdsub button.empty{opacity:.5!important}
 html[data-px] #view .pxdev .pxlcd{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;isolation:isolate;background:var(--dsi);overflow:hidden}
-html[data-px] #view .pxdev .pxlcd>*{flex:1 1 0;min-height:0;filter:grayscale(1) contrast(1.4) brightness(1.5);mix-blend-mode:multiply;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
-html[data-px] #view .pxdev .pxlcd::after{content:'';position:absolute;inset:0;background:var(--dsb);mix-blend-mode:lighten;pointer-events:none}
+html[data-px] #view .pxdev .pxlcd>*{flex:1 1 0;min-height:0;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* 2026-12-23: the two-tone LCD is drawn in its own two colours (ui/fmap.js), no filter or blend */
+
 html[data-px] #view .pxdev.lt .pxlcd{background:var(--dsb)}
-html[data-px] #view .pxdev.lt .pxlcd>*{filter:grayscale(1) contrast(1.4) brightness(1.5) invert(1)}
-html[data-px] #view .pxdev.lt .pxlcd::after{background:var(--dsi)}
+
+
 html[data-px] #view .pxdev .pxlcd .disp,html[data-px] #view .pxdev .pxlcd .disp *{background-color:transparent}
 html[data-px] #view .pxdev .pxro{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:calc(2*var(--u));row-gap:calc(1*var(--u))}
 html[data-px] #view .pxdev .pxro .mc{display:flex!important;align-items:center;gap:calc(3*var(--u));height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--dsi)!important;overflow:hidden;white-space:nowrap;position:static!important;width:auto!important}
@@ -1848,7 +1849,9 @@ html[data-px] #view .pxdev .kgrid>*{grid-column:var(--cs,auto) / span var(--sp,3
 html[data-px] #view .pxdev .kgrid>.pxsec2{grid-column:1 / -1!important}
 html[data-px] #view .pxdev .pxro .mc{flex-direction:row!important;justify-content:flex-start!important}
 html[data-px] #view .pxdev .pxscr .sdsub:not(:has(button,.sdinfo)){display:none!important}
-html[data-px] #view .pxdev .pxlcd>*{background-color:#000!important}
+html[data-px] #view .pxdev .pxlcd>*{background-color:var(--lcdbg,#000)!important}
+html[data-px] #view .pxdev .pxlcd :is(.fxm,.fxm i){background:var(--lcdbg,#000)}
+html[data-rd][data-px] #app #view .pxdev[data-dev] .pxlcd .parts .pchip.pchip.on{color:var(--lcdbg)!important}   /* a lit chip: the screen's glass colour on its ink */
 
 html[data-px] #view .pxdev .kgrid{grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important}
 /* readability pass mock: fewer boxes, three text levels, one selection style (inverted block) */
@@ -2145,11 +2148,11 @@ html[data-surf="soft"][data-rd][data-px] #app .pad.sel{background:#262624!import
 html[data-night] #view .pxdev[data-dev="gr"]{--dpl:#3B3C3A!important;--dlg:#D9DAD5!important;--dbb:#262725!important;--dbi:#D9DAD5!important;--dbo:#D9DAD5!important;--dboi:#141414!important;--dkt:#D9DAD5!important;--dsf:#1E1F1D!important}
 html[data-night] #view .pxdev[data-dev="sub"]{--dpl:#41413E!important;--dlg:#E4E3DC!important;--dbb:#2B2B29!important;--dbi:#E4E3DC!important;--dbo:#E4E3DC!important;--dboi:#151515!important;--dkt:#E4E3DC!important;--dsf:#252523!important}
 html[data-night] #view .pxdev[data-dev="sample"]{--dpl:#44413B!important;--dlg:#E8E4DA!important;--dbb:#2C2A26!important;--dbi:#E8E4DA!important;--dkt:#E8E4DA!important;--dsf:#2A2824!important}
-html[data-night] #view .pxdev[data-dev="sample"] .pxlcd{filter:brightness(.78)}
+html[data-night] #view .pxdev[data-dev="sample"] .pxlcd{--lcdk:.78}
 html[data-night] #view .pxdev[data-dev="ins"]{border-top-color:#4A4B49!important;--dsb:#B8AF91!important}
-html[data-night] #view .pxdev[data-dev="ins"] .pxlcd{filter:brightness(.72)}
+html[data-night] #view .pxdev[data-dev="ins"] .pxlcd{--lcdk:.72}
 html[data-night] #view .pxdev[data-dev="ins"].rail2 .pxttl :is(b,span){color:#D9DAD5!important}
-html[data-night] #view .pxdev[data-dev="fm"] .pxlcd,html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
+html[data-night] #view .pxdev[data-dev="fm"] .pxlcd{--lcdk:.78} html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
 html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#2E2F2D!important;border-bottom-color:#2E2F2D!important}
 /* data-skin="desk": a late-90s desktop: window grey, raised bevelled keys, navy for what is selected, the screens stay dark like a media player's */
 /* data-skin="mpc": a 2000-era hardware sampler: grey case, grey rubber pads with printed names, a blue-grey backlit screen, red for record and what is on */
@@ -2214,9 +2217,9 @@ html[data-skin="mpc"][data-px] :is(#app,#sheet .card){--px-bg:#55585C;--px-pn:#4
 html[data-skin="mpc"][data-px] #app{background:var(--m-case)!important}
 html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296}
 /* the screens: one LCD */
-html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){filter:var(--m-lcd);background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
+html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
 html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk){margin-left:3px;margin-right:3px}
-html[data-skin="mpc"][data-px] #sheet .card{filter:var(--m-lcd);background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
+html[data-skin="mpc"][data-px] #sheet .card{background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
 html[data-skin="mpc"][data-px] #sheet{background:rgba(30,32,35,.7)!important}
 /* keys: dark plastic with light print; on, they light */
 html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):not(.on):not(.sel){background:var(--m-key)!important;color:var(--m-print)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45)!important;border:0!important;border-radius:2px!important}
@@ -2235,7 +2238,7 @@ html[data-skin="mpc"][data-rd][data-px] #app .pad.sel .nm{background:none!import
 html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 1px #2A2C2F,0 0 10px color-mix(in srgb,var(--pc) 60%,transparent)!important}
 /* Desktop screens (2026-12-21): white sunken fields with dark print, like the period's list boxes. The dark displays are turned by a
    lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.padsView .chopwave){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
+/* (the Desktop areas are recoloured by ui/fmap.js, no filter) */
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
 
 /* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
@@ -2332,12 +2335,12 @@ html[data-px] body #sheet .card .edcols .btn.sw.sw.on{background:var(--sw)!impor
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols){filter:none!important;background:#B4BABA!important}
 /* Workstation: a pad's tools menu keeps its colour swatches in colour (the screen's tint would turn them grey), everything else on the screen as usual */
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols){filter:none!important;background:#B4BABA!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody>:not(.pcols){filter:var(--m-lcd)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody>:not(.pcols){}
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody{background:none!important;filter:none!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button{background:#C3C8C8!important;border:var(--u) solid #6E7474!important;box-shadow:none!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button.on{border-color:#16181A!important;box-shadow:inset 0 0 0 var(--u) #16181A!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button span{box-shadow:none!important;height:calc(4*var(--u))!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{filter:var(--m-lcd)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{}
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) :is(.shBody,.edit){background:none!important;filter:none!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw{background:var(--sw)!important;border:0!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
@@ -2373,11 +2376,11 @@ html[data-px] #app #top#top .tb{min-width:max(calc(18*var(--u)),28px)!important;
 html[data-px] #app #top#top :is(#bPlay,#bRec){min-width:max(calc(20*var(--u)),30px)!important;width:max(calc(20*var(--u)),30px)!important}
 html[data-px] #app #view .padsView .grid .pad:not(.kp) .nm{-webkit-line-clamp:var(--nml,2)!important;max-height:none!important}
 html[data-rd][data-px] #app #view .padsView .grid.tight .pad.sel:not(.kp) .nm{padding-top:calc(2*var(--u))!important;padding-bottom:0!important}
-html[data-px] #app #panel{display:flex!important;flex-direction:column}   /* the d-pad's keys fill the panel's height: on a 2x small phone they were left short, with a blank band under them */
+html[data-px] #app #panel:not([hidden]){display:flex!important;flex-direction:column}   /* the d-pad's keys fill the panel's height: on a 2x small phone they were left short, with a blank band under them */
 html[data-px] #app #panel .pbody{flex:1 1 auto;min-height:0;margin-top:calc(8*var(--u))}
 #sheet .ttlogo{display:flex;justify-content:center;padding:10px 0 4px;background:#1B1B19} #sheet .ttlogo img{width:300px;max-width:100%;image-rendering:pixelated}
 html[data-skin="desk"] #sheet .ttlogo{background:linear-gradient(160deg,#5d2f86,#1a1a5e 70%)}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo){filter:none!important;background:#B4BABA!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) .stack>:not(.ttlogo){filter:var(--m-lcd)!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) :is(.shBody,.stack){background:none!important;filter:none!important} #sheet .ttlogo img.lcd{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo img.lcd{display:block} html[data-skin="mpc"][data-px] #sheet .ttlogo img.col{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo{background:#8FA457;box-shadow:inset 0 0 0 calc(2*var(--u)) #2b2f2f}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo){filter:none!important;background:#B4BABA!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) .stack>:not(.ttlogo){} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) :is(.shBody,.stack){background:none!important;filter:none!important} #sheet .ttlogo img.lcd{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo img.lcd{display:block} html[data-skin="mpc"][data-px] #sheet .ttlogo img.col{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo{background:#8FA457;box-shadow:inset 0 0 0 calc(2*var(--u)) #2b2f2f}
 /* the menus' own knobs (a pad's tools and the like): rows as tall as their text, and the value and name lines as tall as the pixel font, so neither is cut */
 html[data-px] #sheet .kgrid:not(.ikg){grid-auto-rows:auto!important;row-gap:calc(6*var(--u))!important} html[data-px] #sheet :is(.knob:not(.ik),.kgrid>.selr){--kvh:calc(1.2*var(--px-t1));--klh:calc(1.2*var(--px-t1))}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
@@ -2404,6 +2407,40 @@ html[data-boot="desk"] #boot{background:#008080} html[data-boot="mpc"] #boot{bac
 #boot .bm .lb{align-self:stretch;margin:0 8px;height:10px;position:relative;background:repeating-linear-gradient(90deg,rgba(30,42,26,.18) 0 12px,transparent 12px 14px)}
 #boot .bm .lb b{position:absolute;top:0;bottom:0;width:12px;background:#1E2A1A}
 #boot .bm .brand{margin-top:16px;font-size:13px;color:#3c4242;letter-spacing:3px} #boot .bm .leds{display:flex;gap:10px;margin-top:10px} #boot .bm .leds b{width:8px;height:8px;background:#3a3f3f} #boot .bm .leds b.on{background:#FF3B2A}
+
+/* 2026-12-23: the sound gate. Until sound is running, one tap anywhere starts it and does nothing else, so a first tap can't land on a control by accident */
+#gate{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,5,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);touch-action:none;cursor:pointer;opacity:1;transition:opacity .18s}
+#gate.out{opacity:0;pointer-events:none}
+#gate .gc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 26px 18px;min-width:220px;background:#171715;border:2px solid #46443E;box-shadow:0 0 0 2px #0A0A09,0 12px 40px rgba(0,0,0,.6)}
+#gate .glogo{width:200px;height:48px;background:center/contain no-repeat;image-rendering:pixelated}
+#gate .gt{font:400 16px/1 "PxText",var(--font-ui);color:#E9E6DC;padding:9px 14px;border:2px solid currentColor;animation:gateBlink 1.4s steps(1) infinite}
+#gate .gs{font:400 11px/1 "PxSmall",var(--font-ui);color:#A6A296}
+@keyframes gateBlink{50%{color:var(--accent,#E8A23A)}}
+html[data-skin="desk"] #gate .gc{background:#C0C0C0;border:0;padding:0 0 14px;box-shadow:inset 1px 1px 0 #DFDFDF,inset -1px -1px 0 #000,inset 2px 2px 0 #fff,inset -2px -2px 0 #808080,0 12px 40px rgba(0,0,0,.5)}
+html[data-skin="desk"] #gate .glogo{width:100%;height:64px;margin:3px 3px 0;width:calc(100% - 6px);background-color:#2A1C6E;background-image:var(--gl-img),linear-gradient(90deg,#000080,#7A2CA8)!important;background-size:200px 48px,100% 100%!important}
+html[data-skin="desk"] #gate .gt{color:#000;border:0;padding:6px 16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080;animation:none}
+html[data-skin="desk"] #gate .gs{color:#3A3A3A}
+html[data-skin="mpc"] #gate .gc{background:#8FA457;border:3px solid #1E2023;box-shadow:inset 0 0 0 2px #6E8040,0 12px 40px rgba(0,0,0,.6)}
+html[data-skin="mpc"] #gate .gt{color:#16181A} html[data-skin="mpc"] #gate .gs{color:#2E3A1A}
+@keyframes gateBlinkM{50%{color:#8FA457;background:#16181A}}
+html[data-skin="mpc"] #gate .gt{animation-name:gateBlinkM}
+@media (prefers-reduced-motion:reduce){#gate .gt{animation:none}#gate{transition:none}}
+
+/* 2026-12-23: CPU and an analyzer key back at the right end of the level line (the line itself still opens the analyzer) */
+html[data-px] #app #meter{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;padding:0!important;gap:calc(4*var(--u))!important;margin-top:0!important;height:calc(var(--px-t0) + 5*var(--u))!important}
+html[data-px] #app #meter>.mrow{flex:1 1 auto;min-width:0;height:calc(3*var(--u))!important}
+html[data-px] #app #meter>.mtxt{display:block!important;flex:none;overflow:visible}
+html[data-px] #app #meter .pkv{display:none!important}
+html[data-px] #app #meter .cpu{display:block;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;min-width:calc(var(--px-t0)*4.2);text-align:right;letter-spacing:0!important}
+html[data-px] #app #meter .cpu.hot{color:var(--px-hot,#E0B34A)!important}
+html[data-px] #app #meter .cpu.busy::after{content:none}
+html[data-px] #app #meter #bMon{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;position:relative;z-index:6;flex:none;height:calc(var(--px-t0) + 4*var(--u));padding:0 calc(3*var(--u));border:var(--u) solid currentColor!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;letter-spacing:0!important}
+html[data-px] #app #meter #bMon::after{content:"";position:absolute;inset:calc(-6*var(--u)) calc(-4*var(--u))}
+html[data-px] #app #meter #bMon.on{background:var(--px-dm)!important;color:var(--px-bg)!important}
+html[data-skin="desk"][data-px] #app #meter :is(.cpu,#bMon){color:#000!important}
+html[data-skin="desk"][data-px] #app #meter #bMon.on{background:#000!important;color:#C0C0C0!important}
+html[data-skin="mpc"][data-px] #app #meter :is(.cpu,#bMon){color:#C3C8C8!important}
+html[data-skin="mpc"][data-px] #app #meter #bMon.on{background:#C3C8C8!important;color:#16181A!important}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2416,11 +2453,12 @@ html[data-boot="desk"] #boot{background:#008080} html[data-boot="mpc"] #boot{bac
 <div class="bd"><div class="win"><div class="tt">TurboTrack 2000 Setup</div><div class="ban"><img class="wm" alt="" src="data:image/png;base64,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"></div><p>Loading TurboTrack 2000…</p><div class="pb"><b style="left:3px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.08s"></b><b style="left:25px;animation-delay:0.16s"></b><b style="left:36px;animation-delay:0.24s"></b><b style="left:47px;animation-delay:0.32s"></b><b style="left:58px;animation-delay:0.40s"></b><b style="left:69px;animation-delay:0.48s"></b><b style="left:80px;animation-delay:0.56s"></b><b style="left:91px;animation-delay:0.64s"></b><b style="left:102px;animation-delay:0.72s"></b><b style="left:113px;animation-delay:0.80s"></b><b style="left:124px;animation-delay:0.88s"></b><b style="left:135px;animation-delay:0.96s"></b><b style="left:146px;animation-delay:1.04s"></b><b style="left:157px;animation-delay:1.12s"></b><b style="left:168px;animation-delay:1.20s"></b><b style="left:179px;animation-delay:1.28s"></b><b style="left:190px;animation-delay:1.36s"></b><b style="left:201px;animation-delay:1.44s"></b><b style="left:212px;animation-delay:1.52s"></b><b style="left:223px;animation-delay:1.60s"></b><b style="left:234px;animation-delay:1.68s"></b><b style="left:245px;animation-delay:1.76s"></b><b style="left:256px;animation-delay:1.84s"></b><b style="left:267px;animation-delay:1.92s"></b><b style="left:278px;animation-delay:2.00s"></b><b style="left:289px;animation-delay:2.08s"></b></div><div class="btns"><span>Cancel</span></div></div></div>
 <div class="bm"><div class="lcd"><img class="wm" alt="" src="data:image/png;base64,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"><p>SYSTEM BOOT  V2000</p><div class="lb"><b style="left:0px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.07s"></b><b style="left:28px;animation-delay:0.14s"></b><b style="left:42px;animation-delay:0.21s"></b><b style="left:56px;animation-delay:0.28s"></b><b style="left:70px;animation-delay:0.35s"></b><b style="left:84px;animation-delay:0.42s"></b><b style="left:98px;animation-delay:0.49s"></b><b style="left:112px;animation-delay:0.56s"></b><b style="left:126px;animation-delay:0.63s"></b><b style="left:140px;animation-delay:0.70s"></b><b style="left:154px;animation-delay:0.77s"></b><b style="left:168px;animation-delay:0.84s"></b><b style="left:182px;animation-delay:0.91s"></b><b style="left:196px;animation-delay:0.98s"></b><b style="left:210px;animation-delay:1.05s"></b><b style="left:224px;animation-delay:1.12s"></b><b style="left:238px;animation-delay:1.19s"></b><b style="left:252px;animation-delay:1.26s"></b><b style="left:266px;animation-delay:1.33s"></b></div></div><div class="brand">TURBOTRACK 2000</div><div class="leds"><b class="on"></b><b></b><b></b></div></div>
 </div>
+<div id="gate" role="button" aria-label="Start sound" hidden><div class="gc"><div class="glogo"></div><b class="gt">Tap to start sound</b></div></div>
 <div id="app">
   <header id="top">
     <button class="tb ic" id="bPlay" aria-label="Play"></button>
     <button class="tb ic" id="bRec" aria-label="Record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button>
-    <div id="meter" role="button" aria-label="Output level: tap for the master analyzer" title="Output level. Tap for the master analyzer (and to reset the clip light)."><div class="mrow"><div class="bars"><div class="bar"><i></i></div><div class="bar"><i></i></div></div><span class="clip"></span></div><div class="mtxt"><span class="pkv lcd">−∞</span><span class="cpu lcd">CPU —</span></div><span class="mon" id="bMon" hidden>ANLZ</span></div>
+    <div id="meter" role="button" aria-label="Output level: tap for the master analyzer" title="Output level. Tap for the master analyzer (and to reset the clip light)."><div class="mrow"><div class="bars"><div class="bar"><i></i></div><div class="bar"><i></i></div></div><span class="clip"></span></div><div class="mtxt"><span class="pkv lcd">−∞</span><span class="cpu lcd">CPU —</span></div><span class="mon" id="bMon" hidden>Analyzer</span></div>
     <button class="tb ic" id="bUndo" aria-label="Undo"><span class="kl">Undo</span><svg viewBox="0 0 24 24"><path d="M9.5 5 4 10.5 9.5 16v-3.7c4.2 0 7.1 1.3 9 4.7-.6-4.9-3.4-8.4-9-9V5z"/></svg></button>
     <button class="tb ic" id="bEdit" aria-label="Copy, paste and duplicate"><span class="kl">Edit</span><svg viewBox="0 0 24 24"><path d="M8 3h10a2 2 0 0 1 2 2v10h-2V5H8z"/><rect x="4" y="7" width="12" height="14" rx="2"/></svg></button>
     <button class="tb ic" id="bPanel" aria-label="Precision controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -2571,7 +2609,7 @@ const PXDRAW = (() => { const C = CanvasRenderingContext2D.prototype, N = {}, S 
     for (const sub of s.subs) { let dist = this.lineDashOffset * sc; for (let i = 1; i < sub.length; i++) { const [x0, y0] = sub[i - 1], [x1, y1] = sub[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / q * 1.5));
         for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const t = k / n, d = dist + L * t; if (dl > 0) { let r = d % dl, j = 0; while (r >= dash[j]) { r -= dash[j]; j = (j + 1) % dash.length; } if (j & 1) continue; }
           const cx = Math.floor((x0 + (x1 - x0) * t) / q) - o, cy = Math.floor((y0 + (y1 - y0) * t) / q) - o; for (let u = 0; u < th; u++) for (let v = 0; v < th; v++) cells.push((cy + v + 32768) * 65536 + (cx + u + 32768)); } dist += L; } }
-    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); this.fillStyle = this.strokeStyle; const all = Float64Array.from(cells).sort(), pa = new Path2D(); let i = 0;   // cells in reading order, so a row's neighbours go down as one rect
+    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); if (typeof FM !== 'undefined' && FM.rawFill) FM.rawFill(this, this.strokeStyle); else this.fillStyle = this.strokeStyle; const all = Float64Array.from(cells).sort(), pa = new Path2D(); let i = 0;   // cells in reading order, so a row's neighbours go down as one rect
     while (i < all.length) { const c = all[i], cy = Math.floor(c / 65536), cx = c - cy * 65536; let j = i + 1, e = c; while (j < all.length && (all[j] === e || all[j] === e + 1)) e = all[j++]; pa.rect((cx - 32768) * q, (cy - 32768) * q, (e - c + 1) * q, q); i = j; } N.fill.call(this, pa); this.restore(); };   // every cell once (repeats are merged), so a see-through line stays even
   // one fill: the shape's rows of cells, each lit where its centre is inside (even-odd), so edges step instead of blurring
   C.fill = function (a, b) { if (a instanceof Path2D || !on(this)) return N.fill.apply(this, arguments); const s = st(this); if (!s.subs.length) return;
@@ -2657,7 +2695,7 @@ function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI
   const root = document.documentElement, sk = px ? (PX_SKINS.some(x => x[0] === UI.pxSkin) ? UI.pxSkin : 'charcoal') : null;
   if (sk === 'charcoal') { root.dataset.surf = 'soft'; delete root.dataset.skin; } else if (sk) { delete root.dataset.surf; root.dataset.skin = sk; } else { delete root.dataset.surf; delete root.dataset.skin; }
   if (sk && sk !== 'desk') root.dataset.night = ''; else delete root.dataset.night;
-  if (typeof MINI !== 'undefined') MINI.clear(); }
+  if (typeof MINI !== 'undefined') MINI.clear(); if (typeof fmBuild === 'function') fmBuild(); }
 const PX_SKINS = [['charcoal', 'Charcoal'], ['desk', 'Desktop'], ['mpc', 'Workstation']];
 // the grid: straight, triplet and dotted values (in ticks, 96 to a beat); 0 is off
 const SNAPS = [{ t: 96, l: '1/4', g: 'Straight' }, { t: 48, l: '1/8', g: 'Straight' }, { t: 24, l: '1/16', g: 'Straight' }, { t: 12, l: '1/32', g: 'Straight' }, { t: 6, l: '1/64', g: 'Straight' },
@@ -2784,6 +2822,7 @@ function pxLayout() { const top = $('#top'); if (!top || top.dataset.px) return;
 function applyTheme() {   // one body in two finishes (the old colour themes are retired; an old project's choice is simply ignored)
   const root = document.documentElement, silver = UI.finish === 'silver'; root.dataset.finish = silver ? 'silver' : ''; root.dataset.theme = ''; scrInkApply(root);
   if (UI.look !== 'classic') { root.dataset.px = ''; root.dataset.rd = ''; pxUnit(); pxLayout(); } else { delete root.dataset.px; delete root.dataset.rd; }
+  { const m = document.getElementById('bMon'); if (m) { m.hidden = UI.look === 'classic'; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Master analyzer'); } }
   pxThemeApply();
   const boot = document.getElementById('boot'); if (boot) { const w = boot.querySelector('.bc .wm'), wl = boot.querySelector('.bm .wm'); if (w) TT_LOGO = w.src; if (wl) TT_LOGO_LCD = wl.src; requestAnimationFrame(() => requestAnimationFrame(() => boot.remove())); }   // the logo is kept for About   // the loading screen stays until the page has its look
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
@@ -2913,11 +2952,10 @@ async function openProjects() {
     const g = h('div', 'g2'); g.append(btn('New project', () => { closeSheet(); openNewFrom(tpl); }, 'btn hot'), btn('Save as template', () => textSheet('Template name', P.name, async n => { await projCreate(Object.assign(JSON.parse(JSON.stringify(P)), { name: n }), 'template'); toast('Template saved: ' + n); }))); st.append(g);
     st.append(h('div', 'sec', 'Your projects')); const l = h('div', 'list');
     for (const m of list) l.append(projRow(m, () => m.id === PROJ.id ? (closeSheet(), projActions(m)) : (closeSheet(), projOpen(m.id)), m.id === PROJ.id)); st.append(l);
-    st.append(h('p', 'note', 'Tap the open project for rename, copy and snapshots. Everything saves as you work.'));
     st.append(h('div', 'sec', 'Backup')); const b = h('div', 'g2'); b.append(btn('Back up everything', backupAll), btn('Restore a backup', () => $('#fileProj').click())); st.append(b);
     const abl = { off: 'Auto backup: off', day: 'Auto backup: daily', week: 'Auto backup: weekly' }, ab = h('div', 'g2');
     ab.append(btn(abl[AB.every], () => { AB.every = AB.every === 'off' ? 'day' : AB.every === 'day' ? 'week' : 'off'; abStore(); closeSheet(); openProjects(); }, 'btn' + (AB.every !== 'off' ? ' on' : '')));
-    st.append(ab, h('p', 'note', (AB.every === 'off' ? 'Off: back up by hand. ' : 'When something changed, a backup is made in the background while nothing plays, then offered to save with one tap. ') + (AB.last ? 'Last backup ' + ago(AB.last) + '.' : 'No backup yet.')));
+    st.append(ab, h('p', 'note', (AB.last ? 'Last backup ' + ago(AB.last) : 'No backup yet')));
     if (est && est.usage != null) st.append(h('p', 'note', `Using ${(est.usage / 1048576).toFixed(est.usage > 1e8 ? 0 : 1)} MB of storage on this device.`)); }); }
 function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div', 'stack'); card.append(st); const l = h('div', 'list');
     const add = (n, sub, f) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(sub)}</span></div>`; li.onclick = () => { closeSheet(); f(); }; l.append(li); };
@@ -2936,8 +2974,8 @@ function projActions(m) { openSheet(m.name, card => { const st = h('div', 'stack
       if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(); hint('Deleted ' + m.name); });
   st.append(del); }); }
 async function openSnapshots(id) { const sn = await DB.get('projects', 'snap:' + id); const list = sn ? sn.list.slice().reverse() : [];
-  openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet: one is kept each time you open this project.')); return; }
-    st.append(h('p', 'note', 'The version you opened, each of the last 5 times. Opening one makes it a new project, so nothing is lost.')); const l = h('div', 'list');
+  openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet')); return; }
+    st.append(h('p', 'note', 'Last 5 opens. Opening one makes a copy.')); const l = h('div', 'list');
     list.forEach(x => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${new Date(x.at).toLocaleString()}</b><span>${esc(projSub(Object.assign(projMeta(x.data), { modified: x.at })))}</span></div>`;
       li.onclick = () => { closeSheet(); projNew(migrate(JSON.parse(JSON.stringify(x.data))), (x.data.name || 'Project') + ' (snapshot)'); }; l.append(li); }); st.append(l); }); }
 /* ---------- backups: every project and template, your sounds, your drums and synth presets, in one file ----------
@@ -3242,10 +3280,13 @@ function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensur
 
 /* ================= transport ================= */
 let lastStop = 0;
+const PLAYWAIT = { t: 0, at: 0 };
 function play() {
   if (T.playing) { stop(); lastStop = Date.now(); return; }
   if (Date.now() - lastStop < 450 && ctx) { panic(); lastStop = 0; return; }
   if (!ensureAudio()) return;
+  if (ctx.state !== 'running' || !ENG.ready) { if (PLAYWAIT.t) return; PLAYWAIT.at = performance.now();   // sound still starting: play as soon as it runs, instead of starting the clock on a stopped engine
+    PLAYWAIT.t = setInterval(() => { const ok = ctx && ctx.state === 'running' && ENG.ready; if (ok || performance.now() - PLAYWAIT.at > 2500) { clearInterval(PLAYWAIT.t); PLAYWAIT.t = 0; if (ok && !T.playing) play(); else if (!ok) alertNote('Sound could not start: tap again'); } }, 40); return; }
   recReset();
   const sent = UPQ.jobs.length ? upFlush(T.loop === 'song' ? null : sceneNeeds(UI.scene)) : 0;   // what's about to play is in the engine before it starts
   const count = T.rec ? UI.countIn : 0, lead = Math.max(250 - (performance.now() - (AUD.runAt || 0)), Math.min(400, sent / 50000));   // just woken, or a big sound just sent: a moment more before the first note
@@ -3328,7 +3369,7 @@ function capHit(pi, semi, vel, ms = 0) { const pos = heardPos(-tapLag()), off = 
   const e = { pi, semi, vel: +vel.toFixed(3), at: (ctx ? ctx.currentTime : 0) + ms / 1000, pos: pos ? { scene: pos.scene, tick: (pos.tick + off) % sceneLen(pos.scene) } : null, len: 24 }; CAP.push(e); if (CAP.length > 512) CAP.shift(); return e; }
 function doCapture() {
   const now = ctx ? ctx.currentTime : 0, fresh = CAP.filter(e => now - e.at < 120); CAP.length = 0;
-  if (!fresh.length) { toast('Nothing to capture yet. Play some pads first.'); return; }
+  if (!fresh.length) { toast('Nothing to capture'); return; }
   pushUndo('all'); let placed = 0, dropped = 0;
   const live = fresh.filter(e => e.pos), loose = fresh.filter(e => !e.pos);
   const qz = t => { const g = UI.tl.snap; return g ? gridQ(t, g) : t; };   // captured notes follow Snap, like recorded ones
@@ -3429,7 +3470,7 @@ function renderView() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound' && !isPx()); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
-  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFit();   // the Sound page: one display, its first line the song's
+  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFitSoon();   // the Sound page: one display, its first line the song's
   updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
 }
 function updateTransport() {
@@ -3440,6 +3481,7 @@ function updateTransport() {
 }
 // while the sound is off, the meter's screen says so (no shade over the page); the next touch anywhere wakes it and still does what it touched
 function updateSoundChip() { const need = !ctx || ctx.state !== 'running'; document.body.classList.toggle('asleep', need && !WAKE.off);
+  gateShow(need && !WAKE.off);
   const m = $('#meter'); if (m) m.dataset.sleep = ENG.slept ? 'Sound asleep · tap to wake' : 'Tap to turn on sound';
   if (!need) { ENG.slept = false; WAKE.off = false; WAKE.fails = 0; } }
 function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.hold) return; WAKE.hold = true; ensureAudio();
@@ -3447,6 +3489,16 @@ function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.h
   setTimeout(() => { WAKE.hold = false; if (ctx && ctx.state === 'running') { WAKE.fails = 0; updateSoundChip(); return; } if (++WAKE.fails >= 2) { WAKE.off = true; updateSoundChip(); alertNote('Sound could not start: try closing and reopening the app'); } }, 1200); }
 for (const ev of ['pointerdown', 'touchend']) document.addEventListener(ev, wakeTouch, true);
 const WAKE = { hold: false, fails: 0, off: false };
+
+// the sound gate (see #gate): shown while sound is off; it fades out a moment after sound runs, so the tap that started it can't land on what's under it
+const GATE = { el: null, t: 0 };
+function gateShow(on) { const g = GATE.el || (GATE.el = $('#gate')); if (!g) return; clearTimeout(GATE.t);
+  if (on) { g.querySelector('.gt').textContent = ENG.slept ? 'Tap to wake sound' : 'Tap to start sound'; 
+    const lg = g.querySelector('.glogo'), img = document.documentElement.dataset.skin === 'mpc' ? TT_LOGO_LCD : TT_LOGO; if (img && lg.dataset.src !== img) { lg.dataset.src = img; lg.style.backgroundImage = `url(${img})`; lg.style.setProperty('--gl-img', `url(${img})`); }
+    g.hidden = false; g.classList.remove('out'); return; }
+  if (g.hidden || g.classList.contains('out')) return; GATE.t = setTimeout(() => { g.classList.add('out'); GATE.t = setTimeout(() => { g.hidden = true; }, 200); }, 250); }
+{ const g = $('#gate'); const go = e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); };
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click']) g.addEventListener(ev, go); }
 
 // after 2 minutes with nothing playing and no touches, audio sleeps to save battery; the first tap wakes it (expect a short delay on that tap)
 let lastAct = Date.now();
@@ -3466,7 +3518,7 @@ function sceneMini(i) {
   let m = MINI.get(i); if (m && m.sig === sig) return m.img;
   // drawn on a canvas, shown as a still image: a live canvas is a layer of its own, and sixteen of them made every frame cost more to put together
   const PX = 'px' in document.documentElement.dataset;
-  const cv = MINI.cv || (MINI.cv = document.createElement('canvas')), img = m ? m.img : h('img', 'mini'), W = PX ? 26 : 72, H = PX ? 22 : 30, dpr = PX ? 1 : window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; img.alt = '';
+  const cv = MINI.cv || (MINI.cv = document.createElement('canvas')); cv._fmOf = document.getElementById('scenes'); cv._fmT = 0; const _mc = cv, img = m ? m.img : h('img', 'mini'), W = PX ? 26 : 72, H = PX ? 22 : 30, dpr = PX ? 1 : window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; img.alt = '';
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (!PX) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); }
   if (PX && RD()) { const s = PXU / PXG, W2 = Math.round(26 * s), H2 = Math.round(22 * s), kq = Math.max(1, Math.round(PXG * (realDpr() || 1))); cv.width = W2 * kq; cv.height = H2 * kq; cv._dpu = kq; g.setTransform(kq, 0, 0, kq, 0, 0); g.clearRect(0, 0, W2, H2);
@@ -3507,7 +3559,7 @@ const DECK = { sig: '' };
 function deckInfo(pos) { const i = pos && pos.scene >= 0 ? pos.scene : UI.scene, sc = P.scenes[i]; if (!sc) return;
   const bars = sc.bars * Math.max(1, sc.repeat || 1), b = pos && pos.scene >= 0 ? Math.min(bars, Math.floor(pos.tick / BAR) + 1) : 0, n = P.scenes.filter(x => noteCount(x)).length;
   const sig = i + '|' + b + '|' + bars + '|' + sc.name + '|' + n + '|' + P.scenes.length; if (sig === DECK.sig) return; DECK.sig = sig;
-  $('#dScene').textContent = sc.name || 'Scene ' + (i + 1); const db = $('#dBar'), bt = b ? (isPx() ? `${b}/${bars}` : `bar ${b} of ${bars}`) : `${bars} bar${bars > 1 ? 's' : ''}`; const fk = bt + '|' + $('#dScene').textContent + '|' + innerWidth; if (db._k !== fk) { db.textContent = bt; db._k = fk; dBarFit(); }
+  $('#dScene').textContent = sc.name || 'Scene ' + (i + 1); const db = $('#dBar'), bt = b ? (isPx() ? `${b}/${bars}` : `bar ${b} of ${bars}`) : `${bars} bar${bars > 1 ? 's' : ''}`; const fk = bt + '|' + $('#dScene').textContent + '|' + innerWidth; if (db._k !== fk) { db.textContent = bt; db._k = fk; dBarFitSoon(); }
   $('#dSong').innerHTML = `<b>${n}</b> scene${n === 1 ? '' : 's'} made`; }
 function updatePlayingSlot(pos) { const sc = $('#scenes'), i = pos ? pos.scene : -1, kids = sc.children; deckInfo(pos);
   if (i !== SLOTP.scene || (kids[i] && !kids[i].classList.contains('playing'))) { for (let k = 0; k < kids.length; k++) { const on = k === i; if (kids[k].classList.contains('playing') !== on) kids[k].classList.toggle('playing', on); const pr = kids[k].querySelector('.prog'); if (!on && pr) pr.style.transform = 'scaleX(0)'; } SLOTP.scene = i; SLOTP.px = -1; }
@@ -3651,7 +3703,7 @@ function padDown(cell, hk = cell) {   // hk: the key this press is held under (t
   else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); hint('Swap cancelled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
   else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; requestAnimationFrame(() => { refreshPadDots(); updatePanel(); }); } }   // screen updates wait until the note is sent
   const pad = P.pads[pi]; flash(cell); if (pad && pad.src === 'audio') { toast('Audio track: its clips play with the song (Timeline › Keys edits them)'); return hk; }
-  if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad. Tap Import, or load a sound in the Sound tab.'); return hk; }   // on the Pads page the display already says so
+  if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad'); return hk; }   // on the Pads page the display already says so
   const tag = tagSeq++; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi));   // still on its way to the engine: send it now, before the note
   if (kc && !kc.chord && !chop && kxOf(pi).arp) {   // arpeggiator on single notes: every note held on this pad joins one pattern (one note just repeats)
     const kx = kxOf(pi), A = KEYS.arpN, vel = kc.vel != null ? kc.vel : .9, fresh = !A || A.pi !== pi || !A.held.size;
@@ -3788,7 +3840,7 @@ function drawRuler(g) {
 // (a full redraw a few times a second still picks up anything that changed, like notes being recorded).
 function drawTL() {
   if (!TL.cv || !TL.cv.isConnected || !TL.W) return; const W = TL.W, H = TL.H, pw = TL.cv.width, ph = TL.cv.height; tlClamp();
-  let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); }
+  let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); } C._fmOf = TL.cv; C._fmT = 0;
   const g = TL.cacheCx; g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0);
   g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); if (UI.tl.lane === 'notes') drawNotesLane(g); else drawAutoLane(g); drawRuler(g);
   TL.cacheSx = UI.tl.sx; TL.cacheAge = 0; TL.litSig = null; tlBlit();
@@ -3903,7 +3955,7 @@ function drawAutoLane(g) {
   { const dr = TL.drag; if (dr && dr.kind === 'pt' && dr.moved && homeHit != null) { g.globalAlpha = .6; g.fillStyle = COL.accent; g.fillRect(LABEL_W, Math.round(v2y(homeHit)), W, 1); g.globalAlpha = 1; } }
   g.save(); g.beginPath(); g.rect(LABEL_W, RULER_H, W - LABEL_W, H - RULER_H); g.clip();
   if (!pts.length) { g.setLineDash([5, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1.5; g.beginPath(); g.moveTo(LABEL_W, v2y(base ?? 0)); g.lineTo(W, v2y(base ?? 0)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText(isPx() ? 'Tap to add points' : 'Tap to add points, or use Draw and Shapes', LABEL_W + 12, (y0 + y1) / 2 - 14); }
+    g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText('No points', LABEL_W + 12, (y0 + y1) / 2 - 14); }
   else {
     g.beginPath(); g.moveTo(LABEL_W, v2y(pts[0].v)); g.lineTo(t2x(pts[0].t), v2y(pts[0].v));
     for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], x1 = t2x(a.t), x2 = t2x(b.t); if (meta.toggle) { g.lineTo(x2, v2y(a.v)); g.lineTo(x2, v2y(b.v)); continue; } if (x2 < LABEL_W - 4 || x1 > W + 4) { g.lineTo(x2, v2y(b.v)); continue; }
@@ -4278,7 +4330,7 @@ function openMenu() {
     row('Redo', REDO.length ? '' : 'nothing to redo', () => { closeSheet(); redo(); });
     sec('Sound');
     row('Engine check…', 'sound, timing, power', () => { closeSheet(); openDiag(); });
-    row('Panic', 'stop every sound now', () => { closeSheet(); panic(); }, 'warn');
+    row('Panic', '', () => { closeSheet(); panic(); }, 'warn');
     sec('Settings');
     const th = THEMES.find(x => x.id === UI.theme) || THEMES[0];
     row('Appearance…', `${UI.finish === 'silver' ? 'Silver' : 'Graphite'} · ${UI.padStyle === 'dark' ? 'lamp only' : 'tinted'} pads`, () => { closeSheet(); openAppearance(); });
@@ -4330,29 +4382,28 @@ async function runChecks() {
   add(S.soft.length ? 'warn' : 'ok', 'This device', S.soft.length ? 'Everything works, but this browser version is a little older: ' + S.soft.map(k => softTxt[k] || k).join('; ') + '. Updating ' + (ios ? 'iOS' : 'the browser') + ' fixes it.' : 'Supports everything TurboTrack 2000 uses.',
     `${ios ? 'iOS' : android ? 'Android' : 'other'} · ${navigator.hardwareConcurrency || '?'} cores · screen ${screen.width}×${screen.height} @${devicePixelRatio}x · window ${innerWidth}×${innerHeight}${S.soft.length ? ' · missing: ' + S.soft.join(', ') : ''}`);
   const run = ctx && ctx.state === 'running', lat = ctx ? ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000 : 0;
-  add(run ? 'ok' : 'warn', 'Sound', run ? 'On.' : ctx ? 'Asleep to save battery. It wakes with your next tap.' : 'Not started yet. Tap a pad to start it.', ctx ? `${ctx.state} · ${ctx.sampleRate} Hz` : 'no audio context');
-  if (ctx) add(lat <= LAT_OK ? 'ok' : 'warn', 'Response time', lat <= LAT_OK ? 'Pads sound as soon as you tap them.'
-    : lat <= LAT_SLOW ? 'A slight delay between tapping a pad and hearing it. Fine for most playing; very fast finger drumming may feel a touch late.'
-    : 'A noticeable delay between tapping a pad and hearing it, so pads may feel less responsive when you play live. Playback and recording still stay in time.' + (ios ? ' Bluetooth headphones and speakers add more on top; the phone’s speaker or wired headphones respond fastest.' : ''),
+  add(run ? 'ok' : 'warn', 'Sound', run ? 'On.' : ctx ? 'Asleep.' : 'Not started.', ctx ? `${ctx.state} · ${ctx.sampleRate} Hz` : 'no audio context');
+  if (ctx) add(lat <= LAT_OK ? 'ok' : 'warn', 'Response time', lat <= LAT_OK ? 'Low.'
+    : lat <= LAT_SLOW ? 'Slight delay.' : 'High delay. Playback and recording stay in time.' + (ios ? ' Bluetooth adds more.' : ''),
     `about ${Math.round(lat)} ms (base ${((ctx.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((ctx.outputLatency || 0) * 1000).toFixed(1)} ms)`);
   const cpu = REP.cpu || 0;
   add(!ENG.ready ? 'fail' : cpu > .7 ? 'warn' : 'ok', 'Audio engine', !ENG.ready ? 'Not running, so there’s no sound. Try Restart audio below; if that doesn’t help, reload the page.'
-    : cpu > .7 ? 'Working hard: this song is close to what this device can play. If you hear crackles, freeze finished synth pads or remove effects you don’t need.' : 'Running smoothly.',
+    : cpu > .7 ? 'Near the limit. Freeze synth pads or remove effects.' : 'Running smoothly.',
     ENG.ready ? `load ${Math.round(cpu * 100)}% · ${REP.voices} voices` : (ENG.err || 'starting…'));
-  if (TRAIL.trips.length) add('warn', 'Safety mutes', 'The engine silenced something that went wrong and reset it. The list shows what was on that channel at the time.', TRAIL.trips.join(' | '));
-  if (ENG.errLog && ENG.errLog.length || APPERR.log.length) add('fail', 'Recent problems', 'Something went wrong recently. The app kept going, but if anything behaved oddly, this is the likely reason. Copy results shares the details.', [...(ENG.errLog || []), ...APPERR.log].join(' | '));
+  if (TRAIL.trips.length) add('warn', 'Safety mutes', 'A channel was muted and reset.', TRAIL.trips.join(' | '));
+  if (ENG.errLog && ENG.errLog.length || APPERR.log.length) add('fail', 'Recent problems', 'Errors logged. Copy results for details.', [...(ENG.errLog || []), ...APPERR.log].join(' | '));
   if (DEVTEST.res) { const r = DEVTEST.res; add(r.st, 'Device power', r.detail, r.tech); }
-  if (ios) { const as = navigator.audioSession; add(as && as.type === 'playback' ? 'ok' : 'warn', 'Silent switch', as && as.type === 'playback' ? 'Sound plays even when the ring/silent switch is set to silent.' : 'If the switch on the side is set to silent, sound may stay muted until you tap a pad.',
+  if (ios) { const as = navigator.audioSession; add(as && as.type === 'playback' ? 'ok' : 'warn', 'Silent switch', as && as.type === 'playback' ? 'Plays in silent mode.' : 'Silent mode may mute sound until a pad is tapped.',
     as ? 'audioSession = ' + as.type : 'audioSession not available; using the media-element workaround'); }
   let wasmMain; try { await getModule(); wasmMain = 'ok'; } catch (e) { wasmMain = e.message; }
-  add(wasmMain === 'ok' ? 'ok' : 'fail', 'Exports', wasmMain === 'ok' ? 'Songs, stems and bounces can be saved as audio files.' : 'This browser blocks the part that makes audio files, so exports and bounces won’t work here.', wasmMain === 'ok' ? 'WebAssembly on the main thread' : 'WebAssembly blocked: ' + wasmMain);
+  add(wasmMain === 'ok' ? 'ok' : 'fail', 'Exports', wasmMain === 'ok' ? 'Available.' : 'Blocked in this browser.', wasmMain === 'ok' ? 'WebAssembly on the main thread' : 'WebAssembly blocked: ' + wasmMain);
   try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null, per = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null, mb = est ? Math.round((est.usage || 0) / 1e6) : null;
     const home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     add(!DB.ok ? 'fail' : ios && !home && !per ? 'warn' : 'ok', 'Your work', !DB.ok ? 'This browser isn’t keeping your work between visits. Save a backup from Projects before you close it.'
-      : ios && !home && !per ? 'Saved on this device. Safari may clear a website’s storage if it isn’t opened for a while, so add TurboTrack 2000 to your Home Screen, and back up from Projects now and then.'
+      : ios && !home && !per ? 'Saved on this device. Safari may clear it if unused for a while: add to Home Screen and back up.'
       : 'Saved on this device' + (mb != null ? ` (${mb} MB used)` : '') + '.', `IndexedDB ${DB.ok ? 'ok' : 'unavailable'} · persisted ${per} · ${est ? mb + ' MB of ' + Math.round((est.quota || 0) / 1e6) + ' MB' : 'quota unknown'}${home ? ' · home screen app' : ''}`); } catch (e) { add('warn', 'Your work', 'Couldn’t check storage just now.', e.message); }
-  const dl = await capDownloads(); add('ok', 'Saving files', dl ? 'Files save straight to your downloads.' : 'Files open the share sheet, where you can save them to Files or send them on.', dl ? 'save service' : 'share sheet');
-  add('ok', 'Hearing safety', 'On: anything that runs away or turns harsh is muted and reset before it reaches your ears.', 'engine guard and hard clip, then a second clip');
+  const dl = await capDownloads(); add('ok', 'Saving files', dl ? 'Downloads.' : 'Share sheet.', dl ? 'save service' : 'share sheet');
+  add('ok', 'Hearing safety', 'On.', 'engine guard and hard clip, then a second clip');
   return rows;
 }
 /* Device power: how much of this device's sound time the built-in demo takes (rendered here, the same work the engine does live),
@@ -4366,8 +4417,8 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
     const order = songOrder(), sc = order[0] ? order[0].scene : UI.scene; let song = null; try { song = (await renderOffline([{ scene: sc, reps: 1 }], 0, null, null, { maxSec: 6, time: true })).busy; } catch (e) {}   // its first 6 seconds
     const speed = DEV_REF / d, busy = .304 / speed;   // a busy song (stress test 2's full mix) on this device
     const st = busy < .5 ? 'ok' : busy < .9 ? 'warn' : 'fail';
-    const detail = (busy < .5 ? 'Plenty of power, even for big songs with lots of synths and effects.' : busy < .9 ? 'Fine for most songs. Very busy ones, with many synths and reverbs at once, may crackle; freezing finished pads helps.'
-      : 'Keep songs fairly light: freeze synth pads once they’re done and share one reverb on a send. Big songs are likely to crackle on this device.')
+    const detail = (busy < .5 ? 'Plenty of headroom.' : busy < .9 ? 'Fine for most songs. Freeze pads in very busy ones.'
+      : 'Limited. Freeze synth pads and share reverbs on a send.')
     'Menus open inside the main screen, under the song line, in the same place on every page with the d-pad on or off. Map keeps the display still: with a source lit, each value shows that source’s amount in its place. On silver, the d-pad keys’ names are readable again.',
       + (song != null ? ` This song uses about ${Math.max(1, Math.round(song * 100))}% of what it can do${song > .7 ? ', which is close to the limit' : ''}.` : '');
     DEVTEST.res = { st, detail, tech: `demo ${(d * 100).toFixed(1)}% of real time · ${speed.toFixed(2)}× the reference laptop · busy song ≈ ${Math.round(busy * 100)}%${song != null ? ' · this song ' + (song * 100).toFixed(1) + '%' : ''}` };
@@ -4376,6 +4427,14 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-23', [
+    'Desktop and Workstation are lighter to draw: their colours and the two-tone screens are worked out once instead of filtered live.',
+    'CPU readout and an Analyzer key are back at the right end of the level line.',
+    'Tap to start sound is back, and Play waits for sound to start.',
+    'Fixed: the d-pad could stay open after closing it.',
+    'No more catch-up stall after switching scenes quickly.',
+    'Fewer explanations: empty states and notes just name the state.',
+  ]],
   ['2026-12-22', [
     'The app is now TurboTrack 2000, with a new floppy disk icon and a start-up screen for each finish.',
     'Fixed a crash when opening the mixer with a pad sent straight to the speaker.',
@@ -4804,8 +4863,9 @@ function refreshStrip() {
 function toggleStrip() { UI.strip = !UI.strip; $('#panel').classList.toggle('padsOn', UI.strip); $('#pStrip').textContent = UI.strip ? 'D-pad' : 'Pads'; if (UI.strip) refreshStrip(); else updatePanel(); savePrefs(); }
 // the song display and the rows around it get more compact on short phones and with the d-pad open (set at once, so nothing settles a frame later)
 // the bar count gives way when the scene's name needs the room (a long name, or 'bar 3 of 16' while playing): the name is never cut
+let dBarT = 0; const dBarFitSoon = () => { if (!dBarT) dBarT = requestAnimationFrame(() => { dBarT = 0; dBarFit(); }); };   // once a frame, however many changes asked
 function dBarFit() { const db = $('#dBar'), dp = db.parentElement, sc = $('#dScene'); db.style.display = ''; if (dp.clientWidth && (dp.scrollWidth > dp.clientWidth + .5 || sc.scrollWidth > sc.clientWidth + .5 || db.scrollWidth > db.clientWidth + .5)) db.style.display = 'none'; }
-function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); }
+function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); requestAnimationFrame(padArtFit); }   // the pads' height changes with the panel: fit their names again
 function togglePanel() {
   UI.panel = !UI.panel; $('#panel').hidden = !UI.panel; deckFit(); if (INFO.el) noteDone(); $('#bPanel').classList.toggle('on', UI.panel);
   if (!UI.panel) { if (NAV.mode === 'edit') navEndEdit(true); NAV.mode = 'nav'; if (NAV.el) NAV.el.classList.remove('nf', 'ne'); if (UI.view === 'seq') drawTL(); else drawChop(); updatePanel(); }
@@ -4979,7 +5039,7 @@ function frame(ts) { try { frameBody(ts); } catch (e) { appError('display: ' + (
 function guarded(what, f) { try { f(); } catch (e) { appError(what + ': ' + (e && e.message || e)); } }
 function frameBody(ts) {
   if (!P) { nextFrame(); return; }
-  if (ts - lastFrame < (T.playing && UI.view !== 'seq' ? 30 : 14)) { nextFrame(); return; }   // 60 fps; 30 while playing (except the timeline's playhead): the same look, half the drawing, more room for touches
+  if (ts - lastFrame < (T.playing && (UI.view !== 'seq' || isPx()) ? (REP.cpu > .7 ? 50 : 30) : 14)) { nextFrame(); return; }   // 2026-12-23: the pixel timeline steps at 30 fps too, and when sound is near its limit the screen drops to 20 fps so the audio keeps the room   // 60 fps; 30 while playing (except the timeline's playhead): the same look, half the drawing, more room for touches
   const fdt = Math.min(.1, (ts - (lastFrame || ts)) / 1000); lastFrame = ts;   // ~60 fps is plenty for meters and playheads, even on a 120 Hz screen
   guarded('meters', () => meterFeed(fdt)); guarded('meter', drawMeter); if (FLASH.size) guarded('pads', () => flashExpire(performance.now()));
   let scoping = false; guarded('scope', () => { scoping = scopeMoving(); if (scoping) scopeFrame(Math.min(.1, (ts - (frame.prev || ts)) / 1000)); }); frame.prev = ts;
