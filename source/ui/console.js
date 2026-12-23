@@ -29,7 +29,7 @@ function openConsolePicker() {
   openSheet('Console', card => { const list = h('div', 'list');
     for (const [id, name, sub] of CONSOLES) { const li = h('div', 'li' + (id === (P.console || 'none') ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(name)}</b><span>${esc(sub)}</span></div>`;
       li.onclick = () => { closeSheet(); setConsole(id); }; list.append(li); }
-    card.append(list, h('p', 'note', 'One per project. Each channel gets its EQ and drive, and groups, buses and the master a bus compressor, all off or flat until you use them.')); });
+    card.append(list); });
 }
 
 // the EQ's curve: ceqBands / ceqDb (js/model.js), the analogue shape the engine's filters follow

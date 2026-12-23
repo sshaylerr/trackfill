@@ -423,7 +423,6 @@ function openFx(c, back) { navReset(); UI.fxCh = c; UI.fxBack = back || 'mix'; U
    One per channel; any first and last slot. */
 function openParallel(c, s0) { const C = P.chans[c], n = Math.max(1, C.fx.length);
   openSheet('Parallel', card => { const st = h('div', 'stack'); card.append(st);
-    st.append(h('p', 'note', 'Inserts in the section work on a copy of the sound, then the two are added back together, each at its own level.'));
     const set = p => { pushUndo('chan:' + c); C.par = p; fxChanged(c); closeSheet(); openParallel(c, s0); };
     const row = h('div', 'g2'); row.append(btn('Off', () => set(null), 'btn' + (C.par ? '' : ' on')), btn(C.par ? `Inserts ${C.par[0] + 1}–${C.par[1] + 1}` : `Start at insert ${s0 + 1}`, () => { if (!C.par) set([s0, s0]); }, 'btn' + (C.par ? ' on' : '')));
     st.append(h('div', 'sec', 'Section'), row);
@@ -601,7 +600,7 @@ function renderFx(V) {
       EQ5.forEach(([n, ix], k) => { const gi = ix[1], live = Math.abs((f.p[gi] ?? .5) - .5) > .003, b = btn(esc(n) + (live ? '<i></i>' : ''), () => { UI.eqBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n + ' band'); bk.append(b); });
       dev.append(bk); }
     if (isPx()) panel.append(pxFxPlate(c, s, f, fh, dev, g, eq5On(f) ? [3, 2] : null)); else panel.append(fh, dev);
-    if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen: changing effects unfreezes it.'));
+    if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen. Editing effects unfreezes.'));
   } else {
     panel.append(h('div', 'sec', 'Add a device to insert ' + (s + 1)));
     // one device per line, grouped, like every other menu: colour dot (the device's faceplate), name, and its modes or what it does
@@ -632,7 +631,7 @@ function openKeyPicker(c, s) {
   openSheet(gate ? 'Gate opens when this gets loud' : 'Duck when this gets loud', card => { const list = h('div', 'list');
     const add = (k, title, sub) => { const li = h('div', 'li' + ((f.key ?? null) === k ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
       li.onclick = () => { pushUndo('chan:' + c); f.key = k; syncChan(c); markDirty(); closeSheet(); }; list.append(li); };
-    add(null, gate ? 'Itself' : 'None', gate ? 'the gate listens to its own channel' : 'the ducker does nothing in audio mode');
+    add(null, gate ? 'Itself' : 'None', gate ? 'own channel' : 'inactive in audio mode');
     for (let k = 0; k < NCHANS; k++) { if (k === c) continue; if (k < G0 && !padUsed(P.pads[k])) continue; if (k >= G0 && k < R0 && !chanUsed(k) && !P.chans[k].fx.length) continue;
       add(k, chanLabel(k) + ' · ' + chanName(k), k < G0 ? 'pad' : chanKind(k)); }
     card.append(list); });
@@ -643,7 +642,7 @@ function openSoundTools(pi) {
   openSheet(padLabel(pi) + ' tools', card => {
     // sound in (load, pick, bounce), then its edits, then the pad's colour; clearing it comes last
     const g = h('div', 'g2');
-    g.append(btn('Load files… <span class="lsub">from Files or Photos</span>', () => { closeSheet(); pickAudio(pi); }), btn('Library… <span class="lsub">built-in and your sounds</span>', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here <span class="lsub">the scene as one sound</span>', () => { closeSheet(); bounceScene(); }));
+    g.append(btn('Load files…', () => { closeSheet(); pickAudio(pi); }), btn('Library…', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here', () => { closeSheet(); bounceScene(); }));
     card.append(h('div', 'sec', 'Sound'), g);
     if (pad.sample && pad.src !== 'drum' && pad.src !== 'synth') {   // edits: settings on the pad, the sample itself never changes
       card.append(h('div', 'sec', 'Edits'));
@@ -653,7 +652,7 @@ function openSoundTools(pi) {
         padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
         padParam(pi, 'silA', { label: 'Silence from', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), padParam(pi, 'silB', { label: 'Silence to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); hint('Edits reset'); }));
-      card.append(e, h('p', 'note', 'Start and End crop it. Nothing here changes the sample: switch any of it off and the original is back.'), re); }
+      card.append(e, re); }
     card.append(h('div', 'sec', 'Pad colour'));
     const t = h('div', 'tgrid pcols'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));

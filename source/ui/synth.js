@@ -279,7 +279,7 @@ function renderSynthSound(w, pi, head) {
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
@@ -351,6 +351,7 @@ function openPresetBrowser(pi) {
 /* ----- the screen ----- */
 // each engine's screen has its own palette and typeface (ui/skins.js): the drawings below read COL and FONT_LCD, so they're lent the screen's for the draw;
 // a glowing screen gets a soft glow on everything, a pixel screen draws at one point per pixel and is shown blocky
+let synDispT = 0; const drawSynDispSoon = () => { if (!synDispT) synDispT = requestAnimationFrame(() => { synDispT = 0; drawSynDisp(); }); };   // one draw a frame, however many pages were built
 function drawSynDisp() { if (UI.view === 'sound' && synOf(UI.pad) && synParts(UI.pad, synTab())) return drawParts(); if (UI.view === 'sound' && synOf(UI.pad) && isWtPad(UI.pad) && synTab() === 'ab') return drawWtAB(); if (UI.view === 'sound' && synOf(UI.pad) && SYN_OSCV[synTab()]) return drawOscView(); const cv = synCv; if (!cv || !cv.isConnected) return; const S = synOf(UI.pad); if (!S) return;
   const sk = synSkin(UI.pad), sc = sk && sk.screen; if (!sc) return drawSynDisp0(cv, null);
   const keep = [COL, FONT_LCD]; COL = Object.assign({}, COL, { bg: sc.bg, ink: sc.ink, mute: sc.mute, dim: sc.dim, line: sc.line, accent: sc.accent }); FONT_LCD = sc.font;
@@ -414,10 +415,10 @@ function drawSynDisp1(cv, sc) {
     if (tab === 'sb') { const spl = v('spl'), ratio = .6 + spl * 2.4, f0 = 65.4, fc = Math.max(30, Math.min(300, f0 * ratio));
       g.globalAlpha = .9; line(x => { const f = 20 * Math.pow(1000, x); if (spl < .001) return yv(0); const r4 = Math.pow(f / fc, 4); return yv(10 * Math.log10(r4 * r4 / (1 + r4 * r4) + 1e-9) / 1); }, col);
       if (v('sbl') > .001) { const fs = f0 * (v('sbo') === '−2 oct' ? .25 : v('sbo') === '0 oct' ? 1 : .5); g.fillStyle = COL.accent; const x = fx(fs); g.fillRect(x - 2, yv(0) + 4, 4, H * .7 * v('sbl')); txt('sub', x + 6, yv(0) + 14, COL.accent); }
-      txt(spl < .001 ? 'Sub split off · the engine keeps its own low end' : `Engine cut below ${Math.round(fc)} Hz on a C2, following every note`, 8, 12); }
+      txt(spl < .001 ? 'Sub split off' : `Engine cut below ${Math.round(fc)} Hz on a C2, following every note`, 8, 12); }
     else { const n = v('nzn'), b = v('nzb'), d = v('nzd'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647 * 2 - 1;
       line(x => H / 2 - Math.tanh((rnd() * n * .8 + Math.sin(x * 12 * Math.PI) * b) * (1 + d * d * 24) * .5) * H * .32, col, 1.2);
-      txt(v('nzl') < .001 ? 'Noise crunch off · raise Level to hear it' : `Noise ${Math.round(n * 100)}% + body ${Math.round(b * 100)}% → drive → high-pass ${hzStr(v('nzh'))}`, 8, 12); }
+      txt(v('nzl') < .001 ? 'Noise crunch off' : `Noise ${Math.round(n * 100)}% + body ${Math.round(b * 100)}% → drive → high-pass ${hzStr(v('nzh'))}`, 8, 12); }
     return;
   }
   if (tab === 'fl') {   // approximate response of the chosen model
@@ -543,7 +544,7 @@ function drawXDisp(g, W, H, v, txt, col, grid, tab) {
   if (tab === 'xs') {   // the sweep (colour) and its level (faint), hit marked where it lands
     timeGrid(); const Y = k => bot - k * (bot - top - 4);
     line(x => Y(lvl(x)), COL.mute, 1.2, .55); line(x => Y(sw(x)), col, 2.2); posDot(x => Y(sw(x))); hitMark();
-    txt(md === 'Manual' ? 'Position ' + Math.round(v('xpo') * 100) + '% · move it by hand or automate it' : (back ? 'Return' : 'One way') + (Math.abs(fd) > .02 ? ' · fades ' + (fd > 0 ? 'in' : 'out') : ''), 8, 11);
+    txt(md === 'Manual' ? 'Position ' + Math.round(v('xpo') * 100) + '%' : (back ? 'Return' : 'One way') + (Math.abs(fd) > .02 ? ' · fades ' + (fd > 0 ? 'in' : 'out') : ''), 8, 11);
     return; }
   if (tab === 'xn') {   // log frequency up the side; the band (or the low/high-pass edge) travelling from From to To
     timeGrid(); const lo = Math.log(30), hi = Math.log(18000), Y = f => bot - (Math.log(Math.max(30, Math.min(18000, f))) - lo) / (hi - lo) * (bot - top);
@@ -634,7 +635,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
     if (U > 1) for (let u = 0; u < U; u++) { const x = (2 * u / (U - 1) - 1); g.fillStyle = COL.accent; g.fillRect(W / 2 + x * spr * W * .42 - 1, H - 14 - Math.abs(x) * det * 30, 3, 8); }
     txt(U > 1 ? `${U} voices · both oscillators stacked · detune ${Math.round(det * 100)}%` : 'Voice: unison, pitch, level, glide', 8, 12); return; }
   const o = tab[1], key = S.wt && S.wt[o], t = tableFor(key), pos = v('w' + o + 'p'), lv = v('w' + o + 'l');
-  if (!t) { txt('Table missing: tap Table to pick one', 8, 12, COL.dim); return; }
+  if (!t) { txt('No table', 8, 12, COL.dim); return; }
   // as drawn: the table's frames stacked back (top) to front (bottom), each one hiding what's behind it, and the frame playing now in colour
   const len = wtLen(3), rows = Math.min(t.F, 26), A = t.lv[3], X0 = 16, XW = W - 32, top = H * .14, span = H * .66, amp = Math.min(H * .19, 70), cap = H - 10;
   const pts = fi => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), out = [];
@@ -882,13 +883,14 @@ function partsView(pi, tab) { const box = h('div', 'parts');
     pn.addEventListener('click', e => { let to = p.tab; if (p.hit) { const r = cv.getBoundingClientRect(), t = p.hit(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (t) to = t; } if (synTab() !== to) { SYN_ST.tab[SYN_ST.pg] = to; renderView(); } }); box.append(pn); });
   return box; }
 function drawParts() { const pi = UI.pad, L = synParts(pi, synTab()); if (!L) return; const col = (ENG_COL[engOf(pi)] || [0, COL.accent])[1];
-  document.querySelectorAll('.parts .pn').forEach((pn, i) => { const p = L.find(x => x.tab === pn.dataset.tab) || L[i]; if (!p) return;
+  const pns = [...document.querySelectorAll('.parts .pn')], rs = pns.map(pn => pn._cv.parentNode.getBoundingClientRect());   // every size read first, then the writes: one layout, not one per part
+  pns.forEach((pn, i) => { const p = L.find(x => x.tab === pn.dataset.tab) || L[i]; if (!p) return;
     pn.classList.toggle('on', p.lit); pn.classList.toggle('off', !p.on);
     const th = esc(p.title) + '<i>' + esc(p.right || '') + '</i>'; if (pn._t.innerHTML !== th) pn._t.innerHTML = th;
     if (pn._chips) pn._chips.forEach((c, i) => { c.classList.toggle('on', !!p.chips[i].on); c.setAttribute('aria-pressed', p.chips[i].on ? 'true' : 'false'); });
     else { const bh = esc(p.big || '') + (p.sub ? '<small>' + esc(p.sub) + '</small>' : ''); if (pn._big.innerHTML !== bh) pn._big.innerHTML = bh; }
     if (pn._cap.textContent !== p.foot) pn._cap.textContent = p.foot; if (pn._chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
-    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
+    const cv = pn._cv, r = rs[i], dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); }); }
 const OSC_MEM = new WeakMap();   // the level an oscillator had before its key turned it off (this session only)
 function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
@@ -990,7 +992,7 @@ function setTable(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touc
 const tableKeysAll = () => WT_NAMES.map(n => 'w:' + n).concat([...SAMPLES.values()].filter(x => x.wt).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id));
 // a table change without redrawing the page (so a tap or the d-pad can keep stepping)
 function setTableQuiet(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touchPad(pi); S.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, S.wt || {}, { [o]: key }); syncPad(pi); markDirty();
-  if (typeof drawSynDisp === 'function') requestAnimationFrame(drawSynDisp); audition(pi); }
+  drawSynDispSoon(); audition(pi); }
 function saveUserTable(name, raw, F, extra) { const e = extra || {}; return addUserSample(name, 48000, 1, interleave([raw], raw.length), { wt: F, folder: e.folder || '', tags: [], atags: wtAnalyze(raw, F, name) }); }
 function tableRaw(key) { if (!key) return null; if (key.startsWith('w:')) return tfWtFactoryRaw(key.slice(2)); const s = SAMPLES.get(key); if (!s || !s.wt) return null; const raw = new Float32Array(s.data.length); for (let i = 0; i < raw.length; i++) raw[i] = s.data[i] / 32767; return { raw, F: s.wt }; }
 // wavetable WAVs, one or many at once (or zip files of them): each becomes one of your tables; the first one goes on this oscillator
@@ -1008,7 +1010,7 @@ function pickTableFile(pi, o) {
     if (!unknown.length) return finish(got);
     openSheet(unknown.length === 1 ? 'Frame size for ' + unknown[0].name : `Frame size for ${unknown.length} files`, card => { const g2 = h('div', 'g2');
       for (const n of [256, 512, 1024, 2048, 4096]) g2.append(btn(n + ' samples', () => { closeSheet(); finish(got.concat(unknown.map(x => Object.assign(x, { size: n })))); }));
-      card.append(g2, h('p', 'note', unknown.length === 1 ? 'Most files use 2048.' : 'These files don\'t say their frame size. Most use 2048.')); }); };
+      card.append(g2, h('p', 'note', unknown.length === 1 ? 'Most files use 2048.' : 'Frame size unknown. Most use 2048.')); }); };
   inp.click(); }
 function openTableFromSound(pi, o) {
   openSheet('Make a table from a sound', card => { const l = h('div', 'list'), all = [...SAMPLES.values()].filter(s => !s.frz && !s.wt && !s.drum && !s.ins).sort((a, b) => (b.added || 0) - (a.added || 0));
@@ -1029,7 +1031,7 @@ function grPeaks(k, n) { const id = k + ':' + n; let pk = GRPEAK.get(id); if (pk
 let grAnim = 0;
 function drawGrDisp(g, W, H, v, tab, txt, grid, col, S, cv) {
   if (tab === 'vo') { grid(); txt('Voice', 8, 12); return; }
-  const k = S.gr && S.gr.src; if (!k) { txt('No source: tap Source to pick a sound', 8, 12, COL.dim); return; }
+  const k = S.gr && S.gr.src; if (!k) { txt('No source', 8, 12, COL.dim); return; }
   if (!SAMPLES.get(k) && k.startsWith('b:')) buildBuiltin(k.slice(2)); const N = Math.max(32, Math.min(400, Math.floor(W))), pk = grPeaks(k, N);
   const top = 22, h = H - top - 8, mid = top + h / 2; if (!pk) { txt('Loading ' + soundName(k) + '…', 8, 12, COL.dim); return; }
   g.fillStyle = COL.mute; for (let i = 0; i < N; i++) { const a = pk.p[i] * h * .46, b = pk.r[i] * h * .46, x0 = i / N * W, w0 = Math.max(1, W / N); g.globalAlpha = .22; g.fillRect(x0, mid - a, w0, a * 2); g.globalAlpha = .6; g.fillRect(x0, mid - b, w0, b * 2); } g.globalAlpha = 1;

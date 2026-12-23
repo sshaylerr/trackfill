@@ -13,7 +13,7 @@ function openKeysSheet(pi = UI.pad) {
       sec('This pad plays');
       opts([['notes', 'Notes'], ['scale', 'Scale'], ['chords', 'Chords'], ['levels', '16 Levels']], kx.mode, v => {
         if (v === 'chords' && (pad.voice !== 'poly' || pad.poly < 10)) { pushUndo('pad:' + pi); const was = pad.voice; pad.voice = 'poly'; pad.poly = Math.max(pad.poly, 10); syncPad(pi);
-          if (was !== 'poly') toast('Chords need several notes at once, so this pad is now Poly'); setKx(pi, { mode: v }); draw(); refreshPadDots(); return; }
+          if (was !== 'poly') toast('Pad set to Poly'); setKx(pi, { mode: v }); draw(); refreshPadDots(); return; }
         change({ mode: v }); });
       body.append('');
       sec('Project key');

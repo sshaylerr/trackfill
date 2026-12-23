@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z5qww9iArJFOUredYgrSHjstAZ4lTl1BUTiGeGE5T9w=' 'sha256-yncyStoGTHiSm5/+oSAVrSUn3/1xocrGUPCW4MSXgFU=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-JqHlOP6bE60/vfvP+SBWyLAM1LBjtcRequ291oT1oTA=' 'sha256-lKvp6bMUog1FhNagI0EjD/BFE6gyHw6BR6gYXDoMWvY=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z5qww9iArJFOUredYgrSHjstAZ4lTl1BUTiGeGE5T9w=' 'sha256-yncyStoGTHiSm5/+oSAVrSUn3/1xocrGUPCW4MSXgFU=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-+yWDzq4u0oGPLVo5dmkzEnncLlKi+xvTfdQDUnI7mNI=' 'sha256-lKvp6bMUog1FhNagI0EjD/BFE6gyHw6BR6gYXDoMWvY=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1670,6 +1670,7 @@ html[data-px] #view .soundView.emptyPad .sd{background:none!important;box-shadow
 html[data-px] #view .soundView.emptyPad .sd::before,html[data-px] #view .soundView.emptyPad .sd::after{display:none!important}
 html[data-px] #view .emptypg{padding:calc(2*var(--u)) 0 0!important;background:none!important}
 html[data-px] #view .etiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(4*var(--u))}
+#view .etile{text-align:center;align-items:center;justify-content:center}
 html[data-px] #view .etile{background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;padding:calc(6*var(--u))!important;gap:calc(3*var(--u))!important}
 html[data-px] #view .etile b{color:var(--px-tx)!important} html[data-px] #view .etile span{color:var(--px-dm)!important;line-height:1.25!important}
 html[data-px] #view .etile:active{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
@@ -1835,11 +1836,11 @@ html[data-px] #view .pxdev .pxscr .sdsub :is(button,.sdinfo){height:calc(9*var(-
 html[data-px] #view .pxdev .pxscr .sdsub button.on{background:var(--dsi)!important;color:var(--dsb)!important}
 html[data-px] #view .pxdev .pxscr .sdsub button.empty{opacity:.5!important}
 html[data-px] #view .pxdev .pxlcd{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;isolation:isolate;background:var(--dsi);overflow:hidden}
-html[data-px] #view .pxdev .pxlcd>*{flex:1 1 0;min-height:0;filter:grayscale(1) contrast(1.4) brightness(1.5);mix-blend-mode:multiply;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
-html[data-px] #view .pxdev .pxlcd::after{content:'';position:absolute;inset:0;background:var(--dsb);mix-blend-mode:lighten;pointer-events:none}
+html[data-px] #view .pxdev .pxlcd>*{flex:1 1 0;min-height:0;margin:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* 2026-12-23: the two-tone LCD is drawn in its own two colours (ui/fmap.js), no filter or blend */
+
 html[data-px] #view .pxdev.lt .pxlcd{background:var(--dsb)}
-html[data-px] #view .pxdev.lt .pxlcd>*{filter:grayscale(1) contrast(1.4) brightness(1.5) invert(1)}
-html[data-px] #view .pxdev.lt .pxlcd::after{background:var(--dsi)}
+
+
 html[data-px] #view .pxdev .pxlcd .disp,html[data-px] #view .pxdev .pxlcd .disp *{background-color:transparent}
 html[data-px] #view .pxdev .pxro{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:calc(2*var(--u));row-gap:calc(1*var(--u))}
 html[data-px] #view .pxdev .pxro .mc{display:flex!important;align-items:center;gap:calc(3*var(--u));height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--dsi)!important;overflow:hidden;white-space:nowrap;position:static!important;width:auto!important}
@@ -1882,7 +1883,9 @@ html[data-px] #view .pxdev .kgrid>*{grid-column:var(--cs,auto) / span var(--sp,3
 html[data-px] #view .pxdev .kgrid>.pxsec2{grid-column:1 / -1!important}
 html[data-px] #view .pxdev .pxro .mc{flex-direction:row!important;justify-content:flex-start!important}
 html[data-px] #view .pxdev .pxscr .sdsub:not(:has(button,.sdinfo)){display:none!important}
-html[data-px] #view .pxdev .pxlcd>*{background-color:#000!important}
+html[data-px] #view .pxdev .pxlcd>*{background-color:var(--lcdbg,#000)!important}
+html[data-px] #view .pxdev .pxlcd :is(.fxm,.fxm i){background:var(--lcdbg,#000)}
+html[data-rd][data-px] #app #view .pxdev[data-dev] .pxlcd .parts .pchip.pchip.on{color:var(--lcdbg)!important}   /* a lit chip: the screen's glass colour on its ink */
 
 html[data-px] #view .pxdev .kgrid{grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important}
 /* readability pass mock: fewer boxes, three text levels, one selection style (inverted block) */
@@ -2179,11 +2182,11 @@ html[data-surf="soft"][data-rd][data-px] #app .pad.sel{background:#262624!import
 html[data-night] #view .pxdev[data-dev="gr"]{--dpl:#3B3C3A!important;--dlg:#D9DAD5!important;--dbb:#262725!important;--dbi:#D9DAD5!important;--dbo:#D9DAD5!important;--dboi:#141414!important;--dkt:#D9DAD5!important;--dsf:#1E1F1D!important}
 html[data-night] #view .pxdev[data-dev="sub"]{--dpl:#41413E!important;--dlg:#E4E3DC!important;--dbb:#2B2B29!important;--dbi:#E4E3DC!important;--dbo:#E4E3DC!important;--dboi:#151515!important;--dkt:#E4E3DC!important;--dsf:#252523!important}
 html[data-night] #view .pxdev[data-dev="sample"]{--dpl:#44413B!important;--dlg:#E8E4DA!important;--dbb:#2C2A26!important;--dbi:#E8E4DA!important;--dkt:#E8E4DA!important;--dsf:#2A2824!important}
-html[data-night] #view .pxdev[data-dev="sample"] .pxlcd{filter:brightness(.78)}
+html[data-night] #view .pxdev[data-dev="sample"] .pxlcd{--lcdk:.78}
 html[data-night] #view .pxdev[data-dev="ins"]{border-top-color:#4A4B49!important;--dsb:#B8AF91!important}
-html[data-night] #view .pxdev[data-dev="ins"] .pxlcd{filter:brightness(.72)}
+html[data-night] #view .pxdev[data-dev="ins"] .pxlcd{--lcdk:.72}
 html[data-night] #view .pxdev[data-dev="ins"].rail2 .pxttl :is(b,span){color:#D9DAD5!important}
-html[data-night] #view .pxdev[data-dev="fm"] .pxlcd,html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
+html[data-night] #view .pxdev[data-dev="fm"] .pxlcd{--lcdk:.78} html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
 html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#2E2F2D!important;border-bottom-color:#2E2F2D!important}
 /* data-skin="desk": a late-90s desktop: window grey, raised bevelled keys, navy for what is selected, the screens stay dark like a media player's */
 /* data-skin="mpc": a 2000-era hardware sampler: grey case, grey rubber pads with printed names, a blue-grey backlit screen, red for record and what is on */
@@ -2248,9 +2251,9 @@ html[data-skin="mpc"][data-px] :is(#app,#sheet .card){--px-bg:#55585C;--px-pn:#4
 html[data-skin="mpc"][data-px] #app{background:var(--m-case)!important}
 html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296}
 /* the screens: one LCD */
-html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){filter:var(--m-lcd);background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
+html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
 html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk){margin-left:3px;margin-right:3px}
-html[data-skin="mpc"][data-px] #sheet .card{filter:var(--m-lcd);background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
+html[data-skin="mpc"][data-px] #sheet .card{background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
 html[data-skin="mpc"][data-px] #sheet{background:rgba(30,32,35,.7)!important}
 /* keys: dark plastic with light print; on, they light */
 html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):not(.on):not(.sel){background:var(--m-key)!important;color:var(--m-print)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45)!important;border:0!important;border-radius:2px!important}
@@ -2269,7 +2272,7 @@ html[data-skin="mpc"][data-rd][data-px] #app .pad.sel .nm{background:none!import
 html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 1px #2A2C2F,0 0 10px color-mix(in srgb,var(--pc) 60%,transparent)!important}
 /* Desktop screens (2026-12-21): white sunken fields with dark print, like the period's list boxes. The dark displays are turned by a
    lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.padsView .chopwave){filter:invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)}
+/* (the Desktop areas are recoloured by ui/fmap.js, no filter) */
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
 
 /* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
@@ -2366,12 +2369,12 @@ html[data-px] body #sheet .card .edcols .btn.sw.sw.on{background:var(--sw)!impor
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols){filter:none!important;background:#B4BABA!important}
 /* Workstation: a pad's tools menu keeps its colour swatches in colour (the screen's tint would turn them grey), everything else on the screen as usual */
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols){filter:none!important;background:#B4BABA!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody>:not(.pcols){filter:var(--m-lcd)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody>:not(.pcols){}
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody{background:none!important;filter:none!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button{background:#C3C8C8!important;border:var(--u) solid #6E7474!important;box-shadow:none!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button.on{border-color:#16181A!important;box-shadow:inset 0 0 0 var(--u) #16181A!important}
 html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button span{box-shadow:none!important;height:calc(4*var(--u))!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{filter:var(--m-lcd)!important}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{}
 html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) :is(.shBody,.edit){background:none!important;filter:none!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw{background:var(--sw)!important;border:0!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
@@ -2407,11 +2410,11 @@ html[data-px] #app #top#top .tb{min-width:max(calc(18*var(--u)),28px)!important;
 html[data-px] #app #top#top :is(#bPlay,#bRec){min-width:max(calc(20*var(--u)),30px)!important;width:max(calc(20*var(--u)),30px)!important}
 html[data-px] #app #view .padsView .grid .pad:not(.kp) .nm{-webkit-line-clamp:var(--nml,2)!important;max-height:none!important}
 html[data-rd][data-px] #app #view .padsView .grid.tight .pad.sel:not(.kp) .nm{padding-top:calc(2*var(--u))!important;padding-bottom:0!important}
-html[data-px] #app #panel{display:flex!important;flex-direction:column}   /* the d-pad's keys fill the panel's height: on a 2x small phone they were left short, with a blank band under them */
+html[data-px] #app #panel:not([hidden]){display:flex!important;flex-direction:column}   /* the d-pad's keys fill the panel's height: on a 2x small phone they were left short, with a blank band under them */
 html[data-px] #app #panel .pbody{flex:1 1 auto;min-height:0;margin-top:calc(8*var(--u))}
 #sheet .ttlogo{display:flex;justify-content:center;padding:10px 0 4px;background:#1B1B19} #sheet .ttlogo img{width:300px;max-width:100%;image-rendering:pixelated}
 html[data-skin="desk"] #sheet .ttlogo{background:linear-gradient(160deg,#5d2f86,#1a1a5e 70%)}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo){filter:none!important;background:#B4BABA!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) .stack>:not(.ttlogo){filter:var(--m-lcd)!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) :is(.shBody,.stack){background:none!important;filter:none!important} #sheet .ttlogo img.lcd{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo img.lcd{display:block} html[data-skin="mpc"][data-px] #sheet .ttlogo img.col{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo{background:#8FA457;box-shadow:inset 0 0 0 calc(2*var(--u)) #2b2f2f}
+html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo){filter:none!important;background:#B4BABA!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) .stack>:not(.ttlogo){} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) :is(.shBody,.stack){background:none!important;filter:none!important} #sheet .ttlogo img.lcd{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo img.lcd{display:block} html[data-skin="mpc"][data-px] #sheet .ttlogo img.col{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo{background:#8FA457;box-shadow:inset 0 0 0 calc(2*var(--u)) #2b2f2f}
 /* the menus' own knobs (a pad's tools and the like): rows as tall as their text, and the value and name lines as tall as the pixel font, so neither is cut */
 html[data-px] #sheet .kgrid:not(.ikg){grid-auto-rows:auto!important;row-gap:calc(6*var(--u))!important} html[data-px] #sheet :is(.knob:not(.ik),.kgrid>.selr){--kvh:calc(1.2*var(--px-t1));--klh:calc(1.2*var(--px-t1))}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
@@ -2438,6 +2441,40 @@ html[data-boot="desk"] #boot{background:#008080} html[data-boot="mpc"] #boot{bac
 #boot .bm .lb{align-self:stretch;margin:0 8px;height:10px;position:relative;background:repeating-linear-gradient(90deg,rgba(30,42,26,.18) 0 12px,transparent 12px 14px)}
 #boot .bm .lb b{position:absolute;top:0;bottom:0;width:12px;background:#1E2A1A}
 #boot .bm .brand{margin-top:16px;font-size:13px;color:#3c4242;letter-spacing:3px} #boot .bm .leds{display:flex;gap:10px;margin-top:10px} #boot .bm .leds b{width:8px;height:8px;background:#3a3f3f} #boot .bm .leds b.on{background:#FF3B2A}
+
+/* 2026-12-23: the sound gate. Until sound is running, one tap anywhere starts it and does nothing else, so a first tap can't land on a control by accident */
+#gate{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,5,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);touch-action:none;cursor:pointer;opacity:1;transition:opacity .18s}
+#gate.out{opacity:0;pointer-events:none}
+#gate .gc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 26px 18px;min-width:220px;background:#171715;border:2px solid #46443E;box-shadow:0 0 0 2px #0A0A09,0 12px 40px rgba(0,0,0,.6)}
+#gate .glogo{width:200px;height:48px;background:center/contain no-repeat;image-rendering:pixelated}
+#gate .gt{font:400 16px/1 "PxText",var(--font-ui);color:#E9E6DC;padding:9px 14px;border:2px solid currentColor;animation:gateBlink 1.4s steps(1) infinite}
+#gate .gs{font:400 11px/1 "PxSmall",var(--font-ui);color:#A6A296}
+@keyframes gateBlink{50%{color:var(--accent,#E8A23A)}}
+html[data-skin="desk"] #gate .gc{background:#C0C0C0;border:0;padding:0 0 14px;box-shadow:inset 1px 1px 0 #DFDFDF,inset -1px -1px 0 #000,inset 2px 2px 0 #fff,inset -2px -2px 0 #808080,0 12px 40px rgba(0,0,0,.5)}
+html[data-skin="desk"] #gate .glogo{width:100%;height:64px;margin:3px 3px 0;width:calc(100% - 6px);background-color:#2A1C6E;background-image:var(--gl-img),linear-gradient(90deg,#000080,#7A2CA8)!important;background-size:200px 48px,100% 100%!important}
+html[data-skin="desk"] #gate .gt{color:#000;border:0;padding:6px 16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080;animation:none}
+html[data-skin="desk"] #gate .gs{color:#3A3A3A}
+html[data-skin="mpc"] #gate .gc{background:#8FA457;border:3px solid #1E2023;box-shadow:inset 0 0 0 2px #6E8040,0 12px 40px rgba(0,0,0,.6)}
+html[data-skin="mpc"] #gate .gt{color:#16181A} html[data-skin="mpc"] #gate .gs{color:#2E3A1A}
+@keyframes gateBlinkM{50%{color:#8FA457;background:#16181A}}
+html[data-skin="mpc"] #gate .gt{animation-name:gateBlinkM}
+@media (prefers-reduced-motion:reduce){#gate .gt{animation:none}#gate{transition:none}}
+
+/* 2026-12-23: CPU and an analyzer key back at the right end of the level line (the line itself still opens the analyzer) */
+html[data-px] #app #meter{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;padding:0!important;gap:calc(4*var(--u))!important;margin-top:0!important;height:calc(var(--px-t0) + 5*var(--u))!important}
+html[data-px] #app #meter>.mrow{flex:1 1 auto;min-width:0;height:calc(3*var(--u))!important}
+html[data-px] #app #meter>.mtxt{display:block!important;flex:none;overflow:visible}
+html[data-px] #app #meter .pkv{display:none!important}
+html[data-px] #app #meter .cpu{display:block;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;min-width:calc(var(--px-t0)*4.2);text-align:right;letter-spacing:0!important}
+html[data-px] #app #meter .cpu.hot{color:var(--px-hot,#E0B34A)!important}
+html[data-px] #app #meter .cpu.busy::after{content:none}
+html[data-px] #app #meter #bMon{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;position:relative;z-index:6;flex:none;height:calc(var(--px-t0) + 4*var(--u));padding:0 calc(3*var(--u));border:var(--u) solid currentColor!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;letter-spacing:0!important}
+html[data-px] #app #meter #bMon::after{content:"";position:absolute;inset:calc(-6*var(--u)) calc(-4*var(--u))}
+html[data-px] #app #meter #bMon.on{background:var(--px-dm)!important;color:var(--px-bg)!important}
+html[data-skin="desk"][data-px] #app #meter :is(.cpu,#bMon){color:#000!important}
+html[data-skin="desk"][data-px] #app #meter #bMon.on{background:#000!important;color:#C0C0C0!important}
+html[data-skin="mpc"][data-px] #app #meter :is(.cpu,#bMon){color:#C3C8C8!important}
+html[data-skin="mpc"][data-px] #app #meter #bMon.on{background:#C3C8C8!important;color:#16181A!important}
 </style>
 <style>html,body{margin:0;height:100%}</style>
 </head>
@@ -2454,11 +2491,12 @@ html[data-boot="desk"] #boot{background:#008080} html[data-boot="mpc"] #boot{bac
 <div class="bd"><div class="win"><div class="tt">TurboTrack 2000 Setup</div><div class="ban"><img class="wm" alt="" src="data:image/png;base64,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"></div><p>Loading TurboTrack 2000…</p><div class="pb"><b style="left:3px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.08s"></b><b style="left:25px;animation-delay:0.16s"></b><b style="left:36px;animation-delay:0.24s"></b><b style="left:47px;animation-delay:0.32s"></b><b style="left:58px;animation-delay:0.40s"></b><b style="left:69px;animation-delay:0.48s"></b><b style="left:80px;animation-delay:0.56s"></b><b style="left:91px;animation-delay:0.64s"></b><b style="left:102px;animation-delay:0.72s"></b><b style="left:113px;animation-delay:0.80s"></b><b style="left:124px;animation-delay:0.88s"></b><b style="left:135px;animation-delay:0.96s"></b><b style="left:146px;animation-delay:1.04s"></b><b style="left:157px;animation-delay:1.12s"></b><b style="left:168px;animation-delay:1.20s"></b><b style="left:179px;animation-delay:1.28s"></b><b style="left:190px;animation-delay:1.36s"></b><b style="left:201px;animation-delay:1.44s"></b><b style="left:212px;animation-delay:1.52s"></b><b style="left:223px;animation-delay:1.60s"></b><b style="left:234px;animation-delay:1.68s"></b><b style="left:245px;animation-delay:1.76s"></b><b style="left:256px;animation-delay:1.84s"></b><b style="left:267px;animation-delay:1.92s"></b><b style="left:278px;animation-delay:2.00s"></b><b style="left:289px;animation-delay:2.08s"></b></div><div class="btns"><span>Cancel</span></div></div></div>
 <div class="bm"><div class="lcd"><img class="wm" alt="" src="data:image/png;base64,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"><p>SYSTEM BOOT  V2000</p><div class="lb"><b style="left:0px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.07s"></b><b style="left:28px;animation-delay:0.14s"></b><b style="left:42px;animation-delay:0.21s"></b><b style="left:56px;animation-delay:0.28s"></b><b style="left:70px;animation-delay:0.35s"></b><b style="left:84px;animation-delay:0.42s"></b><b style="left:98px;animation-delay:0.49s"></b><b style="left:112px;animation-delay:0.56s"></b><b style="left:126px;animation-delay:0.63s"></b><b style="left:140px;animation-delay:0.70s"></b><b style="left:154px;animation-delay:0.77s"></b><b style="left:168px;animation-delay:0.84s"></b><b style="left:182px;animation-delay:0.91s"></b><b style="left:196px;animation-delay:0.98s"></b><b style="left:210px;animation-delay:1.05s"></b><b style="left:224px;animation-delay:1.12s"></b><b style="left:238px;animation-delay:1.19s"></b><b style="left:252px;animation-delay:1.26s"></b><b style="left:266px;animation-delay:1.33s"></b></div></div><div class="brand">TURBOTRACK 2000</div><div class="leds"><b class="on"></b><b></b><b></b></div></div>
 </div>
+<div id="gate" role="button" aria-label="Start sound" hidden><div class="gc"><div class="glogo"></div><b class="gt">Tap to start sound</b></div></div>
 <div id="app">
   <header id="top">
     <button class="tb ic" id="bPlay" aria-label="Play"></button>
     <button class="tb ic" id="bRec" aria-label="Record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg></button>
-    <div id="meter" role="button" aria-label="Output level: tap for the master analyzer" title="Output level. Tap for the master analyzer (and to reset the clip light)."><div class="mrow"><div class="bars"><div class="bar"><i></i></div><div class="bar"><i></i></div></div><span class="clip"></span></div><div class="mtxt"><span class="pkv lcd">−∞</span><span class="cpu lcd">CPU —</span></div><span class="mon" id="bMon" hidden>ANLZ</span></div>
+    <div id="meter" role="button" aria-label="Output level: tap for the master analyzer" title="Output level. Tap for the master analyzer (and to reset the clip light)."><div class="mrow"><div class="bars"><div class="bar"><i></i></div><div class="bar"><i></i></div></div><span class="clip"></span></div><div class="mtxt"><span class="pkv lcd">−∞</span><span class="cpu lcd">CPU —</span></div><span class="mon" id="bMon" hidden>Analyzer</span></div>
     <button class="tb ic" id="bUndo" aria-label="Undo"><span class="kl">Undo</span><svg viewBox="0 0 24 24"><path d="M9.5 5 4 10.5 9.5 16v-3.7c4.2 0 7.1 1.3 9 4.7-.6-4.9-3.4-8.4-9-9V5z"/></svg></button>
     <button class="tb ic" id="bEdit" aria-label="Copy, paste and duplicate"><span class="kl">Edit</span><svg viewBox="0 0 24 24"><path d="M8 3h10a2 2 0 0 1 2 2v10h-2V5H8z"/><rect x="4" y="7" width="12" height="14" rx="2"/></svg></button>
     <button class="tb ic" id="bPanel" aria-label="Precision controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -5840,7 +5878,7 @@ const PXDRAW = (() => { const C = CanvasRenderingContext2D.prototype, N = {}, S 
     for (const sub of s.subs) { let dist = this.lineDashOffset * sc; for (let i = 1; i < sub.length; i++) { const [x0, y0] = sub[i - 1], [x1, y1] = sub[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / q * 1.5));
         for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const t = k / n, d = dist + L * t; if (dl > 0) { let r = d % dl, j = 0; while (r >= dash[j]) { r -= dash[j]; j = (j + 1) % dash.length; } if (j & 1) continue; }
           const cx = Math.floor((x0 + (x1 - x0) * t) / q) - o, cy = Math.floor((y0 + (y1 - y0) * t) / q) - o; for (let u = 0; u < th; u++) for (let v = 0; v < th; v++) cells.push((cy + v + 32768) * 65536 + (cx + u + 32768)); } dist += L; } }
-    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); this.fillStyle = this.strokeStyle; const all = Float64Array.from(cells).sort(), pa = new Path2D(); let i = 0;   // cells in reading order, so a row's neighbours go down as one rect
+    this.save(); this.setTransform(1, 0, 0, 1, 0, 0); if (typeof FM !== 'undefined' && FM.rawFill) FM.rawFill(this, this.strokeStyle); else this.fillStyle = this.strokeStyle; const all = Float64Array.from(cells).sort(), pa = new Path2D(); let i = 0;   // cells in reading order, so a row's neighbours go down as one rect
     while (i < all.length) { const c = all[i], cy = Math.floor(c / 65536), cx = c - cy * 65536; let j = i + 1, e = c; while (j < all.length && (all[j] === e || all[j] === e + 1)) e = all[j++]; pa.rect((cx - 32768) * q, (cy - 32768) * q, (e - c + 1) * q, q); i = j; } N.fill.call(this, pa); this.restore(); };   // every cell once (repeats are merged), so a see-through line stays even
   // one fill: the shape's rows of cells, each lit where its centre is inside (even-odd), so edges step instead of blurring
   C.fill = function (a, b) { if (a instanceof Path2D || !on(this)) return N.fill.apply(this, arguments); const s = st(this); if (!s.subs.length) return;
@@ -5926,7 +5964,7 @@ function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI
   const root = document.documentElement, sk = px ? (PX_SKINS.some(x => x[0] === UI.pxSkin) ? UI.pxSkin : 'charcoal') : null;
   if (sk === 'charcoal') { root.dataset.surf = 'soft'; delete root.dataset.skin; } else if (sk) { delete root.dataset.surf; root.dataset.skin = sk; } else { delete root.dataset.surf; delete root.dataset.skin; }
   if (sk && sk !== 'desk') root.dataset.night = ''; else delete root.dataset.night;
-  if (typeof MINI !== 'undefined') MINI.clear(); }
+  if (typeof MINI !== 'undefined') MINI.clear(); if (typeof fmBuild === 'function') fmBuild(); }
 const PX_SKINS = [['charcoal', 'Charcoal'], ['desk', 'Desktop'], ['mpc', 'Workstation']];
 // the grid: straight, triplet and dotted values (in ticks, 96 to a beat); 0 is off
 const SNAPS = [{ t: 96, l: '1/4', g: 'Straight' }, { t: 48, l: '1/8', g: 'Straight' }, { t: 24, l: '1/16', g: 'Straight' }, { t: 12, l: '1/32', g: 'Straight' }, { t: 6, l: '1/64', g: 'Straight' },
@@ -6053,6 +6091,7 @@ function pxLayout() { const top = $('#top'); if (!top || top.dataset.px) return;
 function applyTheme() {   // one body in two finishes (the old colour themes are retired; an old project's choice is simply ignored)
   const root = document.documentElement, silver = UI.finish === 'silver'; root.dataset.finish = silver ? 'silver' : ''; root.dataset.theme = ''; scrInkApply(root);
   if (UI.look !== 'classic') { root.dataset.px = ''; root.dataset.rd = ''; pxUnit(); pxLayout(); } else { delete root.dataset.px; delete root.dataset.rd; }
+  { const m = document.getElementById('bMon'); if (m) { m.hidden = UI.look === 'classic'; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Master analyzer'); } }
   pxThemeApply();
   const boot = document.getElementById('boot'); if (boot) { const w = boot.querySelector('.bc .wm'), wl = boot.querySelector('.bm .wm'); if (w) TT_LOGO = w.src; if (wl) TT_LOGO_LCD = wl.src; requestAnimationFrame(() => requestAnimationFrame(() => boot.remove())); }   // the logo is kept for About   // the loading screen stays until the page has its look
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
@@ -6182,11 +6221,10 @@ async function openProjects() {
     const g = h('div', 'g2'); g.append(btn('New project', () => { closeSheet(); openNewFrom(tpl); }, 'btn hot'), btn('Save as template', () => textSheet('Template name', P.name, async n => { await projCreate(Object.assign(JSON.parse(JSON.stringify(P)), { name: n }), 'template'); toast('Template saved: ' + n); }))); st.append(g);
     st.append(h('div', 'sec', 'Your projects')); const l = h('div', 'list');
     for (const m of list) l.append(projRow(m, () => m.id === PROJ.id ? (closeSheet(), projActions(m)) : (closeSheet(), projOpen(m.id)), m.id === PROJ.id)); st.append(l);
-    st.append(h('p', 'note', 'Tap the open project for rename, copy and snapshots. Everything saves as you work.'));
     st.append(h('div', 'sec', 'Backup')); const b = h('div', 'g2'); b.append(btn('Back up everything', backupAll), btn('Restore a backup', () => $('#fileProj').click())); st.append(b);
     const abl = { off: 'Auto backup: off', day: 'Auto backup: daily', week: 'Auto backup: weekly' }, ab = h('div', 'g2');
     ab.append(btn(abl[AB.every], () => { AB.every = AB.every === 'off' ? 'day' : AB.every === 'day' ? 'week' : 'off'; abStore(); closeSheet(); openProjects(); }, 'btn' + (AB.every !== 'off' ? ' on' : '')));
-    st.append(ab, h('p', 'note', (AB.every === 'off' ? 'Off: back up by hand. ' : 'When something changed, a backup is made in the background while nothing plays, then offered to save with one tap. ') + (AB.last ? 'Last backup ' + ago(AB.last) + '.' : 'No backup yet.')));
+    st.append(ab, h('p', 'note', (AB.last ? 'Last backup ' + ago(AB.last) : 'No backup yet')));
     if (est && est.usage != null) st.append(h('p', 'note', `Using ${(est.usage / 1048576).toFixed(est.usage > 1e8 ? 0 : 1)} MB of storage on this device.`)); }); }
 function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div', 'stack'); card.append(st); const l = h('div', 'list');
     const add = (n, sub, f) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(sub)}</span></div>`; li.onclick = () => { closeSheet(); f(); }; l.append(li); };
@@ -6205,8 +6243,8 @@ function projActions(m) { openSheet(m.name, card => { const st = h('div', 'stack
       if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(); hint('Deleted ' + m.name); });
   st.append(del); }); }
 async function openSnapshots(id) { const sn = await DB.get('projects', 'snap:' + id); const list = sn ? sn.list.slice().reverse() : [];
-  openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet: one is kept each time you open this project.')); return; }
-    st.append(h('p', 'note', 'The version you opened, each of the last 5 times. Opening one makes it a new project, so nothing is lost.')); const l = h('div', 'list');
+  openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet')); return; }
+    st.append(h('p', 'note', 'Last 5 opens. Opening one makes a copy.')); const l = h('div', 'list');
     list.forEach(x => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${new Date(x.at).toLocaleString()}</b><span>${esc(projSub(Object.assign(projMeta(x.data), { modified: x.at })))}</span></div>`;
       li.onclick = () => { closeSheet(); projNew(migrate(JSON.parse(JSON.stringify(x.data))), (x.data.name || 'Project') + ' (snapshot)'); }; l.append(li); }); st.append(l); }); }
 /* ---------- backups: every project and template, your sounds, your drums and synth presets, in one file ----------
@@ -6511,10 +6549,13 @@ function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensur
 
 /* ================= transport ================= */
 let lastStop = 0;
+const PLAYWAIT = { t: 0, at: 0 };
 function play() {
   if (T.playing) { stop(); lastStop = Date.now(); return; }
   if (Date.now() - lastStop < 450 && ctx) { panic(); lastStop = 0; return; }
   if (!ensureAudio()) return;
+  if (ctx.state !== 'running' || !ENG.ready) { if (PLAYWAIT.t) return; PLAYWAIT.at = performance.now();   // sound still starting: play as soon as it runs, instead of starting the clock on a stopped engine
+    PLAYWAIT.t = setInterval(() => { const ok = ctx && ctx.state === 'running' && ENG.ready; if (ok || performance.now() - PLAYWAIT.at > 2500) { clearInterval(PLAYWAIT.t); PLAYWAIT.t = 0; if (ok && !T.playing) play(); else if (!ok) alertNote('Sound could not start: tap again'); } }, 40); return; }
   recReset();
   const sent = UPQ.jobs.length ? upFlush(T.loop === 'song' ? null : sceneNeeds(UI.scene)) : 0;   // what's about to play is in the engine before it starts
   const count = T.rec ? UI.countIn : 0, lead = Math.max(250 - (performance.now() - (AUD.runAt || 0)), Math.min(400, sent / 50000));   // just woken, or a big sound just sent: a moment more before the first note
@@ -6597,7 +6638,7 @@ function capHit(pi, semi, vel, ms = 0) { const pos = heardPos(-tapLag()), off = 
   const e = { pi, semi, vel: +vel.toFixed(3), at: (ctx ? ctx.currentTime : 0) + ms / 1000, pos: pos ? { scene: pos.scene, tick: (pos.tick + off) % sceneLen(pos.scene) } : null, len: 24 }; CAP.push(e); if (CAP.length > 512) CAP.shift(); return e; }
 function doCapture() {
   const now = ctx ? ctx.currentTime : 0, fresh = CAP.filter(e => now - e.at < 120); CAP.length = 0;
-  if (!fresh.length) { toast('Nothing to capture yet. Play some pads first.'); return; }
+  if (!fresh.length) { toast('Nothing to capture'); return; }
   pushUndo('all'); let placed = 0, dropped = 0;
   const live = fresh.filter(e => e.pos), loose = fresh.filter(e => !e.pos);
   const qz = t => { const g = UI.tl.snap; return g ? gridQ(t, g) : t; };   // captured notes follow Snap, like recorded ones
@@ -6837,7 +6878,7 @@ function renderView() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound' && !isPx()); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
-  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFit();   // the Sound page: one display, its first line the song's
+  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFitSoon();   // the Sound page: one display, its first line the song's
   updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
 }
 function updateTransport() {
@@ -6848,6 +6889,7 @@ function updateTransport() {
 }
 // while the sound is off, the meter's screen says so (no shade over the page); the next touch anywhere wakes it and still does what it touched
 function updateSoundChip() { const need = !ctx || ctx.state !== 'running'; document.body.classList.toggle('asleep', need && !WAKE.off);
+  gateShow(need && !WAKE.off);
   const m = $('#meter'); if (m) m.dataset.sleep = ENG.slept ? 'Sound asleep · tap to wake' : 'Tap to turn on sound';
   if (!need) { ENG.slept = false; WAKE.off = false; WAKE.fails = 0; } }
 function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.hold) return; WAKE.hold = true; ensureAudio();
@@ -6855,6 +6897,16 @@ function wakeTouch() { if (!document.body.classList.contains('asleep') || WAKE.h
   setTimeout(() => { WAKE.hold = false; if (ctx && ctx.state === 'running') { WAKE.fails = 0; updateSoundChip(); return; } if (++WAKE.fails >= 2) { WAKE.off = true; updateSoundChip(); alertNote('Sound could not start: try closing and reopening the app'); } }, 1200); }
 for (const ev of ['pointerdown', 'touchend']) document.addEventListener(ev, wakeTouch, true);
 const WAKE = { hold: false, fails: 0, off: false };
+
+// the sound gate (see #gate): shown while sound is off; it fades out a moment after sound runs, so the tap that started it can't land on what's under it
+const GATE = { el: null, t: 0 };
+function gateShow(on) { const g = GATE.el || (GATE.el = $('#gate')); if (!g) return; clearTimeout(GATE.t);
+  if (on) { g.querySelector('.gt').textContent = ENG.slept ? 'Tap to wake sound' : 'Tap to start sound'; 
+    const lg = g.querySelector('.glogo'), img = document.documentElement.dataset.skin === 'mpc' ? TT_LOGO_LCD : TT_LOGO; if (img && lg.dataset.src !== img) { lg.dataset.src = img; lg.style.backgroundImage = `url(${img})`; lg.style.setProperty('--gl-img', `url(${img})`); }
+    g.hidden = false; g.classList.remove('out'); return; }
+  if (g.hidden || g.classList.contains('out')) return; GATE.t = setTimeout(() => { g.classList.add('out'); GATE.t = setTimeout(() => { g.hidden = true; }, 200); }, 250); }
+{ const g = $('#gate'); const go = e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); };
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click']) g.addEventListener(ev, go); }
 
 // after 2 minutes with nothing playing and no touches, audio sleeps to save battery; the first tap wakes it (expect a short delay on that tap)
 let lastAct = Date.now();
@@ -6874,7 +6926,7 @@ function sceneMini(i) {
   let m = MINI.get(i); if (m && m.sig === sig) return m.img;
   // drawn on a canvas, shown as a still image: a live canvas is a layer of its own, and sixteen of them made every frame cost more to put together
   const PX = 'px' in document.documentElement.dataset;
-  const cv = MINI.cv || (MINI.cv = document.createElement('canvas')), img = m ? m.img : h('img', 'mini'), W = PX ? 26 : 72, H = PX ? 22 : 30, dpr = PX ? 1 : window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; img.alt = '';
+  const cv = MINI.cv || (MINI.cv = document.createElement('canvas')); cv._fmOf = document.getElementById('scenes'); cv._fmT = 0; const _mc = cv, img = m ? m.img : h('img', 'mini'), W = PX ? 26 : 72, H = PX ? 22 : 30, dpr = PX ? 1 : window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; img.alt = '';
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (!PX) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, W, H); }
   if (PX && RD()) { const s = PXU / PXG, W2 = Math.round(26 * s), H2 = Math.round(22 * s), kq = Math.max(1, Math.round(PXG * (realDpr() || 1))); cv.width = W2 * kq; cv.height = H2 * kq; cv._dpu = kq; g.setTransform(kq, 0, 0, kq, 0, 0); g.clearRect(0, 0, W2, H2);
@@ -6915,7 +6967,7 @@ const DECK = { sig: '' };
 function deckInfo(pos) { const i = pos && pos.scene >= 0 ? pos.scene : UI.scene, sc = P.scenes[i]; if (!sc) return;
   const bars = sc.bars * Math.max(1, sc.repeat || 1), b = pos && pos.scene >= 0 ? Math.min(bars, Math.floor(pos.tick / BAR) + 1) : 0, n = P.scenes.filter(x => noteCount(x)).length;
   const sig = i + '|' + b + '|' + bars + '|' + sc.name + '|' + n + '|' + P.scenes.length; if (sig === DECK.sig) return; DECK.sig = sig;
-  $('#dScene').textContent = sc.name || 'Scene ' + (i + 1); const db = $('#dBar'), bt = b ? (isPx() ? `${b}/${bars}` : `bar ${b} of ${bars}`) : `${bars} bar${bars > 1 ? 's' : ''}`; const fk = bt + '|' + $('#dScene').textContent + '|' + innerWidth; if (db._k !== fk) { db.textContent = bt; db._k = fk; dBarFit(); }
+  $('#dScene').textContent = sc.name || 'Scene ' + (i + 1); const db = $('#dBar'), bt = b ? (isPx() ? `${b}/${bars}` : `bar ${b} of ${bars}`) : `${bars} bar${bars > 1 ? 's' : ''}`; const fk = bt + '|' + $('#dScene').textContent + '|' + innerWidth; if (db._k !== fk) { db.textContent = bt; db._k = fk; dBarFitSoon(); }
   $('#dSong').innerHTML = `<b>${n}</b> scene${n === 1 ? '' : 's'} made`; }
 function updatePlayingSlot(pos) { const sc = $('#scenes'), i = pos ? pos.scene : -1, kids = sc.children; deckInfo(pos);
   if (i !== SLOTP.scene || (kids[i] && !kids[i].classList.contains('playing'))) { for (let k = 0; k < kids.length; k++) { const on = k === i; if (kids[k].classList.contains('playing') !== on) kids[k].classList.toggle('playing', on); const pr = kids[k].querySelector('.prog'); if (!on && pr) pr.style.transform = 'scaleX(0)'; } SLOTP.scene = i; SLOTP.px = -1; }
@@ -7059,7 +7111,7 @@ function padDown(cell, hk = cell) {   // hk: the key this press is held under (t
   else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); hint('Swap cancelled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
   else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; requestAnimationFrame(() => { refreshPadDots(); updatePanel(); }); } }   // screen updates wait until the note is sent
   const pad = P.pads[pi]; flash(cell); if (pad && pad.src === 'audio') { toast('Audio track: its clips play with the song (Timeline › Keys edits them)'); return hk; }
-  if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad. Tap Import, or load a sound in the Sound tab.'); return hk; }   // on the Pads page the display already says so
+  if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad'); return hk; }   // on the Pads page the display already says so
   const tag = tagSeq++; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi));   // still on its way to the engine: send it now, before the note
   if (kc && !kc.chord && !chop && kxOf(pi).arp) {   // arpeggiator on single notes: every note held on this pad joins one pattern (one note just repeats)
     const kx = kxOf(pi), A = KEYS.arpN, vel = kc.vel != null ? kc.vel : .9, fresh = !A || A.pi !== pi || !A.held.size;
@@ -7196,7 +7248,7 @@ function drawRuler(g) {
 // (a full redraw a few times a second still picks up anything that changed, like notes being recorded).
 function drawTL() {
   if (!TL.cv || !TL.cv.isConnected || !TL.W) return; const W = TL.W, H = TL.H, pw = TL.cv.width, ph = TL.cv.height; tlClamp();
-  let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); }
+  let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); } C._fmOf = TL.cv; C._fmT = 0;
   const g = TL.cacheCx; g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0);
   g.fillStyle = COL.bg; g.fillRect(0, 0, W, H); if (UI.tl.lane === 'notes') drawNotesLane(g); else drawAutoLane(g); drawRuler(g);
   TL.cacheSx = UI.tl.sx; TL.cacheAge = 0; TL.litSig = null; tlBlit();
@@ -7311,7 +7363,7 @@ function drawAutoLane(g) {
   { const dr = TL.drag; if (dr && dr.kind === 'pt' && dr.moved && homeHit != null) { g.globalAlpha = .6; g.fillStyle = COL.accent; g.fillRect(LABEL_W, Math.round(v2y(homeHit)), W, 1); g.globalAlpha = 1; } }
   g.save(); g.beginPath(); g.rect(LABEL_W, RULER_H, W - LABEL_W, H - RULER_H); g.clip();
   if (!pts.length) { g.setLineDash([5, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1.5; g.beginPath(); g.moveTo(LABEL_W, v2y(base ?? 0)); g.lineTo(W, v2y(base ?? 0)); g.stroke(); g.setLineDash([]);
-    g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText(isPx() ? 'Tap to add points' : 'Tap to add points, or use Draw and Shapes', LABEL_W + 12, (y0 + y1) / 2 - 14); }
+    g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.fillText('No points', LABEL_W + 12, (y0 + y1) / 2 - 14); }
   else {
     g.beginPath(); g.moveTo(LABEL_W, v2y(pts[0].v)); g.lineTo(t2x(pts[0].t), v2y(pts[0].v));
     for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], x1 = t2x(a.t), x2 = t2x(b.t); if (meta.toggle) { g.lineTo(x2, v2y(a.v)); g.lineTo(x2, v2y(b.v)); continue; } if (x2 < LABEL_W - 4 || x1 > W + 4) { g.lineTo(x2, v2y(b.v)); continue; }
@@ -8793,7 +8845,6 @@ function openFx(c, back) { navReset(); UI.fxCh = c; UI.fxBack = back || 'mix'; U
    One per channel; any first and last slot. */
 function openParallel(c, s0) { const C = P.chans[c], n = Math.max(1, C.fx.length);
   openSheet('Parallel', card => { const st = h('div', 'stack'); card.append(st);
-    st.append(h('p', 'note', 'Inserts in the section work on a copy of the sound, then the two are added back together, each at its own level.'));
     const set = p => { pushUndo('chan:' + c); C.par = p; fxChanged(c); closeSheet(); openParallel(c, s0); };
     const row = h('div', 'g2'); row.append(btn('Off', () => set(null), 'btn' + (C.par ? '' : ' on')), btn(C.par ? `Inserts ${C.par[0] + 1}–${C.par[1] + 1}` : `Start at insert ${s0 + 1}`, () => { if (!C.par) set([s0, s0]); }, 'btn' + (C.par ? ' on' : '')));
     st.append(h('div', 'sec', 'Section'), row);
@@ -8971,7 +9022,7 @@ function renderFx(V) {
       EQ5.forEach(([n, ix], k) => { const gi = ix[1], live = Math.abs((f.p[gi] ?? .5) - .5) > .003, b = btn(esc(n) + (live ? '<i></i>' : ''), () => { UI.eqBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n + ' band'); bk.append(b); });
       dev.append(bk); }
     if (isPx()) panel.append(pxFxPlate(c, s, f, fh, dev, g, eq5On(f) ? [3, 2] : null)); else panel.append(fh, dev);
-    if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen: changing effects unfreezes it.'));
+    if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen. Editing effects unfreezes.'));
   } else {
     panel.append(h('div', 'sec', 'Add a device to insert ' + (s + 1)));
     // one device per line, grouped, like every other menu: colour dot (the device's faceplate), name, and its modes or what it does
@@ -9002,7 +9053,7 @@ function openKeyPicker(c, s) {
   openSheet(gate ? 'Gate opens when this gets loud' : 'Duck when this gets loud', card => { const list = h('div', 'list');
     const add = (k, title, sub) => { const li = h('div', 'li' + ((f.key ?? null) === k ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
       li.onclick = () => { pushUndo('chan:' + c); f.key = k; syncChan(c); markDirty(); closeSheet(); }; list.append(li); };
-    add(null, gate ? 'Itself' : 'None', gate ? 'the gate listens to its own channel' : 'the ducker does nothing in audio mode');
+    add(null, gate ? 'Itself' : 'None', gate ? 'own channel' : 'inactive in audio mode');
     for (let k = 0; k < NCHANS; k++) { if (k === c) continue; if (k < G0 && !padUsed(P.pads[k])) continue; if (k >= G0 && k < R0 && !chanUsed(k) && !P.chans[k].fx.length) continue;
       add(k, chanLabel(k) + ' · ' + chanName(k), k < G0 ? 'pad' : chanKind(k)); }
     card.append(list); });
@@ -9013,7 +9064,7 @@ function openSoundTools(pi) {
   openSheet(padLabel(pi) + ' tools', card => {
     // sound in (load, pick, bounce), then its edits, then the pad's colour; clearing it comes last
     const g = h('div', 'g2');
-    g.append(btn('Load files… <span class="lsub">from Files or Photos</span>', () => { closeSheet(); pickAudio(pi); }), btn('Library… <span class="lsub">built-in and your sounds</span>', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here <span class="lsub">the scene as one sound</span>', () => { closeSheet(); bounceScene(); }));
+    g.append(btn('Load files…', () => { closeSheet(); pickAudio(pi); }), btn('Library…', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here', () => { closeSheet(); bounceScene(); }));
     card.append(h('div', 'sec', 'Sound'), g);
     if (pad.sample && pad.src !== 'drum' && pad.src !== 'synth') {   // edits: settings on the pad, the sample itself never changes
       card.append(h('div', 'sec', 'Edits'));
@@ -9023,7 +9074,7 @@ function openSoundTools(pi) {
         padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
         padParam(pi, 'silA', { label: 'Silence from', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), padParam(pi, 'silB', { label: 'Silence to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); hint('Edits reset'); }));
-      card.append(e, h('p', 'note', 'Start and End crop it. Nothing here changes the sample: switch any of it off and the original is back.'), re); }
+      card.append(e, re); }
     card.append(h('div', 'sec', 'Pad colour'));
     const t = h('div', 'tgrid pcols'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));
@@ -9546,7 +9597,7 @@ const SG_LUT = (() => { const st = [[0, 0, 0, 0], [.18, 30, 8, 60], [.4, 120, 20
 function drawSgram(g, W, H, cv) { const A = SCOPE.an, V = AN_VIEW.sgram, tilt = anPrefs().tilt || 0, w = Math.max(1, Math.round(W)), hh = Math.max(1, Math.round(H));
   let o = cv._off; if (!o || o.width !== w || o.height !== hh) { o = cv._off = document.createElement('canvas'); o.width = w; o.height = hh; cv._key = ''; }
   const right = V.right == null ? (A ? A.sgN - 1 : 0) : V.right, key = [A ? (V.right == null ? A.seq : 'held') : -1, right, V.fpp, V.fLo, V.fHi, tilt, w, hh].join();
-  if (key !== cv._key && A) { cv._key = key; const og = o.getContext('2d'), img = og.createImageData(w, hh), D = img.data, n = A.sgN, oldest = n - Math.min(AN_SGF, n), L0 = Math.log(V.fLo), L1 = Math.log(V.fHi);
+  if (key !== cv._key && A) { cv._key = key; o._fmOf = cv; o._fmT = 0; const og = o.getContext('2d'), img = og.createImageData(w, hh), D = img.data, n = A.sgN, oldest = n - Math.min(AN_SGF, n), L0 = Math.log(V.fLo), L1 = Math.log(V.fHi);
     const rb = new Int16Array(hh), ra = new Float32Array(hh);   // each row's band, and its tilt in 0.5 dB steps
     for (let y = 0; y < hh; y++) { const f = Math.exp(L1 - (L1 - L0) * (y + .5) / hh), b = Math.max(0, Math.min(TF_AN_BANDS - 1, Math.round(Math.log(f / TF_AN_LO) / Math.log(TF_AN_HI / TF_AN_LO) * TF_AN_BANDS - .5))); rb[y] = b; ra[y] = tilt * Math.log2(anF(b) / 1000) * 2; }
     const span = Math.max(1, Math.round(V.fpp));
@@ -9596,7 +9647,7 @@ function openRefPicker(c) {
     card.append(l, m); });
 }
 function openAnalyzer(c) {
-  SCOPE.sheet = c; SCOPE.an = null; scopeWant();
+  SCOPE.sheet = c; SCOPE.an = null; scopeWant(); { const m = document.getElementById('bMon'); if (m) m.classList.toggle('on', c === MASTER); }
   openSheet('Analyzer · ' + chanLabel(c) + ' ' + chanName(c) + (c === MASTER ? '' : ' · pre'), card => {
     const st = h('div', 'anstack'); card.append(st); const pr = anPrefs();
     const build = () => { st.innerHTML = ''; SCOPE.views = SCOPE.views.filter(v => !st.contains(v.cv) && v.cv.isConnected);
@@ -9612,7 +9663,7 @@ function openAnalyzer(c) {
         st.append(p); }
       requestAnimationFrame(() => scopeFrame(0)); };
     build();
-  }, () => { SCOPE.sheet = -1; SCOPE.an = null; SCOPE.shut = performance.now(); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); scopeWant(); });
+  }, () => { SCOPE.sheet = -1; SCOPE.an = null; { const m = document.getElementById('bMon'); if (m) m.classList.remove('on'); } SCOPE.shut = performance.now(); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); scopeWant(); });
 }
 // the mixer's name box: tap it to open the full analyzer for that channel (nothing is analyzed until then)
 const IC_SCOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V14h3v6zm5 0V8h3v12zm5 0v-9h3v9zm5 0V5h3v15z"/></svg>';
@@ -10148,7 +10199,7 @@ function openKeysSheet(pi = UI.pad) {
       sec('This pad plays');
       opts([['notes', 'Notes'], ['scale', 'Scale'], ['chords', 'Chords'], ['levels', '16 Levels']], kx.mode, v => {
         if (v === 'chords' && (pad.voice !== 'poly' || pad.poly < 10)) { pushUndo('pad:' + pi); const was = pad.voice; pad.voice = 'poly'; pad.poly = Math.max(pad.poly, 10); syncPad(pi);
-          if (was !== 'poly') toast('Chords need several notes at once, so this pad is now Poly'); setKx(pi, { mode: v }); draw(); refreshPadDots(); return; }
+          if (was !== 'poly') toast('Pad set to Poly'); setKx(pi, { mode: v }); draw(); refreshPadDots(); return; }
         change({ mode: v }); });
       body.append('');
       sec('Project key');
@@ -10551,6 +10602,170 @@ function insCats(pi) {   // jump between kinds of instrument: a tap moves to the
     const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }, 'key sm' + (grp === cur ? ' on' : '')));
   return row; }
 
+/* ---------- the Desktop and Workstation colours, worked out once (2026-12-23) ----------
+   These two finishes used to recolour parts of the screen (the pad display, scenes, timeline, mixer, Workstation's screens and
+   sheets) with a CSS filter: the phone re-ran that filter over those areas on every frame anything in them moved. Now the same
+   colours are computed when the finish is picked: every style rule that colours something in those areas gets a recoloured
+   copy, colours that come from further up are recoloured where the area starts, and canvases there draw in recoloured colours.
+   The picture is the same to the pixel (the filter's maths is applied to each colour instead of to each pixel), and nothing
+   is filtered while you play. */
+const FM = { gen: 1, sk: null, chain: null, cache: new Map(), out: new Set(), style: null, roots: [], vars: [], kc: new Map(), lc: new Map() };
+const FM_CHAINS = { desk: 'invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)', mpc: 'grayscale(1) invert(1) sepia(.55) hue-rotate(155deg) saturate(.75) brightness(.76) contrast(1.12)' };
+const FM_REG = {
+  desk: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.padsView .chopwave)'],
+  mpc: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots)', '#sheet .card:not(:has(.pcols,.edcols,.ttlogo))',
+    '#sheet .card:has(.pcols)>.shTitle', '#sheet .card:has(.pcols) .shBody>:not(.pcols)', '#sheet .card:has(.edcols)>.shTitle', '#sheet .card:has(.edcols) .edit>:not(.edcols)', '#sheet .card .edcols>.au',
+    '#sheet .card:has(.ttlogo)>.shTitle', '#sheet .card:has(.ttlogo) .stack>:not(.ttlogo)'] };
+function fmChain(s) { const out = [], re = /([a-z-]+)\(([^)]*)\)/g; let m; while ((m = re.exec(s))) { const v = m[2].trim(); let n = parseFloat(v); if (v.endsWith('%')) n /= 100; if (v === '') n = 1; out.push([m[1], n]); } return out; }
+// one colour through the filter, as the browser does it: in sRGB, each step clamped
+function fmRGB(chain, r, g, b) { const cl = x => x < 0 ? 0 : x > 1 ? 1 : x; let c = [r / 255, g / 255, b / 255];
+  const mat = M => { c = [cl(M[0] * c[0] + M[1] * c[1] + M[2] * c[2]), cl(M[3] * c[0] + M[4] * c[1] + M[5] * c[2]), cl(M[6] * c[0] + M[7] * c[1] + M[8] * c[2])]; };
+  for (const [f, a] of chain) {
+    if (f === 'grayscale') { const k = 1 - Math.min(1, a); mat([.2126 + .7874 * k, .7152 - .7152 * k, .0722 - .0722 * k, .2126 - .2126 * k, .7152 + .2848 * k, .0722 - .0722 * k, .2126 - .2126 * k, .7152 - .7152 * k, .0722 + .9278 * k]); }
+    else if (f === 'sepia') { const k = 1 - Math.min(1, a); mat([.393 + .607 * k, .769 - .769 * k, .189 - .189 * k, .349 - .349 * k, .686 + .314 * k, .168 - .168 * k, .272 - .272 * k, .534 - .534 * k, .131 + .869 * k]); }
+    else if (f === 'saturate') mat([.213 + .787 * a, .715 - .715 * a, .072 - .072 * a, .213 - .213 * a, .715 + .285 * a, .072 - .072 * a, .213 - .213 * a, .715 - .715 * a, .072 + .928 * a]);
+    else if (f === 'hue-rotate') { const A = a * Math.PI / 180, C = Math.cos(A), S = Math.sin(A); mat([.213 + C * .787 - S * .213, .715 - C * .715 - S * .715, .072 - C * .072 + S * .928, .213 - C * .213 + S * .143, .715 + C * .285 + S * .140, .072 - C * .072 - S * .283, .213 - C * .213 - S * .787, .715 - C * .715 + S * .715, .072 + C * .928 + S * .072]); }
+    else if (f === 'invert') c = c.map(x => cl(a * (1 - x) + (1 - a) * x));
+    else if (f === 'brightness') c = c.map(x => cl(x * a));
+    else if (f === 'contrast') c = c.map(x => cl((x - .5) * a + .5)); }
+  return c.map(x => Math.round(x * 255)); }
+const FM_PARSE = (() => { let g = null; return s => { if (!g) { const c = document.createElement('canvas'); c.width = c.height = 1; g = c.getContext('2d', { willReadFrequently: true }); }
+  g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = s; const v = g.fillStyle; if (v[0] === '#') return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16), 1];
+  const m = v.match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1] : null; }; })();
+// a colour written any way the page writes one, recoloured for the current finish ('' and keywords stay as they are)
+function fmCol(s) { if (!FM.chain || typeof s !== 'string') return s; let v = FM.cache.get(s); if (v !== undefined) return v;
+  const t = s.trim().toLowerCase(); if (!t || t === 'transparent' || t === 'currentcolor' || t === 'inherit' || t === 'none' || t.includes('var(')) v = s;
+  else { const p = FM_PARSE(s); if (!p) v = s; else { const [r, g, b] = fmRGB(FM.chain, p[0], p[1], p[2]); v = p[3] >= 1 ? '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('') : `rgba(${r},${g},${b},${+p[3].toFixed(3)})`; } }
+  FM.cache.set(s, v); FM.out.add(v); if (v !== s) { const q = FM_PARSE(v); if (q) { FM.out.add(q[3] >= 1 ? `rgb(${q[0]}, ${q[1]}, ${q[2]})` : `rgba(${q[0]}, ${q[1]}, ${q[2]}, ${q[3]})`); } } return v; }   // the ways the page may write the result back, so it is never recoloured twice
+// recolour what isn't recoloured yet (markup that already went through once keeps its colours)
+const fmValOnce = v => v.replace(FM_LIT, m => FM.out.has(m) ? m : fmCol(m));
+// a canvas colour that was read from an area's recoloured variables is already recoloured
+const fmCv = s => FM.out.has(s) ? s : fmCol(s);
+// every literal colour inside a CSS value (hex, rgb(), named black/white), recoloured; var() and keywords are left alone
+const FM_LIT = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|\b(?:white|black)\b/g;
+const fmVal = v => v.replace(FM_LIT, m => fmCol(m));
+// a colour kept as bare numbers for rgba(var(--ink-rgb), .2): '236,231,220'
+const FM_TRI = /^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$/;
+const fmTri = v => { const m = v.match(FM_TRI); if (!m || !FM.chain) return v; const k = 'tri:' + v; let o = FM.cache.get(k); if (!o) { o = fmRGB(FM.chain, +m[1], +m[2], +m[3]).join(','); FM.cache.set(k, o); } return o; };
+// declarations that can paint a colour; a rule's other declarations are not copied, so the cascade for everything else is untouched
+const FM_PROP = /^(?:--|color$|background|border(?!-(?:width|style|radius|image-(?:width|outset|slice|repeat)|collapse|spacing))|outline(?!-(?:width|style|offset))|box-shadow|text-shadow|fill|stroke(?!-(?:width|linecap|linejoin|dasharray|dashoffset|miterlimit))|caret-color|text-decoration|column-rule|accent-color|-webkit-text-stroke|-webkit-text-fill-color|-webkit-tap-highlight-color)/;
+const fmSplit = t => { const out = []; let d = 0, cur = '', q = ''; for (const ch of t) { if (q) { if (ch === q) q = ''; } else if (ch === '"' || ch === "'") q = ch; else if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') d--; else if (ch === ',' && !d) { out.push(cur); cur = ''; continue; } cur += ch; } out.push(cur); return out; };   // a selector list, split at its top-level commas
+function fmDecls(text) { const out = []; let depth = 0, cur = '', q = '';   // split a rule's text into declarations, at semicolons outside brackets and quotes
+  for (const ch of text) { if (q) { if (ch === q) q = ''; } else if (ch === '"' || ch === "'") q = ch; else if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ';' && !depth) { out.push(cur); cur = ''; continue; } cur += ch; }
+  if (cur.trim()) out.push(cur); return out.map(d => { const i = d.indexOf(':'); return i < 0 ? null : [d.slice(0, i).trim(), d.slice(i + 1).trim()]; }).filter(Boolean); }
+function fmBuild() { const px = 'px' in document.documentElement.dataset, sk = px ? document.documentElement.dataset.skin : null, chain = sk && FM_CHAINS[sk] ? fmChain(FM_CHAINS[sk]) : null;
+  if (!FM.style) { FM.style = document.createElement('style'); FM.style.id = 'fmcss'; document.head.append(FM.style); }
+  FM.gen++; FM.cache.clear(); FM.out.clear(); FM.kc.clear(); FM.lc.clear(); FM.sk = chain ? sk : null; FM.chain = chain; FM.roots.forEach(fmUnroot); FM.roots = [];
+  lcdScan([document.body]); if (!chain) { FM.style.textContent = ''; return; }
+  const pre = `html[data-skin="${sk}"][data-px] `, inside = '[data-fm] ', self = '[data-fm]';   // the areas themselves are marked with data-fm (fmRoots; an attribute, since some areas have their class names rewritten), so the copies stay short and quick to match
+  FM.sel = FM_REG[sk].map(s => pre + s).join(',');
+  const out = [], vars = new Set();
+  const rule = (r, wrapOpen, wrapClose) => { const ds = fmDecls(r.style.cssText).filter(([p]) => FM_PROP.test(p)); if (!ds.length) return;
+    const body = ds.map(([p, v]) => { const im = /!\s*important\s*$/i.test(v); let val = im ? v.replace(/!\s*important\s*$/i, '').trim() : v; for (const m of val.matchAll(/var\(\s*(--[\w-]+)/g)) vars.add(m[1]); val = p.startsWith('--') && FM_TRI.test(val) ? fmTri(val) : fmVal(val); return `${p}:${val}${im ? '!important' : ''}`; }).join(';');
+    const sels = fmSplit(r.selectorText).map(s => s.trim()).filter(Boolean); if (!sels.length) return;
+    // in the area, or the area itself; pseudo-elements stay at the end of the selector
+    const one = s => { const m = s.match(/(::?(?:before|after|placeholder|selection|-webkit-[\w-]+))+$/); const base = m ? s.slice(0, -m[0].length) : s, ps = m ? m[0] : ''; const b = base || '*'; return `${inside}:is(${b})${ps},${self}:is(${b})${ps}`; };
+    out.push(wrapOpen + sels.map(one).join(',') + '{' + body + '}' + wrapClose); };
+  const walk = (rules, o, c) => { for (const r of rules) { try {
+    if (r.type === 1) rule(r, o, c); else if (r.type === 4) walk(r.cssRules, o + '@media ' + r.conditionText + '{', '}' + c); else if (r.type === 12) walk(r.cssRules, o + '@supports ' + r.conditionText + '{', '}' + c); } catch (e) {} } };
+  for (const sh of document.styleSheets) { if (sh.ownerNode === FM.style) continue; let rs; try { rs = sh.cssRules; } catch (e) { continue; } walk(rs, '', ''); }
+  FM.vars = [...vars]; FM.style.textContent = out.join('\n'); fmRoots(); }
+// where an element sits, as far as the page's styles can tell: each ancestor's tag, id, classes, inline style and data attributes
+function fmKey(el) { let k = ''; for (let a = el; a; a = a.parentElement) { k += a.tagName + '#' + a.id + '.' + (a.getAttribute('class') || '') + '{' + (a.getAttribute('style') || '') + '}';
+    for (const at of a.attributes) if (at.name.startsWith('data-') && at.name !== 'data-fm') k += at.name + '=' + at.value + ';'; k += '>'; } return k; }
+// colours an area takes from further up (the accent, the panel colours) are recoloured where the area starts, once, inline
+function fmUnroot(el) { el.removeAttribute('data-fm'); if (el._fmv) { for (const k of el._fmv) el.style.removeProperty(k); el._fmv = null; } }
+// (text colour is inherited from outside an area too, so the area's own colour is set with its variables)
+function fmRoots() { if (!FM.chain) return; const now = [...document.querySelectorAll(FM.sel)], outer = now.filter(el => !now.some(o => o !== el && o.contains(el)));
+  for (const el of FM.roots) if (!outer.includes(el)) fmUnroot(el);
+  const todo = outer.filter(el => !(el._fmg === FM.gen && FM.roots.includes(el))); FM.roots = outer; if (!todo.length) return;
+  todo.forEach(fmUnroot);   // without its mark an area reads its colours as written (the copied rules only reach marked areas)
+  // an area in the same place as one seen before (same ancestors, classes and inline styles) takes the same colours, without asking the page
+  const sets = todo.map(el => { const key = fmKey(el); let set = FM.kc.get(key); if (set) return set;
+    const cs = getComputedStyle(el); set = [['color', fmCol(cs.color)]]; for (const k of FM.vars) { const v = cs.getPropertyValue(k).trim(); if (v && FM_TRI.test(v)) set.push([k, fmTri(v)]); else if (v && /#[0-9a-f]{3,8}\b|rgba?\(|\b(?:white|black)\b/i.test(v)) set.push([k, fmVal(v)]); }
+    FM.kc.set(key, set); return set; });
+  todo.forEach((el, i) => { for (const [k, v] of sets[i]) { el.style.setProperty(k, v); FM.out.add(v); } el._fmv = sets[i].map(x => x[0]); el._fmg = FM.gen; el.setAttribute('data-fm', ''); }); }
+// an area that appears later (a page, a sheet) gets its colours on the next frame
+let fmRootsT = 0; const fmRootsSoon = () => { if (!FM.chain || fmRootsT) return; fmRootsT = requestAnimationFrame(() => { fmRootsT = 0; fmRoots(); }); };
+new MutationObserver(ms => { const add = []; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) add.push(n); if (!add.length) return; lcdScan(add); if (!FM.chain) return; fmRoots(); fmPending(); fmAttrs(add); })
+  .observe(document.documentElement, { childList: true, subtree: true });
+// canvases in those areas draw in the recoloured colours (a canvas drawn off screen for one of them says so with _fmOf)
+// what a canvas's colours go through: the LCD's two colours, the finish's recolouring, or both (an LCD inside a recoloured area); null for none
+const fmOn = cv => { if (!cv) return null; const t = cv._fmOf || cv; if (cv._fmT === FM.gen) return cv._fm; if (!t.isConnected || !t.closest) return null;   // not on the page yet: asked again next time
+  const l = t.closest('.pxdev .pxlcd'), lcd = l && 'px' in document.documentElement.dataset ? lcdOf(l) : null, reg = !!FM.chain && !!(t.closest('[data-fm]') || t.closest(FM.sel));
+  cv._fmT = FM.gen; cv._lcd = lcd; return cv._fm = lcd && reg ? (s => fmCv(lcd.col(s))) : lcd ? (s => lcd.col(s)) : reg ? fmCv : null; };
+(() => { const C = CanvasRenderingContext2D.prototype;
+  const FS = Object.getOwnPropertyDescriptor(C, 'fillStyle'), SS = Object.getOwnPropertyDescriptor(C, 'strokeStyle');   // the plain setters, kept before the hook below
+  FM.rawFill = (g, v) => FS.set.call(g, v);   // for a colour read back off a canvas (already in its colours)
+  for (const k of ['fillStyle', 'strokeStyle', 'shadowColor']) { const d = Object.getOwnPropertyDescriptor(C, k); if (!d || !d.set) continue;
+    Object.defineProperty(C, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { const f = typeof v === 'string' ? fmOn(this.canvas) : null; if (this._fmSrc) this._fmSrc[k] = null; if (f && this.canvas._lcd) (this._fmSrc || (this._fmSrc = {}))[k] = v; d.set.call(this, f ? f(v) : v); } }); }
+  // on a two-tone LCD a faded draw (globalAlpha) has to fade before it is put in the LCD's colours, as the screen used to
+  for (const [k, kk] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['fillText', 'fillStyle'], ['stroke', 'strokeStyle'], ['strokeRect', 'strokeStyle'], ['strokeText', 'strokeStyle']]) { const f = C[k], D = kk === 'fillStyle' ? FS : SS;
+    // what it lands on counts too: the screen's own solid fill (a box over much of the canvas, or a shape in the screen's glass colour) since it was cleared, black when none
+    C[k] = function () { const src = this._fmSrc && this._fmSrc[kk], L = src && this.canvas._lcd; if (!L) return f.apply(this, arguments);
+      if (this.globalAlpha >= 1 && !L.see(src)) { if (k === 'fill') { if (L.col(src) === L.bgHex) this._fmBd = src; } else if (k === 'fillRect') { const A = Math.abs(arguments[2] * arguments[3]); if (A > 400) { const T = this.getTransform(); if (A * Math.abs(T.a * T.d) >= this.canvas.width * this.canvas.height * .4) this._fmBd = src; } } return f.apply(this, arguments); }
+      const bd0 = this._fmBd || null;
+      const keep = D.get.call(this), ga = this.globalAlpha; D.set.call(this, L.col(src, ga, bd0)); this.globalAlpha = 1; const r = f.apply(this, arguments); this.globalAlpha = ga; D.set.call(this, keep); return r; }; }
+  const clr = C.clearRect; C.clearRect = function () { this._fmBd = null; return clr.apply(this, arguments); };
+  for (const k of ['createLinearGradient', 'createRadialGradient', 'createConicGradient']) { const f = C[k]; if (!f) continue;
+    C[k] = function () { const gr = f.apply(this, arguments), m = fmOn(this.canvas); if (m) { const a = gr.addColorStop; gr.addColorStop = function (o, c) { return a.call(this, o, m(c)); }; } return gr; }; }
+  const pid = C.putImageData; C.putImageData = function (im) { if (FM.chain && fmOn(this.canvas) === fmCv && im && im.data) { im = new ImageData(new Uint8ClampedArray(im.data), im.width, im.height); const d = im.data, m = new Map(); for (let i = 0; i < d.length; i += 4) { const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; let v = m.get(k); if (!v) { v = fmRGB(FM.chain, d[i], d[i + 1], d[i + 2]); m.set(k, v); } d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; } } return pid.apply(this, [im, ...[].slice.call(arguments, 1)]); };
+})();
+
+// colours the page sets on one element (a pad's colour, a strip's name chip): recoloured when that element is in one of the areas.
+// An element coloured before it is placed is looked at again once it is on the page.
+const FM_LIT1 = /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(?:white|black)\b/;
+const FM_SD = { own: new WeakMap(), pend: new Set(), sp: CSSStyleDeclaration.prototype.setProperty };
+(() => { const own = FM_SD.own, pend = FM_SD.pend, sp = FM_SD.sp;
+  for (const P of [HTMLElement.prototype, SVGElement.prototype]) { const d = Object.getOwnPropertyDescriptor(P, 'style'); if (!d || !d.get) continue;
+    Object.defineProperty(P, 'style', { configurable: true, enumerable: d.enumerable, get() { const st = d.get.call(this); own.set(st, this); return st; }, set: d.set }); }
+  const map = (st, v) => { if (typeof v !== 'string' || !FM_LIT1.test(v)) return v; const el = own.get(st); if (!el) return v; if (!el.isConnected) { if (FM.chain) pend.add(el); return v; }
+    const l = el.closest('.pxdev .pxlcd'); if (l && 'px' in document.documentElement.dataset) { const L = lcdOf(l); if (L) v = v.replace(FM_LIT, m => L.col(m)); }
+    return FM.chain && el.closest('[data-fm]') ? fmValOnce(v) : v; };
+  CSSStyleDeclaration.prototype.setProperty = function (k, v, pr) { return sp.call(this, k, map(this, v), pr); };
+  const probe = document.createElement('div').style; let proto = Object.getPrototypeOf(probe);
+  for (const k of ['color', 'background', 'backgroundColor', 'backgroundImage', 'borderColor', 'border', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor', 'boxShadow', 'outlineColor', 'fill', 'stroke', 'textShadow']) {
+    let o = proto, d = null; while (o && !(d = Object.getOwnPropertyDescriptor(o, k))) o = Object.getPrototypeOf(o); if (!d || !d.set) continue;
+    Object.defineProperty(o, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, map(this, v)); } }); }
+})();
+function fmPending() { const pend = FM_SD.pend; if (!pend.size) return; for (const el of pend) { if (!el.isConnected) continue; pend.delete(el); if (!el.closest('[data-fm]')) continue; const st = el.style;
+    for (let i = 0; i < st.length; i++) { const k = st[i], v = st.getPropertyValue(k); if (v && FM_LIT1.test(v)) FM_SD.sp.call(st, k, fmValOnce(v), st.getPropertyPriority(k)); } }
+  if (pend.size > 4000) pend.clear(); }
+
+// colours written into the page's markup (style="color: ..."), in what was just added to one of the areas
+function fmAttrs(add) { for (const n of add) { if (!n.isConnected) continue; const inR = n.closest('[data-fm]'); const list = inR ? [n, ...n.querySelectorAll('[style]')] : [...n.querySelectorAll('[data-fm] [style], [data-fm][style]')];
+  for (const el of list) { const a = el.getAttribute && el.getAttribute('style'); if (!a || !FM_LIT1.test(a)) continue; const b = fmValOnce(a); if (b !== a) el.setAttribute('style', b); } } }
+
+/* the sound pages' two-tone LCD (sampler, instrument, FM): what the screen draws is shown in two colours, the screen's ink (--dsi)
+   on its glass (--dsb), by brightness; the night screens are a little dimmer (--lcdk). It used to be a filter and two blend layers
+   over a live canvas; now each colour is worked out once. */
+const LCD_G = fmChain('grayscale(1) contrast(1.4) brightness(1.5)'), LCD_GI = fmChain('grayscale(1) contrast(1.4) brightness(1.5) invert(1)');
+function lcdOf(l) { const dev = l.closest('.pxdev'); if (!dev) return null; const lt = dev.classList.contains('lt'); if (l._lcdG === FM.gen && l._lcd && l._lcdLt === lt) return l._lcd; l._lcdLt = lt;
+  const key = lt + '|' + (l.getAttribute('class') || '') + '|' + fmKey(l.parentElement), hit = FM.lc.get(key);   // a screen like one seen before shares its colours
+  if (hit) { l._lcdG = FM.gen; l._lcd = hit.L; lcdApply(l, hit.set); return hit.L; }
+  const cs = getComputedStyle(dev);
+  const P = s => FM_PARSE(cs.getPropertyValue(s).trim() || '#000') || [0, 0, 0, 1], ink = P(lt ? '--dsb' : '--dsi'), glass = P(lt ? '--dsi' : '--dsb'), k = parseFloat(getComputedStyle(l).getPropertyValue('--lcdk')) || 1, ch = lt ? LCD_GI : LCD_G, cache = new Map(), seeC = new Map();
+  const rgb = (r, g, b) => { const v = fmRGB(ch, r, g, b); return [0, 1, 2].map(i => Math.round(Math.max(v[i] * ink[i] / 255, glass[i]) * k)); };
+  const bg = rgb(0, 0, 0);
+  // a see-through colour (its own alpha, or the canvas's globalAlpha as ga): the screen used to blend it over its black first and then
+  // take the brightness, so a faint fill vanished into the glass. The colour given here lands on the glass where that blend would have.
+  const col = (s, ga = 1, bd = null) => { const key = ga === 1 && !bd ? s : s + '@' + ga + '@' + bd; let o = cache.get(key); if (o !== undefined) return o; const p = FM_PARSE(s), A = p ? p[3] * ga : 1;
+    if (!p) o = s; else if (A >= 1) o = '#' + rgb(p[0], p[1], p[2]).map(x => x.toString(16).padStart(2, '0')).join('');
+    else { const a = Math.max(A, 1e-3), q = bd && FM_PARSE(bd) || [0, 0, 0], U = bd ? rgb(q[0], q[1], q[2]) : bg, M = rgb(p[0] * a + q[0] * (1 - a), p[1] * a + q[1] * (1 - a), p[2] * a + q[2] * (1 - a)), b = Math.min(1, Math.max(a, ...M.map((m, i) => m > U[i] ? (m - U[i]) / (255 - U[i] || 1) : U[i] > m ? (U[i] - m) / (U[i] || 1) : 0))),   // too bright or dark to reach at its own fade: drawn less faded
+      x = M.map((m, i) => Math.round(Math.min(255, Math.max(0, (m - (1 - b) * U[i]) / b)))); o = `rgba(${x.join(',')},${+b.toFixed(3)})`; }
+    cache.set(key, o); return o; };
+  l._lcdG = FM.gen; l._lcd = { col, rgb, bgHex: '#' + bg.map(x => x.toString(16).padStart(2, '0')).join(''), see: c => { let v = seeC.get(c); if (v === undefined) { const q = FM_PARSE(c); v = !!q && q[3] < 1; seeC.set(c, v); } return v; } }; lcdApply(l, null); const set = lcdVars(l, l._lcd); set.push(['--lcdbg', `rgb(${bg.join(',')})`]); lcdApply(l, set); FM.lc.set(key, { L: l._lcd, set }); return l._lcd; }
+function lcdScan(add) { if (!('px' in document.documentElement.dataset)) return; for (const n of add) { if (!n.isConnected) continue;
+    for (const l of n.matches('.pxdev .pxlcd') ? [n] : n.querySelectorAll('.pxlcd')) if (l.closest('.pxdev')) lcdOf(l); } }
+// every custom property the page's styles define, once (the LCD recolours the colour ones where it starts)
+let FM_ALLV = null; const fmAllVars = () => { if (FM_ALLV) return FM_ALLV; const v = new Set(); const walk = rs => { for (const r of rs) { try { if (r.style) for (let i = 0; i < r.style.length; i++) if (r.style[i].startsWith('--')) v.add(r.style[i]); if (r.cssRules) walk(r.cssRules); } catch (e) {} } };
+  for (const sh of document.styleSheets) { if (sh.ownerNode && sh.ownerNode.id === 'fmcss') continue; try { walk(sh.cssRules); } catch (e) {} } for (let i = 0; i < document.documentElement.style.length; i++) { const k = document.documentElement.style[i]; if (k.startsWith('--')) v.add(k); } return FM_ALLV = [...v]; };
+// the LCD's own parts (titles, boxes, an effect screen's meters) take their colours from variables: those are recoloured where the LCD starts
+function lcdApply(l, set) { if (l._lcdV) for (const k of l._lcdV) l.style.removeProperty(k); l._lcdV = null; if (!set) return; for (const [k, v] of set) FM_SD.sp.call(l.style, k, v); l._lcdV = set.map(x => x[0]); }
+function lcdVars(l, L) { const cs = getComputedStyle(l), set = [['color', L.col(cs.color)]];
+  for (const k of fmAllVars()) { if (k === '--lcdbg' || k === '--lcdk') continue; const v = cs.getPropertyValue(k).trim(); if (!v) continue; if (FM_TRI.test(v)) { const m = v.match(FM_TRI); set.push([k, L.rgb(+m[1], +m[2], +m[3]).join(',')]); } else if (FM_LIT1.test(v)) set.push([k, v.replace(FM_LIT, x => L.col(x))]); }
+  return set; }
+
 /* ---------- the console: a project's mixer as a desk. Clean (a large-format British desk), Punchy (a discrete American desk), Warm (a
    classic British module desk); None keeps the plain mixer. Each has its own look, meters, EQ and bus compressor; drive is shared.
    FADERS: the strips (Clean: LED meters and each EQ drawn small; Punchy: a bridge of lit meters; Warm: a small meter on every strip);
@@ -10582,7 +10797,7 @@ function openConsolePicker() {
   openSheet('Console', card => { const list = h('div', 'list');
     for (const [id, name, sub] of CONSOLES) { const li = h('div', 'li' + (id === (P.console || 'none') ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(name)}</b><span>${esc(sub)}</span></div>`;
       li.onclick = () => { closeSheet(); setConsole(id); }; list.append(li); }
-    card.append(list, h('p', 'note', 'One per project. Each channel gets its EQ and drive, and groups, buses and the master a bus compressor, all off or flat until you use them.')); });
+    card.append(list); });
 }
 
 // the EQ's curve: ceqBands / ceqDb (js/model.js), the analogue shape the engine's filters follow
@@ -11064,7 +11279,7 @@ function renderSynthSound(w, pi, head) {
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); requestAnimationFrame(drawSynDisp); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
@@ -11136,6 +11351,7 @@ function openPresetBrowser(pi) {
 /* ----- the screen ----- */
 // each engine's screen has its own palette and typeface (ui/skins.js): the drawings below read COL and FONT_LCD, so they're lent the screen's for the draw;
 // a glowing screen gets a soft glow on everything, a pixel screen draws at one point per pixel and is shown blocky
+let synDispT = 0; const drawSynDispSoon = () => { if (!synDispT) synDispT = requestAnimationFrame(() => { synDispT = 0; drawSynDisp(); }); };   // one draw a frame, however many pages were built
 function drawSynDisp() { if (UI.view === 'sound' && synOf(UI.pad) && synParts(UI.pad, synTab())) return drawParts(); if (UI.view === 'sound' && synOf(UI.pad) && isWtPad(UI.pad) && synTab() === 'ab') return drawWtAB(); if (UI.view === 'sound' && synOf(UI.pad) && SYN_OSCV[synTab()]) return drawOscView(); const cv = synCv; if (!cv || !cv.isConnected) return; const S = synOf(UI.pad); if (!S) return;
   const sk = synSkin(UI.pad), sc = sk && sk.screen; if (!sc) return drawSynDisp0(cv, null);
   const keep = [COL, FONT_LCD]; COL = Object.assign({}, COL, { bg: sc.bg, ink: sc.ink, mute: sc.mute, dim: sc.dim, line: sc.line, accent: sc.accent }); FONT_LCD = sc.font;
@@ -11199,10 +11415,10 @@ function drawSynDisp1(cv, sc) {
     if (tab === 'sb') { const spl = v('spl'), ratio = .6 + spl * 2.4, f0 = 65.4, fc = Math.max(30, Math.min(300, f0 * ratio));
       g.globalAlpha = .9; line(x => { const f = 20 * Math.pow(1000, x); if (spl < .001) return yv(0); const r4 = Math.pow(f / fc, 4); return yv(10 * Math.log10(r4 * r4 / (1 + r4 * r4) + 1e-9) / 1); }, col);
       if (v('sbl') > .001) { const fs = f0 * (v('sbo') === '−2 oct' ? .25 : v('sbo') === '0 oct' ? 1 : .5); g.fillStyle = COL.accent; const x = fx(fs); g.fillRect(x - 2, yv(0) + 4, 4, H * .7 * v('sbl')); txt('sub', x + 6, yv(0) + 14, COL.accent); }
-      txt(spl < .001 ? 'Sub split off · the engine keeps its own low end' : `Engine cut below ${Math.round(fc)} Hz on a C2, following every note`, 8, 12); }
+      txt(spl < .001 ? 'Sub split off' : `Engine cut below ${Math.round(fc)} Hz on a C2, following every note`, 8, 12); }
     else { const n = v('nzn'), b = v('nzb'), d = v('nzd'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647 * 2 - 1;
       line(x => H / 2 - Math.tanh((rnd() * n * .8 + Math.sin(x * 12 * Math.PI) * b) * (1 + d * d * 24) * .5) * H * .32, col, 1.2);
-      txt(v('nzl') < .001 ? 'Noise crunch off · raise Level to hear it' : `Noise ${Math.round(n * 100)}% + body ${Math.round(b * 100)}% → drive → high-pass ${hzStr(v('nzh'))}`, 8, 12); }
+      txt(v('nzl') < .001 ? 'Noise crunch off' : `Noise ${Math.round(n * 100)}% + body ${Math.round(b * 100)}% → drive → high-pass ${hzStr(v('nzh'))}`, 8, 12); }
     return;
   }
   if (tab === 'fl') {   // approximate response of the chosen model
@@ -11328,7 +11544,7 @@ function drawXDisp(g, W, H, v, txt, col, grid, tab) {
   if (tab === 'xs') {   // the sweep (colour) and its level (faint), hit marked where it lands
     timeGrid(); const Y = k => bot - k * (bot - top - 4);
     line(x => Y(lvl(x)), COL.mute, 1.2, .55); line(x => Y(sw(x)), col, 2.2); posDot(x => Y(sw(x))); hitMark();
-    txt(md === 'Manual' ? 'Position ' + Math.round(v('xpo') * 100) + '% · move it by hand or automate it' : (back ? 'Return' : 'One way') + (Math.abs(fd) > .02 ? ' · fades ' + (fd > 0 ? 'in' : 'out') : ''), 8, 11);
+    txt(md === 'Manual' ? 'Position ' + Math.round(v('xpo') * 100) + '%' : (back ? 'Return' : 'One way') + (Math.abs(fd) > .02 ? ' · fades ' + (fd > 0 ? 'in' : 'out') : ''), 8, 11);
     return; }
   if (tab === 'xn') {   // log frequency up the side; the band (or the low/high-pass edge) travelling from From to To
     timeGrid(); const lo = Math.log(30), hi = Math.log(18000), Y = f => bot - (Math.log(Math.max(30, Math.min(18000, f))) - lo) / (hi - lo) * (bot - top);
@@ -11419,7 +11635,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
     if (U > 1) for (let u = 0; u < U; u++) { const x = (2 * u / (U - 1) - 1); g.fillStyle = COL.accent; g.fillRect(W / 2 + x * spr * W * .42 - 1, H - 14 - Math.abs(x) * det * 30, 3, 8); }
     txt(U > 1 ? `${U} voices · both oscillators stacked · detune ${Math.round(det * 100)}%` : 'Voice: unison, pitch, level, glide', 8, 12); return; }
   const o = tab[1], key = S.wt && S.wt[o], t = tableFor(key), pos = v('w' + o + 'p'), lv = v('w' + o + 'l');
-  if (!t) { txt('Table missing: tap Table to pick one', 8, 12, COL.dim); return; }
+  if (!t) { txt('No table', 8, 12, COL.dim); return; }
   // as drawn: the table's frames stacked back (top) to front (bottom), each one hiding what's behind it, and the frame playing now in colour
   const len = wtLen(3), rows = Math.min(t.F, 26), A = t.lv[3], X0 = 16, XW = W - 32, top = H * .14, span = H * .66, amp = Math.min(H * .19, 70), cap = H - 10;
   const pts = fi => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), out = [];
@@ -11667,13 +11883,14 @@ function partsView(pi, tab) { const box = h('div', 'parts');
     pn.addEventListener('click', e => { let to = p.tab; if (p.hit) { const r = cv.getBoundingClientRect(), t = p.hit(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (t) to = t; } if (synTab() !== to) { SYN_ST.tab[SYN_ST.pg] = to; renderView(); } }); box.append(pn); });
   return box; }
 function drawParts() { const pi = UI.pad, L = synParts(pi, synTab()); if (!L) return; const col = (ENG_COL[engOf(pi)] || [0, COL.accent])[1];
-  document.querySelectorAll('.parts .pn').forEach((pn, i) => { const p = L.find(x => x.tab === pn.dataset.tab) || L[i]; if (!p) return;
+  const pns = [...document.querySelectorAll('.parts .pn')], rs = pns.map(pn => pn._cv.parentNode.getBoundingClientRect());   // every size read first, then the writes: one layout, not one per part
+  pns.forEach((pn, i) => { const p = L.find(x => x.tab === pn.dataset.tab) || L[i]; if (!p) return;
     pn.classList.toggle('on', p.lit); pn.classList.toggle('off', !p.on);
     const th = esc(p.title) + '<i>' + esc(p.right || '') + '</i>'; if (pn._t.innerHTML !== th) pn._t.innerHTML = th;
     if (pn._chips) pn._chips.forEach((c, i) => { c.classList.toggle('on', !!p.chips[i].on); c.setAttribute('aria-pressed', p.chips[i].on ? 'true' : 'false'); });
     else { const bh = esc(p.big || '') + (p.sub ? '<small>' + esc(p.sub) + '</small>' : ''); if (pn._big.innerHTML !== bh) pn._big.innerHTML = bh; }
     if (pn._cap.textContent !== p.foot) pn._cap.textContent = p.foot; if (pn._chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
-    const cv = pn._cv, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
+    const cv = pn._cv, r = rs[i], dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); }); }
 const OSC_MEM = new WeakMap();   // the level an oscillator had before its key turned it off (this session only)
 function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
@@ -11775,7 +11992,7 @@ function setTable(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touc
 const tableKeysAll = () => WT_NAMES.map(n => 'w:' + n).concat([...SAMPLES.values()].filter(x => x.wt).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id));
 // a table change without redrawing the page (so a tap or the d-pad can keep stepping)
 function setTableQuiet(pi, o, key) { const S = synOf(pi); pushUndo('pad:' + pi); touchPad(pi); S.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, S.wt || {}, { [o]: key }); syncPad(pi); markDirty();
-  if (typeof drawSynDisp === 'function') requestAnimationFrame(drawSynDisp); audition(pi); }
+  drawSynDispSoon(); audition(pi); }
 function saveUserTable(name, raw, F, extra) { const e = extra || {}; return addUserSample(name, 48000, 1, interleave([raw], raw.length), { wt: F, folder: e.folder || '', tags: [], atags: wtAnalyze(raw, F, name) }); }
 function tableRaw(key) { if (!key) return null; if (key.startsWith('w:')) return tfWtFactoryRaw(key.slice(2)); const s = SAMPLES.get(key); if (!s || !s.wt) return null; const raw = new Float32Array(s.data.length); for (let i = 0; i < raw.length; i++) raw[i] = s.data[i] / 32767; return { raw, F: s.wt }; }
 // wavetable WAVs, one or many at once (or zip files of them): each becomes one of your tables; the first one goes on this oscillator
@@ -11793,7 +12010,7 @@ function pickTableFile(pi, o) {
     if (!unknown.length) return finish(got);
     openSheet(unknown.length === 1 ? 'Frame size for ' + unknown[0].name : `Frame size for ${unknown.length} files`, card => { const g2 = h('div', 'g2');
       for (const n of [256, 512, 1024, 2048, 4096]) g2.append(btn(n + ' samples', () => { closeSheet(); finish(got.concat(unknown.map(x => Object.assign(x, { size: n })))); }));
-      card.append(g2, h('p', 'note', unknown.length === 1 ? 'Most files use 2048.' : 'These files don\'t say their frame size. Most use 2048.')); }); };
+      card.append(g2, h('p', 'note', unknown.length === 1 ? 'Most files use 2048.' : 'Frame size unknown. Most use 2048.')); }); };
   inp.click(); }
 function openTableFromSound(pi, o) {
   openSheet('Make a table from a sound', card => { const l = h('div', 'list'), all = [...SAMPLES.values()].filter(s => !s.frz && !s.wt && !s.drum && !s.ins).sort((a, b) => (b.added || 0) - (a.added || 0));
@@ -11814,7 +12031,7 @@ function grPeaks(k, n) { const id = k + ':' + n; let pk = GRPEAK.get(id); if (pk
 let grAnim = 0;
 function drawGrDisp(g, W, H, v, tab, txt, grid, col, S, cv) {
   if (tab === 'vo') { grid(); txt('Voice', 8, 12); return; }
-  const k = S.gr && S.gr.src; if (!k) { txt('No source: tap Source to pick a sound', 8, 12, COL.dim); return; }
+  const k = S.gr && S.gr.src; if (!k) { txt('No source', 8, 12, COL.dim); return; }
   if (!SAMPLES.get(k) && k.startsWith('b:')) buildBuiltin(k.slice(2)); const N = Math.max(32, Math.min(400, Math.floor(W))), pk = grPeaks(k, N);
   const top = 22, h = H - top - 8, mid = top + h / 2; if (!pk) { txt('Loading ' + soundName(k) + '…', 8, 12, COL.dim); return; }
   g.fillStyle = COL.mute; for (let i = 0; i < N; i++) { const a = pk.p[i] * h * .46, b = pk.r[i] * h * .46, x0 = i / N * W, w0 = Math.max(1, W / N); g.globalAlpha = .22; g.fillRect(x0, mid - a, w0, a * 2); g.globalAlpha = .6; g.fillRect(x0, mid - b, w0, b * 2); } g.globalAlpha = 1;
@@ -12506,7 +12723,7 @@ const audLane = () => { const y0 = RULER_H + AUD_SB + audBR() * 4 + 6; return { 
 // drawn in two layers: everything but the playhead goes to a canvas kept aside, so while the song plays a frame is that picture plus one line
 function audDraw(head) {
   const cv = AED.cv; if (!cv || !cv.isConnected || !AED.W) return; const W = AED.W, H = AED.H, key = AED.sx + ':' + AED.zoom + ':' + cv.width + ':' + cv.height;
-  if (!head || AED.key !== key || !AED.off) { const o = AED.off = AED.off || document.createElement('canvas'); if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } audDrawAll(o.getContext('2d')); AED.key = key; }
+  if (!head || AED.key !== key || !AED.off) { const o = AED.off = AED.off || document.createElement('canvas'); o._fmOf = cv; o._fmT = 0; if (o.width !== cv.width || o.height !== cv.height) { o.width = cv.width; o.height = cv.height; } audDrawAll(o.getContext('2d')); AED.key = key; }
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(AED.off, 0, 0); g.setTransform(AED.dpr, 0, 0, AED.dpr, 0, 0);
   const ph = audPlaySec(audLayout()), px = ph == null ? -1 : Math.round(audX(ph)); if (px >= LABEL_W && px < W) { g.save(); g.shadowColor = tlA(COL.ink, .6); g.shadowBlur = 6; g.fillStyle = COL.ink; g.fillRect(px - .25, 0, 1.5, H); g.restore(); }
   if (T.playing && !AED.raf) AED.raf = setTimeout(() => { AED.raf = 0; if (UI.view === 'seq' && AED.cv && AED.cv.isConnected) { audFollow(); audDraw(true); } }, 50); }
@@ -12544,7 +12761,7 @@ function audDrawAll(g) {   // drawn as the Timeline is: fine ink grid, the ruler
     if (sel && x1 - x0 > 36) { g.fillStyle = COL.ink; for (const hx of [x0 + 4, x1 - 6]) g.fillRect(hx, mid - 9, 2, 18); }   // the trim handles
     const s = SAMPLES.get(c.s), name = (s ? s.name : 'Missing recording') + (c.rev ? ' · reversed' : '') + (r !== 1 ? ' · ×' + r.toFixed(2) : ''); g.font = '500 10px ' + FONT_UI; g.textBaseline = 'middle';
     const tx = Math.max(LABEL_W + 4, x0 + 5), tw = Math.min(g.measureText(name).width + 10, x1 - tx - 3); if (tw > 30) { g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(tx, ly0 + 4, tw, 15, 2); g.fill(); g.save(); g.beginPath(); g.rect(tx, ly0 + 4, tw - 4, 15); g.clip(); g.fillStyle = sel ? COL.ink : COL.mute; g.fillText(name, tx + 5, ly0 + 12); g.restore(); } }
-  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('Tap where it should start, then Edit › Import', LABEL_W + (W - LABEL_W) / 2, mid); g.textAlign = 'left'; }
+  if (!clips.length) { g.fillStyle = COL.mute; g.font = '500 12px ' + FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('No clips', LABEL_W + (W - LABEL_W) / 2, mid); g.textAlign = 'left'; }
   // the cursor (where Import, Paste and Split work)
   const cx = Math.round(audX(AED.cur)) + .5; g.setLineDash([3, 3]); g.strokeStyle = COL.accent; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, RULER_H); g.lineTo(cx, H); g.stroke(); g.setLineDash([]);
   g.fillStyle = COL.accent; g.beginPath(); g.moveTo(cx - 4, RULER_H); g.lineTo(cx + 4, RULER_H); g.lineTo(cx, RULER_H + 5); g.closePath(); g.fill();
@@ -12638,7 +12855,7 @@ const AUDPIC = { boxes: [] };
 function bindAudioPic(cv, pi) { cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = AUDPIC.boxes.find(q => x >= q.x0 - 4 && x <= q.x1 + 4);
   if (b) { AED.sel = { si: b.si, c: b.c }; AED.cur = b.at; renderView(); } else audition(pi); }); }
 function drawAudioDisp(g, W, H) { const pi = UI.pad, x = audSelInfo(pi), acc = engCol(pi), lay = audLayout(); AUDPIC.boxes = [];
-  if (!x) { sndEmpty(g, W, H, 'No clips yet · Import a recording, or place one in the Timeline'); return; }
+  if (!x) { sndEmpty(g, W, H, 'No clips'); return; }
   const si = x.si, e = lay.find(q => q.scene === si); if (!e) { sndEmpty(g, W, H, 'This clip\'s scene is not in the song'); return; }
   const sc = P.scenes[si], bars = sc.bars, top = 8, bot = H - 24, n = W - 2 * SPX, X = sec => SPX + n * (sec - e.at) / e.len, every = bars > 16 ? 4 : bars > 8 ? 2 : 1;
   for (let b = 0; b <= bars; b++) { const bx = Math.round(X(e.at + audTickSec(si, b * BAR))); g.fillStyle = COL.line; g.fillRect(bx, top, 1, bot - top); if (b < bars && b % every === 0) vText(g, String(b + 1), bx + 4, top + 8, COL.mute, 'left', 10, 400); }
@@ -13010,7 +13227,7 @@ function padInst(chop) {
   const src = p.src === 'synth' ? 'Synth' : p.src === 'drum' ? 'Drum' : p.src === 'audio' ? 'Audio track' : padUsed(p) ? 'Sample' : 'Empty';
   L.innerHTML = `<b>${esc(p.name || (padUsed(p) ? src : 'Empty pad'))}</b><span>${esc([src, padLabel(pi), s && p.src !== 'synth' ? pdLen(s.frames / s.sr) : ''].filter(Boolean).join(' · '))}</span>`;
   L.setAttribute('aria-label', 'Open this pad\'s sound'); L.onclick = () => setView('sound');
-  const mix = pdMix(), vk = btn(mix ? 'Mix · ' + (PAD_SCOPES.find(x => x[0] === padScopeMode()) || PAD_SCOPES[0])[1] : 'Sound', pdNext, 'pdv'); vk.setAttribute('aria-label', 'Display: the pad\'s sound or the mix (tap to change)'); R.replaceWith(vk);
+  const mix = pdMix(), vk = btn(mix ? 'Mix · ' + (PAD_SCOPES.find(x => x[0] === padScopeMode()) || PAD_SCOPES[0])[1] : 'Sound', pdNext, 'pdv'); vk.setAttribute('aria-label', 'Display: sound or mix'); R.replaceWith(vk);
   hd.append(L, vk); d.append(hd);
   if (!chop || mix) { const wv = h('div', 'pdw' + (mix ? ' mix' : '')), cv = h('canvas'); wv.append(cv); d.append(wv); if (mix) { cv.onclick = padScopeNext; scopeView(cv, () => drawPadScope(cv)); } else { pdBindWave(cv); wv.append(h('i', 'pdph')); } }
   const redraw = () => pdDraw(true);
@@ -13077,7 +13294,7 @@ function pdDraw(force) {
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
   if (p.src === 'synth' && p.syn) { const r = pdSynFor(d._pi); if (!r) { padArtPaint(g, p, W, H, dpr); return; } pdPeaks(g, r.pk, r.pk.length / 2, W, H, col, false); return; }
   if (p.src === 'audio' && audSongPaint(g, d._pi, 0, 0, W, H, col, { scenes: 1, labels: 1, foot: 1 })) return;
-  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'No clips yet · Import a recording, or place one in the Timeline' : 'Empty · tap Import, or load a sound in Sound', W / 2, H / 2); return; }
+  if (!s || p.src === 'audio') { g.fillStyle = COL.dim; g.font = `400 12px ${FONT_LCD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.src === 'audio' ? 'No clips' : 'Empty', W / 2, H / 2); return; }
   pdPeaks(g, samplePeaks(s, 600), 600, W, H, col, p.reverse);
   const ch = chopOf(d._pi); if (ch) { g.fillStyle = COL.ink; g.globalAlpha = .4; ch.pts.forEach((v, k) => { if (k) g.fillRect(Math.round(v * W), 0, 1, H); }); g.globalAlpha = 1; }   // a chopped pad: its slices as fine lines
   const xs = Math.round(p.start * W), xe = Math.round(p.end * W); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, xs, H); g.fillRect(xe, 0, W - xe, H);
@@ -13314,14 +13531,14 @@ function drawMixLeft() {
 
 /* ----- the empty pad: the ways to give it a sound, as tiles ----- */
 function emptyPadView(pi) { const box = h('div', 'scr disp emptypg'), grid = h('div', 'etiles');
-  const tile = (t, sub, fn) => { const b = h('button', 'etile'); b.innerHTML = `<b>${esc(t)}</b><span>${esc(sub)}</span>`; b.onclick = fn; grid.append(b); };
-  tile('Browse sounds', 'every preset, your samples and the packs', () => openSoundBrowser(pi));
-  tile('Synth', 'pick one of seven engines', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); });
-  tile('Drum', 'kick, snare, hats, perc or a kit', () => openDrumModules(pi));
-  tile('Import a sample', 'from Files or Photos', () => pickAudio(pi));
-  tile('Audio track', 'vocals or a reference along the song', () => { makeAudioPad(pi); renderView(); });
-  tile('Bounce a scene', 'the scene you are on, as one sound here', () => { UI.pad = pi; bounceScene(); });
-  box.append(grid, h('div', 'ecap', 'Or play a pad from another bank and copy it here with Edit.')); return box; }
+  const tile = (t, sub, fn) => { const b = h('button', 'etile'); b.innerHTML = `<b>${esc(t)}</b>`; b.onclick = fn; grid.append(b); };
+  tile('Browse sounds', '', () => openSoundBrowser(pi));
+  tile('Synth', '', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); });
+  tile('Drum', '', () => openDrumModules(pi));
+  tile('Import a sample', '', () => pickAudio(pi));
+  tile('Audio track', '', () => { makeAudioPad(pi); renderView(); });
+  tile('Bounce a scene', '', () => { UI.pad = pi; bounceScene(); });
+  box.append(grid); return box; }
 
 // made by tools/sbwaves/make.cjs: each factory preset's and built-in sound's drawing for the sound browser [text hash, length in 1/100 s, bars]
 const SB_BAKED = {
@@ -13626,7 +13843,7 @@ function sbRestore() { if (!SB.keep) return; const k = SB.keep, pi = SB.pi, pad 
   syncPad(pi); }
 function sbHear(x) { if (!x) return; ensureAudio();
   if (x.kind === 'sample') { if (x.kit) buildBuiltin(x.kit[0]); previewSample(x.id); const s = SAMPLES.get(x.id); sbRun(s ? Math.min(4, s.frames / s.sr) : 1); return; }
-  if (P.pads[SB.pi].frz) { toast('This pad is frozen: load a sound to hear it here'); return; }
+  if (P.pads[SB.pi].frz) { toast('Pad is frozen'); return; }
   const go = () => { if (SB.sel !== x || !SB.on) return; sbTry(x); const w = SB.waves.get(x.key); sbRun(w ? Math.max(.3, w.dur) : 1); };
   const tk = sbTables(x); if (tk.some(k => !WTPREP.has(k))) wtReady(tk).then(go); else go(); }   // a wavetable it needs is made off to the side first
 const sbTables = x => { const wt = x.kind === 'preset' ? x.pr.wt : x.kind === 'user' && x.pr.syn ? x.pr.syn.wt : null; return wt ? [wt.a, wt.b].filter(k => k && k.startsWith('w:')) : []; };
@@ -13659,7 +13876,7 @@ function renderSoundBrowser(V) {
     const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(h('div', 'sbsec', esc(sec))); } f.append(sbRow(x)); } list.append(f); };
     const more = () => { if (my !== gen || !list.isConnected) return; put(40); if (i < xs.length) requestAnimationFrame(more); else if (SB.top) list.scrollTop = SB.top; };
     put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more);
-    if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites yet: pick a sound and tap Favorite, or tap its star.' : 'No sounds match.'));
+    if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites' : 'No sounds match.'));
     list.scrollTop = SB.top; let j = 0; for (const x of xs) { if (j++ > 2) break; wtReady(sbTables(x)); } };   // the first sounds' wavetables get ready too
   q.oninput = () => { SB.q = q.value; SB.top = 0; fill(); };
   list.addEventListener('scroll', () => { SB.top = list.scrollTop; }, { passive: true });
@@ -13810,7 +14027,7 @@ function openMenu() {
     row('Redo', REDO.length ? '' : 'nothing to redo', () => { closeSheet(); redo(); });
     sec('Sound');
     row('Engine check…', 'sound, timing, power', () => { closeSheet(); openDiag(); });
-    row('Panic', 'stop every sound now', () => { closeSheet(); panic(); }, 'warn');
+    row('Panic', '', () => { closeSheet(); panic(); }, 'warn');
     sec('Settings');
     const th = THEMES.find(x => x.id === UI.theme) || THEMES[0];
     row('Appearance…', `${UI.finish === 'silver' ? 'Silver' : 'Graphite'} · ${UI.padStyle === 'dark' ? 'lamp only' : 'tinted'} pads`, () => { closeSheet(); openAppearance(); });
@@ -13862,29 +14079,28 @@ async function runChecks() {
   add(S.soft.length ? 'warn' : 'ok', 'This device', S.soft.length ? 'Everything works, but this browser version is a little older: ' + S.soft.map(k => softTxt[k] || k).join('; ') + '. Updating ' + (ios ? 'iOS' : 'the browser') + ' fixes it.' : 'Supports everything TurboTrack 2000 uses.',
     `${ios ? 'iOS' : android ? 'Android' : 'other'} · ${navigator.hardwareConcurrency || '?'} cores · screen ${screen.width}×${screen.height} @${devicePixelRatio}x · window ${innerWidth}×${innerHeight}${S.soft.length ? ' · missing: ' + S.soft.join(', ') : ''}`);
   const run = ctx && ctx.state === 'running', lat = ctx ? ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000 : 0;
-  add(run ? 'ok' : 'warn', 'Sound', run ? 'On.' : ctx ? 'Asleep to save battery. It wakes with your next tap.' : 'Not started yet. Tap a pad to start it.', ctx ? `${ctx.state} · ${ctx.sampleRate} Hz` : 'no audio context');
-  if (ctx) add(lat <= LAT_OK ? 'ok' : 'warn', 'Response time', lat <= LAT_OK ? 'Pads sound as soon as you tap them.'
-    : lat <= LAT_SLOW ? 'A slight delay between tapping a pad and hearing it. Fine for most playing; very fast finger drumming may feel a touch late.'
-    : 'A noticeable delay between tapping a pad and hearing it, so pads may feel less responsive when you play live. Playback and recording still stay in time.' + (ios ? ' Bluetooth headphones and speakers add more on top; the phone’s speaker or wired headphones respond fastest.' : ''),
+  add(run ? 'ok' : 'warn', 'Sound', run ? 'On.' : ctx ? 'Asleep.' : 'Not started.', ctx ? `${ctx.state} · ${ctx.sampleRate} Hz` : 'no audio context');
+  if (ctx) add(lat <= LAT_OK ? 'ok' : 'warn', 'Response time', lat <= LAT_OK ? 'Low.'
+    : lat <= LAT_SLOW ? 'Slight delay.' : 'High delay. Playback and recording stay in time.' + (ios ? ' Bluetooth adds more.' : ''),
     `about ${Math.round(lat)} ms (base ${((ctx.baseLatency || 0) * 1000).toFixed(1)} ms · output ${((ctx.outputLatency || 0) * 1000).toFixed(1)} ms)`);
   const cpu = REP.cpu || 0;
   add(!ENG.ready ? 'fail' : cpu > .7 ? 'warn' : 'ok', 'Audio engine', !ENG.ready ? 'Not running, so there’s no sound. Try Restart audio below; if that doesn’t help, reload the page.'
-    : cpu > .7 ? 'Working hard: this song is close to what this device can play. If you hear crackles, freeze finished synth pads or remove effects you don’t need.' : 'Running smoothly.',
+    : cpu > .7 ? 'Near the limit. Freeze synth pads or remove effects.' : 'Running smoothly.',
     ENG.ready ? `load ${Math.round(cpu * 100)}% · ${REP.voices} voices` : (ENG.err || 'starting…'));
-  if (TRAIL.trips.length) add('warn', 'Safety mutes', 'The engine silenced something that went wrong and reset it. The list shows what was on that channel at the time.', TRAIL.trips.join(' | '));
-  if (ENG.errLog && ENG.errLog.length || APPERR.log.length) add('fail', 'Recent problems', 'Something went wrong recently. The app kept going, but if anything behaved oddly, this is the likely reason. Copy results shares the details.', [...(ENG.errLog || []), ...APPERR.log].join(' | '));
+  if (TRAIL.trips.length) add('warn', 'Safety mutes', 'A channel was muted and reset.', TRAIL.trips.join(' | '));
+  if (ENG.errLog && ENG.errLog.length || APPERR.log.length) add('fail', 'Recent problems', 'Errors logged. Copy results for details.', [...(ENG.errLog || []), ...APPERR.log].join(' | '));
   if (DEVTEST.res) { const r = DEVTEST.res; add(r.st, 'Device power', r.detail, r.tech); }
-  if (ios) { const as = navigator.audioSession; add(as && as.type === 'playback' ? 'ok' : 'warn', 'Silent switch', as && as.type === 'playback' ? 'Sound plays even when the ring/silent switch is set to silent.' : 'If the switch on the side is set to silent, sound may stay muted until you tap a pad.',
+  if (ios) { const as = navigator.audioSession; add(as && as.type === 'playback' ? 'ok' : 'warn', 'Silent switch', as && as.type === 'playback' ? 'Plays in silent mode.' : 'Silent mode may mute sound until a pad is tapped.',
     as ? 'audioSession = ' + as.type : 'audioSession not available; using the media-element workaround'); }
   let wasmMain; try { await getModule(); wasmMain = 'ok'; } catch (e) { wasmMain = e.message; }
-  add(wasmMain === 'ok' ? 'ok' : 'fail', 'Exports', wasmMain === 'ok' ? 'Songs, stems and bounces can be saved as audio files.' : 'This browser blocks the part that makes audio files, so exports and bounces won’t work here.', wasmMain === 'ok' ? 'WebAssembly on the main thread' : 'WebAssembly blocked: ' + wasmMain);
+  add(wasmMain === 'ok' ? 'ok' : 'fail', 'Exports', wasmMain === 'ok' ? 'Available.' : 'Blocked in this browser.', wasmMain === 'ok' ? 'WebAssembly on the main thread' : 'WebAssembly blocked: ' + wasmMain);
   try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null, per = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null, mb = est ? Math.round((est.usage || 0) / 1e6) : null;
     const home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     add(!DB.ok ? 'fail' : ios && !home && !per ? 'warn' : 'ok', 'Your work', !DB.ok ? 'This browser isn’t keeping your work between visits. Save a backup from Projects before you close it.'
-      : ios && !home && !per ? 'Saved on this device. Safari may clear a website’s storage if it isn’t opened for a while, so add TurboTrack 2000 to your Home Screen, and back up from Projects now and then.'
+      : ios && !home && !per ? 'Saved on this device. Safari may clear it if unused for a while: add to Home Screen and back up.'
       : 'Saved on this device' + (mb != null ? ` (${mb} MB used)` : '') + '.', `IndexedDB ${DB.ok ? 'ok' : 'unavailable'} · persisted ${per} · ${est ? mb + ' MB of ' + Math.round((est.quota || 0) / 1e6) + ' MB' : 'quota unknown'}${home ? ' · home screen app' : ''}`); } catch (e) { add('warn', 'Your work', 'Couldn’t check storage just now.', e.message); }
-  const dl = await capDownloads(); add('ok', 'Saving files', dl ? 'Files save straight to your downloads.' : 'Files open the share sheet, where you can save them to Files or send them on.', dl ? 'save service' : 'share sheet');
-  add('ok', 'Hearing safety', 'On: anything that runs away or turns harsh is muted and reset before it reaches your ears.', 'engine guard and hard clip, then a second clip');
+  const dl = await capDownloads(); add('ok', 'Saving files', dl ? 'Downloads.' : 'Share sheet.', dl ? 'save service' : 'share sheet');
+  add('ok', 'Hearing safety', 'On.', 'engine guard and hard clip, then a second clip');
   return rows;
 }
 /* Device power: how much of this device's sound time the built-in demo takes (rendered here, the same work the engine does live),
@@ -13898,8 +14114,8 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
     const order = songOrder(), sc = order[0] ? order[0].scene : UI.scene; let song = null; try { song = (await renderOffline([{ scene: sc, reps: 1 }], 0, null, null, { maxSec: 6, time: true })).busy; } catch (e) {}   // its first 6 seconds
     const speed = DEV_REF / d, busy = .304 / speed;   // a busy song (stress test 2's full mix) on this device
     const st = busy < .5 ? 'ok' : busy < .9 ? 'warn' : 'fail';
-    const detail = (busy < .5 ? 'Plenty of power, even for big songs with lots of synths and effects.' : busy < .9 ? 'Fine for most songs. Very busy ones, with many synths and reverbs at once, may crackle; freezing finished pads helps.'
-      : 'Keep songs fairly light: freeze synth pads once they’re done and share one reverb on a send. Big songs are likely to crackle on this device.')
+    const detail = (busy < .5 ? 'Plenty of headroom.' : busy < .9 ? 'Fine for most songs. Freeze pads in very busy ones.'
+      : 'Limited. Freeze synth pads and share reverbs on a send.')
     'Menus open inside the main screen, under the song line, in the same place on every page with the d-pad on or off. Map keeps the display still: with a source lit, each value shows that source’s amount in its place. On silver, the d-pad keys’ names are readable again.',
       + (song != null ? ` This song uses about ${Math.max(1, Math.round(song * 100))}% of what it can do${song > .7 ? ', which is close to the limit' : ''}.` : '');
     DEVTEST.res = { st, detail, tech: `demo ${(d * 100).toFixed(1)}% of real time · ${speed.toFixed(2)}× the reference laptop · busy song ≈ ${Math.round(busy * 100)}%${song != null ? ' · this song ' + (song * 100).toFixed(1) + '%' : ''}` };
@@ -13908,6 +14124,14 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-23', [
+    'Desktop and Workstation are lighter to draw: their colours and the two-tone screens are worked out once instead of filtered live.',
+    'CPU readout and an Analyzer key are back at the right end of the level line.',
+    'Tap to start sound is back, and Play waits for sound to start.',
+    'Fixed: the d-pad could stay open after closing it.',
+    'No more catch-up stall after switching scenes quickly.',
+    'Fewer explanations: empty states and notes just name the state.',
+  ]],
   ['2026-12-22', [
     'The app is now TurboTrack 2000, with a new floppy disk icon and a start-up screen for each finish.',
     'Fixed a crash when opening the mixer with a pad sent straight to the speaker.',
@@ -14336,8 +14560,9 @@ function refreshStrip() {
 function toggleStrip() { UI.strip = !UI.strip; $('#panel').classList.toggle('padsOn', UI.strip); $('#pStrip').textContent = UI.strip ? 'D-pad' : 'Pads'; if (UI.strip) refreshStrip(); else updatePanel(); savePrefs(); }
 // the song display and the rows around it get more compact on short phones and with the d-pad open (set at once, so nothing settles a frame later)
 // the bar count gives way when the scene's name needs the room (a long name, or 'bar 3 of 16' while playing): the name is never cut
+let dBarT = 0; const dBarFitSoon = () => { if (!dBarT) dBarT = requestAnimationFrame(() => { dBarT = 0; dBarFit(); }); };   // once a frame, however many changes asked
 function dBarFit() { const db = $('#dBar'), dp = db.parentElement, sc = $('#dScene'); db.style.display = ''; if (dp.clientWidth && (dp.scrollWidth > dp.clientWidth + .5 || sc.scrollWidth > sc.clientWidth + .5 || db.scrollWidth > db.clientWidth + .5)) db.style.display = 'none'; }
-function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); }
+function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); requestAnimationFrame(padArtFit); }   // the pads' height changes with the panel: fit their names again
 function togglePanel() {
   UI.panel = !UI.panel; $('#panel').hidden = !UI.panel; deckFit(); if (INFO.el) noteDone(); $('#bPanel').classList.toggle('on', UI.panel);
   if (!UI.panel) { if (NAV.mode === 'edit') navEndEdit(true); NAV.mode = 'nav'; if (NAV.el) NAV.el.classList.remove('nf', 'ne'); if (UI.view === 'seq') drawTL(); else drawChop(); updatePanel(); }
@@ -14511,7 +14736,7 @@ function frame(ts) { try { frameBody(ts); } catch (e) { appError('display: ' + (
 function guarded(what, f) { try { f(); } catch (e) { appError(what + ': ' + (e && e.message || e)); } }
 function frameBody(ts) {
   if (!P) { nextFrame(); return; }
-  if (ts - lastFrame < (T.playing && UI.view !== 'seq' ? 30 : 14)) { nextFrame(); return; }   // 60 fps; 30 while playing (except the timeline's playhead): the same look, half the drawing, more room for touches
+  if (ts - lastFrame < (T.playing && (UI.view !== 'seq' || isPx()) ? (REP.cpu > .7 ? 50 : 30) : 14)) { nextFrame(); return; }   // 2026-12-23: the pixel timeline steps at 30 fps too, and when sound is near its limit the screen drops to 20 fps so the audio keeps the room   // 60 fps; 30 while playing (except the timeline's playhead): the same look, half the drawing, more room for touches
   const fdt = Math.min(.1, (ts - (lastFrame || ts)) / 1000); lastFrame = ts;   // ~60 fps is plenty for meters and playheads, even on a 120 Hz screen
   guarded('meters', () => meterFeed(fdt)); guarded('meter', drawMeter); if (FLASH.size) guarded('pads', () => flashExpire(performance.now()));
   let scoping = false; guarded('scope', () => { scoping = scopeMoving(); if (scoping) scopeFrame(Math.min(.1, (ts - (frame.prev || ts)) / 1000)); }); frame.prev = ts;

@@ -57,7 +57,7 @@ function sbRestore() { if (!SB.keep) return; const k = SB.keep, pi = SB.pi, pad 
   syncPad(pi); }
 function sbHear(x) { if (!x) return; ensureAudio();
   if (x.kind === 'sample') { if (x.kit) buildBuiltin(x.kit[0]); previewSample(x.id); const s = SAMPLES.get(x.id); sbRun(s ? Math.min(4, s.frames / s.sr) : 1); return; }
-  if (P.pads[SB.pi].frz) { toast('This pad is frozen: load a sound to hear it here'); return; }
+  if (P.pads[SB.pi].frz) { toast('Pad is frozen'); return; }
   const go = () => { if (SB.sel !== x || !SB.on) return; sbTry(x); const w = SB.waves.get(x.key); sbRun(w ? Math.max(.3, w.dur) : 1); };
   const tk = sbTables(x); if (tk.some(k => !WTPREP.has(k))) wtReady(tk).then(go); else go(); }   // a wavetable it needs is made off to the side first
 const sbTables = x => { const wt = x.kind === 'preset' ? x.pr.wt : x.kind === 'user' && x.pr.syn ? x.pr.syn.wt : null; return wt ? [wt.a, wt.b].filter(k => k && k.startsWith('w:')) : []; };
@@ -90,7 +90,7 @@ function renderSoundBrowser(V) {
     const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(h('div', 'sbsec', esc(sec))); } f.append(sbRow(x)); } list.append(f); };
     const more = () => { if (my !== gen || !list.isConnected) return; put(40); if (i < xs.length) requestAnimationFrame(more); else if (SB.top) list.scrollTop = SB.top; };
     put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more);
-    if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites yet: pick a sound and tap Favorite, or tap its star.' : 'No sounds match.'));
+    if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites' : 'No sounds match.'));
     list.scrollTop = SB.top; let j = 0; for (const x of xs) { if (j++ > 2) break; wtReady(sbTables(x)); } };   // the first sounds' wavetables get ready too
   q.oninput = () => { SB.q = q.value; SB.top = 0; fill(); };
   list.addEventListener('scroll', () => { SB.top = list.scrollTop; }, { passive: true });
