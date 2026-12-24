@@ -465,7 +465,7 @@ function pxFxPlate(c, s, f, fh, dev, g, keys) {
   const gl = hexMix(ring, '#000000', .9), ink = inkOn(ring, gl);
   const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: gl, si: ink, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent', kd: hexMix(ring, '#000000', ringLum(ring) < .2 ? 0 : .38), ao: nameAl(ink, gl) };   // kd: its colour for a light plate
   const w = h('div', 'soundView inst fxpx'), sd = h('div', 'sd'), hd = h('div', 'sdh fxpxh'), map = h('div');
-  const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey cb'; hd.insertBefore(mk, hd.children[1] || null); }
+  const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey cb'; hd.insertBefore(mk, hd.children[1] || null); hd.classList.add('hasmk'); }
   for (const b of hd.querySelectorAll('.key')) b.classList.add('tk');
   const row = dev.querySelector('.fxvrow'); sd.append(hd); if (row) sd.append(row);
   const after = [...dev.children].filter(n => n !== g && !n.classList.contains('devHead') && n !== row);
@@ -535,7 +535,7 @@ function renderFx(V) {
         const li = h('div', 'li fxli' + (full ? ' off' : '')); li.innerHTML = `<span class="sdot" style="background:${lk.ring}"></span><div class="lt"><b>${esc(d.name)}</b>${full ? '<span>all 8 duckers in use</span>' : d.modes.length > 1 ? osList(d.modes.map(m => m.n)) : `<span>${esc(ABOUT[d.name] || '')}</span>`}</div>`;
         if (!full) li.onclick = () => add(t); l.push(li); }
       if (l.length) gs.push([title, l]); }
-    panel.append(osScroll(osTree(gs, 'fx'), 'fr'));
+    panel.append(osScroll(osTree(gs, 'fx'), 'fr')); panel.classList.add('fxl');
   }
   w.append(head, slots, panel); V.append(w);
 }

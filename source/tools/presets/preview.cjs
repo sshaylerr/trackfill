@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), T = path.join(__dirname, '../..');
 const H = require(T + '/js/host.js'), M = require(T + '/js/model.js'), SP = require(T + '/js/synthpresets.js'), WT = require(T + '/js/wavetables.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(T + '/build/engine.wasm')), SR = 48000, db = x => 20 * Math.log10(x + 1e-12);
+const wasm = new WebAssembly.Module(fs.readFileSync(T + (process.env.ENGINE === 'simd' ? '/build/engine-simd.wasm' : '/build/engine.wasm'))), SR = 48000, db = x => 20 * Math.log10(x + 1e-12);
 const kit = new Map(M.ALL_BUILTINS.map(([k, name]) => { const s = M.buildKitSample(k, name); return [s.id, s]; }));
 const BAR = 384, B = 96, S16 = 24;
 // F minor. p is semitones from C3; a bass preset's own octave settings take it down from there

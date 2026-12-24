@@ -49,13 +49,13 @@ body{background:var(--o-face)}
 @win{
 #top{background:none;height:var(--tapC);margin:0;padding:0;gap:3px;align-items:stretch;box-shadow:none}
 #top .tb,#top #bMenu,#top #bTempo{height:auto;align-self:stretch;margin:0;background:var(--o-face);box-shadow:var(--o-up);color:var(--o-tx);border:0}
-#top :is(.tb,#bMenu){width:var(--tapC);min-width:28px;flex:0 20 var(--tapC)}
+#top{--tw:max(calc(44*var(--u)),72px);--kw:clamp(28px,calc((100vw - var(--tw) - 148px)/6),var(--tapC))} @media (max-width:379px){#top{--tw:44px} #top #bTempo small{display:none}}
 #top #bUndo{margin-left:3px}
 #top .dpos{align-self:stretch;height:auto;margin:0 0 0 3px;padding:0 calc(5*var(--u));background:var(--o-face);box-shadow:var(--o-pane)}
 #top .dpos b,#top .dpos span{margin-top:2px}
 #top .dpos b,#top #bTempo b{color:var(--o-tx)}
 #top .dpos span,#top #bTempo small{color:var(--o-tx)}
-#top #bTempo{padding:0 calc(5*var(--u));margin-left:3px;flex:none}
+#top #bTempo{margin-left:3px}
 #top :is(.tb,#bMenu,#bTempo):active,#top .tb.on{box-shadow:var(--o-dn)}
 #top .tb.on{background:repeating-conic-gradient(var(--o-face) 0 25%,var(--o-dith) 0 50%) 0 0/2px 2px}
 }
@@ -145,11 +145,10 @@ body{background:var(--o-bg)}
 /* the toolbar and the level line: two header strips, like the one under a folder's title */
 #top{background:var(--o-face);box-shadow:var(--o-pane);height:auto;margin:0 calc(-1*var(--e));padding:calc(3*var(--o-m));gap:calc(2*var(--o-m));align-items:stretch;border-bottom:var(--o-m) solid #000}
 #top .tb,#top #bMenu,#top #bTempo{height:var(--tapC);align-self:stretch;margin:0;background:var(--n-f);border:0 solid transparent;border-image:var(--o-bev);box-shadow:none;color:var(--o-tx);border-radius:0;clip-path:none}
-#top :is(.tb,#bMenu){width:var(--tapC);min-width:28px;flex:0 20 var(--tapC)}
+#top{--tw:76px;--kw:clamp(28px,calc((100vw - var(--tw) - 162px)/6),var(--tapC))} @media (max-width:409px){#top{--tw:52px} #top #bTempo small{display:none}}
 #top :is(.tb,#bMenu,#bTempo):active,#top .tb.on{border-image:var(--o-bevdn);background:var(--n-on);color:var(--n-ont);--px-tx:var(--n-ont);--px-ion:var(--n-ont)}
 #top .dpos{align-self:stretch;height:auto;margin:0 calc(2*var(--o-m));padding:0 calc(4*var(--u));background:var(--o-field);box-shadow:var(--o-well)}
 #top .dpos b,#top #bTempo b,#top .dpos span,#top #bTempo small{color:inherit;background:none}
-#top #bTempo{padding:0 calc(5*var(--u));flex:none}
 #meter{border-radius:0;height:calc(16*var(--o-m));margin:calc(-4*var(--u)) calc(-1*var(--e)) 0;padding:0 calc(3*var(--o-m)) 0 calc(5*var(--o-m));gap:calc(4*var(--o-m));align-items:center;background:var(--o-face);box-shadow:var(--o-pane);border-bottom:var(--o-m) solid #000;box-sizing:content-box}
 #meter .mrow{flex:1 1 auto;height:calc(14*var(--o-m));padding:calc(3*var(--o-m));box-sizing:border-box;background:#000;box-shadow:inset var(--o-m) var(--o-m) 0 var(--n-s8),inset calc(-1*var(--o-m)) calc(-1*var(--o-m)) 0 var(--n-h);display:flex;align-items:stretch}
 #meter .bars{flex:1;height:100%}
@@ -225,11 +224,11 @@ $tabs>.off,$tabs>:disabled{color:var(--o-dim)}
 .pane>.tlwrap{margin:0;border-radius:0}
 .tlsd,.mxp{gap:0}
 .tlrow{padding:0 0 0;row-gap:calc(4*var(--u));align-items:flex-end}
-.tlrow .tlhd{padding:0 0 0 calc(4*var(--u))}
+.tlrow .tlhd{padding:0 0 0 calc(4*var(--u))} .tlrow .tlhd>span:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tlrow :is(.sdtabs,.mxtabs),.mxp .mxr .mxtabs{height:auto;align-self:flex-end;padding:0 2px}
 .tlrow>.cbw{margin:0 0 calc(3*var(--u)) auto}
 .tlrow .cb,.tlrow>.cbw .cb,.mxp .mxr :is(.cb,.tk){height:var(--tapC);max-width:none}
-.tlrow .cb::before,.tlrow>.tk::before{content:none}
+.tlrow .cb::before,.tlrow>.tk::before{content:none} .tlrow .lanebox.lanebox{flex:none;width:clamp(150px,42vw,220px);min-width:0;max-width:none} .mxp .sroute.sroute{width:calc(100% - 4px)}   /* what they say never moves them */
 .tlkeys,.mxp>.mxbank{margin-top:calc(6*var(--u))}
 .tlhd span.dm,.mxr .dm{color:var(--o-tx)}
 .mxp .mxhd{padding:0;gap:calc(4*var(--u))} .mxp .mxr{padding:0} .mxp .mxr+.mxr{align-items:flex-end} .mxp .mxr .mst{margin-bottom:calc(3*var(--u))}
@@ -248,23 +247,25 @@ $tabs>.off,$tabs>:disabled{color:var(--o-dim)}
 /* the first window button folds the level line and the scenes away */
 #app.fold :is(#meter,#scenes,#bLoop){display:none}
 
+/* a pad is lit or it isn't: no fade, so a hit changes the screen twice instead of on a dozen frames */
+.pad,.pad>*,.pad::before,.pad::after{transition:none}
+
 /* ================= Sound ================= */
 /* the page's line: the pad's name, what makes its sound, and its presets between two arrows */
-.sdh.sdh:not(.pxdev *){display:flex;align-items:center;gap:calc(3*var(--u));padding:0;margin:0;height:var(--tapC);background:none;flex:none}
-.sdh.sdh.maph{flex-wrap:wrap;height:auto}
-/* one row: the name field, where the sound comes from, the keys, the preset stepper. When it is full the preset's name gives way first, then the field; nothing else does */
-.sdh>:is(.sdl,.sdr),.sdh .sdr>.pnav{display:contents} .sdh>.sdl>:last-child{margin:0 auto 0 0}
-.sdh .sdl>.sdn.sdn{flex:0 1 auto;width:calc(var(--nt,calc(var(--nl,6)*var(--nw)*1em)) + 9*var(--u) + 2*var(--o-wb));min-width:calc(30*var(--u));max-width:calc(120*var(--u));height:var(--tapC);margin:0;padding:0 calc(4*var(--u));background:var(--o-field);background-clip:padding-box;border:var(--o-wb) solid transparent;border-image:var(--o-wi);box-shadow:none;border-radius:0;color:var(--o-tx);font-size:var(--px-t1);box-sizing:border-box;text-overflow:clip}
+.sdh.sdh:not(.pxdev *){--snw:21vw;--spw:25vw;--skp:calc(2.5*var(--u));--sgp:calc(2*var(--u));display:flex;align-items:center;gap:var(--sgp);padding:0;margin:0;height:var(--tapC);background:none;flex:none}
+.sdh.sdh.maph.maph:not(.pxdev *){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;height:auto;gap:calc(4*var(--u))} .sdh.maph>.sdrow{display:flex;align-items:center;gap:var(--sgp);height:var(--tapC)}
+/* one row: the name field, where the sound comes from, the keys, the preset stepper. The two fields have one width each for the screen (--snw, --spw), so the keys and the arrows are where they were for every pad */
+@media (min-width:600px){.sdh.sdh:not(.pxdev *){--snw:calc(100*var(--u));--spw:calc(100*var(--u));--skp:calc(4*var(--u));--sgp:calc(3*var(--u))}} .sdh .en .sh{display:none} @media (max-width:599px){.sdh .en .lg{display:none} .sdh .en .sh{display:block}}
+:is(.sdh,.sdrow)>:is(.sdl,.sdr),.sdh .sdr>.pnav{display:contents} .sdh .sdl>:last-child{margin:0 auto 0 0}
+.sdh .sdl>.sdn.sdn{flex:0 1 var(--snw);width:var(--snw);min-width:0;max-width:none;height:var(--tapC);margin:0;padding:0 calc(4*var(--u));background:var(--o-field);background-clip:padding-box;border:var(--o-wb) solid transparent;border-image:var(--o-wi);box-shadow:none;border-radius:0;color:var(--o-tx);font-size:var(--px-t1);box-sizing:border-box;text-overflow:ellipsis}
 .sdh .sdn.sdn::placeholder{color:var(--o-dim);opacity:1}
 .sdh .sds.sds{display:flex;flex:none;padding:0;overflow:visible} .sdh .sds .en.en{height:var(--tapC);color:var(--o-tx)} .sdh .sds .en *{color:inherit}
-.sdh .sdks{display:flex;gap:calc(3*var(--u));flex:none;margin:0;padding:0;border-radius:0;box-shadow:none}
-.sdh :is(.sdks,.pnav)>.tk.tk{height:var(--tapC);flex:none;padding:0 calc(4*var(--u));margin:0} .sdh.maph .mch.on>i{background:var(--sc)}
-.sdh .pnav>.cb.cb.cb{flex:0 1000 auto;min-width:calc(30*var(--u));max-width:none;padding:0 2px 0 calc(4*var(--u));margin:0}
-.sdh.snugh,.sdh.snugh .sdks{gap:calc(2*var(--u))} .sdh.snugh :is(.sdks,.pnav)>.tk.tk:not(.ar,.pn){padding:0 calc(2.5*var(--u))}
-.sdh .pnav.tight>.pn.pn.pn{flex:none;min-width:0;padding:0 2px} .sdh .pnav.tight>.pn>span{display:none}   /* no room for the preset's name, or the field already says it: its list is just the arrow (headFit) */ .sdh .pnav .car{display:block;color:inherit}
+.sdh .sdks{display:flex;gap:var(--sgp);flex:none;margin:0;padding:0;border-radius:0;box-shadow:none}
+.sdh :is(.sdks,.pnav)>.tk.tk{height:var(--tapC);flex:none;padding:0 var(--skp);margin:0} .sdh .sdks>.tk.tk:only-child{padding:0 calc(4*var(--u))} .sdh.maph .mch.on>i{background:var(--sc)}
+.sdh .pnav>.cb.cb.cb{flex:none;width:var(--spw);min-width:0;max-width:none;padding:0 2px 0 calc(4*var(--u));margin:0}
+.sdh .pnav .car{display:block;color:inherit}
 .sdh .tk.ar.ar.ar{position:relative;width:calc(15*var(--u));padding:0;font-size:0} .tk.ar::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--a-lf) 50% 50%/calc(4*var(--o-m)) calc(7*var(--o-m)) no-repeat;mask:var(--a-lf) 50% 50%/calc(4*var(--o-m)) calc(7*var(--o-m)) no-repeat} .tk.ar.rt::before{-webkit-mask-image:var(--a-rt);mask-image:var(--a-rt)} .sdh .tk.ar::after{content:"";position:absolute;inset:-2px -4px}
-.sdh{--nw:.51}
-@mac{.sdh{--nw:.62} .sdh .sdl>.sdn.sdn.sdn,.sdh :is(.tk,.cb,.cb :not(.car),.en.en,.en.en :not(.car)),.sdh :is(.sdks,.pnav)>.tk.tk.tk{font-family:var(--fs),monospace;font-size:var(--px-t0)} .sdh .pnav>.cb.cb.cb{padding:0 0 0 calc(6*var(--o-m))} .sdh .cb .car{width:calc(17*var(--o-m))} .sdh .cb .car::before{-webkit-mask-position:calc(5*var(--o-m)) 50%;mask-position:calc(5*var(--o-m)) 50%}}
+@mac{.sdh .sdl>.sdn.sdn.sdn,.sdh :is(.tk,.cb,.cb :not(.car),.en.en,.en.en :not(.car)),.sdh :is(.sdks,.pnav)>.tk.tk.tk{font-family:var(--fs),monospace;font-size:var(--px-t0)} .sdh .pnav>.cb.cb.cb{padding:0 0 0 calc(6*var(--o-m))} .sdh .cb .car{width:calc(17*var(--o-m))} .sdh .cb .car::before{-webkit-mask-position:calc(5*var(--o-m)) 50%;mask-position:calc(5*var(--o-m)) 50%}}
 @mac{@media (max-width:380px){.sdh .cb .car.car{width:calc(13*var(--o-m))} .sdh .cb .car.car::before{-webkit-mask-position:calc(3*var(--o-m)) 50%;mask-position:calc(3*var(--o-m)) 50%} #sheet .shBody .g2>.btn.btn{padding:0 2px} #sheet .sdtabs.sdtabs.sdtabs>*{padding-left:calc(6*var(--o-m));padding-right:calc(6*var(--o-m))} #sheet .hrow>.btn.sm.sm{padding:0 2px}}}   /* the smallest phones */
 /* an empty pad */
 .soundView.emptyPad>.sd{display:flex;flex-direction:column;flex:1 1 0;gap:calc(6*var(--u));padding:0;margin:0;background:none;border:0;box-shadow:none} .emptyPad .emptypg{margin-top:calc(8*var(--u))} .emptypg .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4*var(--u))} .emptypg .btn{height:var(--tapA);padding:0 2px} .brUp{margin-top:calc(6*var(--u))}
@@ -301,7 +302,7 @@ $tabs>.off,$tabs>:disabled{color:var(--o-dim)}
 .slots>.key:disabled .lcd{color:var(--o-dim)}
 .slots>.par::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--o-acc)}
 .fxView .fxPanel.fxPanel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(4*var(--u));padding:0;margin:0;background:none;border:0;box-shadow:none;overflow:visible} .fxPanel>.sec{margin:calc(2*var(--u)) 0 0;padding:0 2px;height:auto;flex:none}
-.fxView .fxpxh.fxpxh{display:flex;align-items:center;gap:calc(4*var(--u));height:var(--tapC);padding:0;margin:0;flex:none} .fxpxh>.tk.tk:not(.ck){height:var(--tapC);flex:none;margin:0;padding:0 calc(5*var(--u));color:var(--o-tx)} .fxpxh>.btn.ck{height:var(--tapC);flex:none;width:auto;padding:0 2px;margin:0} .fxpxh>.btn.ck:not(:has(+.modeKey)){margin-right:auto} .fxpxh>.modeKey.cb.cb{margin-right:auto;flex:0 1 auto;min-width:0;padding:0 2px 0 calc(5*var(--u))}
+.fxView .fxpxh.fxpxh{display:flex;align-items:center;gap:calc(4*var(--u));height:var(--tapC);padding:0;margin:0;flex:none} .fxpxh>.tk.tk:not(.ck){height:var(--tapC);flex:none;margin:0;padding:0 calc(5*var(--u));color:var(--o-tx)} .fxpxh>.btn.ck{height:var(--tapC);flex:none;width:auto;padding:0 2px;margin:0} .fxpxh:not(.hasmk)>.btn.ck{margin-right:auto} .fxpxh>.modeKey.cb.cb{margin-right:auto;flex:0 1 auto;min-width:0;padding:0 2px 0 calc(5*var(--u))}
 .fxpxh>.ar.ar.ar{position:relative;width:calc(17*var(--u));padding:0;font-size:0} .fxpxh>.ar+.ar{margin-left:calc(-4*var(--u))} .tk.ar::before{content:"";position:absolute;inset:0;background:currentColor}
 .fxli.li.li{gap:calc(5*var(--u));height:calc(30*var(--u));min-height:0} .fxli .lt{min-width:0;flex:1 1 0;overflow:hidden} .fxli .lt :is(b,span){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .fxli.off{color:var(--o-dim);opacity:1}
 @win{.slots>.key:not(.cur):not(:disabled){box-shadow:var(--o-up),inset 0 calc(2px + 2*var(--u)) 0 var(--pc,transparent)} .slots>.key.cur{background:repeating-conic-gradient(var(--o-face) 0 25%,var(--o-dith) 0 50%) 0 0/2px 2px;box-shadow:var(--o-dn),inset 0 calc(2px + 2*var(--u)) 0 var(--pc,transparent)}}
@@ -652,7 +653,12 @@ $rg:disabled{color:var(--o-dim)}
 /* the table browser: a small screen with the wave, the name, a star */
 .li.brItem.brItem{gap:calc(5*var(--u))} .brPv{width:calc(42*var(--u));height:calc(18*var(--u));border-radius:0;background:var(--o-field)} .brStar{width:calc(22*var(--u));height:100%;border-radius:0;color:inherit;font-size:var(--px-t1)} .brStar.on{color:inherit} .brGo{color:inherit;font-size:0;width:calc(5*var(--u));height:calc(9*var(--u));padding:0;margin-right:calc(4*var(--u));background:currentColor;-webkit-mask:var(--a-rt) 50%/contain no-repeat;mask:var(--a-rt) 50%/contain no-repeat}
 #sheet .ptabs+.pane{margin-top:0}
-#top .dpos.dpos{flex:1 1 auto;min-width:0}
+/* nothing the toolbar says can move a key. Each key has one width for the screen it is on (--kw), the tempo has room for its longest reading (--tw), and the scene's
+   name takes what is left: it is cut with an ellipsis, while the bar stays at the right end in the room of its own longest reading */
+#top :is(.tb,#bMenu){flex:none;width:var(--kw);min-width:0} #top #bTempo.dtempo{flex:none;width:var(--tw);min-width:0;padding:0;justify-content:center;white-space:nowrap;overflow:hidden}
+#top .dpos.dpos{flex:1 1 0;min-width:0;contain:size layout paint;gap:calc(3*var(--u));padding:0 calc(3*var(--u))}
+#top .dpos #dScene{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #top .dpos #dBar{flex:none;display:grid;justify-items:end;overflow:visible} #dBar::after{content:attr(data-w);height:0;visibility:hidden}
+@mac{#top .dpos #dBar,#top #bTempo small{font-family:var(--fs),monospace;font-size:var(--px-t0)}}   /* what goes with a name or a number: the small system face, as in a folder's header line */
 /* ================= the devices by day =================
    Other makers' plug-ins keep their own faceplates, keys and screens; each has a light finish for the two light systems and a dark one for Desktop dark
    (the dark ones: PX_DEV in ui/inst.js and html[data-night] in app.html). Only the plate, its print and its keys change: the screens stay as they are. */
@@ -672,8 +678,9 @@ $rg:disabled{color:var(--o-dim)}
 /* the sound gate: one of the system's windows, and one tap anywhere starts the sound. Desktop dims what is behind it as its shut-down screen did, every other pixel */
 @win{.gated #sheet .card>.shTitle{background:var(--o-capoff)} .gated #sheet .shTitle .shtt>span{color:var(--o-capotx)}}   /* a dialog that was open is no longer the front window */
 @mac{.gated #sheet .card>.shTitle{background:var(--o-face)} .gated #sheet .shTitle .shtt>span{color:var(--n-d7)} .gated #sheet .shTitle :is(.rdg,.shx.shx){visibility:hidden}}
-@win{:root{--o-ban:linear-gradient(160deg,#5D2F86,#1A1A5E 70%)} #gate{background:repeating-conic-gradient(#000 0 25%,transparent 0 50%) 0 0/2px 2px}}
-@mac{:root{--o-ban:linear-gradient(180deg,#333399,var(--n-t3))} #gate{background:none} #gate .shTitle{display:none} #gate .gc.gc{background:var(--o-face);padding:calc(12*var(--o-m));box-shadow:inset 0 0 0 var(--o-m) #000,inset calc(2*var(--o-m)) calc(2*var(--o-m)) 0 var(--n-h),inset calc(-2*var(--o-m)) calc(-2*var(--o-m)) 0 var(--n-s8),var(--o-m) var(--o-m) 0 #000}}
+#gate{background:repeating-conic-gradient(#000 0 25%,transparent 0 50%) 0 0/2px 2px}   /* every other dot black, on both systems: nothing behind the start window can be pressed */
+@win{:root{--o-ban:linear-gradient(160deg,#5D2F86,#1A1A5E 70%)} }
+@mac{:root{--o-ban:linear-gradient(180deg,#333399,var(--n-t3))} #gate .shTitle{display:none} #gate .gc.gc{background:var(--o-face);padding:calc(12*var(--o-m));box-shadow:inset 0 0 0 var(--o-m) #000,inset calc(2*var(--o-m)) calc(2*var(--o-m)) 0 var(--n-h),inset calc(-2*var(--o-m)) calc(-2*var(--o-m)) 0 var(--n-s8),var(--o-m) var(--o-m) 0 #000}}
 #gate .gc{display:block;width:300px;min-width:0;border:0;text-align:center} #gate .glogo{display:flex;align-items:center;justify-content:center;width:auto;height:88px;margin:0;background:var(--o-ban)} #gate .glogo>i{width:240px} #gate .gt{display:inline-flex;align-items:center;justify-content:center;height:var(--tapB);min-width:180px;margin:14px 0 12px;padding:0 14px;font-size:var(--px-t1);animation:none}
 @win{#gate .glogo{margin:8px 8px 0;box-shadow:var(--o-pane)} #gate .shTitle,#gate .shtt{text-align:left;justify-content:flex-start}} @mac{#gate .glogo{box-shadow:0 0 0 var(--o-m) #000;margin:var(--o-m)} #gate .gt{margin:calc(13*var(--o-m)) 0 calc(3*var(--o-m))}}
 

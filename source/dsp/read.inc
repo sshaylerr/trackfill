@@ -46,19 +46,20 @@ static inline void readAt(RdWin* w, const RdBank* B, const Samp* S, double f, i3
   if (S->ch == 2) { for (i32 k = 0; k < T; k++) { const float h = c[k] + e[k] * t; sl += h * l[k]; sr += h * r[k]; } yl = sl; yr = sr; }
   else { for (i32 k = 0; k < T; k++) sl += (c[k] + e[k] * t) * l[k]; yl = yr = sl; }
 }
-// m samples in a row at a steady speed, the read position kept in whole numbers (32 bits of it between two frames). For grains (round) and instruments (z) one channel comes out
-static void readRun(const RdBank* B, const Samp* S, double f, double step, i32 m, float* yl, float* yr, i32 round, const RdZone* z = 0) {
-  RdWin* w = &rdW[0]; const i32 T = B->T, two = S->ch == 2 && !round && !z; i32 sh = 32; for (i32 p = B->P; p > 1; p >>= 1) sh--; const u32 low = (1u << sh) - 1u; const float it = 1.f / (float)(1u << sh);
+// T taps, four at a time (TT: how many when it is known beforehand); w: the window, p: where in it, 32 bits of it between two frames
+template <i32 TT, i32 TWO> static NOINL void rdTaps(const RdBank* B, const float* w, long long p, long long dp, i32 k, float* yl, float* yr) {
+  const i32 T = TT ? TT : B->T; i32 sh = 32; for (i32 q = B->P; q > 1; q >>= 1) sh--; const u32 low = (1u << sh) - 1u; const float it = 1.f / (float)(1u << sh), *bank = B->c; w += 1 - T / 2;
+  for (i32 i = 0; i < k; i++, p += dp) { const u32 fr = (u32)p; const float *c = bank + (fr >> sh) * 2 * T, *l = w + (i32)(p >> 32); const f4 t = f4s((float)(i32)(fr & low) * it); f4 a = f4s(0.f), b = a;
+    for (i32 q = 0; q < T; q += 4) { const f4 h = ld4(c + q) + ld4(c + T + q) * t; a += h * ld4(l + q); if (TWO) b += h * ld4(l + RDN + q); }
+    a += SHUF(a, a, 1, 0, 3, 2); yl[i] = a[0] + a[2]; if (TWO) { b += SHUF(b, b, 1, 0, 3, 2); yr[i] = b[0] + b[2]; } } }
+// m samples in a row at a steady speed, the read position kept in whole numbers. For grains (round) and instruments (z) one channel comes out
+static NOINL void readRun(const RdBank* B, const Samp* S, double f, double step, i32 m, float* yl, float* yr, i32 round, const RdZone* z = 0) {
+  RdWin* w = &rdW[0]; const i32 T = B->T, two = S->ch == 2 && !round && !z;
   for (i32 o = 0; o < m;) {
     const double f0 = f + step * o, room = (RDN - T - 3) / (step < 0 ? -step : step); const i32 k = room < (double)(m - o) ? (room < 1.0 ? 1 : (i32)room) : m - o; const double f1 = f0 + step * (k - 1);   // as many as one window holds
     const double lo = f0 < f1 ? f0 : f1, hi = f0 < f1 ? f1 : f0; i32 a = (i32)lo; if ((double)a > lo) a--; a -= T / 2; const i32 len = (i32)(hi - a) + T / 2 + 3; if (z) rdFillZone(w, S, a, len, z); else if (round) rdFillRound(w, S, a, len); else rdFill(w, S, a, len);
-    long long p = (long long)((f0 - a) * 4294967296.0); const long long dp = (long long)(step * 4294967296.0);
-    for (i32 i = 0; i < k; i++, p += dp) {
-      const u32 fr = (u32)p; const float *c = B->c + (fr >> sh) * 2 * T, *e = c + T, *l = w->l + ((i32)(p >> 32) - T / 2 + 1), t = (float)(i32)(fr & low) * it; float a0 = 0.f, a1 = 0.f, a2 = 0.f, a3 = 0.f;   // four sums side by side: one alone waits for each add to finish
-      if (two) { const float* r = l + RDN; float b0 = 0.f, b1 = 0.f, b2 = 0.f, b3 = 0.f;
-        for (i32 q = 0; q < T; q += 4) { const float h0 = c[q] + e[q] * t, h1 = c[q + 1] + e[q + 1] * t, h2 = c[q + 2] + e[q + 2] * t, h3 = c[q + 3] + e[q + 3] * t;
-          a0 += h0 * l[q]; a1 += h1 * l[q + 1]; a2 += h2 * l[q + 2]; a3 += h3 * l[q + 3]; b0 += h0 * r[q]; b1 += h1 * r[q + 1]; b2 += h2 * r[q + 2]; b3 += h3 * r[q + 3]; }
-        yl[o + i] = (a0 + a1) + (a2 + a3); yr[o + i] = (b0 + b1) + (b2 + b3); }
-      else { for (i32 q = 0; q < T; q += 4) { a0 += (c[q] + e[q] * t) * l[q]; a1 += (c[q + 1] + e[q + 1] * t) * l[q + 1]; a2 += (c[q + 2] + e[q + 2] * t) * l[q + 2]; a3 += (c[q + 3] + e[q + 3] * t) * l[q + 3]; } yl[o + i] = (a0 + a1) + (a2 + a3); if (yr) yr[o + i] = yl[o + i]; } }
+    const long long p = (long long)((f0 - a) * 4294967296.0), dp = (long long)(step * 4294967296.0); float* l = yl + o;
+    if (two) { float* r = yr + o; if (T == 16) rdTaps<16, 1>(B, w->l, p, dp, k, l, r); else if (T == 24) rdTaps<24, 1>(B, w->l, p, dp, k, l, r); else rdTaps<0, 1>(B, w->l, p, dp, k, l, r); }
+    else { if (T == 16) rdTaps<16, 0>(B, w->l, p, dp, k, l, 0); else if (T == 24) rdTaps<24, 0>(B, w->l, p, dp, k, l, 0); else if (T == 8) rdTaps<8, 0>(B, w->l, p, dp, k, l, 0); else rdTaps<0, 0>(B, w->l, p, dp, k, l, 0); if (yr) cpy(yr + o, l, k); }
     o += k; }
 }

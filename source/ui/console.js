@@ -123,7 +123,7 @@ function ceqGrid(c, f, redraw, frz, tg) {
   const K = (i, cap, lab) => { const k = conKnob(`${c}.8.${i}`, cap, { label: lab, hot: 'EQ ' + CEQ_P[i].n, after: () => { ch(); if (i === 7 || i === 10) g.querySelectorAll('.knob').forEach(k => k._upd && k._upd()); } }); k.setAttribute('aria-label', 'EQ ' + CEQ_P[i].n); return k; };
   const sw = (i, on, lab, aria) => { const b = conToggle(lab, on, () => { pushUndo('chan:' + c); frz(); f.p[i] = f.p[i] >= .5 ? 0 : 1; sendParam(`${c}.8.${i}`, f.p[i]); markDirty(); renderView(); }); b.setAttribute('aria-label', aria); return b; };
   const [hf, hmf, lmf, lf] = CEQ_BANDS.map(b => b[1]), grey = CEQ_BANDS[4][1];
-  for (const [n] of CEQ_BANDS.slice(0, 4)) g.append(h('div', 'cbh', n));
+  g.classList.add('hasbh'); for (const [n] of CEQ_BANDS.slice(0, 4)) g.append(h('div', 'cbh', n));
   g.append(K(2, hf, 'GAIN'), K(5, hmf, 'GAIN'), K(8, lmf, 'GAIN'), K(11, lf, 'GAIN'), K(3, hf, 'FREQ'), K(6, hmf, 'FREQ'), K(9, lmf, 'FREQ'), K(12, lf, 'FREQ'),
     conCell(sw(4, f.p[4] >= .5, 'BELL', 'HF bell')), K(7, hmf, 'Q'), K(10, lmf, 'Q'), conCell(sw(13, f.p[13] >= .5, 'BELL', 'LF bell')),
     K(0, grey, 'HPF'), K(1, grey, 'LPF'), conCell(tg.in(), sw(14, f.p[14] >= .5, f.p[14] >= .5 ? 'MOD' : 'CLAS', 'Curve: ' + (f.p[14] >= .5 ? 'Modern' : 'Classic'))), conCell(tg.pre(), tg.post()));
@@ -137,7 +137,7 @@ function peqRows(c, f, redraw, frz, tg) {
   const set = (i, v) => { pushUndo('chan:' + c); frz(); f.p[i] = v; sendParam(`${c}.8.${i}`, v); markDirty(); renderView(); };
   const gain = (i, b) => { const k = conKnob(`${c}.8.${i}`, '#e3e5e7', { label: 'GAIN', hot: b + ' gain', after: ch }); k.style.setProperty('--kb', '#3a78d4'); k.setAttribute('aria-label', b + ' gain'); return k; };
   const fr = (i, b, u) => conRotary(`${c}.8.${i}`, f, i, { n: u, opts: PEQ_P[i].opts }, ch, null, b + ' freq');
-  g.append(h('div', 'cbh', 'HF'), h('div', 'cbh', 'MF'), h('div', 'cbh', 'LF'), fr(0, 'HF', 'kHz'), fr(3, 'MF', 'Hz'), fr(5, 'LF', 'Hz'), gain(1, 'HF'), gain(4, 'MF'), gain(6, 'LF'));
+  g.classList.add('hasbh'); g.append(h('div', 'cbh', 'HF'), h('div', 'cbh', 'MF'), h('div', 'cbh', 'LF'), fr(0, 'HF', 'kHz'), fr(3, 'MF', 'Hz'), fr(5, 'LF', 'Hz'), gain(1, 'HF'), gain(4, 'MF'), gain(6, 'LF'));
   const bot = h('div', 'apiBot'), lever = btn(`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="10" fill="#2a2c30" stroke="#0e0f11"/><circle cx="20" cy="20" r="6.5" fill="#cfd2d5" stroke="#6f7377"/><g transform="rotate(${f.p[8] >= .5 ? 0 : 180} 20 20)"><rect x="17.5" y="2" width="5" height="18" rx="2.5" fill="url(#kAluF)" stroke="#55595e" stroke-width=".6"/></g></svg><span>FLTR</span>`, () => set(8, f.p[8] >= .5 ? 0 : 1), 'apiLever' + (f.p[8] >= .5 ? ' on' : ''));
   lever.setAttribute('aria-label', 'Band-pass filter ' + (f.p[8] >= .5 ? 'on' : 'off'));
   const lamp = h('i', 'apiLamp' + (f.on ? ' on' : '')); lamp.setAttribute('aria-hidden', 'true');
@@ -154,7 +154,7 @@ function weqRows(c, f, redraw, frz, tg) {
   const gain = (i, b) => { const k = conKnob(`${c}.8.${i}`, RED, { label: 'GAIN', hot: b + ' gain', after: ch }); k.setAttribute('aria-label', 'EQ ' + WEQ_P[i].n); return k; };
   const rot = (i, lab, cap) => conRotary(`${c}.8.${i}`, f, i, { n: lab, opts: WEQ_P[i].opts }, ch, cap, WEQ_P[i].n);
   const hq = conToggle('HI-Q', f.p[5] >= .5, () => { pushUndo('chan:' + c); frz(); f.p[5] = f.p[5] >= .5 ? 0 : 1; sendParam(`${c}.8.5`, f.p[5]); markDirty(); renderView(); });
-  g.append(h('div', 'cbh', 'HIGH'), h('div', 'cbh', 'MID'), h('div', 'cbh', 'LOW'), h('div', 'cbh', 'HPF'),
+  g.classList.add('hasbh'); g.append(h('div', 'cbh', 'HIGH'), h('div', 'cbh', 'MID'), h('div', 'cbh', 'LOW'), h('div', 'cbh', 'HPF'),
     gain(6, 'High'), gain(4, 'Mid'), gain(2, 'Low'), rot(0, 'Hz', '#22325a'), conCell(tg.in(), hq), rot(3, 'Hz'), rot(1, 'Hz'), conCell(tg.pre(), tg.post()));
   return g;
 }

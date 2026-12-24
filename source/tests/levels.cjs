@@ -3,7 +3,7 @@
 // 2. every synth engine and preset: peak and RMS of a held note at velocity 0.8, measured pre-fader at unity
 // 3. built-in kit samples, drum modules and instruments: peak levels
 const WT = require('../js/wavetables.js'), fs = require('fs'), path = require('path'), H = require('../js/host.js'), M = require('../js/model.js'), SP = require('../js/synthpresets.js'), DR = require('../js/drums.js'), IN = require('../js/instruments.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, '../build/engine.wasm')));
+const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, process.env.ENGINE === 'simd' ? '../build/engine-simd.wasm' : '../build/engine.wasm')));
 const SR = 48000, db = x => 20 * Math.log10(x + 1e-12), f1 = x => (x >= 0 ? '+' : '') + x.toFixed(1);
 const kit = new Map(M.ALL_BUILTINS.map(([k, name]) => { const s = M.buildKitSample(k, name); return [s.id, s]; }));
 const UNITY = H.tfFaderPos ? H.tfFaderPos(1) : Math.SQRT1_2, PADC = H.tfFaderPos ? 1 : Math.SQRT2;   // fader position for 0 dB; old pan law put pads 3 dB down at centre

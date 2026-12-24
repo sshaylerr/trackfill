@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), T = path.join(__dirname, '../..');
 const H = require(T + '/js/host.js'), M = require(T + '/js/model.js'), DR = require(T + '/js/drums.js'), WT = require(T + '/js/wavetables.js'), IN = require(T + '/js/instruments.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(T + '/build/engine.wasm'));
+const wasm = new WebAssembly.Module(fs.readFileSync(T + (process.env.ENGINE === 'simd' ? '/build/engine-simd.wasm' : '/build/engine.wasm')));
 const kit = new Map(M.ALL_BUILTINS.map(([k, name]) => { const s = M.buildKitSample(k, name); return [s.id, s]; }));
 const toI16 = (L, R) => { const o = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { o[i * 2] = Math.max(-1, Math.min(1, L[i])) * 32767; o[i * 2 + 1] = Math.max(-1, Math.min(1, R[i])) * 32767; } return o; };
 function load(P) {
