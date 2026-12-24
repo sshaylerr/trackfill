@@ -64,7 +64,7 @@ function skinSwitch(kind, opts) {   // returns selEl's paint(sw, i)
 /* the extras */
 function skinJacks(sk) { const j = h('div', 'jacks'); j.setAttribute('aria-hidden', 'true'); j.innerHTML = sk.jacks.map(n => `<span><i></i>${esc(n)}</span>`).join(''); return j; }
 function insCats(pi) {   // jump between kinds of instrument: a tap moves to the next one of that kind
-  const S = synOf(pi), cur = (insList().find(x => x.key === S.ins) || {}).g, row = h('div', 'keys insCats');
+  const S = synOf(pi), cur = (insList().find(x => x.key === S.ins) || {}).g, row = h('div', 'drchips cats');
   for (const grp of INS_GROUPS) row.append(btn(esc(grp), () => { const items = insList().filter(x => x.g === grp); if (!items.length) return; const at = items.findIndex(x => x.key === S.ins), it = items[(at + 1) % items.length];
-    const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }, 'key sm' + (grp === cur ? ' on' : '')));
+    const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }, 'pchip' + (grp === cur ? ' on' : '')));
   return row; }

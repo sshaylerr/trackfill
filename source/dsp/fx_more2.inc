@@ -19,7 +19,9 @@ static float pitchDetect(PitchSt* p) {
   float tt = (float)best; if (best > TMIN && best < TMAX) { const float a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2.f * b + c; if (fabsf_(den) > 1e-9f) tt += clampf(0.5f * (a - c) / den, -0.5f, 0.5f); }
   return tt * 4.f;   // the decimator runs at a quarter of the rate: lag × 4 = input samples
 }
-static inline float pRead(const float* b, double pos) { const u32 i0 = (u32)(long long)floor_dd(pos); const float fr = (float)(pos - floor_dd(pos)); return b[i0 & (PSL - 1)] + (b[(i0 + 1) & (PSL - 1)] - b[i0 & (PSL - 1)]) * fr; }
+static inline float pRead(const float* b, double pos) {   // between samples, through four of them (as rdBack in engine.cpp)
+  const double fl = floor_dd(pos); const u32 i0 = (u32)(long long)fl; const float x = (float)(pos - fl), xm = b[(i0 - 1u) & (PSL - 1)], x0 = b[i0 & (PSL - 1)], x1 = b[(i0 + 1u) & (PSL - 1)], x2 = b[(i0 + 2u) & (PSL - 1)];
+  return ((((x2 - xm) * 0.16666667f + (x0 - x1) * 0.5f) * x + (xm + x1) * 0.5f - x0) * x + x1 - xm * 0.33333333f - x0 * 0.5f - x2 * 0.16666667f) * x + x0; }
 static void fx_pitch(Fx* f, float* L, float* R, i32 n) {
   PitchSt* p = (PitchSt*)f->st; float* s = f->s; const i32 m = f->mode;
   const u32 lat = (u32)(0.045f * SR); const float Pmax = 0.0125f * SR, Pmin = 0.001f * SR;
@@ -78,14 +80,17 @@ static void fx_fshift(Fx* f, float* L, float* R, i32 n) {
 
 /* ----- Ring mod: the sound times a tone (sidebands above and below; bells, robots, clangs) ----- */
 // params: Frequency (20 Hz … 5 kHz), Shape (sine, triangle, square), Amount (0: tremolo-like AM, 1: full ring), Stereo (the right tone's phase offset), Mix
-struct RingSt { double ph; float sq; };
+struct RingSt { double ph; OvS os[2], dry[2]; };
 static void fx_ring(Fx* f, float* L, float* R, i32 n) {
   RingSt* t = (RingSt*)f->st; float* s = f->s; const float hz = expmap(s[0], 20.f, 5000.f), amt = s[2], off = s[3] * 0.5f, mix = s[4], mg = epMix(mix * amt); const i32 shape = disc(s[1], 3);
-  for (i32 i = 0; i < n; i++) { t->ph += (double)hz / SR; t->ph -= floor_dd(t->ph);
-    for (i32 c = 0; c < 2; c++) { float ph = (float)t->ph + (c ? off : 0.f); ph -= floorf_(ph);
-      float car = shape == 0 ? fsin(6.28318531f * ph) : shape == 1 ? (ph < .5f ? 4.f * ph - 1.f : 3.f - 4.f * ph) : clampf(fsin(6.28318531f * ph) * 6.f, -1.f, 1.f);
-      const float mod = (1.f - amt) * (0.5f + 0.5f * car) + amt * car;   // AM ↔ ring
-      float* x = c ? R : L; const float y = x[i] * mod * (1.f + amt * 0.41f); x[i] = (x[i] + (y - x[i]) * mix) * mg; } }
+  const float inc = hz / SR * 0.25f, g = 1.f + amt * 0.41f, dw = minf(1.f, mix * 200.f);
+  for (i32 i = 0; i < n; i++) {   // at four times the rate: the sums above the top of the range are filtered out instead of folding back down
+    for (i32 c = 0; c < 2; c++) { float* x = c ? R : L; const float in = x[i], p0 = (float)t->ph + (c ? off : 0.f); float u[4]; ovUp(&t->os[c], 4, in + 1e-18f, u);
+      for (i32 j = 0; j < 4; j++) { float ph = p0 + inc * (float)(j + 1); ph -= floorf_(ph);
+        const float car = shape == 0 ? fsin(6.28318531f * ph) : shape == 1 ? (ph < .5f ? 4.f * ph - 1.f : 3.f - 4.f * ph) : clampf(fsin(6.28318531f * ph) * 6.f, -1.f, 1.f);
+        u[j] *= (1.f - amt) * (0.5f + 0.5f * car) + amt * car; }   // AM to ring
+      const float y = ovDown(&t->os[c], 4, u) * g, dry = ovLate(&t->dry[c], 4, in, dw); x[i] = mix <= 0.f ? in : (dry + (y - dry) * mix) * mg; }
+    t->ph += (double)hz / SR; t->ph -= floor_dd(t->ph); }
   f->vis[0] = hz;
 }
 
@@ -217,7 +222,6 @@ static const float HY_RM[HY_V] = { 1.f, .83f, 1.19f, .71f, 1.31f, .91f, 1.09f, .
 static const float HY_MS[HY_V] = { 7.1f, 12.3f, 9.7f, 14.9f, 8.4f, 16.2f, 10.8f, 11.6f };
 static const float HY_P0[HY_V] = { 0.f, .37f, .71f, .13f, .53f, .89f, .29f, .61f };
 static const float DM_MS[4] = { 4.3f, 7.9f, 11.7f, 16.1f }, DM_G[4] = { .5f, -.42f, .36f, -.3f }, DM_R[4] = { .23f, .31f, .19f, .27f };
-static inline float hyRead(const float* b, u32 w, float d) { float rp = (float)w - d; if (rp < 0) rp += HY_LEN; u32 i0 = (u32)rp; const float fr = rp - (float)i0; i0 &= HY_LEN - 1; const u32 i1 = (i0 + 1) & (HY_LEN - 1); return b[i0] + (b[i1] - b[i0]) * fr; }
 static void fx_hyper(Fx* f, float* L, float* R, i32 n) {
   HyperSt* t = (HyperSt*)f->st; float* s = f->s;
   const float rate = expmap(s[0], 0.05f, 5.f), cents = s[1] * 35.f, spread = s[3], mix = s[4], lcf = expmap(s[5], 20.f, 800.f), size = linmap(s[6], 0.3f, 2.f), dim = s[7], nrm = epMix(mix);
@@ -234,14 +238,14 @@ static void fx_hyper(Fx* f, float* L, float* R, i32 n) {
     const float xl = L[i], xr = R[i], m = 0.5f * (xl + xr), sd = 0.5f * (xl - xr);
     t->bm[t->w] = m; float wl = 0.f, wr = 0.f;
     for (i32 k = 0; k < N; k++) { t->ph[k] += inc[k]; if (t->ph[k] >= 1.f) t->ph[k] -= 1.f;
-      const float v = hyRead(t->bm, t->w, base[k] + dep[k] * fsin(6.28318531f * t->ph[k])); wl += v * gl[k]; wr += v * gr[k]; }
+      const float v = rdBack(t->bm, HY_LEN - 1, t->w, base[k] + dep[k] * fsin(6.28318531f * t->ph[k])); wl += v * gl[k]; wr += v * gr[k]; }
     t->w = (t->w + 1) & (HY_LEN - 1);
     wl += sd; wr -= sd;   // the input's own sides come through
     const float hdl = bq2(&t->lcD, 0, xl + 1e-18f), hdr = bq2(&t->lcD, 1, xr + 1e-18f), hwl = bq2(&t->lcW, 0, wl + 1e-18f), hwr = bq2(&t->lcW, 1, wr + 1e-18f);
     float yl = (xl - hdl) + (hdl + (hwl - hdl) * mix) * nrm, yr = (xr - hdr) + (hdr + (hwr - hdr) * mix) * nrm;
     if (dim > 0.0005f) {
       t->dm[t->dw] = 0.5f * (yl + yr); float e = 0.f;
-      for (i32 j = 0; j < 4; j++) { t->dph[j] += DM_R[j] * dinc; if (t->dph[j] >= 1.f) t->dph[j] -= 1.f; e += DM_G[j] * hyRead(t->dm, t->dw, dd[j] * (1.f + 0.015f * fsin(6.28318531f * t->dph[j]))); }
+      for (i32 j = 0; j < 4; j++) { t->dph[j] += DM_R[j] * dinc; if (t->dph[j] >= 1.f) t->dph[j] -= 1.f; e += DM_G[j] * rdBack(t->dm, HY_LEN - 1, t->dw, dd[j] * (1.f + 0.015f * fsin(6.28318531f * t->dph[j]))); }
       e = bq2(&t->dlp, 0, bq2(&t->dhp, 0, e + 1e-18f)) * dim * 0.85f; yl += e; yr -= e;
     } else t->dm[t->dw] = 0.5f * (yl + yr);
     t->dw = (t->dw + 1) & (HY_LEN - 1);

@@ -85,10 +85,11 @@ function renderSoundBrowser(V) {
   const shut = sec => !SB.q.trim() && OS_SHUT.has('snd:' + sec);   // a style folded away stays folded, except while you search
   const head = sec => { const b = h('button', 'tg' + (shut(sec) ? ' shut' : ''), `<i></i><span>${esc(sec)}</span>`), id = 'snd:' + sec; b.setAttribute('aria-expanded', String(!shut(sec))); b.onclick = () => { OS_SHUT.has(id) ? OS_SHUT.delete(id) : OS_SHUT.add(id); SB.top = list.scrollTop; fill(); }; return b; };
   // the rows a screen shows go in at once, the rest just after, a batch a frame, so the page opens without a wait
+  const cols = xs => { if (xs.length && list.isConnected) sbCols(list, xs); };
   let gen = 0; const fill = () => { list.innerHTML = ''; const xs = sbFilter(all), my = ++gen; let sec = null, i = 0;
     const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(head(sec)); } if (!shut(sec)) f.append(sbRow(x)); } list.append(f); };
     const more = () => { if (my !== gen || !list.isConnected) return; put(40); if (i < xs.length) requestAnimationFrame(more); else if (SB.top) list.scrollTop = SB.top; };
-    put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more);
+    put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more); cols(xs);
     if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites' : 'No sounds match.'));
     list.scrollTop = SB.top; let j = 0; for (const x of xs) { if (j++ > 2) break; wtReady(sbTables(x)); } };   // the first sounds' wavetables get ready too
   q.oninput = () => { SB.q = q.value; SB.top = 0; fill(); };
@@ -98,15 +99,21 @@ function renderSoundBrowser(V) {
   const fav = osCheck('Favorite', !!SB.sel && SB.fav.has(SB.sel.key), () => { const x = SB.sel; if (!x) { toast('Pick a sound first'); return; } sbFav(x); }); fav.classList.add('sbfavk');
   kr.append(hear, fav, btn('Load', sbLoadSel, 'btn hot'));
   bd.append(sr, tabs, osPane(osScroll(list, 'fr')), kr); win.append(hd, bd); w.append(win); V.append(w); fill();
+  new ResizeObserver(() => cols(sbFilter(all))).observe(list);
   requestAnimationFrame(() => { list.scrollTop = SB.top; const s = list.querySelector('.sbli.sel'); if (s && !SB.top) s.scrollIntoView({ block: 'nearest' }); });
 }
 function sbFav(x) { if (SB.fav.has(x.key)) SB.fav.delete(x.key); else SB.fav.add(x.key); sbSaveFav();
   document.querySelectorAll('.sbli').forEach(r => { if (r._x === x) r.querySelector('.st').classList.toggle('on', SB.fav.has(x.key)), r.querySelector('.st').textContent = SB.fav.has(x.key) ? '★' : '☆'; });
   const k = document.querySelector('.sbfavk'), on = !!SB.sel && SB.fav.has(SB.sel.key); if (k) { k.classList.toggle('on', on); k.setAttribute('aria-checked', String(on)); } }
+// the rows' two columns: a name gets the room the longest one needs, and the second column says as much as fits on every line: "Analog bass, growl", "Analog bass" or "Analog"
+const sbTag = (x, lv) => lv === 2 ? x.tag[0] : x.tag[0] + ' ' + x.tag.slice(1, lv ? 2 : 9).join(', ');
+function sbCols(list, xs) { const c = list.querySelector('.sbtx'); if (!c || !c.clientWidth) return; const wn = osTextW(c.firstChild), wt = osTextW(c.lastChild), max = (f, g) => Math.max(...xs.map(x => f(g(x))));
+  const room = c.clientWidth - (parseFloat(getComputedStyle(c).columnGap) || 0), n = Math.min(Math.ceil(max(wn, x => x.name)) + 1, Math.floor(room - max(wt, x => sbTag(x, 2)) - 1)), lv = max(wt, x => sbTag(x, 0)) < room - n ? 0 : max(wt, x => sbTag(x, 1)) < room - n ? 1 : 2;
+  list.style.setProperty('--sbn', n + 'px'); if (SB.lv !== lv) { SB.lv = lv; for (const r of list.querySelectorAll('.sbli')) r.querySelector('.sbtx').lastChild.textContent = sbTag(r._x, lv); } }
 function sbRow(x) { const r = h('div', 'li sbli' + (SB.sel && SB.sel.key === x.key ? ' sel' : '')); r._x = x; r.style.setProperty('--rc', sbCol(x));
   const cv = h('canvas', 'sbw'); cv.width = 140; cv.height = 48; cv._x = x;
   const st = btn(SB.fav.has(x.key) ? '★' : '☆', e => { e.stopPropagation(); sbFav(x); }, 'st' + (SB.fav.has(x.key) ? ' on' : '')); st.setAttribute('aria-label', 'Favorite ' + x.name);
-  r.append(h('i', 'dic'), h('div', 'sbtx', `<b>${esc(x.name)}</b><span>${esc(x.tag[0])} ${esc(x.tag.slice(1).join(', '))}</span>`), cv, st, h('i', 'pb'));
+  r.append(h('i', 'dic'), h('div', 'sbtx', `<b>${esc(x.name)}</b><span>${esc(sbTag(x, SB.lv || 0))}</span>`), cv, st, h('i', 'pb'));
   r.onclick = () => { document.querySelectorAll('.sbli.sel').forEach(o => { o.classList.remove('sel'); const pb = o.querySelector('.pb'); pb.style.transition = 'none'; pb.style.width = '0'; }); r.classList.add('sel'); SB.sel = x;
     const k = document.querySelector('.sbfavk'); if (k) k.classList.toggle('on', SB.fav.has(x.key)); haptic(); if (SB.hear) sbHear(x);
     let n = r.nextElementSibling, j = 0; while (n && j < 2) { if (n._x) { wtReady(sbTables(n._x)); j++; } n = n.nextElementSibling; } };   // the next sounds down get their tables ready too

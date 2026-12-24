@@ -12,7 +12,7 @@ const LOOKS = {
   '0:2': { face: '#1f2022', face2: '#17181a', ink: '#ffffff', ink2: '#2fa4f0', cap: '#3b5a86', ring: '#2fa4f0', alt: '#2fa4f0', scr: '#08090a', scrInk: '#eef4fa', scrMute: '#6f8ea8', scrLine: '#162230', knob: 'pk', rot: 'punchy' },   // after the three-band discrete module: black plate, blue legends, aluminium fin knobs
   '0:3': { face: '#50555d', face2: '#454950', ink: '#ffffff', ink2: '#d4d6d9', cap: '#2a2b2e', ring: '#e8e2d6', alt: '#f2f4f6', scr: '#0d1012', scrInk: '#f2f4f6', scrMute: '#a9b0b8', scrLine: '#1f2427', console: true, knob: 'desk' },   // after the large-format desk: grey-blue, light knobs with the band colours on their caps
   '1:0': { ring: '#6fcac1', alt: '#6fcac1' },
-  '1:1': Object.assign({}, LIGHT, { face: '#d9d3c4', face2: '#c9c1ae', cap: '#1d1c1a', ring: '#9c3b2a', tex: BRUSHED, scr: '#f3e6b9', scrInk: '#2c2416', scrMute: '#6d5f3c', scrLine: '#d9c995', alt: '#9c3b2a', swInk: '#f0c35a' }),
+  '1:1': Object.assign({}, LIGHT, { face: '#d9d3c4', face2: '#c9c1ae', cap: '#1d1c1a', ring: '#e6cf9a', tex: BRUSHED, scr: '#f3e6b9', scrInk: '#2c2416', scrMute: '#6d5f3c', scrLine: '#d9c995', alt: '#9c3b2a', swInk: '#f0c35a' }),
   '1:2': { face: '#141416', face2: '#0d0d0f', cap: '#c3c7cc', ind: '#141416', ring: '#6aa8ff', scr: '#f1ead2', scrInk: '#1f1b13', scrMute: '#655c47', scrLine: '#d8cfb2', alt: '#2f6fd6' },
   '1:3': { face: '#55595f', face2: '#474b51', cap: '#26272a', ring: '#ff8a3d', tex: BRUSHED, alt: '#ff8a3d' },
   '2:0': { ring: '#8fd3ff', alt: '#8fd3ff' },
@@ -71,7 +71,7 @@ const LOOKS = {
   '23:0': { face: '#2a1712', face2: '#1f100c', cap: '#3c2019', ring: '#ff7a45', alt: '#ff7a45' }, '23:1': { face: '#1c1c1f', face2: '#121214', cap: '#2b2b30', ring: '#ff4d4d', alt: '#ff4d4d' },
   '23:2': { face: '#2b2416', face2: '#1f1a0f', cap: '#3d3320', ring: '#e8c27a', alt: '#e8c27a' }, '23:3': { face: '#16201f', face2: '#0f1716', cap: '#203130', ring: '#4fe0c9', alt: '#4fe0c9' },
   '23:4': { face: '#241628', face2: '#1a0f1d', cap: '#35203a', ring: '#e07aff', alt: '#e07aff' }, '23:5': { face: '#141a26', face2: '#0e131c', cap: '#1f2738', ring: '#6f9bff', alt: '#6f9bff' },
-  '24:0': Object.assign({}, LIGHT, { face: '#dcdad4', face2: '#c9c6bf', cap: '#17181a', ring: '#c0392b', alt: '#c0392b' }),
+  '24:0': Object.assign({}, LIGHT, { face: '#dcdad4', face2: '#c9c6bf', cap: '#17181a', ring: '#e0503c', alt: '#e0503c', scr: '#17100f', scrInk: '#f6e6e2', scrMute: '#a88078', scrLine: '#33221f' }),
   '26:0': { face: '#1d1830', face2: '#151124', cap: '#2b2445', ring: '#b48cff', alt: '#b48cff' }, '26:1': { face: '#10201c', face2: '#0b1714', cap: '#18302a', ring: '#4fe0b0', alt: '#4fe0b0' },
   '26:2': { face: '#22180f', face2: '#19110a', cap: '#33241a', ring: '#ffb35c', alt: '#ffb35c' },
   '27:0': { face: '#141c24', face2: '#0e141a', cap: '#1f2a36', ring: '#5ec8e0', alt: '#5ec8e0' }, '28:0': { face: '#24181c', face2: '#1a1014', cap: '#36242a', ring: '#ff7aa8', alt: '#ff7aa8' },
@@ -97,17 +97,18 @@ function deviceEl(c, s, f, redrawRef) {
   if (FXV_LIVE.has(f.type)) scopeView(vcv, redraw); requestAnimationFrame(redraw);
   if (f.type === FX_TYPES.LFOT) { vcv.classList.add('navc'); vcv.setAttribute('aria-label', 'Shaper shape'); vcv._ctl = lfoCtl; vcv._draw = redraw;
     bindLfo(vcv, { pts: () => P.chans[c].fx[s].lfo, changed: () => { syncChan(c); markDirty(); redraw(); }, draw: redraw, undo: () => pushUndo('chan:' + c), snap: x => Math.round(x * 32) / 32 }); }
+  if (![FX_TYPES.LFOT, FX_TYPES.MBD, FX_TYPES.STEP].includes(f.type)) bindGrips(vcv, c, s, redraw);   // the rest: whatever handles the picture has (ui/fxdrag.js)
   if (f.type === FX_TYPES.MBD) mbdScreenDrag(vcv, c, s, redraw);   // tap a band to pick it; drag a threshold line to move it
   if (f.type === FX_TYPES.STEP) { vcv.classList.add('navc'); vcv.setAttribute('aria-label', 'Step pattern'); vcv._ctl = stepCtl(c, s, redraw); vcv._draw = redraw; bindSteps(vcv, c, s, redraw); }
   const row = h('div', 'fxvrow'), mi = ioMeter('In'), mo = ioMeter('Out'); row.append(mi, vis, mo);
   scopeView(mi, () => { mi._upd(SCOPE.io.pk[0], SCOPE.io.pk[1], SCOPE.io.hold[0], SCOPE.io.hold[1]); mo._upd(SCOPE.io.pk[2], SCOPE.io.pk[3], SCOPE.io.hold[2], SCOPE.io.hold[3]); });
   dev.append(head); if (md.blurb) dev.append(h('div', 'blurb', esc(md.blurb))); dev.append(row); return dev;
 }
-// a device's in or out meter: left and right, -60 to +6 dB with 0 dB marked, a falling peak and a held peak; red above 0 dB
+// a device's in or out meter: left and right, -60 to +6 dB with 0 dB marked, a falling peak and a held peak; coloured by height like the main meter (yellow from -12 dB, red above 0)
 const IO_LO = -60, IO_HI = 6, ioPos = db => Math.max(0, Math.min(1, (db - IO_LO) / (IO_HI - IO_LO)));
 function ioMeter(label) { const m = h('div', 'fxm'); m.setAttribute('aria-label', label); m.title = label; m.innerHTML = '<i><u></u><s></s></i><i><u></u><s></s></i>';
   const bars = [...m.querySelectorAll('u')], holds = [...m.querySelectorAll('s')], last = [-1, -1, -1, -1];
-  m._upd = (a, b, ha, hb) => { [a, b].forEach((db, k) => { const p = Math.round(ioPos(db) * 200) / 200; if (p !== last[k]) { last[k] = p; bars[k].style.height = (p * 100) + '%'; bars[k].style.background = db > 0 ? COL.rec : db > -6 ? COL.accent : COL.play; } });
+  m._upd = (a, b, ha, hb) => { [a, b].forEach((db, k) => { const p = Math.round(ioPos(db) * 200) / 200; if (p !== last[k]) { last[k] = p; bars[k].style.clipPath = `inset(${((1 - p) * 100).toFixed(1)}% 0 0 0)`; } });
     [ha, hb].forEach((db, k) => { const p = Math.round(ioPos(db) * 200) / 200; if (p !== last[k + 2]) { last[k + 2] = p; holds[k].style.bottom = (p * 100) + '%'; holds[k].style.display = db > IO_LO ? 'block' : 'none'; holds[k].style.background = db > 0 ? COL.rec : COL.ink; } }); };
   return m; }
 // mode picker: every mode with its blurb and a swatch of its faceplate
@@ -137,13 +138,13 @@ function bindSteps(cv, c, s, redraw) { let drag = null;
   cv.addEventListener('pointermove', e => { if (!drag) return; const k = stepAt(cv, e); if (k < 0 || k === drag.last) return; drag.last = k; const f = P.chans[c].fx[s]; f.steps[k] = drag.v; STEPED.cur = k; syncChan(c); markDirty(); redraw(); });   // drag across steps to paint a run
   const up = () => { drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); }
 const stepCtl = (c, s, redraw) => ({ hasSel() { return false; }, okOnDown: true,
-  info() { return `Step ${STEPED.cur + 1} · arrows move · OK paints ${STEP_ACTS[UI.stepTool ?? 2][0]} · Del clears`; }, heldInfo() { return ''; },
+  info() { return `Step ${STEPED.cur + 1}\t${STEP_ACTS[UI.stepTool ?? 2][0]}\nArrows move · OK paints · Del clears`; }, heldInfo() { return ''; },
   left() { STEPED.cur = (STEPED.cur + 15) % 16; redraw(); }, right() { STEPED.cur = (STEPED.cur + 1) % 16; redraw(); }, up() { STEPED.cur = (STEPED.cur + 8) % 16; redraw(); }, down() { STEPED.cur = (STEPED.cur + 8) % 16; redraw(); },
   ok() { paintStep(c, s, STEPED.cur, redraw); }, back() { return false; }, del() { const f = P.chans[c].fx[s]; pushUndo('chan:' + c); f.steps[STEPED.cur] = 0; syncChan(c); markDirty(); redraw(); } });
 
 /* the Multiband's screen: drag a band's top line (above) or its bottom line (below) sideways; a tap picks the band (its column lights) */
 function mbdScreenDrag(cv, c, s, redraw) { let d = null;
-  const geo = e => { const r = cv.getBoundingClientRect(), x0 = 46, x1 = r.width - 44, row = Math.floor((e.clientY - r.top - 6) / ((r.height - 12) / 3)), x = e.clientX - r.left;
+  const geo = e => { const r = cv.getBoundingClientRect(), x0 = MBD_X0, x1 = r.width - 44, row = Math.floor((e.clientY - r.top - 6) / ((r.height - 12) / 3)), x = e.clientX - r.left;
     return { b: 2 - row, row, x, db: -72 + 72 * clamp((x - x0) / (x1 - x0), 0, 1), X: v => x0 + (x1 - x0) * (clamp(v, -72, 0) + 72) / 72 }; };
   cv.addEventListener('pointerdown', e => { const f = P.chans[c].fx[s], g = geo(e); if (g.row < 0 || g.row > 2) return; const q = 10 + 8 * g.b, ta = -60 + 60 * f.p[q + 1], tb = Math.min(ta, -80 + 80 * f.p[q + 3]);
     const da = Math.abs(g.X(ta) - g.x), dbb = Math.abs(g.X(tb) - g.x), i = Math.min(da, dbb) > 22 ? -1 : da <= dbb ? q + 1 : q + 3;
@@ -153,5 +154,5 @@ function mbdScreenDrag(cv, c, s, redraw) { let d = null;
     if (!d.moved) { d.moved = true; pushUndo('chan:' + c); send({ t: 'live', key, on: true }); }
     tfSetBase(P, key, v); sendParam(key, v); if (T.playing && T.rec) recAuto(key, v); markDirty(); redraw();
     const el = document.querySelector(`.mbt [data-p="${fxParams(f)[d.i].n}"]`); if (el && el._upd) el._upd(); });
-  const end = () => { if (!d) return; if (d.moved) send({ t: 'live', key: `${c}.${s}.${d.i}`, on: false }); else if (d.b >= 0 && d.b <= 2) { UI.mbBand = d.b; renderView(); } d = null; };
+  const end = () => { if (!d) return; if (d.moved) send({ t: 'live', key: `${c}.${s}.${d.i}`, on: false }); else if (d.b >= 0 && d.b <= 2) { UI.mbBand = d.b; fxRegrid(); redraw(); } d = null; UI.autoRec = null; };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); }

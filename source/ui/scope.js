@@ -12,8 +12,9 @@ function scopeWant() {
   let ch = -1, fc = -1, fs = -1;
   if (SCOPE.sheet >= 0) ch = SCOPE.sheet;
   else if (UI.view === 'sound' && (mixPicShown() || UI.snd === PG.MIX && P.pads[UI.pad].src !== 'synth')) ch = UI.pad;
+  else if (UI.view === 'mix' && conOn() && UI.mixMode === 'eq') ch = UI.mixSel;   // what the console's EQ curve stands on
   else if (UI.view === 'mix' && conOn() && UI.mixMode === 'bus') { fc = hasBusComp(UI.mixSel) ? UI.mixSel : MASTER; fs = NSLOTS + 1; }   // the console's gain reduction meter
-  else if (UI.view === 'fx' && P.chans[UI.fxCh].fx[UI.fxSlot]) { fc = UI.fxCh; fs = UI.fxSlot; const t = P.chans[fc].fx[fs].type; if (t === FX_TYPES.EQ || t === FX_TYPES.FILTER) ch = fc; }
+  else if (UI.view === 'fx' && P.chans[UI.fxCh].fx[UI.fxSlot]) { fc = UI.fxCh; fs = UI.fxSlot; const t = P.chans[fc].fx[fs].type; if (FXV_SPEC.has(t)) ch = fc; }
   let full = SCOPE.sheet >= 0 ? anMask() : 0; const mini = ch < 0 && fc < 0 && UI.view === 'pads' && padScopeShown(), md = padScopeMode(); if (mini) { ch = MASTER; full = md === 'wave' ? 8 : 0; }   // the pad page's little display: the mix, only what its view needs
   const ref = full & 2 && UI.anRef != null && UI.anRef !== ch ? UI.anRef : -1, key = ch + ':' + fc + ':' + fs + ':' + full + ':' + ref + ':' + (mini ? md : 0); if (key === SCOPE.key) return; SCOPE.key = key; SCOPE.mini = mini;
   SCOPE.hist = []; SCOPE.wv.n = 0; SCOPE.io.pk.fill(-120); SCOPE.io.hold.fill(-120);   // a different effect: start its histories fresh
@@ -76,15 +77,15 @@ function prepCanvas(cv) { const r = cv.getBoundingClientRect(), dpr = window.dev
 const FIT = new Map();
 function fitText(g, t, w) { t = String(t); const k = g.font + '|' + w + '|' + t, hit = FIT.get(k); if (hit != null) return hit; if (FIT.size > 500) FIT.clear(); const r = fitText0(g, t, w); FIT.set(k, r); return r; }
 function fitText0(g, t, w) { if (g.measureText(t).width <= w) return t; let a = 0, b = t.length; while (b - a > 1) { const m = (a + b) >> 1; if (g.measureText(t.slice(0, m) + '…').width <= w) a = m; else b = m; } return t.slice(0, a).trimEnd() + '…'; }
-function vText(g, t, x, y, col, al = 'left', sz = 10.5, wt = 500) { g.fillStyle = col; g.font = `${wt} ${sz}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x, y); g.textAlign = 'left'; }
+function vText(g, t, x, y, col, al = 'left', sz = 10.5, wt = 500) { g.fillStyle = col; g.font = `${wt} ${sz}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(numTxt(t), x, y); g.textAlign = 'left'; }
 // spectrum: filled curve over a log frequency axis; o.grid draws 100 Hz / 1 kHz / 10 kHz lines and labels
 function drawSpectrum(g, x, y, w, h, o = {}) {
   const top = y, bot = y + h, Y = db => bot - h * Math.max(0, Math.min(1, (db + SPEC_DB) / SPEC_DB));
   if (o.grid) { g.fillStyle = COL.line; for (const f of [100, 1000, 10000]) g.fillRect(Math.round(specX(f, x, w)), top, 1, h); for (const d of [-24, -48, -72]) g.fillRect(x, Math.round(Y(d)), w, 1);
     if (o.labels) { for (const [f, l] of [[100, '100'], [1000, '1k'], [10000, '10k']]) vText(g, l, specX(f, x, w) + 3, bot - 7, COL.dim, 'left', 9.5, 400); vText(g, '-24', x + 3, Y(-24) - 7, COL.dim, 'left', 9.5, 400); } }
-  g.beginPath(); g.moveTo(x, bot);
-  for (let b = 0; b < 64; b++) { const f = SPEC_LO * Math.pow(SPEC_HI / SPEC_LO, (b + .5) / 64); g.lineTo(specX(f, x, w), Y(SCOPE.disp[b])); }
-  g.lineTo(x + w, bot); g.closePath(); g.globalAlpha = o.alpha ?? .22; g.fillStyle = o.col || COL.play; g.fill(); g.globalAlpha = o.line ?? .9; g.strokeStyle = o.col || COL.play; g.lineWidth = 1.25; g.stroke(); g.globalAlpha = 1;
+  const path = () => { g.beginPath(); g.moveTo(x, Y(SCOPE.disp[0])); for (let b = 0; b < 64; b++) { const f = SPEC_LO * Math.pow(SPEC_HI / SPEC_LO, (b + .5) / 64); g.lineTo(specX(f, x, w), Y(SCOPE.disp[b])); } g.lineTo(x + w, Y(SCOPE.disp[63])); };
+  path(); g.lineTo(x + w, bot); g.lineTo(x, bot); g.closePath(); g.globalAlpha = o.alpha ?? .22; g.fillStyle = o.col || COL.play; g.fill();
+  path(); g.globalAlpha = o.line ?? .9; g.strokeStyle = o.col || COL.play; g.lineWidth = 1.25; g.stroke(); g.globalAlpha = 1;   // (the line runs along the top only, not down the sides)
 }
 // stereo meters: RMS bar, peak bar behind it, peak-hold tick; scale -48..+3 dB
 function drawMeters(g, x, y, w, h, o = {}) {
@@ -132,9 +133,9 @@ function anFreqStep(v, zoom, move) { v.f0Lo = v.fLo; v.f0Hi = v.fHi; anFreqZoom(
 function anCtl(k, cv) { const v = () => AN_VIEW[k], W = () => cv.getBoundingClientRect().width || 300, f = () => UI.fine ? 1.05 : 1.25, st = () => UI.fine ? .02 : .12;
   const back = d => { const V = v(), per = k === 'sgram' ? V.fpp : V.cpp; anSetRight(k, (V.right == null ? anNowOf(k) : V.right) + d * W() * st() * per); };
   return { hasSel() { return false; }, heldInfo() { return ''; },
-    info() { const V = v(); if (k === 'spec') return `Spectrum ${fmtF(V.fLo)}–${fmtF(V.fHi)} Hz · ←→ move · ↑↓ zoom · OK full view`;
+    info() { const V = v(); if (k === 'spec') return `Spectrum\t${fmtF(V.fLo)}–${fmtF(V.fHi)} Hz\n←→ move · ↑↓ zoom · OK full view`;
       const ago = V.right == null ? 'live' : '−' + ((anNowOf(k) - V.right) * (k === 'sgram' ? 1 / 30 : .005)).toFixed(1) + ' s';
-      return (k === 'sgram' ? 'Spectrogram' : 'Waveform') + ` · ${ago} · ←→ move · ↑↓ zoom · Shift ↑↓ ${k === 'sgram' ? 'frequency' : 'level'}${k === 'sgram' ? ', Shift ←→ move it' : ''} · OK live, full view`; },
+      return (k === 'sgram' ? 'Spectrogram' : 'Waveform') + `\t${ago}\n←→ move · ↑↓ zoom · Shift ↑↓ ${k === 'sgram' ? 'pitch' : 'level'} · OK live`; },
     left(sh) { if (k === 'spec' || (sh && k === 'sgram')) anFreqStep(v(), 1, -st()); else back(-1); wake(); },
     right(sh) { if (k === 'spec' || (sh && k === 'sgram')) anFreqStep(v(), 1, st()); else back(1); wake(); },
     up(sh) { this.zoom(f(), sh); }, down(sh) { this.zoom(1 / f(), sh); },
@@ -256,7 +257,7 @@ function drawStereo(g, W, H) { const A = SCOPE.an, sz = Math.min(H - 8, W * .55)
     g.fillStyle = warn ? COL.rec : COL.play; const a = X(Math.min(c0, v)), b = X(Math.max(c0, v)); g.fillRect(a, by, Math.max(2, b - a), 6); };
   bar(14, 'Correlation', cor, -1, 1, (cor >= 0 ? '+' : '') + cor.toFixed(2), cor < -.1);
   bar(14 + (H - 20) / 3, 'Width', wid, 0, 1, Math.round(wid * 100) + '% side', false, true);
-  bar(14 + (H - 20) * 2 / 3, 'Balance', bal, -1, 1, Math.abs(bal) < .02 ? 'Centre' : (bal < 0 ? 'L ' : 'R ') + Math.round(Math.abs(bal) * 100) + '%', Math.abs(bal) > .25); }
+  bar(14 + (H - 20) * 2 / 3, 'Balance', bal, -1, 1, Math.abs(bal) < .02 ? 'Center' : (bal < 0 ? 'L ' : 'R ') + Math.round(Math.abs(bal) * 100) + '%', Math.abs(bal) > .25); }
 const AN_DRAW = { loud: drawLoud, spec: drawSpec, sgram: drawSgram, wave: drawWave2, stereo: drawStereo };
 // the reference laid over the spectrum: any other channel (a reference song on an audio track, muted or sent to the speaker so it stays out of the mix)
 function openRefPicker(c) {

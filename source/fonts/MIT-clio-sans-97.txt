@@ -22,3 +22,6 @@ SOFTWARE.
 
 Clio Sans 97 (fonts/clio-sans-97.woff2) comes from clio.css (github.com/surfine/clio.css), MIT licence above. It is a pixel reconstruction of a late-90s system font; see that project's THIRD-PARTY.md.
 Clio Text '84 9 (fonts/clio-text-84-9.woff2), the Classic finish's small text face, comes from the same project under the same licence.
+
+
+The files here were re-saved with tools/fonts/clean.py: the same outlines and widths, without the colour table.

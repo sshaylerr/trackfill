@@ -14,7 +14,7 @@ function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys'); list = list.fi
 // a page's parts, picked on the screen: outlined keys under its tabs, one tap each, like the Mixer's banks (2026-12-19)
 function sndSub(w, list) { const ks = list.filter(x => x && x !== '|'), sd = w.querySelector(':scope>.sd');
   if (!sd) {   // the pixel look: the faceplate's section line carries the page's parts as keys (Osc 1 · Osc 2 · Sub · Noise, Amp · Env 2 · Env 3, LFO 1 … Macros)
-    const sec = w.querySelector('.pxdev > .pxsec'); if (!sec || !ks.length) return null; sec.textContent = ''; sec.classList.add('keys'); sec.setAttribute('role', 'group');
+    const grid = w.querySelector('.pxdev > .kgrid'); if (!grid || !ks.length) return null; const sec = h('div', 'pxsec keys'); sec.setAttribute('role', 'group'); grid.before(sec);
     for (const [l, fn, on] of ks) { const b = btn(esc(l), fn, 'pxsk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); sec.append(b); } return sec; }
   const r = h('div', 'sdparts');
   for (const k of ks) { const [l, fn, on] = k, b = btn(esc(l), fn, 'tk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); r.append(b); }
@@ -114,7 +114,7 @@ function bindFiltDrag(cv, pi) { let d = null;
   cv.addEventListener('pointermove', e => { if (!d) return; if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 5) return; if (!d.moved) { d.moved = true; pushUndo('pad:' + pi); touchPad(pi); }
     const r = cv.getBoundingClientRect(), cut = clamp((e.clientX - r.left - SPX) / (r.width - 2 * SPX), 0, 1), res = clamp(d.r0 + (d.y0 - e.clientY) / 140, 0, 1);
     for (const [k, v] of [[pi + '.-2.0', cut], [pi + '.-2.1', res]]) { tfSetBase(P, k, v); sendParam(k, v); if (T.playing && T.rec) recAuto(k, v); } drawDisp(); UI.regs.forEach(x => x.upd && x.upd()); markDirty(); });
-  const up = () => { if (d && !d.moved) audition(pi); d = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; }); }
+  const up = () => { if (d && !d.moved) audition(pi); d = null; UI.autoRec = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { d = null; UI.autoRec = null; }); }
 
 /* ----- Mix, shared by every pad: one strip read left to right (level, pan, sends), then its effects as cards, then where it goes ----- */
 const MIXPIC = { cv: null, pi: -1 };
@@ -130,7 +130,8 @@ function mixPic(pi) {
   const foot = h('div', 'mixcap'); let d = tfDest(P, pi); const path = []; while (d >= 0 && d !== TF.SPEAKER && path.length < 6) { path.push(chanName(d)); d = tfDest(P, d); } if (d === TF.SPEAKER) path.push('Speaker');
   foot.innerHTML = `<span>${esc([P.pads[pi].name || padLabel(pi), ...path].join(' › '))}</span>`;
   const row = h('div', 'mixrow'), lw = h('div', 'mixlw'); lw.append(left); row.append(lw, cards); box.append(row, foot);
-  requestAnimationFrame(() => { drawMixCards(cards, pi); drawMixLeft(); }); scopeView(left, drawMixLeft); new ResizeObserver(() => { if (left.isConnected) drawMixLeft(); }).observe(left); return box;
+  requestAnimationFrame(() => { drawMixCards(cards, pi); drawMixLeft(); }); scopeView(left, drawMixLeft); new ResizeObserver(() => { if (left.isConnected) drawMixLeft(); }).observe(left);
+  new ResizeObserver(e => box.classList.toggle('short', e[e.length - 1].contentRect.height <= 140)).observe(box); return box;   // too low for the level and the pictures: just the effects, as rows
 }
 function drawMixCards(cards, pi) { if (!cards.isConnected) return; const C = P.chans[pi], acc = engCol(pi);
   cards.querySelectorAll('span[data-short]').forEach(sp => { if (sp.scrollWidth > sp.clientWidth + 1) sp.textContent = sp.dataset.short; });   // a long name gives way to its short one
@@ -163,15 +164,15 @@ function drawMixLeft() {
     vText(g, 'pan ' + panFmt(C.pan), 42, ly, COL.mute, 'left', 10.5, 400);
     const sx = Math.max(px + R + 12, 120), sw = W - sx - 6; if (sw > 14) { [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sy = y0 + hh * (k ? .72 : .3); vText(g, nm, sx, sy + 4, COL.mute, 'left', 10.5, 400); g.fillStyle = COL.line; g.fillRect(sx + 10, sy, sw - 10, 3); g.fillStyle = acc; g.fillRect(sx + 10, sy, (sw - 10) * clamp(v, 0, 1), 3); }); }
     return; }
-  const y0 = 10, hh = H - 24, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
+  const y0 = 10, hh = H - 30, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
   for (let k = 0; k < 2; k++) { const x = 8 + k * 9; g.fillStyle = isPx() ? COL.line : 'rgba(236,231,220,.08)'; g.fillRect(x, y0, 6, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
     g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 6, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 6, y0 + hh - Yd(r)); g.globalAlpha = 1; }
   const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120; g.fillStyle = acc; g.fillRect(4, Math.round(Yd(vdb)) - 1, 23, 2);
-  vText(g, 'level', 4, H - 6, COL.mute, 'left', 10.5, 400);
+  vText(g, 'level', 4, H - 12, COL.mute, 'left', 10.5, 400);
   const px = Math.min(W - 26, 62), py = y0 + 24, R = Math.min(18, (W - 34) / 2 - 4); if (R > 8) { g.lineWidth = 3; g.beginPath(); g.arc(px, py, R, Math.PI * .75, Math.PI * 2.25); g.strokeStyle = COL.line; g.stroke();
     const a = Math.PI * 1.5 + (C.pan - .5) * Math.PI * 1.5; g.beginPath(); g.arc(px, py, R, Math.min(a, Math.PI * 1.5), Math.max(a, Math.PI * 1.5) + (Math.abs(C.pan - .5) < .01 ? .04 : 0)); g.strokeStyle = acc; g.stroke(); g.lineWidth = 1;
     vText(g, 'pan ' + panFmt(C.pan), px, py + R + 12, COL.mute, 'center', 10.5, 400); }
-  [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sx = 34, sy = y0 + hh * .62 + k * 18, sw = Math.max(16, W - sx - 20); g.fillStyle = COL.line; g.fillRect(sx + 12, sy, sw, 3); g.fillStyle = COL.ink; g.globalAlpha = .8; g.fillRect(sx + 12, sy, sw * clamp(v, 0, 1), 3); g.globalAlpha = 1; vText(g, nm, sx, sy + 2, COL.mute, 'left', 10.5, 400); });
+  [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sx = 34, sy = Math.min(y0 + hh * .62, py + R + 38) + k * 18, sw = Math.max(16, W - sx - 20); g.fillStyle = COL.line; g.fillRect(sx + 12, sy, sw, 3); g.fillStyle = COL.ink; g.globalAlpha = .8; g.fillRect(sx + 12, sy, sw * clamp(v, 0, 1), 3); g.globalAlpha = 1; vText(g, nm, sx, sy + 2, COL.mute, 'left', 10.5, 400); });
 }
 
 /* ----- the empty pad: the ways to give it a sound, as buttons ----- */

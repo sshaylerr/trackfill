@@ -28,7 +28,7 @@ function openKeysSheet(pi = UI.pad) {
         const pr = kx.prog ? PROGS[kx.prog - 1] : null, pb = osCombo('', pr ? `${pr.n} · ${pr.g}` : 'None: every chord in the key', () => openProgPicker(pi), 'btn wide'); body.append(pb);
         sec('Voicing'); opts(VOICINGS.map(v => [v[0], v[1]]), kx.voicing, v => change({ voicing: v }));
         body.append('');
-        sec('Chord colour'); opts(COLOURS, kx.colour, v => change({ colour: v }));
+        sec('Chord color'); opts(COLOURS, kx.colour, v => change({ colour: v }));
         sec('Bass note'); opts(BASSES, kx.bass, v => change({ bass: v }));
         sec('Voice leading'); opts([[false, 'Fixed'], [true, 'Smooth']], kx.smooth, v => change({ smooth: v }), 'g2');
         body.append('');
@@ -67,11 +67,11 @@ function openProgPicker(pi) {
   openSheet('Progressions', card => {
     const st = h('div', 'stack'), kx = kxOf(pi), list = progsFor(P.key, kx);
     const pick = i => { pushUndo('pad:' + pi); const ch = { prog: i }; if (i) ch.voicing = PROGS[i - 1].v; /* the chord colour stays as chosen */ setKx(pi, ch); openKeysSheet(pi); if (i) hint(`${PROGS[i - 1].n} · ${VOICINGS.find(v => v[0] === PROGS[i - 1].v)[1].toLowerCase()}`); };
-    const l = h('div', 'list'), row = (i, title, sub) => osRow(esc(title), esc(sub), kx.prog === i, () => pick(i));
+    const l = h('div', 'list'), row = (i, title, sub) => osRow(esc(title), sub, kx.prog === i, () => pick(i));
     l.append(row(0, 'None', "The key's seven chords, up the octaves"));
     const tonal = tonality(scaleOf(padKey(pi).scale)[1]);
     st.append(h('div', 'sec', tonal === 'maj' ? 'For major keys' : 'For minor keys'));
-    for (const [i, p] of list) { const pads = chordPads(P.key, Object.assign({}, kx, { prog: i, colour: 'rich' })); l.append(row(i, p.n + ' · ' + p.g, pads.slice(0, p.ch.length).map(c => c.name).join(', '))); }
+    for (const [i, p] of list) { const pads = chordPads(P.key, Object.assign({}, kx, { prog: i, colour: 'rich' })); l.append(row(i, p.n + ' · ' + p.g, osList(pads.slice(0, p.ch.length).map(c => c.name), ', '))); }
     st.append(l); card.append(st);
   });
 }

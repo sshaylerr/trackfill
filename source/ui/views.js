@@ -156,44 +156,33 @@ function renderSound(V) {
   if (UI.snd === PG.MIX) { sndMixPage(w, pi, pages); V.append(w); return; }
   const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; bindWave(cv); if (UI.snd === PG.FILTER) bindFiltDrag(cv, pi);
   const g = h('div', 'kgrid'), redraw = { after: () => drawDisp() }, setP = (k, v) => () => { pushUndo('pad:' + pi); touchPad(pi); pad[k] = v; syncPad(pi); markDirty(); renderView(); };
-  const secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
-  let keys = [];
-  if (UI.snd === PG.SAMPLE) {
-    g.append(padParam(pi, 'pitch', { label: 'Pitch', entry: ENTRY.st, min: -24, max: 24, step: 1, coarse: 1, big: 12, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' st' }),
-      padParam(pi, 'fine', { label: 'Fine', entry: ENTRY.ct, min: -100, max: 100, step: 1, coarse: 10, big: 50, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' ct' }),
-      padParam(pi, 'start', { label: 'Start', step: .001, coarse: .01, big: .05, def: 0, fmt: v => (v * 100).toFixed(1) + '%' }),
-      padParam(pi, 'end', { label: 'End', step: .001, coarse: .01, big: .05, def: 1, fmt: v => (v * 100).toFixed(1) + '%' }),
-      padParam(pi, 'gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
-      padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
-      pad.mode === 'loop' ? padParam(pi, 'loopS', { label: 'Loop start', step: .001, coarse: .01, big: .05, def: .25, fmt: v => (v * 100).toFixed(1) + '%' }) : padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
-      cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)));
-    keys = [[{ one: 'One-shot', gate: 'Gate', loop: 'Loop' }[pad.mode] || 'Gate', () => setMode(pi, { one: 'gate', gate: 'loop', loop: 'one' }[pad.mode] || 'one'), null, 'mode'],   // one key steps through how the pad plays, so the row keeps four keys
+  const secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pct = v => (v * 100).toFixed(1) + '%', sgn = v => (v > 0 ? '+' : '') + v, loop = pad.mode === 'loop';
+  const knob = (k, o) => () => padParam(pi, k, o), at = (label, def) => ({ label, step: .001, coarse: .01, big: .05, def, fmt: pct }), fade = label => ({ label, min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs });
+  const E = { start: knob('start', at('Start', 0)), end: knob('end', at('End', 1)), loopS: knob('loopS', at('Loop start', .25)), fin: knob('fin', fade('Fade in')), fout: knob('fout', fade('Fade out')),
+    pitch: knob('pitch', { label: 'Pitch', entry: ENTRY.st, min: -24, max: 24, step: 1, coarse: 1, big: 12, def: 0, bipolar: true, fmt: v => sgn(v) + ' st' }), fine: knob('fine', { label: 'Fine', entry: ENTRY.ct, min: -100, max: 100, step: 1, coarse: 10, big: 50, def: 0, bipolar: true, fmt: v => sgn(v) + ' ct' }),
+    gain: knob('gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }), stretch: () => cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)),
+    mode: () => modeSel(pi), atk: knob('atk', { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' }), rel: knob('rel', { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' }),
+    xf: knob('xf', { label: 'Loop fade', max: 1, step: .001, coarse: .01, big: .05, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }), vol: () => keyParam(pi + '.-1.0', Object.assign({ label: 'Volume' }, redraw)),
+    poly: knob('poly', { label: 'Voices', min: 1, max: 16, step: 1, coarse: 1, big: 4, def: 8, fmt: v => String(v) }), glide: knob('glide', { label: 'Glide', max: 1, step: .001, coarse: .01, big: .1, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }),
+    bend: () => keyParam(pi + '.-2.2', redraw), range: () => bendRangeSel(pi), cut: () => keyParam(pi + '.-2.0', redraw), res: () => keyParam(pi + '.-2.1', redraw),
+    choke: () => selEl('Choke', ['Off', 'Group 1', 'Group 2', 'Group 3', 'Group 4'], () => pad.choke || 0, i => { pushUndo('pad:' + pi); touchPad(pi); pad.choke = i; syncPad(pi); markDirty(); }) };
+  let rows = [];   // the keys under the controls
+  if (UI.snd === PG.SAMPLE) rows = [[{ one: 'One-shot', gate: 'Gate', loop: 'Loop' }[pad.mode] || 'Gate', () => setMode(pi, { one: 'gate', gate: 'loop', loop: 'one' }[pad.mode] || 'one'), null, 'mode'],   // one key steps through how the pad plays, so the row keeps four keys
       ['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], '|', ['Tools…', () => openSoundTools(pi)], ['Effects…', () => openFxAt(pi, 0)]];
-  } else if (UI.snd === PG.AMP) {
-    g.append(padParam(pi, 'atk', { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' }),
-      padParam(pi, 'rel', { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' }),
-      keyParam(pi + '.-1.0', Object.assign({ label: 'Volume' }, redraw)),
-      pad.mode === 'loop' ? padParam(pi, 'xf', { label: 'Loop fade', max: 1, step: .001, coarse: .01, big: .05, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }) : modeSel(pi),
-      padParam(pi, 'poly', { label: 'Voices', min: 1, max: 16, step: 1, coarse: 1, big: 4, def: 8, fmt: v => String(v) }),
-      padParam(pi, 'glide', { label: 'Glide', max: 1, step: .001, coarse: .01, big: .1, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }),
-      blankCell(), blankCell());
-    keys = [['Poly', setP('voice', 'poly'), pad.voice === 'poly'], ['Mono', setP('voice', 'mono'), pad.voice === 'mono'], ['Legato', setP('voice', 'legato'), pad.voice === 'legato']];
-  } else {
-    g.append(keyParam(pi + '.-2.0', redraw), keyParam(pi + '.-2.1', redraw), keyParam(pi + '.-2.2', redraw), bendRangeSel(pi),
-      selEl('Choke', ['Off', 'Group 1', 'Group 2', 'Group 3', 'Group 4'], () => pad.choke || 0, i => { pushUndo('pad:' + pi); touchPad(pi); pad.choke = i; syncPad(pi); markDirty(); }), blankCell(), blankCell(), blankCell());
-    const ft = padFt(pad); keys = [['Lowpass', () => setPadFt(pi, 'lp'), ft === 'lp'], ['Highpass', () => setPadFt(pi, 'hp'), ft === 'hp'], ['Bandpass', () => setPadFt(pi, 'bp'), ft === 'bp'], '|', ['Off', () => setPadFt(pi, 'off'), ft === 'off']];
-  }
-  sndInst(w, pi, { tabs: pages, body: [disp], grid: g }); sndKeys(w, keys); V.append(w); requestAnimationFrame(drawDisp);
+  else if (UI.snd === PG.AMP) rows = [['Poly', setP('voice', 'poly'), pad.voice === 'poly'], ['Mono', setP('voice', 'mono'), pad.voice === 'mono'], ['Legato', setP('voice', 'legato'), pad.voice === 'legato']];
+  else { const ft = padFt(pad); rows = [['Lowpass', () => setPadFt(pi, 'lp'), ft === 'lp'], ['Highpass', () => setPadFt(pi, 'hp'), ft === 'hp'], ['Bandpass', () => setPadFt(pi, 'bp'), ft === 'bp'], '|', ['Off', () => setPadFt(pi, 'off'), ft === 'off']]; }
+  const lay = UI.snd === PG.SAMPLE ? (loop ? 'sampleLoop' : 'sample') : UI.snd === PG.AMP ? (loop ? 'ampLoop' : 'amp') : 'filter', keys = pnlGrid(g, PNL_SND[lay], id => E[id]());
+  sndInst(w, pi, { tabs: pages, body: [disp], grid: g, keys }); sndKeys(w, rows); V.append(w); requestAnimationFrame(drawDisp);
 }
 function setMode(pi, m) { const pad = P.pads[pi]; if (pad.mode === m) return; pushUndo('pad:' + pi); touchPad(pi); pad.mode = m; syncPad(pi); markDirty(); renderView(); }
 // Mix, the same for every kind of pad: the strip as a picture with its effects as cards, the channel's controls on the knobs
 function sndMixPage(w, pi, tabs, o = {}) { const C = P.chans[pi], pad = P.pads[pi], g = h('div', 'kgrid' + (o.synth ? ' synGrid' : ''));
-  for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, { label: STRIP[i].label, after: () => drawMixLeft() }); el.dataset.col = i; g.append(el); }   // the picture follows the knobs
-  g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? String(C.fx.length) : 'None', () => openFxAt(pi, 0)),
-    cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }),
-    o.synth ? cellBtn('Preset', synOf(pi).name || 'Init', () => openSoundBrowser(pi)) : cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }));
+  const E = { out: () => cellBtn('Output', destName(pi), () => openOutputPicker(pi)), fx: () => cellBtn('Effects', C.fx.length ? String(C.fx.length) : 'None', () => openFxAt(pi, 0)),
+    frz: () => cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }),
+    last: () => o.synth ? cellBtn('Preset', synOf(pi).name || 'Init', () => openSoundBrowser(pi)) : cellBtn('Mixer', 'Open', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }) };
+  const keys = pnlGrid(g, PNL_SND.mix, id => E[id] ? E[id]() : keyParam(pi + '.-1.' + id, { label: STRIP[+id].label, after: () => drawMixLeft() }));   // the picture follows the knobs
   const ms = (k, v) => () => { pushUndo('chan:' + pi); C[k] = v; syncChan(pi); markDirty(); renderView(); };
-  sndInst(w, pi, Object.assign({ tabs, body: [mixPic(pi)], grid: g }, o.inst || {}));
+  sndInst(w, pi, Object.assign({ tabs, body: [mixPic(pi)], grid: g, keys }, o.inst || {}));
   if (o.sub) sndSub(w, o.sub); sndKeys(w, o.keys || padActs(pi));
   return g; }
 function modeSel(pi) { const pad = P.pads[pi]; return selEl('Mode', ['One-shot', 'Gate', 'Loop'], () => ['one', 'gate', 'loop'].indexOf(pad.mode), i => { pushUndo('pad:' + pi); touchPad(pi); const was = pad.mode; pad.mode = ['one', 'gate', 'loop'][i]; if ((was === 'loop') !== (pad.mode === 'loop') && UI.view === 'sound') setTimeout(renderView); syncPad(pi); markDirty(); drawDisp(); }); }
@@ -251,7 +240,7 @@ const MIX_NAMES = p => p < 8 ? `Pads ${'ABCD'[p >> 1]} ${p % 2 ? '9–16' : '1�
 const chanCol = c => c < G0 ? PAD_COLORS[P.pads[c].color] : COL.mute;
 function openMixPages() { openSheet('Channels', card => { const list = h('div', 'list');
   MIX_PAGES.forEach((_, i) => { const li = h('div', 'li' + (i === UI.mixPage ? ' on' : '')), cs = mixChans(i).filter(c => c != null), used = cs.filter(c => c >= G0 || padUsed(P.pads[c]));
-    li.innerHTML = `<div class="lt"><b>${esc(MIX_NAMES(i))}</b><span>${used.length ? esc(used.slice(0, 4).map(c => c < G0 ? P.pads[c].name || chanLabel(c) : chanName(c)).join(' · ') + (used.length > 4 ? ' …' : '')) : 'Empty'}</span></div>`;
+    li.innerHTML = `<div class="lt"><b>${esc(MIX_NAMES(i))}</b>${used.length ? osList(used.map(c => c < G0 ? P.pads[c].name || chanLabel(c) : chanName(c))) : '<span>Empty</span>'}</div>`;
     li.onclick = () => { closeSheet(); UI.mixPage = i; UI.mixSel = mixChans(i)[0]; renderView(); }; list.append(li); });
   card.append(list); }); }
 // the mixer's banks, one tap each: A B C D, the groups, buses and returns, then which half of a pad bank (2026-12-19)
@@ -312,32 +301,30 @@ function mixPxHead(con) {
 const CEQ_CAPS = (() => { const R = ['#B8322B', '#fff'], G = ['#2E7D46', '#fff'], B = ['#2C5A9E', '#fff'], K = ['#4A3428', '#fff'], W = ['#C9CBC8', '#111'];
   return { 0: W, 1: W, 2: R, 3: R, 4: R, 5: G, 6: G, 7: G, 8: B, 9: B, 10: B, 11: K, 12: K }; })();
 const PX_CON = { clean: { t: 'Clean', pl: '#3A3D40', lg: '#F0F1F2', bb: '#4A4E52', bi: '#F0F1F2', bo: '#F0F1F2', boi: '#0A0A09', sb: '#111315', si: '#ECEDEE', sm: '#3A3E42', sf: '#000', kc: '#1A1C1E', kl: '#E8EAEC', ke: '#000', kt: 'transparent' },
-  punchy: { t: 'Punchy', pl: '#161616', lg: '#5FA0F0', bb: '#26282B', bi: '#DCE6F2', bo: '#5FA0F0', boi: '#0A0A09', sb: '#0A0F16', si: '#F2C94A', sm: '#4A3E14', sf: '#000', kc: '#C9CDD2', kl: '#161616', ke: '#000', kt: 'transparent' },
-  warm: { t: 'Warm', pl: '#34465A', lg: '#F0EADB', bb: '#26384A', bi: '#F0EADB', bo: '#C8372D', boi: '#F3EDE2', sb: '#140D05', si: '#F2A640', sm: '#4A3010', sf: '#1C2834', kc: '#C2C7CC', kl: '#1C2834', ke: '#000', kt: 'transparent', ch: '#5A3A24' } };
+  punchy: { t: 'Punchy', pl: '#161616', lg: '#5FA0F0', bb: '#26282B', bi: '#DCE6F2', bo: '#5FA0F0', boi: '#0A0A09', sb: '#0A0F16', si: '#F2C94A', sm: '#4A3E14', sf: '#000', kc: '#B9BDC3', kl: '#161616', ke: '#000', kt: 'transparent' },
+  warm: { t: 'Warm', pl: '#34465A', lg: '#F0EADB', bb: '#26384A', bi: '#F0EADB', bo: '#C8372D', boi: '#F3EDE2', sb: '#140D05', si: '#F2A640', sm: '#4A3010', sf: '#1C2834', kc: '#B5BAC0', kl: '#1C2834', ke: '#000', kt: 'transparent', ch: '#5A3A24' } };
 function renderMixPxCon(V, chs) {
   const con = P.console, mode = UI.mixMode, w = h('div', 'soundView inst mx2 mxp mxpc'); w.dataset.con = con; w.dataset.eng = 'mix';
   const pick = h('div', 'sdh mxpick');
   for (let k = 0; k < 8; k++) { const ch = chs[k]; if (ch == null) { pick.append(h('span', 'gap')); continue; } const nm = (ch < G0 ? (P.pads[ch].name || chanLabel(ch)) : chanName(ch)).replace(/\s+/g, '').slice(0, 4).toUpperCase();
     const b = btn(esc(nm), () => { UI.mixSel = ch; if (ch < G0) UI.pad = ch; renderView(); }, 'tk' + (ch === UI.mixSel ? ' on' : '')); b.style.setProperty('--pc', chanCol(ch)); b.setAttribute('aria-label', chanLabel(ch) + ' ' + nm); pick.append(b); }
   const bus = mode === 'bus', c = bus ? (hasBusComp(UI.mixSel) ? UI.mixSel : MASTER) : UI.mixSel, C = P.chans[c], f = bus ? C.bus : C.eq, ps = bus ? conBusP(f) : conEqP(f), pre = bus ? 9 : 8;
-  const frz = () => { if (c < G0 && P.pads[c].frz) touchPad(c); }, cv = h('canvas', 'pxccv'), scr = h('div', 'scr disp pxcscr'), redraw = () => { if (bus) drawVu(cv, c); else drawCeq(cv, C); refreshThumb(c); };
-  scr.append(cv); if (bus) scopeView(cv, () => drawVu(cv, c)); requestAnimationFrame(redraw);
+  const frz = () => { if (c < G0 && P.pads[c].frz) touchPad(c); }, cv = h('canvas', 'pxccv'), scr = h('div', 'scr disp pxcscr'), redraw = () => { drawFxVis(cv, c, bus ? BUS_SLOT : CON_SLOT); if (!bus) refreshThumb(c); }, q = CON_SCR[con] || CON_SCR.clean;
+  cv._lk = { scr: q.bg, scrInk: q.ink, scrMute: q.mute, scrLine: q.grid, ring: q.ink, alt: q.mute }; if (!bus) bindGrips(cv, c, CON_SLOT, redraw);
+  scr.append(cv); scopeView(cv, redraw); requestAnimationFrame(redraw);
   const g = h('div', 'kgrid'), sw = h('div', 'pxcsw'), set = (i, v) => { pushUndo('chan:' + c); frz(); f.p[i] = v; sendParam(`${c}.${pre}.${i}`, v); markDirty(); redraw(); };
   const tog = (lab, on, fn, aria) => { const b = btn(lab, fn, 'tk' + (on ? ' on' : '')); b.setAttribute('aria-label', aria || lab); sw.append(b); };
   const flip = fn => () => { pushUndo('chan:' + c); frz(); fn(); syncChan(c); markDirty(); renderView(); };
   tog('In', f.on, flip(() => { f.on = !f.on; }), (bus ? 'Compressor' : 'EQ') + (f.on ? ' in' : ' out'));
-  // each console's controls in its own order: rows by what they do (gains over frequencies, the band's Q under it)
-  const LAY = bus ? (f.type === 44 ? [[0, 1, 2, 3], [4, 5, 7, 8]] : f.type === 45 ? [[0, 1, 3, 4], [6, 8, 9]] : [[0, 1, 2, 3], [4, 5, 6]])
-    : f.type === 42 ? [[1, 4, 6], [0, 3, 5]] : f.type === 43 ? [[6, 4, 2], [0, 3, 1]] : [[2, 5, 8, 11], [3, 6, 9, 12], [0, 7, 10, 1]];
-  const order = LAY.flat().filter(i => i < ps.length); ps.forEach((_, i) => { if (!order.includes(i)) order.push(i); });
-  order.forEach(i => { const p = ps[i], key = `${c}.${pre}.${i}`;
-    if (p.opts && p.opts.length === 2) { const on = f.p[i] >= .5; tog(p.opts.includes('On') ? p.n : (p.n.includes(' ') ? p.n.split(' ')[0] + ' ' : '') + p.opts[on ? 1 : 0], on && p.opts.includes('On'), () => { set(i, on ? 0 : 1); renderView(); }, p.n); return; }
+  for (const i of PNL_CON_SW[f.type] || []) { const p = ps[i], on = f.p[i] >= .5, v = p.opts[on ? 1 : 0], lit = p.opts.includes('On');
+    tog(lit ? p.n : p.n === 'Attack' ? 'Attack ' + v.toLowerCase() : p.n === 'Limit attack' ? 'Limit ' + v.toLowerCase() : (p.n.includes(' ') ? p.n.split(' ')[0] + ' ' : '') + v, on && lit, () => { set(i, on ? 0 : 1); renderView(); }, p.n); }
+  const keys = pnlGrid(g, PNL_CON[f.type], n => { const i = +n, p = ps[i], key = `${c}.${pre}.${i}`;
     const el = p.opts ? selEl(p.n, p.opts, () => Math.round(f.p[i] * (p.opts.length - 1)), k => set(i, optVal(k, p.opts.length))) : keyParam(key, { label: p.n, after: redraw }); el.dataset.p = p.n;
     const cap = f.type === 40 && CEQ_CAPS[i]; if (cap) { el.style.setProperty('--cap', cap[0]); el.style.setProperty('--capl', cap[1]); }   // the Clean desk's knobs in their bands' colours
-    g.append(el); });
+    return el; });
   if (!bus) { tog('Pre', !f.post, flip(() => { f.post = false; }), 'EQ before the effects'); tog('Post', !!f.post, flip(() => { f.post = true; }), 'EQ after the effects'); }
   const sd = h('div', 'sd'), map = h('div'), id = Object.assign({ con: PX_CON[con] ? con : 'clean' }, PX_CON[con] || PX_CON.clean); id.s = bus ? (c === MASTER ? 'master bus compressor' : chanName(c) + ' bus compressor') : 'channel eq · ' + (c < G0 ? chanLabel(c) : chanName(c));
-  sd.append(pick, scr); ikMap(g, map); const inner = h('div', 'mxpcw'); pxDevice(inner, c, { grid: g, after: [sw], rows: LAY.map(r => r.filter(i => i < ps.length && !(ps[i].opts && ps[i].opts.length === 2)).length) }, sd, id); if (!f.on) inner.classList.add('off');
+  sd.append(pick, scr); ikMap(g, map); const inner = h('div', 'mxpcw'); pxDevice(inner, c, { grid: g, after: [sw], keys }, sd, id); if (!f.on) inner.classList.add('off');
   w.append(mixPxHead(con), osPane(...inner.childNodes), mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
 }
 // a channel's card (the pixel look's mixer): what the old lower panel held
@@ -406,7 +393,7 @@ function openOutputPicker(c) {
   const opts = [MASTER, TF.SPEAKER].concat(c < G0 ? [...Array(8)].map((_, i) => G0 + i) : []).concat(c < B0 ? [...Array(8)].map((_, i) => B0 + i) : []);
   openSheet(`${chanLabel(c)} output`, card => { const list = h('div', 'list'), cur = tfDest(P, c);
     for (const o of opts) { const li = h('div', 'li' + (o === cur ? ' on' : '')), C = P.chans[o];
-      li.innerHTML = o === TF.SPEAKER ? '<div class="lt"><b>Speaker (direct)</b><span>past the master; left out of exports</span></div>' : `<div class="lt"><b>${esc(chanLabel(o) + ' · ' + chanName(o))}</b><span>${o === MASTER ? 'straight to the master' : (C.fx.map(f => FX_DEFS[f.type].name).join(' · ') || 'no effects')}</span></div>`;
+      li.innerHTML = o === TF.SPEAKER ? '<div class="lt"><b>Speaker (direct)</b><span>past the master; left out of exports</span></div>' : `<div class="lt"><b>${esc(chanLabel(o) + ' · ' + chanName(o))}</b>${o === MASTER ? '<span>straight to the master</span>' : C.fx.length ? osList(C.fx.map(f => FX_DEFS[f.type].name)) : '<span>no effects</span>'}</div>`;
       li.onclick = () => { pushUndo('chan:' + c); P.chans[c].out = o; syncChan(c); markDirty(); closeSheet(); }; list.append(li); }
     card.append(list); });
 }
@@ -433,78 +420,11 @@ function remapSlots(c, map) {   // keep automation attached to the right effect 
   for (const sc of P.scenes) { const next = {}; for (const k in sc.auto) { const p = tfParseKey(k); if (p.c !== c || p.s < 0 || p.s >= TF.NSLOT) { next[k] = sc.auto[k]; continue; } const ns = map[p.s]; if (ns >= 0) next[`${c}.${ns}.${p.i}`] = sc.auto[k]; } sc.auto = next; }
 }
 function fxChanged(c) { if (c < NPADS && P.pads[c].src === 'synth') syncPad(c); syncChan(c); P.scenes.forEach((_, i) => syncScene(i)); if (c < G0 && P.pads[c].frz) touchPad(c); markDirty(); renderView(); }
-// how the controls sit: rows of up to four; a shorter row is centred; '' leaves a gap so a band's controls stay in one column.
-// '@src' is the Ducker's trigger source (pads or a channel), '@key' the Gate's. Only the layout changes: each control keeps its
-// place in the engine, in automation and in saved projects, and anything a layout misses is added at the end.
-const FX_LAY = {
-  '32:0': [['Mid air', 'High air', 'Trim', 'Mix'], ['Link']],
-  '34:0': [['Rate', 'Detune', 'Voices', 'Mix'], ['Spread', 'Low cut', 'Size', 'Dimension']],
-  '33:0': [['Depth', 'Threshold', 'Sharpness', 'Mix'], ['Focus low', 'Focus high', 'Attack', 'Release'], ['Mode', 'Listen']],
-  '0:0': [['Low freq', 'Mid freq', 'High freq', 'Low cut'], ['Low gain', 'Mid gain', 'High gain', 'High cut'], ['Low-mid freq', 'Low-mid gain', 'Low-mid Q', 'Mid Q'], ['High-mid freq', 'High-mid gain', 'High-mid Q', 'Output'], ['Mix']],
-  '0:1': [['Low freq', 'Low boost', 'Low atten', 'Tube'], ['High freq', 'Bandwidth', 'High boost', 'Output'], ['Atten freq', 'High atten', '', 'Mix']],
-  '0:2': [['Low freq', 'Mid freq', 'High freq', 'Filter'], ['Low gain', 'Mid gain', 'High gain', 'Colour'], ['Low shape', 'Mix', 'High shape', 'Output']],
-  '0:3': [['LF freq', 'LMF freq', 'HMF freq', 'HF freq'], ['LF gain', 'LMF gain', 'HMF gain', 'HF gain'], ['HPF', 'LMF Q', 'HMF Q', 'Output'], ['', '', '', 'Mix']],
-  '1:0': [['Threshold', 'Ratio', 'Attack', 'Release'], ['Knee', 'Key HPF', 'Makeup', 'Mix']],
-  '1:1': [['Peak reduction', 'Makeup', 'Emphasis'], ['Mode', 'Tube', 'Mix']],
-  '1:2': [['Input', 'Ratio', 'Output'], ['Attack', 'Release', 'Mix']],
-  '1:3': [['Threshold', 'Ratio', 'Attack', 'Release'], ['Key HPF', 'Makeup', 'Mix']],
-  '2:0': [['Cutoff', 'Resonance', 'Drive'], ['Type', 'Slope', 'Mix']],
-  '2:1': [['Cutoff', 'Resonance', 'Type'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Drive', 'Bass', 'Mix']],
-  '2:2': [['Cutoff', 'Resonance', 'Squelch'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Drive', 'Mix']],
-  '2:3': [['Cutoff', 'Resonance', 'Type'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Drive', 'Mix']],
-  '2:4': [['Cutoff', 'Resonance', 'Morph'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Drive', 'Mix']],
-  '2:5': [['Vowel', 'Shift', 'Resonance'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Drive', 'Mix']],
-  '2:6': [['Frequency', 'Feedback', 'Damping'], ['LFO rate', 'LFO sync', 'LFO depth', 'Envelope'], ['Mix']],
-  '3:0': [['Type', 'Drive', 'Tone'], ['Auto gain', 'Output', 'Mix']],
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(m => ['3:' + m, [['Drive', 'Tone', 'Low cut', 'High cut'], ['Punish', 'Auto gain', 'Output', 'Mix']]])),
-  '4:0': [['Sync', 'Division', 'Time', 'Feedback'], ['Ping-pong', 'Low cut', 'High cut', 'Mix']],
-  ...Object.fromEntries([1, 2].map(m => ['4:' + m, [['Sync', 'Division', 'Time', 'Feedback'], ['Drive', 'Wow', 'Flutter', 'Age'], ['Ping-pong', 'Low cut', 'High cut', 'Mix']]])),
-  '5:0': [['Size', 'Decay', 'Predelay', 'Damping'], ['Low cut', 'Width', 'Mix']],
-  '5:1': [['Size', 'Decay', 'Predelay', 'Depth'], ['Bass mult', 'Bass xover', 'High mult', 'High xover'], ['Early size', 'Mod', 'High cut', 'Mix']],
-  '5:2': [['Size', 'Decay', 'Predelay'], ['Damping', 'Bandwidth', 'Low cut'], ['Mod', 'Width', 'Mix']],
-  '5:3': [['Size', 'Decay', 'Predelay', 'Era'], ['Mod depth', 'Mod rate', 'Attack', 'Bass mult'], ['Low cut', 'High cut', 'Mix']],
-  '5:4': [['Size', 'Decay', 'Predelay', 'Gravity'], ['Mod depth', 'Mod rate', 'Low cut', 'High cut'], ['Freeze', 'Mix']],
-  '6:0': [['Trigger', '@src', 'Threshold', 'Band'], ['Depth', 'Curve', 'Lookahead', 'Split'], ['Attack', 'Hold', 'Release', 'Mix']],
-  '8:0': [['Rate', 'Depth', 'Delay'], ['Feedback', 'Mix']],
-  '8:3': [['Rate', 'Depth', 'Manual'], ['Feedback', 'Stereo', 'Mix']],
-  '10:2': [['Amount', 'Tone', 'Noise'], ['Compress', 'Mix']],
-  '12:0': [['Rate', 'Depth', 'Center'], ['Feedback', 'Mix']],
-  ...Object.fromEntries([0, 1, 2, 3].map(m => ['13:' + m, [['Input', 'Ceiling', 'True peak'], ['Release', 'Lookahead']]])),
-  '14:0': [['Threshold', 'Ratio', 'Attack', 'Release'], ['Below thr', 'Below ratio', 'Low split', 'High split'], ['Low gain', 'Mid gain', 'High gain', 'Output']],
-  '14:1': [['Depth', 'Time', 'Upward', 'Downward'], ['Low split', 'High split', 'Input', 'Output'], ['Low gain', 'Mid gain', 'High gain']],
-  ...Object.fromEntries([0, 1, 2].map(m => ['15:' + m, [['Drive', 'Bump', 'Tone', 'Hiss'], ['Wow', 'Flutter', 'Output', 'Mix']]])),
-  '16:0': [['Threshold', 'Range', 'Hysteresis', '@key'], ['Attack', 'Hold', 'Release', 'Mix']],
-  '18:0': [['Sync', 'Division', 'Rate'], ['Depth', 'Shape', 'Phase', 'Mix']],
-  '19:0': [['@shape', 'Depth', 'Filter'], ['Sync', 'Division', 'Rate'], ['Smooth', 'Phase', 'Stereo', 'Mix']],
-  '20:0': [['Crackle', 'Noise', 'Wear', 'Wow'], ['Stop', 'Stop time', 'Start time', 'Mix']],
-  '21:0': [['Steps', 'Repeat', 'Filter'], ['@pattern', 'Smooth', 'Mix']],
-  ...Object.fromEntries([0, 1, 2, 3, 4, 5].map(m => ['22:' + m, [['Amount', 'Auto', 'Tone', 'Mix']]])),
-};
-// rows of cells: a param index, -1 for a gap, or '@src' / '@key'; the default is four to a row in the engine's order
 // Multiband: one band's controls at a time (Low, Mid, High) or the setup (splits, bands, knee, detect, solo); Mix, Time and Output stay in reach
 const MBD_TABS = ['Low', 'Mid', 'High', 'Setup'];
-/* The Multiband's controls, close together and sized by importance (as in the big desktop studios): each band is a small panel of
-   little knobs side by side (its on switch in the header; tap the name to light it on the screen), the splits and detector settings
-   in a slim row under the screen, and the three that shape the whole sound as big knobs. Thresholds can also be dragged on the screen. */
-function mbdPanel(c, s, f, redraw) { const ps = fxParams(f), ix = n => ps.findIndex(p => p.n === n), B = ['Low', 'Mid', 'High'], w = h('div', 'mbp');
-  const knob = (n, label, cls) => { const i = ix(n), el = keyParam(`${c}.${s}.${i}`, { label, after: redraw, cls }); el.dataset.p = n; return el; };
-  const pick = (n, say) => { const i = ix(n), prm = ps[i], el = selEl(n, prm.opts, () => Math.round(f.p[i] * (prm.opts.length - 1)), k => { pushUndo('chan:' + c); f.p[i] = optVal(k, prm.opts.length); sendParam(`${c}.${s}.${i}`, f.p[i]); redraw(); markDirty(); if (/band$/.test(n)) renderView(); }, say ? { paint: (sw, k) => { sw.innerHTML = '<span>' + esc(say(prm.opts[k])) + '</span>'; } } : {}); el.classList.add('msel'); el.dataset.p = n; return el; };
-  const setup = h('div', 'mbset'); setup.append(knob('Low split', 'Low split', 'sm'), pick('Knee', v => v + ' knee'), pick('Detect', v => v), pick('Solo', v => v === 'Off' ? 'No solo' : 'Solo ' + v.toLowerCase()), knob('High split', 'High split', 'sm'));
-  const bands = h('div', 'mbbands'), on = [f.p[ix('Low band')] >= .5, true, f.p[ix('High band')] >= .5];
-  B.forEach((b, k) => { const col = h('div', 'mbband' + ((UI.mbBand ?? 1) === k ? ' cur' : '') + (on[k] ? '' : ' off')), hd = h('div', 'mbbh');
-    const nm = h('button', 'mbbn', b.toUpperCase()); nm.setAttribute('aria-label', b + ' band'); nm.onclick = () => { UI.mbBand = k; renderView(); }; hd.append(nm);
-    if (k !== 1) { const pw = btn(on[k] ? 'ON' : 'OFF', () => { const i = ix(b + ' band'); pushUndo('chan:' + c); f.p[i] = on[k] ? 0 : 1; sendParam(`${c}.${s}.${i}`, f.p[i]); markDirty(); renderView(); }, 'key sm mbpw' + (on[k] ? ' on' : '')); pw.setAttribute('aria-label', b + ' band on or off'); hd.append(pw); }
-    const g = h('div', 'mbk'); for (const [sfx, l, cls] of [['above', 'Above', ''], ['above ratio', 'Ratio', 'sm'], ['below', 'Below', ''], ['below ratio', 'Ratio', 'sm'], ['attack', 'Attack', 'sm'], ['release', 'Release', 'sm'], ['input', 'Input', 'sm'], ['gain', 'Gain', '']]) g.append(knob(`${b} ${sfx}`, l, 'mk ' + cls));
-    col.append(hd, g); bands.append(col); });
-  const big = h('div', 'mbbig'); for (const n of ['Mix', 'Time', 'Output']) big.append(knob(n, n, 'big'));
-  big.append(cellBtn('Preset', 'Pick', () => openMbdPresets(c, s))); w.append(setup, bands, big); return w; }
 // Air's Link: moving one of the two air knobs moves the other by as much (each keeps its own setting)
 function airLink(c, s, i, redraw) { const f = P.chans[c].fx[s]; let last = f.p[i];
   return v => { const d = v - last; last = v; if (f.p[2] > .5 && d) { const o = 1 - i; f.p[o] = clamp(f.p[o] + d, 0, 1); sendParam(`${c}.${s}.${o}`, f.p[o]); const el = document.querySelector(`.dev [data-p="${o ? 'High air' : 'Mid air'}"]`); if (el && el._upd) el._upd(); } redraw(); }; }
-function mbdRows(f) { const ps = fxParams(f), ix = n => n === '' ? -1 : n[0] === '@' ? n : ps.findIndex(p => p.n === n), b = UI.mbBand == null ? 1 : UI.mbBand, B = MBD_TABS[b];
-  const rows = b === 3 ? [['Low split', 'High split', 'Low band', 'High band'], ['Knee', 'Detect', 'Solo', '']]
-    : [[B + ' input', B + ' above', B + ' above ratio', B + ' gain'], [B + ' below', B + ' below ratio', B + ' attack', B + ' release']];
-  rows.push(['Mix', 'Time', 'Output', '@mbpreset']); return rows.map(r => r.map(ix)); }
 // presets: settings by name in real units, turned into knob positions with the same maps the labels use
 const mbI = { lin: (x, a, b) => (x - a) / (b - a), exp: (x, a, b) => Math.log(x / a) / Math.log(b / a) };
 const mbAboveV = r => r === Infinity ? 1 : r >= 1 ? .2 + .8 * Math.log(r) / Math.log(100) : .2 - .2 * (1 / r - 1);
@@ -527,30 +447,36 @@ function openMbdPresets(c, s) { const f = P.chans[c].fx[s];
     MBD_PRESETS.forEach(([n, blurb, o]) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(blurb)}</span></div>`;
       li.onclick = () => { closeSheet(); pushUndo('chan:' + c); const v = mbdPreset(o), ps = fxParams(f); ps.forEach((p, i) => { if (v[p.n] != null) f.p[i] = Math.max(0, Math.min(1, v[p.n])); }); fxChanged(c); hint('Multiband: ' + n); }; list.append(li); });
     card.append(list); }); }
-// the Clean EQ in the pixel look: five bands picked on the screen; the knobs are the picked band's (the outer bands carry their cut filter)
-const EQ5 = [['Low', [2, 1, 0]], ['Lo-mid', [12, 11, 13]], ['Mid', [4, 3, 5]], ['Hi-mid', [15, 14, 16]], ['High', [7, 6, 8]]];
-const EQ5_LAB = { 0: 'Low cut', 1: 'Gain', 2: 'Freq', 3: 'Gain', 4: 'Freq', 5: 'Q', 6: 'Gain', 7: 'Freq', 8: 'High cut', 11: 'Gain', 12: 'Freq', 13: 'Q', 14: 'Gain', 15: 'Freq', 16: 'Q' };
-const eq5On = f => isPx() && f.type === 0 && (f.mode | 0) === 0;
-function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); if (eq5On(f)) return [EQ5[clamp(UI.eqBand | 0, 0, 4)][1], [9, 10]]; const ps = fxParams(f), L = FX_LAY[f.type + ':' + (f.mode | 0)], used = new Set();
-  const rows = L ? L.map(r => r.map(n => n === '' ? -1 : n[0] === '@' ? n : ps.findIndex(p => p.n === n)).filter((i, k) => i !== -1 || r[k] === '')) : [];
-  rows.flat().forEach(i => used.add(i)); const rest = ps.map((_, i) => i).filter(i => !used.has(i)); if (!L && (f.type === FX_TYPES.GATE)) rest.push('@key');
-  for (let k = 0; k < rest.length; k += 4) rows.push(rest.slice(k, k + 4)); return rows; }
+const eq5On = f => f.type === 0 && (f.mode | 0) === 0;   // the Clean EQ: one of its five bands at a time, picked on the screen or by the keys under it
+const EQ5 = ['Low', 'Lo-mid', 'Mid', 'Hi-mid', 'High'], EQ5_GAIN = [1, 11, 3, 14, 6];
 // the pixel look: an effect as a faceplate like the synths: its controls on the line above, then a plate in its own colour with the
 // picture on a lo-fi screen and the knobs, each with its own window
 function hexMix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 // how bright a colour reads (0 to 1): a dark ring's labels are darkened less, so they stay readable on its window
 const ringLum = hx => { const v = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+// its words on its own window: a dark colour is lifted until it reads, and the names stand back from the values without going out of sight
+const onLum = (a, b) => { const x = ringLum(a), y = ringLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const inkOn = (c, bg) => { for (let k = 0; k < .7; k += .05) { const q = hexMix(c, '#ffffff', k); if (onLum(q, bg) >= 5.5) return q; } return c; };
+const nameAl = (c, bg) => { for (let a = .62; a < .94; a += .03) if (onLum(hexMix(bg, c, a), bg) >= 4) return +a.toFixed(2); return .94; };
 // an effect's colour: its ring's, or its screen's where the ring is black
 const fxRing = (t, m) => { const lk = fxLook(t, m), ok = v => /^#[0-9a-f]{6}$/i.test(v || '') && ringLum(v) > .03; return [lk.ring, lk.scrAcc].find(ok) || '#E8913A'; };
-function pxFxPlate(c, s, f, fh, dev, g, rows) {
+function pxFxPlate(c, s, f, fh, dev, g, keys) {
   const D = FX_DEFS[f.type], m = f.mode | 0, md = D.modes[m] || D.modes[0], ring = fxRing(f.type, m);
-  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent', kd: hexMix(ring, '#000000', ringLum(ring) < .2 ? 0 : .38), ao: ringLum(ring) < .2 ? .85 : .62 };   // kd: its colour for a light plate
+  const gl = hexMix(ring, '#000000', .9), ink = inkOn(ring, gl);
+  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: gl, si: ink, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent', kd: hexMix(ring, '#000000', ringLum(ring) < .2 ? 0 : .38), ao: nameAl(ink, gl) };   // kd: its colour for a light plate
   const w = h('div', 'soundView inst fxpx'), sd = h('div', 'sd'), hd = h('div', 'sdh fxpxh'), map = h('div');
   const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey cb'; hd.insertBefore(mk, hd.children[1] || null); }
   for (const b of hd.querySelectorAll('.key')) b.classList.add('tk');
   const row = dev.querySelector('.fxvrow'); sd.append(hd); if (row) sd.append(row);
   const after = [...dev.children].filter(n => n !== g && !n.classList.contains('devHead') && n !== row);
-  ikMap(g, map); pxDevice(w, c, { grid: g, after, rows }, sd, id); if (!f.on) w.classList.add('off'); return w; }
+  ikMap(g, map); pxDevice(w, c, { grid: g, after, keys }, sd, id); if (!f.on) w.classList.add('off'); return w; }
+// the open device's page: a device of bands swaps its knobs for another band's without building the page again (its screen and the finger on it stay)
+let FXPAGE = null;
+function fxRegrid() {
+  const q = FXPAGE, old = document.querySelector('#view .fxpx .kgrid.ikg'); if (!q || !old || (P.chans[q.c] && P.chans[q.c].fx[q.s]) !== q.f) { renderView(); return; }
+  if (NAV.mode === 'edit') navEndEdit(true); UI.regs = UI.regs.filter(r => !old.contains(r.el));
+  const g = h('div', 'kgrid k8'); pnlGrid(g, pnlFx(q.f), q.cell); ikMap(g, h('div')); for (const el of g.children) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); }
+  old.replaceWith(g); ikRooms(g); pxKnobs(); if (q.bands) q.bands(); if (UI.panel) { navEnsure(); updatePanel(); } }
 function renderFx(V) {
   const c = UI.fxCh, C = P.chans[c], w = h('div', 'fxView'), head = h('div', 'shead');
   const badge = h('div', 'lcdbox', chanLabel(c)); badge.style.flex = '0 0 46px';
@@ -572,43 +498,41 @@ function renderFx(V) {
       confirmBtn('Remove', 'Sure?', () => { pushUndo('all'); C.fx.splice(s, 1); const map = []; for (let i = 0; i < NSLOTS; i++) map[i] = i < s ? i : i === s ? -1 : i - 1; remapSlots(c, map); UI.fxSlot = Math.max(0, s - 1); fxChanged(c); }, 'key sm'));
     fh.querySelector('.lf').setAttribute('aria-label', 'Move earlier'); fh.querySelector('.rt').setAttribute('aria-label', 'Move later');
     const ref = {}, dev = deviceEl(c, s, f, ref), redrawVis = () => ref.fn && ref.fn();
-    const g = h('div', 'kgrid k8'), notesDuck = f.type === FX_TYPES.DUCK && Math.round(f.p[0]) === 0;
-    const cell = i => { if (i === -1) return blankCell();
-      if (i === '@src') return notesDuck ? cellBtn('Triggers', f.trig.length ? f.trig.map(chanName).join(', ') : 'none', () => openTriggers(c, s)) : cellBtn('Listens to', f.key == null ? 'None' : chanLabel(f.key) + ' ' + chanName(f.key), () => openKeyPicker(c, s));
-      if (i === '@shape') return cellBtn('Shape', 'Pick', () => openFxShapes(c, s));
-      if (i === '@mbpreset') return cellBtn('Preset', 'Pick', () => openMbdPresets(c, s));
-      if (i === '@pattern') return cellBtn('Pattern', 'Pick', () => openStepPatterns(c, s));
-      if (i === '@key') return cellBtn('Listens to', f.key == null ? 'Itself' : chanLabel(f.key) + ' ' + chanName(f.key), () => openKeyPicker(c, s));
-      if (notesDuck && i === 7) return null; const prm = params[i], key = `${c}.${s}.${i}`; let el;
-      const lk = fxLook(f.type, f.mode | 0), rot = lk.rot && prm.opts && prm.opts.length > 2;   // a look with its own knobs (and selector knobs for three settings or more)
-      if (prm.opts) { el = selEl(prm.n, prm.opts, () => Math.round(f.p[i] * (prm.opts.length - 1)), k => { pushUndo('chan:' + c); f.p[i] = optVal(k, prm.opts.length); sendParam(key, f.p[i]); redrawVis(); if (f.type === FX_TYPES.DUCK && i === 0) { syncChan(c); renderView(); } markDirty(); }, rot ? { paint: conRot(prm.opts, null, lk.rot) } : {}); if (rot) el.classList.add('swk', 'sw-rotary'); }
-      else el = keyParam(key, Object.assign({ label: eq5On(f) && EQ5_LAB[i] ? EQ5_LAB[i] : f.type === FX_TYPES.MBD ? prm.n.replace(/^(Low|Mid|High) (.)/, (_, b, ch) => ch.toUpperCase()) : prm.n, after: f.type === FX_TYPES.AIR && i < 2 ? airLink(c, s, i, redrawVis) : redrawVis }, lk.knob ? { skin: lk.knob } : {}));
+    const g = h('div', 'kgrid k8'), ix = n => params.findIndex(p => p.n === n), val = n => { const i = ix(n); return i < 0 ? 0 : f.p[i]; }, notesDuck = f.type === FX_TYPES.DUCK && Math.round(f.p[0]) === 0;
+    const heard = none => f.key == null ? none : chanLabel(f.key) + ' ' + chanName(f.key), OPEN = {   // what a key along the bottom opens
+      '@src': () => notesDuck ? cellBtn('Notes from', f.trig.length ? f.trig.map(chanName).join(', ') : 'None', () => openTriggers(c, s)) : cellBtn('Listens to', heard('None'), () => openKeyPicker(c, s)),
+      '@key': () => cellBtn('Listens to', heard('Itself'), () => openKeyPicker(c, s)), '@shape': () => cellBtn('Shape', 'Pick', () => openFxShapes(c, s)), '@mbpreset': () => cellBtn('Preset', 'Pick', () => openMbdPresets(c, s)),
+      '@pattern': () => cellBtn('Pattern', 'Pick', () => openStepPatterns(c, s)), '@lfo': () => cellBtn('LFO shape', f.lfo && f.lfo.length ? 'Drawn' : 'Sine', () => openFilterLfo(c, s)) };
+    const cell = n => { if (OPEN[n]) return OPEN[n]();
+      if (n === '@time' || n === '@rate') n = val('Sync') >= .5 ? 'Division' : n === '@time' ? 'Time' : 'Rate';   // one knob: a note length in time with the song, else its own time
+      if (n === '@thr') { if (notesDuck) return null; n = 'Threshold'; }   // a Ducker set off by notes has no level to wait for
+      const i = n === '@char' ? 2 : ix(n); if (i < 0) return null; const prm = params[i], key = `${c}.${s}.${i}`; let el;   // @char: a Distortion's own control, named for what it does in that flavour
+      if (prm.opts) el = selEl(prm.n, prm.opts, () => Math.round(f.p[i] * (prm.opts.length - 1)), k => { const was = f.p[i]; pushUndo('chan:' + c); f.p[i] = optVal(k, prm.opts.length); sendParam(key, f.p[i]); redrawVis(); markDirty();
+          if (f.type === FX_TYPES.DUCK && i === 0) { syncChan(c); renderView(); } else if (prm.n === 'Sync' || (prm.n === 'LFO sync' && (was < .05) !== (f.p[i] < .05)) || / band$/.test(prm.n)) renderView(); });
+      else { const o = { label: prm.n, after: f.type === FX_TYPES.AIR && i < 2 ? airLink(c, s, i, redrawVis) : redrawVis }; if (prm.n === 'LFO rate' && val('LFO sync') >= .05) o.fmt = () => 'Synced'; el = keyParam(key, o); }
       if (c < NPADS && P.pads[c].src === 'synth' && P.pads[c].syn && (P.pads[c].syn.mods || []).some(m => m.d === `fx:${s}:${i}`)) el.classList.add('modded');   // moved by the pad's synth (Map)
       el.dataset.p = prm.n; return el; };
     if (f.type === FX_TYPES.STEP) dev.append(stepPalette(c, s));
-    if (f.type === FX_TYPES.MBD && !isPx()) { dev.classList.add('mbdev'); dev.append(mbdPanel(c, s, f, redrawVis)); }
-    else if (isPx()) for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach(el => g.append(el)); for (let k = els.length; k < 4; k++) g.append(blankCell()); }   // the pixel look: rows of four, as on the synths
-    else for (const r of fxRows(f)) { const els = r.map(cell).filter(Boolean); els.forEach((el, k) => { el.style.gridColumn = (k ? 'auto' : (4 - els.length + 1)) + ' / span 2'; g.append(el); }); }   // a short row sits in the middle
-    if (f.type !== FX_TYPES.MBD || isPx()) dev.append(g);
-    if (f.type === FX_TYPES.MBD && isPx()) { const bk = h('div', 'pxcsw eqbands'), cur = UI.mbBand == null ? 1 : UI.mbBand;   // the pixel look: Low / Mid / High / Setup keys under the screen, as the EQ's bands
-      MBD_TABS.forEach((n, k) => { const b = btn(esc(n), () => { UI.mbBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n === 'Setup' ? 'Splits and detector' : n + ' band'); bk.append(b); }); dev.append(bk); }
-    if (f.type === FX_TYPES.FILTER && (f.mode | 0) > 0) { const r = h('div', 'g2 lfoRow'); r.append(btn('LFO shape… <span class="lsub">' + (f.lfo && f.lfo.length ? 'drawn' : 'sine') + '</span>', () => openFilterLfo(c, s), 'key')); dev.append(r); }   // the filter's LFO, drawn like the Shaper   // Step FX: pick an action, then tap steps on the screen
-    if (eq5On(f)) { const bk = h('div', 'pxcsw eqbands'), cur = clamp(UI.eqBand | 0, 0, 4);   // the five band keys under the screen; a band that is doing something carries a dot
-      EQ5.forEach(([n, ix], k) => { const gi = ix[1], live = Math.abs((f.p[gi] ?? .5) - .5) > .003, b = btn(esc(n) + (live ? '<i></i>' : ''), () => { UI.eqBand = k; renderView(); }, 'tk' + (k === cur ? ' on' : '')); b.setAttribute('aria-label', n + ' band'); bk.append(b); });
-      dev.append(bk); }
-    if (isPx()) panel.append(pxFxPlate(c, s, f, fh, dev, g, eq5On(f) ? [3, 2] : null)); else panel.append(fh, dev);
+    const keys = pnlGrid(g, pnlFx(f), cell); dev.append(g);
+    // a device of bands shows one at a time: its bands as keys under the screen, a dot on one that is doing something
+    const bands = (names, cur, live, pick) => { const bk = h('div', 'pxcsw eqbands'); names.forEach((n, k) => { const b = btn(esc(n), () => { pick(k); fxRegrid(); redrawVis(); }, 'tk'); b.setAttribute('aria-label', n === 'Setup' ? 'Splits and detector' : n + ' band'); bk.append(b); }); dev.append(bk);
+      FXPAGE.bands = () => [...bk.children].forEach((b, k) => { b.classList.toggle('on', k === cur()); const i = b.querySelector('i'), on = live(k); if (on && !i) b.append(h('i', '')); else if (!on && i) i.remove(); }); FXPAGE.bands(); };
+    FXPAGE = { c, s, f, cell, bands: null };
+    if (f.type === FX_TYPES.MBD) bands(MBD_TABS, () => UI.mbBand == null ? 1 : UI.mbBand, () => false, k => { UI.mbBand = k; });
+    if (eq5On(f)) bands(EQ5, () => clamp(UI.eqBand | 0, 0, 4), k => Math.abs((f.p[EQ5_GAIN[k]] ?? .5) - .5) > .003, k => { UI.eqBand = k; });
+    panel.append(pxFxPlate(c, s, f, fh, dev, g, keys));
     if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen. Editing effects unfreezes.'));
   } else {
     panel.append(h('div', 'sec', 'Add to insert ' + (s + 1)));
     // one device per line, grouped, like every other menu: colour dot (the device's faceplate), name, and its modes or what it does
     const add = t => { pushUndo('chan:' + c); const nf = newFx(t); if (t === FX_TYPES.DUCK) { const kick = P.pads.findIndex(p => p.sample === 'b:dkick' || p.sample === 'b:kick'); if (kick >= 0 && kick !== c) nf.trig = [kick]; }
       C.fx.push(nf); UI.fxSlot = C.fx.length - 1; fxChanged(c); };
-    const ABOUT = { Hyper: 'detuned voices for huge, wide sounds', Tame: 'finds the frequencies ringing out and dips just those', Air: 'brightness that lifts quiet detail more than loud peaks', Multiband: 'three bands, each pushed down above and lifted below: gentle glue to over-the-top', Autopan: 'moves the sound left and right', 'Shaper': 'a drawn shape on the volume: gate, pump, tremolo', Vinyl: 'crackle, wear and the turntable stop', 'Step FX': 'paint stutters, reverses and tape stops on a grid', Grin: 'one knob for the whole build-up', Ducker: 'ducks this channel when a pad plays or a sound gets loud', Utility: 'gain, pan, width, bass mono', Transient: 'more or less attack and sustain', Gate: 'cuts the sound below a threshold', Disperser: 'smears a band in time: zaps and thicker hits', Inflate: 'louder and denser, without squashing', Resonator: 'tuned strings that ring in the song\'s key', 'Frequency shift': 'moves every frequency by the same Hz: metallic, detuned', 'Ring mod': 'the sound times a tone: bells, robots, clangs', Imager: 'stereo width in four bands, mono-safe', 'De-esser': 'tames harsh s and t sounds' };
-    const GROUPS = [['Tone', ['EQ', 'Air', 'Filter', 'Saturation', 'Distortion', 'Clipper', 'Bitcrush', 'Tape', 'Vinyl']], ['Dynamics', ['Compressor', 'Limiter', 'Multiband', 'Inflate', 'Transient', 'Gate', 'De-esser', 'Tame', 'Ducker']], ['Pitch and colour', ['Pitch', 'Frequency shift', 'Ring mod', 'Resonator']], ['Rhythm and build-ups', ['Step FX', 'Shaper', 'Autopan', 'Grin']], ['Space and movement', ['Delay', 'Reverb', 'Chorus', 'Hyper', 'Phaser', 'Disperser']], ['Stereo and utility', ['Imager', 'Utility']]];
+    const ABOUT = { Hyper: 'detuned voices for huge, wide sounds', Tame: 'dips only the frequencies that ring out', Air: 'adds brightness, mostly to quiet detail', Multiband: 'three bands, squeezed from both sides', Autopan: 'moves the sound left and right', 'Shaper': 'draw the volume: gate, pump, tremolo', Vinyl: 'crackle, wear and the turntable stop', 'Step FX': 'stutters, reverses and tape stops on a grid', Grin: 'one knob for the whole build-up', Ducker: 'dips this channel when another one plays', Utility: 'gain, pan, width, bass mono', Transient: 'more or less attack and sustain', Gate: 'cuts the sound below a threshold', Disperser: 'smears a band in time: zaps and thicker hits', Inflate: 'louder and denser, without squashing', Resonator: 'tuned strings that ring in the song\'s key', 'Frequency shift': 'moves every frequency by the same amount', 'Ring mod': 'the sound times a tone: bells, robots, clangs', Imager: 'stereo width in four bands, mono-safe', 'De-esser': 'tames harsh s and t sounds' };
+    const GROUPS = [['Tone', ['EQ', 'Air', 'Filter', 'Saturation', 'Distortion', 'Clipper', 'Bitcrush', 'Tape', 'Vinyl']], ['Dynamics', ['Compressor', 'Limiter', 'Multiband', 'Inflate', 'Transient', 'Gate', 'De-esser', 'Tame', 'Ducker']], ['Pitch and color', ['Pitch', 'Frequency shift', 'Ring mod', 'Resonator']], ['Rhythm and build-ups', ['Step FX', 'Shaper', 'Autopan', 'Grin']], ['Space and movement', ['Delay', 'Reverb', 'Chorus', 'Hyper', 'Phaser', 'Disperser']], ['Stereo and utility', ['Imager', 'Utility']]];
     const seen = new Set(), gs = [];
     for (const [title, names] of GROUPS.concat([['More', FX_DEFS.filter(d => !d.legacy).map(d => d.name)]])) { const l = [];
       for (const n of names) { const t = FX_DEFS.findIndex(d => d.name === n); if (t < 0 || seen.has(t)) continue; seen.add(t); const d = FX_DEFS[t], full = t === FX_TYPES.DUCK && duckerCount() >= MAX_DUCKERS, lk = fxLook(t, 0);
-        const li = h('div', 'li fxli' + (full ? ' off' : '')); li.innerHTML = `<span class="sdot" style="background:${lk.ring}"></span><div class="lt"><b>${esc(d.name)}</b><span>${esc(full ? 'all 8 duckers in use' : d.modes.length > 1 ? d.modes.map(m => m.n).join(' · ') : ABOUT[d.name] || '')}</span></div>`;
+        const li = h('div', 'li fxli' + (full ? ' off' : '')); li.innerHTML = `<span class="sdot" style="background:${lk.ring}"></span><div class="lt"><b>${esc(d.name)}</b>${full ? '<span>all 8 duckers in use</span>' : d.modes.length > 1 ? osList(d.modes.map(m => m.n)) : `<span>${esc(ABOUT[d.name] || '')}</span>`}</div>`;
         if (!full) li.onclick = () => add(t); l.push(li); }
       if (l.length) gs.push([title, l]); }
     panel.append(osScroll(osTree(gs, 'fx'), 'fr'));
@@ -644,13 +568,13 @@ function openSoundTools(pi) {
       card.append(h('div', 'sec', 'Edits'));
       const e = h('div', 'g2 pp'), secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pc = v => (v * 100).toFixed(1) + '%', sl = (k, o) => padParam(pi, k, Object.assign({ kind: 'param' }, o));
       e.append(sl('gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
-        osCheck('Normalise', pad.norm, () => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !pad.norm; syncPad(pi); markDirty(); hint(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); closeSheet(); openSoundTools(pi); }),
+        osCheck('Normalize', pad.norm, () => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !pad.norm; syncPad(pi); markDirty(); hint(pad.norm ? `Normalized: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalize off'); closeSheet(); openSoundTools(pi); }),
         sl('fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), sl('fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
         sl('silA', { label: 'Silence', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), sl('silB', { label: 'to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); hint('Edits reset'); }));
       card.append(e, re); }
-    card.append(h('div', 'sec', 'Pad colour'));
-    const t = h('div', 'edcols'); PAD_COLORS.forEach((c, i) => { const b = btn('', () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, 'btn sw' + (pad.color === i ? ' on' : '')); b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); t.append(b); });
+    card.append(h('div', 'sec', 'Pad color'));
+    const t = h('div', 'edcols'); PAD_COLORS.forEach((c, i) => { const b = btn('', () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, 'btn sw' + (pad.color === i ? ' on' : '')); b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));
     card.append(t, h('div', 'sec', 'Pad'), cl);
   });
@@ -683,7 +607,7 @@ function openStepPatterns(c, s) { const f = P.chans[c].fx[s];
     card.append(l); }); }
 // the action palette: one key per action, coloured like its steps on the screen
 function stepPalette(c, s) { const row = h('div', 'keys stepPal'); if (UI.stepTool == null) UI.stepTool = 2;
-  STEP_ACTS.forEach(([n, col], k) => { if (k === 0) return; const b = btn(`<i style="background:${col}"></i>${esc(n === 'Tape stop' ? 'Stop' : n)}`, () => { UI.stepTool = k; renderView(); }, 'key sm' + (UI.stepTool === k ? ' on' : '')); row.append(b); });
+  STEP_ACTS.forEach(([n], k) => { if (k === 0) return; const b = btn(esc(n === 'Tape stop' ? 'Stop' : n), () => { UI.stepTool = k; renderView(); }, 'key sm' + (UI.stepTool === k ? ' on' : '')); row.append(b); });
   return row; }
 
 /* ---------- pad drawings: each pad shows its sound under the cap (a sample's waveform; a synth's note: its wave inside its amp envelope).

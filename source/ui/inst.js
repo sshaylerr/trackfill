@@ -18,7 +18,7 @@ function ikDress(el) { const svg = el.querySelector('svg'); if (!svg || el.class
 // a choice (selEl) under the display: a detent knob that clicks through its settings, or a round key where a tap opens something
 function ikChoice(el) { const reg = el._reg, n = el._n || 2;
   if (!reg || !reg.edit) { el.classList.add('ipush'); el.insertAdjacentHTML('afterbegin', '<i class="pcap"></i>'); return; }
-  el.classList.add('idet'); el.insertAdjacentHTML('afterbegin', `<span class="kw"><i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg></span>`);
+  el.classList.add('idet'); el.classList.toggle('itog', n === 2); el.insertAdjacentHTML('afterbegin', `<span class="kw"><i class="kcap"></i><svg viewBox="0 0 48 48" aria-hidden="true"><g class="kt">${IK_TICKS(Math.min(11, n))}</g>${IK_CAP}<circle class="kb" cx="24" cy="24" r="16.4"/><line class="ki" x1="24" y1="19.5" x2="24" y2="10.2"/></svg></span>`);
   const ki = el.querySelector('.ki'), paint = () => { const i = reg.get(); const r = -135 + 270 * (n > 1 ? clamp(i, 0, n - 1) / (n - 1) : 0); ki.setAttribute('transform', `rotate(${r} 24 24)`); el.style.setProperty('--kr', r + 'deg'); };
   paint(); el._paint = paint;
   // turn it: up or right steps on, down or left steps back, one setting per notch
@@ -29,40 +29,39 @@ function ikChoice(el) { const reg = el._reg, n = el._n || 2;
   el.addEventListener('click', e => { if (el._swallow && Date.now() - el._swallow < 400) { el._swallow = 0; e.stopImmediatePropagation(); e.preventDefault(); } else requestAnimationFrame(paint); }, true); }
 function pushUndoFor(el) { if (UI.view === 'sound') pushUndo('pad:' + UI.pad); }
 
-// every control carries a small window on the faceplate, under it: a short name and the value, read where your thumb is (2026-12-19)
-const IK_AB = { Volume: 'VOL', Pan: 'PAN', 'Send A': 'SND A', 'Send B': 'SND B', Output: 'OUT', Effects: 'FX', Analyzer: 'SCOPE', Drive: 'DRV', Freeze: 'FRZ', Mixer: 'MIX',
-  Octave: 'OCT', Semi: 'SEMI', Fine: 'FINE', Level: 'LVL', Wave: 'WAVE', Width: 'WIDTH', Phase: 'PHASE', Drift: 'DRIFT', 'LFO rate': 'LFO', Split: 'SPLIT', 'Split below': 'BELOW',
-  'Sub → filter': 'SUB→F', 'Noise → filter': 'NZ→F', 'Noise level': 'NOISE', 'Body oct': 'BODY', 'High-pass': 'HPF', Crunch: 'CRNCH', Track: 'TRACK', Cutoff: 'CUT', Resonance: 'RES',
-  Filter: 'FILT', 'Env 2': 'ENV 2', 'Key track': 'KEY', Feedback: 'FDBK', Attack: 'ATK', Decay: 'DEC', Sustain: 'SUS', Release: 'REL', 'Att curve': 'A CRV', Smooth: 'SMTH',
-  'Macro 1': 'M1', 'Macro 2': 'M2', 'Macro 3': 'M3', 'Macro 4': 'M4', Preset: 'PRST', Unison: 'UNI', Detune: 'DTUNE', Spread: 'SPRD', Velocity: 'VEL', Voices: 'VOICE',
-  Algorithm: 'ALGO', 'FM depth': 'FM', 'Vel → depth': 'VEL', Amount: 'AMT', Position: 'POS', 'Warp amt': 'AMT', Density: 'DENS', 'Pitch spread': 'P SPR', Stereo: 'STER',
-  Crossover: 'XOVER', 'Drive mode': 'MODE', 'Odd / even': 'ODD', 'Drop time': 'TIME', 'Drop curve': 'CURVE', 'Vel → drop': 'VEL', 'Click tone': 'TONE', 'Bend range': 'RANGE',
-  'Pitch bend': 'BEND', 'Vel → tone': 'VEL', Length: 'LEN', Colour: 'COLOR', 'Speed up': 'SPEED', Machine: 'MACH', Stretch: 'STRCH', 'Fade in': 'IN', 'Fade out': 'OUT',
-  Sensitivity: 'SENS', 'Slice start': 'START', 'Slice end': 'END', Slices: 'SLICE', Choke: 'CHOKE', Follow: 'FOLLOW', Motion: 'MOTION', Tempo: 'TEMPO', 'Low cut': 'LO CUT', 'High cut': 'HI CUT', Dimension: 'DIM', 'Drop time': 'D TIME', 'Click tone': 'C TONE', 'Click length': 'C LEN', Overtones: 'OVER', Drop: 'DROP', Tail: 'TAIL', Hold: 'HOLD', Ring: 'RING' };
-const ikAb = t => { t = (t || '').trim(); return (IK_AB[t] || (t.length <= 6 ? t : t.split(/\s+/)[0].slice(0, 5))).toUpperCase(); };
+/* every control carries a small window on the faceplate, under it: its name and its value, read where your thumb is (2026-12-19). The name is the whole word, or
+   its short form where that does not fit (PNL_SHORT in ui/panel.js); a value drops its unit before anything else. Widths are worked out from the font, so a page
+   of controls is measured once and a turning knob never makes the page lay out. */
 // the value, said short: no "dB" (the name says it), no ".0" on a percentage
 const ikShort = t => (t || '').trim().replace(/\s*dB$/, '').replace(/^(-?\d+)\.0%$/, '$1%').replace(/^(-?\d+(?:\.\d*[1-9])?)\.?0*\s*kHz$/, '$1k').replace(/^(-?\d+)\.0+\s*(st|ct)$/, '$1 $2');
 // a word that still does not fit, said shorter
-const IK_VAB = { 'One-shot': '1-shot', Normal: 'Norm', Exponential: 'Exp', Logarithmic: 'Log', Linear: 'Lin', Retrig: 'Retrig', Options: 'More', Modern: 'Modern' };
-function ikWin(mc, lab) {
-  mc.classList.add('ikw'); const ab = h('b', 'ab', esc(ikAb(lab && lab.textContent))), v = h('span', 'v'); mc.prepend(ab); mc.append(v); if (lab) mc.setAttribute('aria-label', lab.textContent);
+const IK_VAB = { 'One-shot': '1-shot', Normal: 'Norm', Exponential: 'Exp', Logarithmic: 'Log', Linear: 'Lin', Options: 'More', 'Even = odd': 'Equal', 'All notes': 'All' };
+const ikVals = t => { t = (t || '').trim(); const s = ikShort(t), L = [t, s]; if (IK_VAB[t]) L.push(IK_VAB[t]); if (s.includes(' · ')) { const q = s.replace(/\s*Hz/, ''); L.push(q, q.replace(' · ', ' ')); } if (/ (st|ct|oct|ms|Hz|voices?)$/.test(s)) L.push(s.replace(/ \S+$/, '')); return L; };
+const ikNames = (full, ab) => { const L = ab ? ab.split('/') : [full], k = L[L.length - 1]; if (PNL_SHORT[k]) L.push(PNL_SHORT[k]); return L.map(x => x.toUpperCase()); };
+const IKF = { ctx: null, w: new Map() };
+function ikTw(font, t) { const k = font + t; let w = IKF.w.get(k); if (w === undefined) { if (!IKF.ctx) IKF.ctx = document.createElement('canvas').getContext('2d'); CV_FONT.call(IKF.ctx, font); w = IKF.ctx.measureText(t).width; if (IKF.w.size > 4000) IKF.w.clear(); IKF.w.set(k, w); } return w; }
+function ikFit(mc) { if (!mc._room) return; const pick = (L, f) => L.find(t => ikTw(f, t) <= mc._room) ?? L[L.length - 1], n = pick(mc._names, mc._fa), v = pick(mc._vals, mc._fv);
+  if (n !== mc._n) mc._ab.textContent = mc._n = n; if (v !== mc._vt) mc._v.textContent = mc._vt = v; mc.classList.toggle('over', ikTw(mc._fa, n) > mc._room + .5 || ikTw(mc._fv, v) > mc._room + .5); }
+// a page's windows, measured once it is on the screen (every window of a faceplate is the same size)
+function ikRooms(g) { const m = g.querySelector('.mc.kwin'); if (!m || !m.clientWidth) return; const cs = getComputedStyle(m), room = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ff = el => { const c = getComputedStyle(el); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }, fa = ff(m._ab), fv = ff(m._v);
+  for (const mc of g.querySelectorAll('.mc.kwin')) { mc._room = room; mc._fa = fa; mc._fv = fv; ikFit(mc); } }
+function ikRefit() { IKF.w.clear(); document.querySelectorAll('.kgrid.ikg').forEach(ikRooms); }   // the font has arrived, or the window has another size
+function ikWin(mc, lab, short) {
+  const full = lab ? lab.textContent : ''; mc.classList.add('ikw'); mc._names = ikNames(full, short); mc._ab = h('b', 'ab', esc(mc._n = mc._names[0])); mc._v = h('span', 'v'); mc.prepend(mc._ab); mc.append(mc._v); if (lab) mc.setAttribute('aria-label', full);
   let last = null; const sync = () => { const src = (mc.classList.contains('amtv') && mc.querySelector('.kval.mamt')) || mc.querySelector('.kval:not(.mamt)') || mc.querySelector('.sw>span,.sw');
-    const t = ikShort(src ? src.textContent : ''); if (t === last) return; last = t; v.textContent = t; mc.classList.toggle('sq', ab.textContent.length * .8 + t.length > 11); requestAnimationFrame(fit); };
-  // still too long: the smaller size; then the shorter word; then the window gives the value alone (its name is in the control's label)
-  const fit = () => { if (!mc.isConnected || !mc.clientWidth) return; const over = () => v.scrollWidth > v.clientWidth + 1; mc.classList.remove('vo');
-    if (!over()) return; mc.classList.add('sq'); if (!over()) return; const w = IK_VAB[v.textContent]; if (w) { v.textContent = w; if (!over()) return; } mc.classList.add('vo'); };
+    const t = src ? src.textContent : ''; if (t === last) return; last = t; mc._vals = ikVals(t); if (mc._room) ikFit(mc); else mc._v.textContent = mc._vt = mc._vals[1]; };
   sync(); new MutationObserver(sync).observe(mc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   // a tap on the window does what a tap on the value in the display did; it never also reaches the control under it
   mc.addEventListener('pointerdown', e => e.stopPropagation()); mc.addEventListener('click', e => e.stopPropagation()); }
 function ikMap(g, map) {
   map.className = 'sdmap' + (g.classList.contains('k8') ? ' k8' : ''); map.innerHTML = '';
   const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded']) mc.classList.toggle(c, el.classList.contains(c)); } });
-  for (const el of [...g.children]) {
+  for (const el of [...g.children]) { if (el.classList.contains('pxgrp')) continue;
     const mc = h('div', 'mc');
     if (el.classList.contains('knob') && !el.classList.contains('blank')) { ikDress(el); const lab = el.querySelector('.klab'), val = el.querySelector('.kval');
-      if (lab) mc.append(lab); if (val) mc.append(val); mc.onclick = () => { const r = el._reg; if (r && r.type) r.type(); }; el.append(mc); ikWin(mc, lab); }
+      if (lab) mc.append(lab); if (val) mc.append(val); mc.onclick = () => { const r = el._reg; if (r && r.type) r.type(); }; el.append(mc); ikWin(mc, lab, el._ab); }
     else if (el.classList.contains('selr')) { const lab = el.querySelector('.klab'), sw = el.querySelector('.sw'); if (lab) mc.append(lab); if (sw) mc.append(sw); ikChoice(el);
-      mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); el.append(mc); ikWin(mc, lab); }
+      mc.onclick = () => { el.click(); if (el._paint) el._paint(); }; mc.classList.add('tap'); el.append(mc); ikWin(mc, lab, el._ab); }
     else { el.classList.add('iblank'); el.append(h('i', 'ikcap')); continue; }
     el._mc = mc; for (const c of ['modded']) mc.classList.toggle(c, el.classList.contains(c));
     mirror.observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -70,15 +69,24 @@ function ikMap(g, map) {
   g.classList.add('ikg');
 }
 
-// a full row: the preset's list keeps only its arrow when the name field beside it already says the preset's name
-function headFit() { const nav = document.querySelector('#view .pnav'), t = nav && nav.querySelector('.pn>span'); if (!t) return; nav.classList.remove('tight');
-  if (t.scrollWidth > t.clientWidth + 1 && (nav.classList.contains('same') || t.clientWidth < 2.2 * parseFloat(getComputedStyle(t).fontSize))) nav.classList.add('tight'); }
+/* a full row gives way one step at a time, and stops as soon as the pad's name and the preset's both show whole. If the two are the same the preset's list
+   becomes just its arrow at once; if not, the keys move closer, then the engine takes its short name (its faceplate says it in full right below), and the arrow comes last */
+const ENG_SHORT = { Wavetable: 'Wave', Instrument: 'Instr', Granular: 'Grain' };
+function headFit() { const hd = document.querySelector('#view .sdh'), nm = hd && hd.querySelector('.sdn'), nav = hd && hd.querySelector('.pnav'), t = nav && nav.querySelector('.pn>span'); if (!nm || !nm.clientWidth) return;
+  const cs = getComputedStyle(nm), pad = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((a, k) => a + parseFloat(cs[k]), 0), w = osTextW(nm)(nm.value || nm.placeholder);
+  nm.style.setProperty('--nt', Math.ceil(w) + 'px'); if (!t) return;   // the field is as wide as its name
+  const en = hd.querySelector('.en b'), full = en ? en._full = en._full || en.textContent : '', same = nav.classList.contains('same');
+  const RG = document.createRange(), all = el => { RG.selectNodeContents(el); return RG.getBoundingClientRect().width <= el.getBoundingClientRect().width + .05; };   // a fraction of a pixel too wide already ends in dots, and scrollWidth doesn't show it
+  const N = false, Y = true, steps = [[N, N, N], ...(same ? [] : [[Y, N, N], [Y, N, Y]]), [N, Y, N], [Y, Y, N], [Y, Y, Y]];
+  for (const [snug, tight, short] of steps) {
+    hd.classList.toggle('snugh', snug); nav.classList.toggle('tight', tight); if (en) en.textContent = short && ENG_SHORT[full] || full;
+    if (nm.getBoundingClientRect().width - pad >= w - .5 && (tight || all(t)) && nav.lastChild.getBoundingClientRect().right <= innerWidth - 1) return; } }
 /* the display's head: the pad's name, where its sound comes from, and (a synth) its presets */
 function sndHeadInst(pi, kind) {
   const pad = P.pads[pi], hd = h('div', 'sdh'), L = h('div', 'sdl'), R = h('div', 'sdr');
   const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Name this pad'; nm.setAttribute('aria-label', 'Pad name');
   nm.onfocus = () => pushUndo('pad:' + pi); nm.onblur = () => renderScenes();
-  const wide = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder).length)); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); wide(); };   // the field is as wide as its name
+  const wide = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder).length)); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); wide(); headFit(); };   // the field is as wide as its name
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
   // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
   const sub = h('div', 'sds'), pv = btn('', () => go(-1), 'tk ar lf'), nx = btn('', () => go(1), 'tk ar rt'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
@@ -100,7 +108,7 @@ function sndHeadInst(pi, kind) {
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
     keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const nav = h('div', 'pnav');
-    nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
+    nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.classList.toggle('same', pad.name === drumTypeName(d.mod, d.type).slice(0, 12)); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
     R.append(keys, nav); }
   else if (kind !== 'empty') { keys.append(pad.src === 'audio' ? btn('Import', () => audImport(pi), 'tk') : btn('Browse', () => openSoundBrowser(pi), 'tk')); R.append(keys); }
   return hd;
@@ -109,11 +117,14 @@ function sndHeadInst(pi, kind) {
 // tabs in the display: the page renderers' page keys, shown as the display's own tabs
 function sdTabs(el, cls = 'sdtabs') { if (!el) return null; el.className = cls; el.removeAttribute('style'); el.querySelectorAll('.key').forEach(k => { k.className = ['on', 'empty'].filter(c => k.classList.contains(c)).join(' '); k.removeAttribute('style'); }); return el; }
 
+// a row to pick from at the top of the screen (an instrument's kinds, a drum's earlier versions): full-size keys, as on the drum's own pages
+function subChips(el) { el.className = 'drchips' + (el.classList.contains('cats') ? ' cats' : ''); el.removeAttribute('style'); for (const k of el.children) { k.className = ['pchip', ...['on', 'empty'].filter(c => k.classList.contains(c))].join(' '); k.removeAttribute('style'); } return el; }
+
 /* put a Sound page together: o = { kind, tabs, sub, body: [nodes in the display], after: [nodes between the display and the knobs], grid } */
 function sndInst(w, pi, o) {
   w.classList.add('inst'); const sd = h('div', 'sd'), map = h('div', 'sdmap'); if (!o.kind && P.pads[pi].src === 'drum' && P.pads[pi].drum) o.kind = 'drum';   // a drum's every page carries its header
   sd.append(h('div', 'sdsong'), sndHeadInst(pi, o.kind)); if (o.tabs) sd.append(sdTabs(o.tabs));   // first, the song's line (scene, bar, tempo, menu): one display, as drawn
-  if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else row.append(sdTabs(x, 'sdseg')); }); if (row.childNodes.length) sd.append(row); }
+  if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else if (x.childNodes.length) row.append(subChips(x)); }); if (row.childNodes.length) sd.append(row); }
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
   if (o.grid) ikMap(o.grid, map);
@@ -125,15 +136,21 @@ function sndInst(w, pi, o) {
 /* the pixel look (2026-12-19): each engine's own faceplate, a crude, low-res nod to a kind of hardware. The name, engine and browsing sit above it
    on the app's own line; the faceplate holds the page keys, a lo-fi screen (the picture, then the knobs' names and values) and the knobs. */
 const PX_DEV = {
-  analog: { t: 'Analog', s: 'three oscillator', tf: 'vt', pl: '#141312', ch: '#6B3F22', lg: '#EFEAE0', bb: '#E7E2D6', bi: '#141312', bo: '#F2A43A', boi: '#141312', sb: '#1A0E05', si: '#F5A640', sm: '#5A3510', sf: '#000', kc: '#C9CBCD', kl: '#141312', ke: '#000', kt: '#EFEAE0' },
+  analog: { t: 'Analog', s: 'three oscillator', tf: 'vt', pl: '#141312', ch: '#6B3F22', lg: '#EFEAE0', bb: '#E7E2D6', bi: '#141312', bo: '#F2A43A', boi: '#141312', sb: '#1A0E05', si: '#F5A640', sm: '#5A3510', sf: '#000', kc: '#B8BABD', kl: '#141312', ke: '#000', kt: '#EFEAE0' },
   fm: { t: 'FM', s: 'four operator', tf: 's', pl: '#2A231E', lg: '#E6DCC8', bb: '#3E8E86', bi: '#E6F2EE', bo: '#C9A458', boi: '#2A231E', sb: '#8FA457', si: '#1F2A0C', sm: '#7A8D47', sf: '#0F0C0A', kc: '#3A322C', kl: '#E6DCC8', ke: '#0F0C0A', kt: 'transparent', lt: 1, st: 1 },
   wt: { t: 'Wavetable', s: '', tf: 'vt', pl: '#3D5670', ch: '#151617', lg: '#F0F2F4', bb: '#D8DDE2', bi: '#1B2836', bo: '#E8573A', boi: '#fff', sb: '#071007', si: '#7CE36A', sm: '#1F4A1A', sf: '#0F1722', kc: '#1C1E20', kl: '#F0F2F4', ke: '#0B0C0D', kt: '#C9D3DD' },
   gr: { t: 'Granular', s: 'grain module', tf: 's', pl: '#BFC1BD', lg: '#141414', bb: '#2A2B2A', bi: '#E8E9E6', bo: '#E8E9E6', boi: '#141414', sb: '#050505', si: '#F2F2F2', sm: '#3A3A3A', sf: '#7F817D', kc: '#1A1A1A', kl: '#F2F2F2', ke: '#000', kt: '#141414', rail: 1 },
   sub: { t: 'Sub', s: 'bass line', tf: 's', pl: '#C9C9C4', lg: '#151515', bb: '#E9E8E2', bi: '#151515', bo: '#151515', boi: '#E9E8E2', sb: '#1A0503', si: '#FF4A2A', sm: '#4A120A', sf: '#151515', kc: '#1C1C1C', kl: '#E9E8E2', ke: '#000', kt: '#151515' },
   ins: { t: 'Instrument', s: 'suitcase', tf: 'vt', pl: '#151413', lg: '#E7E2D7', bb: '#2A2826', bi: '#E7E2D7', bo: '#B3352B', boi: '#F3EDE2', sb: '#D9CFAE', si: '#3A2410', sm: '#B9AE8B', sf: '#0A0A09', kc: '#161514', kl: '#E7E2D7', ke: '#000', kt: '#8D8A84', lt: 1, rail: 2 },
   sfx: { t: 'FX', s: 'sweep generator', tf: 's', pl: '#5E6A55', lg: '#E9E4CC', bb: '#3E4638', bi: '#E9E4CC', bo: '#E9E4CC', boi: '#3E4638', sb: '#061206', si: '#6CFF7A', sm: '#14401A', sf: '#2C3228', kc: '#161616', kl: '#E9E4CC', ke: '#000', kt: '#E9E4CC' },
-  drum: { t: 'Drum', s: 'rhythm composer', tf: 's', pl: '#2B2B2A', lg: '#E8E4D8', bb: '#ECE6D6', bi: '#2B2B2A', bo: '#C8382A', boi: '#fff', sb: '#120807', si: '#FF8A3A', sm: '#3D1E0F', sf: '#111', kc: '#E8E4D8', kl: '#2B2B2A', ke: '#111', kt: '#E8E4D8', st8: 1 },
+  drum: { t: 'Drum', s: 'rhythm composer', tf: 's', pl: '#2B2B2A', lg: '#E8E4D8', bb: '#ECE6D6', bi: '#2B2B2A', bo: '#C8382A', boi: '#fff', sb: '#120807', si: '#FF8A3A', sm: '#3D1E0F', sf: '#111', kc: '#D3CEC0', kl: '#2B2B2A', ke: '#111', kt: '#E8E4D8', st8: 1 },
   sample: { t: 'Sampler', s: 'midi production', tf: 's', pl: '#B9B5AC', lg: '#1E1D1B', bb: '#7E7A72', bi: '#F1EEE6', bo: '#C9372C', boi: '#fff', sb: '#9DB26A', si: '#1E2810', sm: '#879A58', sf: '#2C2B28', kc: '#262524', kl: '#F1EEE6', ke: '#111', kt: '#1E1D1B', lt: 1 } };
+// the keys along the bottom: what opens something (Output, Effects, a picker), its name on the left and what it is set to on the right
+function pxKeys(els) { const row = h('div', 'pxkeys');
+  for (const el of els) { const r = el._reg || {}, lab = r.label || '', b = btn('', () => el.click(), 'pxkey'),
+      paint = () => { const v = r.valText ? r.valText() : ''; b.innerHTML = `<small>${esc(lab)}</small><span>${esc(v)}</span>`; b.setAttribute('aria-label', lab + ': ' + v); };
+    paint(); if (r.upd) { const u = r.upd; r.upd = () => { u(); paint(); }; } row.append(b); }
+  return row; }
 function pxDevice(w, pi, o, sd, id) {
   const d = typeof id === 'object' ? id : PX_DEV[id] || PX_DEV.sample, plate = h('div', 'pxdev' + (d.lt ? ' lt' : '') + (d.ch ? ' ch' : '') + (d.rail ? ' rail' + d.rail : '')), hd = sd.querySelector('.sdh');
   plate.dataset.dev = typeof id === 'object' ? 'fx' : PX_DEV[id] ? id : 'sample'; if (d.con) plate.dataset.con = d.con; w.classList.add('pxw');
@@ -143,26 +160,10 @@ function pxDevice(w, pi, o, sd, id) {
   plate.append(ttl); if (d.st) plate.append(h('div', 'pxstripe', '<i></i><i></i><i></i>')); if (tabs) plate.append(tabs);
   // the screen: the page's own picture, then the knobs' short names and values (the knobs on the plate carry no print)
   const lcd = h('div', 'pxlcd'); for (const n of [...sd.children]) if (n !== hd && !n.classList.contains('sdsong') && !n.classList.contains('sdsub') && n !== tabs) lcd.append(n);
-  const ro = h('div', 'pxro'); if (RD()) { for (const el of [...o.grid.children]) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); } } else for (const el of [...o.grid.children]) { if (el._mc) ro.append(el._mc); else ro.append(h('span', 'mc none')); }
-  sd.append(lcd); if (!RD()) sd.append(ro); sd.classList.add('pxscr'); plate.append(sd);
+  for (const el of o.grid.children) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); }
+  sd.append(lcd); sd.classList.add('pxscr'); plate.append(sd);
   for (const n of o.after || []) plate.append(n);
-  const on = tabs && tabs.querySelector('.on'), sec = h('div', 'pxsec', `<span>${esc(o.secLabel || (on ? on.textContent : d.t))}</span>`); plate.append(sec, o.grid);
-  // no holes: placeholders go, and a short last row sits in the middle (an 8-column grid, each control two columns wide)
-  for (const b of [...o.grid.querySelectorAll(':scope > .blank')]) b.remove();
-  // actions (a cell that opens something: Output, Effects, Preset, More) leave the knobs for a row of keys under them
-  const acts = [...o.grid.children].filter(n => n._n === 1 && n.classList.contains('selr'));
-  if (acts.length) { const row = h('div', 'pxkeys');
-    for (const el of acts) { const r = el._reg || {}, lab = r.label || '', b = btn('', () => el.click(), 'pxkey'),
-        paint = () => { const v = r.valText ? r.valText() : ''; b.innerHTML = `<small>${esc(lab)}</small><span>${esc(v)}</span>`; b.setAttribute('aria-label', lab + ': ' + v); };
-      paint(); if (r.upd) { const u = r.upd; r.upd = () => { u(); paint(); }; } el.remove(); row.append(b); }
-    o.grid.after(row); }
-  // the knobs in balanced rows, each row centred: 6 as 3 and 3, 9 as 5 and 4, never a lone straggler at the end (a 120-column grid)
-  { const cells = [...o.grid.children].filter(n => !n.classList.contains('pxsec')), n = cells.length, rows = [];
-    const BAL = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5], 6: [3, 3], 7: [4, 3], 8: [4, 4], 9: [5, 4], 10: [5, 5], 11: [4, 4, 3], 12: [4, 4, 4], 13: [5, 4, 4], 14: [5, 5, 4], 15: [5, 5, 5] };
-    const plan = o.rows || BAL[n] || Array.from({ length: Math.ceil(n / 4) }, (_, i) => Math.min(4, n - i * 4));
-    let k = 0; for (const r of plan) { if (k >= n) break; rows.push(cells.slice(k, k + r)); k += r; } for (; k < n; k += 4) rows.push(cells.slice(k, k + 4));
-    rows.forEach((r, ri) => { const w = r.length >= 5 ? 24 : 30; r.forEach((c, i) => { delete c.dataset.off; c.style.setProperty('--sp', w); c.style.setProperty('--cs', i ? 'auto' : String(1 + (120 - w * r.length) / 2)); c.classList.toggle('pxr5', r.length >= 5); c.classList.toggle('pxr1st', ri === 0); }); });
-    if (rows.length > 1) o.grid.insertBefore(h('div', 'pxsec pxsec2', '<span></span>'), rows[1][0]); }
+  plate.append(o.grid); if (o.keys && o.keys.length) plate.append(pxKeys(o.keys)); requestAnimationFrame(() => ikRooms(o.grid));
   if (d.st8) plate.append(h('div', 'pxst8', Array.from({ length: 16 }, (_, i) => `<i class="c${i >> 2}${[0, 4, 8, 10, 12].includes(i) ? ' on' : ''}"></i>`).join('')));
   const pn = hd.querySelector('.pnav'); if (pn) { const bk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'Browse'); if (bk) bk.remove(); }   // the preset's name opens the browser
   const mk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'More like this'); if (mk) mk.textContent = 'More';

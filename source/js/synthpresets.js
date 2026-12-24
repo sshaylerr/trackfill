@@ -440,10 +440,13 @@ Object.assign(SYN_LEVELS, {"analog:Anthem Stab":4,"wt:Talking Growl":-6.5,"fm:Gl
 Object.assign(SYN_LEVELS, {"analog:Ladder Bass":-5.5,"analog:Reese":-2.0,"analog:Acid Line":-7.5,"analog:Wobble":-2.5,"analog:Supersaw":-7.5,"analog:Trance Lead":-9.5,"analog:Warm Pad":-7.5,"analog:Trance Pad":-9.0,"analog:Trance Pluck":2.0,"analog:Poly Stab":4.5,"analog:Rave Stab":4.5,"analog:Jump Wub":-9.5,"analog:Euphoric Pad":-2.0,"analog:Rave Pluck":3.0,"analog:Anthem Saw Lead":-9.5,"analog:Fifth Thump":-8.5,"fm:Foghorn":-1.0,"wt:Neuro Growl":-1.5,"wt:Reese Table":-2.0,"wt:Future Lead":-8.0,"wt:Future Bass Chords":-2.5,"wt:Riser Sweep":-6.5,"wt:Dark Atmos":0.0,"wt:Liquid Choir":-9.5});
 const SYN_INIT = { n: 'Init', g: 'Init', p: {}, mods: [] };
 // a new patch from a preset: physical values, routes, drawn LFOs (missing ones get a sine), macros
+// v: which design of the synth a patch was made with. One saved before 2026-12-24 has none (0) and keeps its sound; new ones run what bends the wave
+// at twice the rate (Patch.gen in dsp/synth.inc)
+const SYNV = 2;
 function synPatch(pr) {
   pr = pr || SYN_INIT; const lfo = [0, 1, 2, 3].map(k => (pr.lfo && pr.lfo[k] || LFO_SHAPES.Sine).map(q => Object.assign({ c: 0 }, q)));
   const p = Object.assign({}, pr.p); if (pr.m) for (const k in pr.m) p[k] = pr.m[k]; if (p.gan == null) { const lv = SYN_LEVELS[(pr.eng || 'analog') + ':' + pr.n]; if (lv != null) p.gan = lv; }
-  const o = { eng: pr.eng || 'analog', name: pr.n, p, mods: (pr.mods || []).map(m => Object.assign({}, m)), lfo };
+  const o = { eng: pr.eng || 'analog', v: SYNV, name: pr.n, p, mods: (pr.mods || []).map(m => Object.assign({}, m)), lfo };
   if (o.eng === 'wt') o.wt = Object.assign({ a: 'w:Basic Shapes', b: 'w:Basic Shapes' }, pr.wt || {});
   if (o.eng === 'gr') o.gr = Object.assign({ src: null }, pr.gr || {});
   if (o.eng === 'ins') o.ins = pr.ins || 'i:house';
@@ -451,7 +454,7 @@ function synPatch(pr) {
 }
 function normalizeSyn(s) {
   if (!s || typeof s !== 'object') return null;
-  const o = { eng: ['fm', 'wt', 'gr', 'sub', 'ins', 'sfx'].includes(s.eng) ? s.eng : 'analog', sig: typeof s.sig === 'number' ? s.sig : undefined, name: String(s.name || '').replace(/[<>"`\u0000-\u001f\u007f]/g, '').slice(0, 40), p: Object.assign({}, s.p || {}), mods: Array.isArray(s.mods) ? s.mods.filter(m => m && typeof m.d === 'string' && m.s >= 0 && m.s < SYN_SRC.length).slice(0, 32).map(m => ({ s: m.s | 0, d: m.d, a: Math.max(-1, Math.min(1, +m.a || 0)), c: Math.max(0, Math.min(3, m.c | 0)), v: m.v == null ? undefined : m.v | 0 })) : [] };
+  const o = { eng: ['fm', 'wt', 'gr', 'sub', 'ins', 'sfx'].includes(s.eng) ? s.eng : 'analog', sig: typeof s.sig === 'number' ? s.sig : undefined, v: (s.v | 0) >= SYNV ? SYNV : 0, name: String(s.name || '').replace(/[<>"`\u0000-\u001f\u007f]/g, '').slice(0, 40), p: Object.assign({}, s.p || {}), mods: Array.isArray(s.mods) ? s.mods.filter(m => m && typeof m.d === 'string' && m.s >= 0 && m.s < SYN_SRC.length).slice(0, 32).map(m => ({ s: m.s | 0, d: m.d, a: Math.max(-1, Math.min(1, +m.a || 0)), c: Math.max(0, Math.min(3, m.c | 0)), v: m.v == null ? undefined : m.v | 0 })) : [] };
   if (o.p.rph == null && o.p.ret === 'Off') o.p.rph = 1;   // the old Retrig switch: Off meant every note started anywhere
   delete o.p.ret;
   if (o.eng === 'ins' || s.ins) o.ins = typeof s.ins === 'string' && /^i:[a-z0-9]+$/.test(s.ins) ? s.ins : 'i:house';
@@ -461,4 +464,4 @@ function normalizeSyn(s) {
   o.lfo = [0, 1, 2, 3].map(k => Array.isArray(s.lfo && s.lfo[k]) && s.lfo[k].length ? s.lfo[k].slice(0, 32).map(q => ({ x: Math.max(0, Math.min(1, +q.x || 0)), y: Math.max(0, Math.min(1, +q.y || 0)), c: Math.max(-.97, Math.min(.97, +q.c || 0)) })) : LFO_SHAPES.Sine.map(q => Object.assign({}, q)));
   return o;
 }
-if (typeof module !== 'undefined') module.exports = { DNB_DROPS3, DNB_DROPS, DNB_PACK, SFX_PRESETS, SYN_FX_INIT, IN_PRESETS, SYN_IN_INIT, SU_PRESETS, SYN_SU_INIT, GR_PRESETS, SYN_GR_INIT, WT_PRESETS, SYN_WT_INIT, FM_PRESETS, SYN_FM_INIT, SYN_PRESETS, SYN_INIT, SYN_SRC, LFO_SHAPES, synPatch, normalizeSyn };
+if (typeof module !== 'undefined') module.exports = { DNB_DROPS3, DNB_DROPS, DNB_PACK, SFX_PRESETS, SYN_FX_INIT, IN_PRESETS, SYN_IN_INIT, SU_PRESETS, SYN_SU_INIT, GR_PRESETS, SYN_GR_INIT, WT_PRESETS, SYN_WT_INIT, FM_PRESETS, SYN_FM_INIT, SYN_PRESETS, SYN_INIT, SYN_SRC, LFO_SHAPES, SYNV, synPatch, normalizeSyn };

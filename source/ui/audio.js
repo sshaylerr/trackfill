@@ -193,8 +193,8 @@ const audCtl = {
   ok() { const hit = audClips(UI.pad).find(q => AED.cur >= q.at - .001 && AED.cur <= q.at + audLen(q.c)); AED.sel = hit ? { si: hit.si, c: hit.c } : null; NAV.selUndo = -1; audDraw(); },
   back() { if (!AED.sel) return false; AED.sel = null; audDraw(); return true; },
   del() { audDelete(); },
-  info() { const x = AED.sel && audSelInfo(), p = audPosOf(AED.cur); return x ? `${(SAMPLES.get(x.c.s) || {}).name || 'Clip'} · ${audLen(x.c).toFixed(2)} s · hold OK + ←→ moves it · Del removes` : `Scene ${p.scene + 1} ${posStr(p.tick)} · OK picks the clip here · ↑↓ next clip`; },
-  heldInfo() { return 'Moving the clip · ←→'; } };
+  info() { const x = AED.sel && audSelInfo(), p = audPosOf(AED.cur); return x ? `${(SAMPLES.get(x.c.s) || {}).name || 'Clip'}\t${audLen(x.c).toFixed(2)} s\nHold OK, ←→ moves it · Del removes` : `Scene ${p.scene + 1}\t${posStr(p.tick)}\nOK picks the clip here · ↑↓ next clip`; },
+  heldInfo() { const x = AED.sel && audSelInfo(), p = audPosOf(AED.cur); return `Moving ${x ? (SAMPLES.get(x.c.s) || {}).name || 'the clip' : 'the clip'}\t${posStr(p.tick)}\n←→ move`; } };
 function audEnsure() { const x = audX(AED.cur); if (x < LABEL_W + 12 || x > AED.W - 12) { AED.sx = AED.cur - (AED.W - LABEL_W) / 2 / AED.zoom; audClampX(); } }
 /* ----- the Sound page of an audio track: the same shape as a sample's (pages, a screen, eight controls) ----- */
 const AUD_PAGES = ['Clip', 'Stretch', 'Mix'];
@@ -204,23 +204,17 @@ function renderAudioSound(w, pi, head) {
   const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; cv.setAttribute('aria-label', 'Clips in the scene'); bindAudioPic(cv, pi);
   const g = h('div', 'kgrid'), x = audSelInfo(pi), C = P.chans[pi], none = () => blankCell(), all = audClips(pi);
   const num = (label, k, o) => makeCtl(Object.assign({ label, key: 'aud:' + pi + ':' + k, get: () => { const y = audSelInfo(pi); return y ? y.c[k] : o.def; }, set: v => audSet(k, v), onStart: dpad => { if (!dpad) pushUndo('all'); } }, o), 'knob');
-  if (UI.audPg === 0) {
-    const src = x && SAMPLES.get(x.c.s), full = src ? src.frames / src.sr : 60;
-    g.append(selEl('Clip', all.length ? all.map((q, i) => `${i + 1} of ${all.length}`) : ['None'], () => Math.max(0, all.findIndex(q => x && q.c === x.c)), i => { const q = all[i]; if (q) { AED.sel = { si: q.si, c: q.c }; AED.cur = q.at; renderView(); } }),
-      x ? num('Gain', 'g', { min: -30, max: 12, step: .1, coarse: 1, big: 6, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }) : none(),
-      x ? num('Fade in', 'fi', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: v => v < .001 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s' }) : none(),
-      x ? num('Fade out', 'fo', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: v => v < .001 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s' }) : none(),
-      x ? num('Start', 'so', { min: 0, max: Math.max(.01, full - .02), step: .001, coarse: .05, big: 1, def: 0, fmt: v => v.toFixed(2) + ' s' }) : none(),
-      x ? num('Length', 'd', { min: .02, max: Math.max(.03, full - x.c.so), step: .001, coarse: .05, big: 1, def: x.c.d, fmt: v => v.toFixed(2) + ' s' }) : none(),
-      x ? selEl('Reverse', ['Off', 'On'], () => x.c.rev ? 1 : 0, i => { pushUndo('all'); audSet('rev', !!i); }) : none(),
-      cellBtn('Tools', 'Open', () => { if (UI.view !== 'seq') { UI.tl.mode = 'keys'; UI.tl.lane = 'notes'; UI.tl.target = null; } openEdit(); }));
-  } else if (UI.audPg === 1) {
-    g.append(x ? selEl('Stretch', ['Off', 'Repitch', 'Clean'], () => ['off', 'repitch', 'clean'].indexOf(x.c.wm || 'off'), i => { pushUndo('all'); const wm = ['off', 'repitch', 'clean'][i]; if (wm !== 'off' && !(x.c.bpm > 0)) toast('Set the recording\'s tempo too'); audSet('wm', wm); renderView(); }) : none(),
-      x ? num('Its tempo', 'bpm', { min: 0, max: 220, step: .1, coarse: 1, big: 10, def: 0, entry: ENTRY.bpm, fmt: v => v < 40 ? 'Not set' : (+v.toFixed(1)) + ' BPM' }) : none(),
-      cellBtn('Speed', x && tfClipRate(P, x.c) !== 1 ? '×' + tfClipRate(P, x.c).toFixed(3) : 'As recorded', () => toast('Stretch follows your tempo (' + P.bpm + ' BPM)')), none(), none(), none(), none(), none());
-  }
+  const src = x && SAMPLES.get(x.c.s), full = src ? src.frames / src.sr : 60, secs = v => v < .001 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', at = v => v.toFixed(2) + ' s';
   const tools = () => { if (UI.view !== 'seq') { UI.tl.mode = 'keys'; UI.tl.lane = 'notes'; UI.tl.target = null; } openEdit(); };
-  sndInst(w, pi, { tabs: pages, body: [disp], grid: g });
+  const E = { clip: () => selEl('Clip', all.length ? all.map((q, i) => `${i + 1} of ${all.length}`) : ['None'], () => Math.max(0, all.findIndex(q => x && q.c === x.c)), i => { const q = all[i]; if (q) { AED.sel = { si: q.si, c: q.c }; AED.cur = q.at; renderView(); } }),
+    speed: () => cellBtn('Speed', x && tfClipRate(P, x.c) !== 1 ? '×' + tfClipRate(P, x.c).toFixed(3) : 'As recorded', () => toast('Stretch follows your tempo (' + P.bpm + ' BPM)')) };
+  if (x) Object.assign(E, { g: () => num('Gain', 'g', { min: -30, max: 12, step: .1, coarse: 1, big: 6, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }), rev: () => selEl('Reverse', ['Off', 'On'], () => x.c.rev ? 1 : 0, i => { pushUndo('all'); audSet('rev', !!i); }),
+    so: () => num('Start', 'so', { min: 0, max: Math.max(.01, full - .02), step: .001, coarse: .05, big: 1, def: 0, fmt: at }), d: () => num('Length', 'd', { min: .02, max: Math.max(.03, full - x.c.so), step: .001, coarse: .05, big: 1, def: x.c.d, fmt: at }),
+    fi: () => num('Fade in', 'fi', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: secs }), fo: () => num('Fade out', 'fo', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: secs }),
+    wm: () => selEl('Stretch', ['Off', 'Repitch', 'Clean'], () => ['off', 'repitch', 'clean'].indexOf(x.c.wm || 'off'), i => { pushUndo('all'); const wm = ['off', 'repitch', 'clean'][i]; if (wm !== 'off' && !(x.c.bpm > 0)) toast('Set the recording\'s tempo too'); audSet('wm', wm); renderView(); }),
+    bpm: () => num('Its tempo', 'bpm', { min: 0, max: 220, step: .1, coarse: 1, big: 10, def: 0, entry: ENTRY.bpm, fmt: v => v < 40 ? 'Not set' : (+v.toFixed(1)) + ' BPM' }) });
+  const keys = pnlGrid(g, UI.audPg ? PNL_SND.stretch : PNL_SND.clip, id => E[id] ? E[id]() : null);   // no clip picked: only what still works
+  sndInst(w, pi, { tabs: pages, body: [disp], grid: g, keys });
   sndKeys(w, [['Import', () => audImport(pi)], ['Split', () => { audSplit(); renderView(); }], ['Duplicate', () => { audDuplicate(); renderView(); }], '|', ['Tools…', tools]]); requestAnimationFrame(drawDisp); }
 // the screen: the scene the picked clip is in, its bars, and its clips as outlines; the picked one in colour. Tap a clip to pick it.
 const AUDPIC = { boxes: [] };

@@ -1,10 +1,10 @@
 'use strict';
 /* Trackfill wavetables: factory tables (generated, so nothing is downloaded), preparation for the engine, and import.
    A table is F frames of one cycle each (2048 points). Preparation splits every frame into harmonics once and rebuilds it
-   at nine band limits (one per octave) so high notes never alias; it also keeps each frame's fundamental (sine and cosine
+   at seventeen band limits (two per octave) so high notes neither alias nor go dull; it also keeps each frame's fundamental (sine and cosine
    parts) so "No fundamental" can subtract it while playing. Shared by the app, offline renders and the tests. */
-const WT_N = 2048, WT_LV = 9, WT_MAXF = 64;
-const wtLen = l => Math.max(64, WT_N >> l), wtHarm = l => 512 >> l;
+const WT_N = 2048, WT_LV = 17, WT_MAXF = 64;
+const wtLen = l => Math.max(256, WT_N >> (l >> 1)), wtHarm = l => l & 1 ? ((512 >> (l >> 1)) * 181) >> 8 : 512 >> (l >> 1);
 
 /* ---------- FFT (radix 2, in place) ---------- */
 function wtFft(re, im, inv) {
