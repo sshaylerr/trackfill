@@ -2,7 +2,7 @@
 // Renders projects through the real WASM engine + host and checks safety, determinism and behavior.
 const fs = require('fs'), path = require('path');
 const H = require('../js/host.js'), M = require('../js/model.js'), HM = require('../js/harmony.js'), SP = require('../js/synthpresets.js'), WT = require('../js/wavetables.js'), DR = require('../js/drums.js'), ST = require('../js/stretch.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, '../build/engine.wasm')));
+const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, process.env.ENGINE === 'simd' ? '../build/engine-simd.wasm' : '../build/engine.wasm')));
 const GOLD = path.join(__dirname, 'golden.json');
 let fails = 0; const ok = (c, msg) => { console.log((c ? '  ✓ ' : '  ✗ ') + msg); if (!c) fails++; };
 

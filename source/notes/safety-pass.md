@@ -2,6 +2,9 @@
 
 Run in this order after `./build.sh`:
 
+There are two builds of the engine from the same source (see build.sh). Steps 1 to 3 use the plain one; put `ENGINE=simd` in front to run them on the
+fast one, which is what nearly every phone plays. Both must pass.
+
 1. `node tests/run.cjs`: full suite (also runs on every deploy). It includes fast security checks: plain-text names, project files that
    can't reach an object's prototype, and the web build's content policy and outside addresses.
 2. `node tests/levels.cjs`: gain staging. Effects at default settings, synth preset peaks (≤ -6 dBFS), built-in sounds.
@@ -28,7 +31,14 @@ Clock and sync (check whenever timing code changes):
   places a note where the song was heard at the touch itself (`tapLag`). Nothing should compute its own "now" from `ctx.currentTime`.
 - Lit notes and MIDI export place notes exactly as the engine does (swing, per-pad timing at the tempo where the note is, clamped to the scene).
 
+Controls that stay put: `node tools/audit/steady.cjs` opens every page with short, long and missing names, slow and fast tempos, and high and low readings, and
+fails if any control moves or changes size. Run it after any change to a header or a strip.
+
+Displays with no room: `node tools/audit/tiny.cjs` draws every display at 0 to 40 px, as a dialog that is closing can leave it for a moment. None may fail.
+
 Also review by hand whatever changed since the last pass:
+- Speed: `./build.sh` stops when a function of the engine is over 90,000 bytes. Newer versions of Safari never fully optimize a function above about 100,000,
+  so one effect folded into a big one can make every effect two or three times dearer. Keep each effect in a function of its own (`NOINL` in engine.cpp).
 - Effects: tests/run.cjs "every effect built the same way" (engine part, display, faceplate, add-list place, shared control names) and "every effect and mode at its defaults keeps the level". New DSP adds a speck of DC (1e-18) before its filters: denormal numbers made one effect ten times slower in silence.
 - Source: no code after a `//` on the same line (tests/run.cjs "source" catches the usual shapes, now in the engine's source too; it has bitten five times). Prefer /* */ for a comment in the middle of a line.
 - Errors on the phone: Engine check lists app and engine errors (the app says once a minute when one happens).

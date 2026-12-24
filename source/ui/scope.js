@@ -48,6 +48,8 @@ const scopeMoving = () => (SCOPE.ch >= 0 || SCOPE.fc >= 0) && SCOPE.views.length
 function scopeFrame(dt) { guarded('scope', () => scopeStep(dt)); guarded('analyzer', () => anStep(dt));
   for (const v of SCOPE.views) if (v.cv.isConnected && !v.dead) { try { v.draw(); v.err = 0; } catch (e) { if (++v.err > 3) v.dead = true; appError('display: ' + (e && e.message || e)); } } }
 function scopeView(cv, draw) { SCOPE.views.push({ cv, draw }); }
+// a dialog keeps its contents after it closes: its displays stop there, or they would go on being drawn, unseen and with no room, behind the next page's
+function scopeShut(el) { SCOPE.views = SCOPE.views.filter(v => !el.contains(v.cv)); }
 
 /* ---------- drawing ---------- */
 const SPEC_LO = 25, SPEC_HI = 20000, SPEC_DB = 84;

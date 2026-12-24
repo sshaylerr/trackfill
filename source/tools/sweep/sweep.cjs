@@ -1,9 +1,9 @@
 // Every page, dialog and menu in one finish (desk, deskdark or mac) at 390x844@3, from the build served on port 8765: a picture of each in /tmp/sw,
-// and a line for anything that clips, scrolls, runs off the page, uses the wrong font or reads faintly.
+// and a line for anything that clips, scrolls, runs off the page, uses the wrong font or reads faintly. A fault the app caught and reported itself counts as an error.
 // node tools/sweep/sweep.cjs <finish> [shard] [shards] [names]; tools/sweep/sweep.sh runs four shards side by side. Add every new page or mode to the list.
 const {chromium}=require('playwright');(async()=>{const [sk='deskdark',K=0,N=1,onlyA]=process.argv.slice(2);const tag=sk;require('fs').mkdirSync('/tmp/sw',{recursive:true});const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
-await p.goto(process.env.URL||'http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{WAKE.off=true;UI.pxSkin=sk;pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
+await p.goto(process.env.URL||'http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{window.AE=[];const ae=appError;appError=m=>{AE.push(String(m).slice(0,140));ae(m)};WAKE.off=true;UI.pxSkin=sk;pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
 const S=[
 ['pads','closeSheet();UI.keys=false;setView("pads")'],
 ['keys','UI.keys=true;setView("pads")'],
@@ -198,6 +198,6 @@ for(let i=0;i<=last;i++){const [n,code]=S[i];await p.evaluate(()=>{TXT.length=0}
  }
  {const vb=document.querySelector('#view');if(vb){const VB=vb.getBoundingClientRect();for(const e of vb.querySelectorAll('*')){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||e.children.length)continue;const b=e.getBoundingClientRect();if(!b.height||b.top>=VB.bottom-1||b.bottom<=VB.bottom+2)continue;let sc=false;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const xs=getComputedStyle(x);if(/auto|scroll/.test(xs.overflowY)&&x.scrollHeight>x.clientHeight){sc=true;break}}if(!sc&&!e.closest('canvas,#scenes,.tlwrap'))r.push('CUTOFF '+(e.className||e.tagName).toString().slice(0,20)+' «'+e.textContent.trim().slice(0,12)+'»')}}}
  const a=document.querySelector('#app').getBoundingClientRect();if(a.bottom>innerHeight+1)r.push('APP '+Math.round(a.bottom));return [...new Set(r.concat(TXT))].slice(0,20)});
- if(r.length)console.log(n+'  '+r.join(' | '));}
+ if(r.length)console.log(n+'  '+r.join(' | '));for(const m of await p.evaluate(()=>AE.splice(0)))errs.push(n+': '+m);}
 
 console.log('errs',JSON.stringify(errs));await b.close();})();

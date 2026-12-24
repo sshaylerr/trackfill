@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), T = path.join(__dirname, '../..');
 const H = require(T + '/js/host.js'), M = require(T + '/js/model.js'), SP = require(T + '/js/synthpresets.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(T + '/build/engine.wasm')), SR = 48000, db = x => 20 * Math.log10(x + 1e-12);
+const wasm = new WebAssembly.Module(fs.readFileSync(T + (process.env.ENGINE === 'simd' ? '/build/engine-simd.wasm' : '/build/engine.wasm'))), SR = 48000, db = x => 20 * Math.log10(x + 1e-12);
 const UNITY = H.tfFaderPos(1);
 function render(patch, sec, holdSec, bpm = 174) {
   const ex = new WebAssembly.Instance(wasm, {}).exports, host = new H.TFHost(ex, SR, null), Q = M.newProject(true); Q.bpm = bpm;

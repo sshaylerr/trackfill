@@ -69,33 +69,23 @@ function ikMap(g, map) {
   g.classList.add('ikg');
 }
 
-/* a full row gives way one step at a time, and stops as soon as the pad's name and the preset's both show whole. If the two are the same the preset's list
-   becomes just its arrow at once; if not, the keys move closer, then the engine takes its short name (its faceplate says it in full right below), and the arrow comes last */
-const ENG_SHORT = { Wavetable: 'Wave', Instrument: 'Instr', Granular: 'Grain' };
-function headFit() { const hd = document.querySelector('#view .sdh'), nm = hd && hd.querySelector('.sdn'), nav = hd && hd.querySelector('.pnav'), t = nav && nav.querySelector('.pn>span'); if (!nm || !nm.clientWidth) return;
-  const cs = getComputedStyle(nm), pad = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((a, k) => a + parseFloat(cs[k]), 0), w = osTextW(nm)(nm.value || nm.placeholder);
-  nm.style.setProperty('--nt', Math.ceil(w) + 'px'); if (!t) return;   // the field is as wide as its name
-  const en = hd.querySelector('.en b'), full = en ? en._full = en._full || en.textContent : '', same = nav.classList.contains('same');
-  const RG = document.createRange(), all = el => { RG.selectNodeContents(el); return RG.getBoundingClientRect().width <= el.getBoundingClientRect().width + .05; };   // a fraction of a pixel too wide already ends in dots, and scrollWidth doesn't show it
-  const N = false, Y = true, steps = [[N, N, N], ...(same ? [] : [[Y, N, N], [Y, N, Y]]), [N, Y, N], [Y, Y, N], [Y, Y, Y]];
-  for (const [snug, tight, short] of steps) {
-    hd.classList.toggle('snugh', snug); nav.classList.toggle('tight', tight); if (en) en.textContent = short && ENG_SHORT[full] || full;
-    if (nm.getBoundingClientRect().width - pad >= w - .5 && (tight || all(t)) && nav.lastChild.getBoundingClientRect().right <= innerWidth - 1) return; } }
-/* the display's head: the pad's name, where its sound comes from, and (a synth) its presets */
+const ENG_SHORT = { Wavetable: 'Wave', Instrument: 'Instr', Granular: 'Grain' };   // on a phone's row; the faceplate right below says it in full
+/* the display's head: the pad's name, where its sound comes from, and (a synth) its presets. Nothing in it moves with what it says: the name and the preset have
+   fields of a fixed width (css/os.css) and are cut when they're longer, so the arrows can be tapped again and again without looking */
 function sndHeadInst(pi, kind) {
   const pad = P.pads[pi], hd = h('div', 'sdh'), L = h('div', 'sdl'), R = h('div', 'sdr');
-  const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Name this pad'; nm.setAttribute('aria-label', 'Pad name');
+  const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Pad name'; nm.setAttribute('aria-label', 'Pad name');
   nm.onfocus = () => pushUndo('pad:' + pi); nm.onblur = () => renderScenes();
-  const wide = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder).length)); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); wide(); headFit(); };   // the field is as wide as its name
+  nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); };
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
   // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
   const sub = h('div', 'sds'), pv = btn('', () => go(-1), 'tk ar lf'), nx = btn('', () => go(1), 'tk ar rt'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
   const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
-  const eb = btn(dot + '<b>' + esc(ec[0]) + '</b><span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en cb'); eb.setAttribute('aria-label', 'Engine or sound source');
+  const eb = btn(dot + (ENG_SHORT[ec[0]] ? `<b class="lg">${ec[0]}</b><b class="sh">${ENG_SHORT[ec[0]]}</b>` : `<b>${esc(ec[0])}</b>`) + '<span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en cb'); eb.setAttribute('aria-label', 'Engine or sound source');
   if (kind === 'empty') { nm.placeholder = 'Empty pad'; const nav = h('div', 'pnav'), pl = btn(`<span>${padLabel(pi)}</span><i class="car">▾</i>`, () => openPadStrip(), 'tk pl cb'); pl.setAttribute('aria-label', 'Pad: ' + padLabel(pi)); nav.append(pv, pl, nx); R.append(nav); }
   else sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
   if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
-  L.append(nm, sub); hd.append(L, R); wide();
+  L.append(nm, sub); hd.append(L, R);
   const keys = h('div', 'sdks');
   if (kind === 'synth') { const S = synOf(pi);
     keys.append(btn('Save', () => textSheet('Save this sound as a preset', S.name && S.name !== 'Init' ? S.name : '', v => { if (savePresetAs(pi, v)) renderView(); }), 'tk'),
@@ -103,12 +93,12 @@ function sndHeadInst(pi, kind) {
     if ((SKINS[engOf(pi)] || {}).play) { const pb = btn('Play', () => audition(pi), 'tk'); pb.setAttribute('aria-label', 'Play the sound'); keys.append(pb); }
     const nav = h('div', 'pnav');
     nav.append(btn('', () => stepPreset(pi, -1), 'tk ar lf'), btn(`<span>${esc(S.name || 'Init')}</span><i class="car">▾</i>`, () => openSoundBrowser(pi), 'tk pn cb'), btn('', () => stepPreset(pi, 1), 'tk ar rt'));
-    nav.classList.toggle('same', pad.name === (S.name || 'Init').slice(0, 12)); nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
-    if (UI.map) { R.append(keys); sub.remove(); hd.classList.add('maph'); hd.append(mapStrip(pi)); } else R.append(keys, nav); }
+    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
+    R.append(keys, nav); if (UI.map) { const row = h('div', 'sdrow'); row.append(L, R); hd.classList.add('maph'); hd.append(row, mapStrip(pi)); } }   // Map: a second line, and the key that opened it stays where it is
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
     keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const nav = h('div', 'pnav');
-    nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.classList.toggle('same', pad.name === drumTypeName(d.mod, d.type).slice(0, 12)); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
+    nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
     R.append(keys, nav); }
   else if (kind !== 'empty') { keys.append(pad.src === 'audio' ? btn('Import', () => audImport(pi), 'tk') : btn('Browse', () => openSoundBrowser(pi), 'tk')); R.append(keys); }
   return hd;
@@ -124,7 +114,7 @@ function subChips(el) { el.className = 'drchips' + (el.classList.contains('cats'
 function sndInst(w, pi, o) {
   w.classList.add('inst'); const sd = h('div', 'sd'), map = h('div', 'sdmap'); if (!o.kind && P.pads[pi].src === 'drum' && P.pads[pi].drum) o.kind = 'drum';   // a drum's every page carries its header
   sd.append(h('div', 'sdsong'), sndHeadInst(pi, o.kind)); if (o.tabs) sd.append(sdTabs(o.tabs));   // first, the song's line (scene, bar, tempo, menu): one display, as drawn
-  if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else if (x.childNodes.length) row.append(subChips(x)); }); if (row.childNodes.length) sd.append(row); }
+  if (o.sub) { const s = Array.isArray(o.sub) ? o.sub : [o.sub]; const row = h('div', 'sdsub'); s.filter(Boolean).forEach(x => { if (x.classList.contains('lcdbox')) { x.className = 'sdinfo'; row.append(x); } else if (x.childNodes.length) row.append(subChips(x)); }); if (row.childNodes.length) { if (!row.querySelector('button,.sdinfo')) row.classList.add('bare'); if (row.querySelector(':scope > .cats')) row.classList.add('hascats'); sd.append(row); } }
   if (o.top) o.top.forEach(r => sd.append(r));
   for (const b of o.body || []) { if (b.classList && b.classList.contains('disp')) b.classList.add('sdc'); sd.append(b); }
   if (o.grid) ikMap(o.grid, map);
@@ -258,7 +248,7 @@ function padInst(chop) {
   const redraw = () => pdDraw(true);
   qkList(pi).forEach((k, i) => { const el = qkCtl(pi, k, redraw); g.append(el); });
   ikMap(g, map); d.append(map);
-  [...map.children].forEach((mc, i) => { mc.dataset.slot = i; mc._knob = g.children[i]; mc.onclick = () => openQkSheet(pi, i); mc.setAttribute('role', 'button'); mc.setAttribute('aria-label', 'Choose what knob ' + (i + 1) + ' turns'); });
+  [...map.children].forEach((mc, i) => { mc.dataset.slot = i; mc._knob = g.children[i]; mc.onclick = () => openQkSheet(UI.pad, i); mc.setAttribute('role', 'button'); mc.setAttribute('aria-label', 'Choose what knob ' + (i + 1) + ' turns'); });
   g.classList.add('pdk');
   return [d, g];
 }
@@ -339,6 +329,12 @@ function pdFollow() { if (!pdRaf) pdRaf = requestAnimationFrame(pdFollowNow); } 
 function pdFollowNow() { pdRaf = 0; const d = document.querySelector('.pdsp'); if (!d || UI.view !== 'pads') return; if (d._pi === UI.pad) { pdDraw(); return; }
   const k = document.querySelector('#view .pdk'), [nd, ng] = padInst(!!padChop()); d.innerHTML = ''; d.append(...nd.childNodes); d._pi = nd._pi; if (k) k.replaceWith(ng); UI.regs = UI.regs.filter(r => r.el && r.el.isConnected); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); requestAnimationFrame(() => pdDraw(true)); }
 
+// a finger on the display or a knob in the moment they still show the pad before (see PICK): they follow at once and the finger has hold of the new pad's; a key keeps its place until it is let go
+document.addEventListener('pointerdown', e => { const t = e.target; if (!PICK.due || !e.isTrusted || !t.closest || !t.closest('.pdsp,.pdk')) return;
+  if (t.closest('button,[role=button]')) { clearTimeout(PICK.tm); PICK.tm = setTimeout(pickFollow, 500); return; }
+  pickFollow(); pdFollowNow(); if (t.isConnected) return; e.stopPropagation(); const n = document.elementFromPoint(e.clientX, e.clientY);
+  if (n) n.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, button: e.button, buttons: e.buttons })); }, true);
+
 // note repeat: while on, a held pad plays again on the grid (the rate is held under the key); chords repeat whole
 const RPT_RATES = [[96, '1/4'], [48, '1/8'], [32, '1/8T'], [24, '1/16'], [16, '1/16T'], [12, '1/32']];
 const rptName = r => (RPT_RATES.find(x => x[0] === r) || RPT_RATES[3])[1];
@@ -352,7 +348,7 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 
 // the playhead on the pad's waveform: where the sound is, from when it started and how fast it plays (pitch, stretch); a line moved by
 // transform, one frame at a time and only while a sound plays, so it costs almost nothing. A gate or loop stops when let go.
-const PDPH = { on: null, raf: 0 };
+const PDPH = { on: null, raf: 0, el: null, W: 0 }; addEventListener('resize', () => { PDPH.W = 0; });
 function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
   const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
   if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song, cyc: synAmpCycle(p.syn) }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
@@ -367,8 +363,9 @@ function synAmpCycle(S) { const v = id => S.p[id] ?? TFSYN_ID[id].d; if (v('am')
   if (rate && rate !== 'Free') { const d = TF_ENV_DIVS.find(x => x[0] === rate); return d ? d[1] * beat : 0; }
   const A = v('aa'), D = v('ad'); return v('ay') === 'Sync' ? sync(A) + sync(D) : A + D; }
 function pdPhStop(pi) { const o = PDPH.on; if (o && o.pi === pi && o.held && !o.done) { o.done = true; o.up = performance.now(); } }
-function pdPhTick() { PDPH.raf = 0; const o = PDPH.on, el = document.querySelector('.pdw .pdph'); if (!o || !el || UI.pad !== o.pi) { if (el) el.style.opacity = 0; PDPH.on = null; return; }
-  const p = P.pads[o.pi], W = el.parentNode.clientWidth;
+function pdPhTick() { PDPH.raf = 0; const o = PDPH.on; let el = PDPH.el; if (!el || !el.isConnected) { el = PDPH.el = document.querySelector('.pdw .pdph'); PDPH.W = 0; } if (!o || !el || UI.pad !== o.pi) { if (el) el.style.opacity = 0; PDPH.on = null; return; }
+  if (el.closest('.pdsp')._pi !== o.pi) { if (performance.now() - o.t0 < 1000) PDPH.raf = requestAnimationFrame(pdPhTick); else PDPH.on = null; return; }   // the display still shows the last pad: it follows in a moment
+  const p = P.pads[o.pi], W = PDPH.W || (PDPH.W = el.parentNode.clientWidth);   // measured once, not on every frame: reading a size makes the browser lay the page out there and then
   if (o.syn) { const r = o.syn, now = performance.now(), off = r.off * 1000, cy = o.cyc * 1000, loop = o.held && cy > 20 && cy < off;   // a looping envelope starts its attack again every cycle while held, and so does the playhead
     const sec = (!o.held ? now - o.t0 : loop ? (o.done ? (o.up - o.t0 < cy ? o.up - o.t0 : off) + (now - o.up) : (now - o.t0) % cy) : o.done ? Math.min(o.up - o.t0, off) + (now - o.up) : Math.min(now - o.t0, off)) / 1000, f = sec / r.dur;   // let go after it looped: on into the release, where the drawing has it   // held past the rendered note: it waits there, and plays on through the release once let go
     if (f >= 1) { el.style.opacity = 0; PDPH.on = null; return; } el.style.transform = `translateX(${(f * W).toFixed(1)}px)`; el.style.opacity = 1; PDPH.raf = requestAnimationFrame(pdPhTick); return; }

@@ -44,7 +44,7 @@ static NOINL void fx_lfotool(Fx* f, float* L, float* R, i32 n) {
 /* ----- Vinyl: wear (band-limit, a little grit, narrower), crackle and pops, hiss and rumble, wow; and the turntable stop ----- */
 // params: Crackle, Noise, Wear, Wow, Stop (off/on), Stop time, Start time, Mix
 enum { VLEN = 131072 };
-struct VinSt { float b[2][VLEN]; u32 w; double rd, xo; float xc, sp, t, lag0, wph, ck, ckz, pop, popz, rum, lp[2][2], hp[2], ng; i32 state; u32 rng; };   // state: 0 playing, 1 stopping, 2 stopped, 3 starting
+struct VinSt { float b[2][VLEN + RGUARD]; u32 w; double rd, xo; float xc, sp, t, lag0, wph, ck, ckz, pop, popz, rum, lp[2][2], hp[2], ng; i32 state; u32 rng; };   // state: 0 playing, 1 stopping, 2 stopped, 3 starting
 static inline float vrnd(u32* r) { *r ^= *r << 13; *r ^= *r >> 17; *r ^= *r << 5; return (float)(*r & 0xffffff) / 8388608.f - 1.f; }
 static NOINL void fx_vinyl(Fx* f, float* L, float* R, i32 n) {
   VinSt* v = (VinSt*)f->st; float* s = f->s; if (!v->rng) { v->rng = 0x1234567u; v->sp = 1.f; }
@@ -54,8 +54,24 @@ static NOINL void fx_vinyl(Fx* f, float* L, float* R, i32 n) {
   if (!want && (v->state == 1 || v->state == 2)) { v->state = 3; v->t = 0; v->rd = (double)v->w - D0; }   // spin up from where the music is now
   const float lpA = 1.f - fexp(-6.28318531f * expmap(1.f - wear, 3500.f, 20000.f) / SR), hpA = 1.f - fexp(-6.28318531f * expmap(wear, 20.f, 180.f) / SR), drv = 1.f + wear * 2.f, side = 1.f - wear * .7f, wc = 0.25f / fsat(0.25f * drv);   // wear drive matched in level at -12 dBFS
   const float ckRate = crk * 45.f / SR, popRate = crk * 1.5f / SR;
+  for (i32 c = 0; c < 2; c++) { ringPut(v->b[c], VLEN - 1, v->w, c ? R : L, n); ringEnd(v->b[c], VLEN - 1, v->w, n); }
+  if (v->state == 0 && v->xc <= 0.f && n <= MAXN) {   // just playing: the whole block at once
+    double rd = v->rd, w = (double)v->w; phaseRun(&v->wph, 0.55f / SR, dtL, n); for (i32 i = 0; i < n; i += 4) st4(nO[0] + i, f4s(D0) * (f4s(1.f) + f4s(wow * 0.5f) * fsin4(f4s(6.28318531f) * ld4(dtL + i))));
+    for (i32 i = 0; i < n; i++) { w += 1.0; rd += (w - (double)nO[0][i] - rd) * 0.002; rd += 1.0; if (w - rd > VLEN - 64) rd = w - (VLEN - 64); if (rd > w - 2) rd = w - 2; dtL[i] = (float)(w - rd); }   // locked to the input (wow as a slow pitch wobble)
+    v->rd = rd; v->sp = 1.f; for (i32 c = 0; c < 2; c++) slideArr(v->b[c], VLEN - 1, v->w + 1u, dtL, nT[c], n); v->w += (u32)n;
+    if (mix > 0.0005f) { float* ns = nT[2]; zero(ns, n * 4);
+      if (crk > 0.f || nz > 0.f) { u32 r = v->rng; float ck = v->ck, ckz = v->ckz, pop = v->pop, popz = v->popz, rum = v->rum;
+        for (i32 i = 0; i < n; i++) { if ((vrnd(&r) * .5f + .5f) < ckRate) ck = vrnd(&r) * (0.2f + 0.8f * (vrnd(&r) * .5f + .5f)); ckz = ck - ckz * 0.2f; ck *= 0.55f;   // crackle: short bright ticks
+          if ((vrnd(&r) * .5f + .5f) < popRate) pop = vrnd(&r) > 0 ? .9f : -.9f; popz += (pop - popz) * .08f; pop *= .985f;   // the odd pop
+          rum += (vrnd(&r) - rum) * 0.004f; ns[i] = (ckz * 0.6f + popz * 0.5f) * crk + (vrnd(&r) * 0.02f + rum * 0.25f) * nz; }
+        v->rng = r; v->ck = ck; v->ckz = ckz; v->pop = pop; v->popz = popz; v->rum = rum; }
+      f2 l0 = { v->lp[0][0], v->lp[1][0] }, l1 = { v->lp[0][1], v->lp[1][1] }, hp = { v->hp[0], v->hp[1] }; const f2 a = f2s(lpA), h = f2s(hpA), dr = f2s(drv), w2 = f2s(wc), mx = f2s(mix), sd = f2s(.5f * side);
+      for (i32 i = 0; i < n; i++) { const f2 y = { nT[0][i], nT[1][i] }, o = SHUF(y, y, 1, 0); f2 x = (y + o) * f2s(.5f) + (y - o) * sd; l0 += (x - l0) * a; l1 += (l0 - l1) * a; hp += (l1 - hp) * h; x = fsat((l1 - hp) * dr) * w2; x = y + (x + f2s(ns[i]) - y) * mx; L[i] = x[0]; R[i] = x[1]; }
+      for (i32 c = 0; c < 2; c++) { v->lp[c][0] = l0[c]; v->lp[c][1] = l1[c]; v->hp[c] = hp[c]; } }
+    else { cpy(L, nT[0], n); cpy(R, nT[1], n); }
+    f->vis[0] = 1.f; f->vis[1] = 0.f; return; }
   for (i32 i = 0; i < n; i++) {
-    v->b[0][v->w & (VLEN - 1)] = L[i]; v->b[1][v->w & (VLEN - 1)] = R[i]; v->w++;
+    v->w++;
     // the platter: speed follows the stop/start ramps, wow wobbles it
     if (v->state == 1) { v->t += 1.f / SR; const float x = minf(1.f, v->t / tStop); v->sp = (1.f - x) * (1.f - x); if (x >= 1.f) { v->state = 2; v->sp = 0; } }
     else if (v->state == 3) { v->t += 1.f / SR; const float x = minf(1.f, v->t / tStart); v->sp = x; if (x >= 1.f) { v->state = 0; v->sp = 1.f; v->xo = v->rd; v->xc = 1.f; v->rd = (double)v->w - D0; } }   // up to speed: slide back onto the beat
@@ -135,7 +151,7 @@ static NOINL void fx_step(Fx* f, float* L, float* R, i32 n) {
 // params: Amount, Auto (off, 1, 2, 4, 8, 16 bars: the amount rises by itself over that many bars, in time with the song), Tone, Mix
 // stages: high-pass, low-pass, drive, crush, phaser, tempo delay, small reverb, pump, width
 enum { GDL = 65536, GC0 = 1557, GC1 = 1617, GC2 = 1491, GC3 = 1422, GA0 = 556, GA1 = 441 };
-struct GrinSt { float hp[2][2], lp[2][2], ph[2][4], phl, pfb[2], dl[2][GDL]; u32 dw; float cb[2][4][1700]; i32 ci[4]; float cl[2][4]; float ab[2][2][600]; i32 ai[2]; float amt, hold[2]; i32 hc; OvS os[2]; Stp ls[2]; };
+struct GrinSt { SvP hp, lp; f2 ph[4], pfb; float phl, dl[2][GDL]; u32 dw; float cb[2][4][1700]; i32 ci[4]; float cl[2][4]; float ab[2][2][600]; i32 ai[2]; float amt, hold[2]; i32 hc; OvP os; StP ls; };
 static inline float grinAP(float* buf, i32 len, i32& idx, float x) { const float b = buf[idx]; const float y = -x + b; buf[idx] = x + b * 0.5f; if (++idx >= len) idx = 0; return y; }
 static NOINL void fx_grin(Fx* f, float* L, float* R, i32 n) {
   GrinSt* G = (GrinSt*)f->st; float* s = f->s; const i32 m = f->mode, autoSel = (i32)(s[1] * 5.f + .5f);
@@ -157,29 +173,29 @@ static NOINL void fx_grin(Fx* f, float* L, float* R, i32 n) {
   const float h1 = 1.f / (1.f + hg * (hg + k)), h2 = hg * h1, h3 = hg * h2, l1 = 1.f / (1.f + lg * (lg + k)), l2 = lg * l1, l3 = lg * l2;
   const float dS = minf((float)(GDL - 4), .375f * 60.f / BPM * SR), dg = 1.f + drv * drv * 14.f, dn = 1.f / fsat(dg);   // delay: a dotted eighth
   const i32 hold = 1 + (i32)(crush * 10.f); const float q = crush > .01f ? fexp((14.f - crush * 9.f) * 0.693147181f) : 0.f;
-  const i32 CL[4] = { GC0, GC1, GC2, GC3 }; const float cfb = .78f + .12f * a;
+  const i32 CL[4] = { GC0, GC1, GC2, GC3 }; const float cfb = .78f + .12f * a; i32 ci[2][4]; for (i32 c = 0; c < 2; c++) for (i32 j = 0; j < 4; j++) ci[c][j] = (i32)((u32)G->ci[j] % (u32)(CL[j] + c * 23));
+  float* ap = nV[0]; { float ph = G->phl; for (i32 i = 0; i < n; i++) { ph += .35f / SR; if (ph >= 1.f) ph -= 1.f; ap[i] = ph; } G->phl = ph; } if (phs > .001f) for (i32 i = 0; i < n; i += 4) st4(ap + i, f4s(-.6f) - f4s(.35f) * (f4s(.5f) + f4s(.5f) * fsin4(f4s(6.28318531f) * ld4(ap + i))));
+  SvP hp = G->hp, lpz = G->lp; f4 cl[2] = { ld4(G->cl[0]), ld4(G->cl[1]) }; const bool bend = drv > .001f; Held<OvP> os = G->os; StpP ls = opStart(G->ls, FSATI);
   for (i32 i = 0; i < n; i++) {
     float x[2] = { L[i], R[i] }, dry[2] = { L[i], R[i] };
     // pump: a quarter-note dip that deepens with the amount
     float pg = 1.f; if (pump > .001f) { double b = beatAt(i); float ph = (float)(b - floor_dd(b)); pg = 1.f - pump * (ph < .45f ? 1.f - ph / .45f : 0.f) * (ph < .45f ? 1.f - ph / .45f : 0.f) * 1.f; }
-    G->phl += .35f / SR; if (G->phl >= 1.f) G->phl -= 1.f; const float lfo = .5f + .5f * fsin(6.28318531f * G->phl), apc = -.6f - .35f * lfo;
-    for (i32 c = 0; c < 2; c++) { float v = x[c];
-      { float* z = G->hp[c]; const float v3 = v - z[1], v1 = h1 * z[0] + h2 * v3, v2 = z[1] + h2 * z[0] + h3 * v3; z[0] = 2.f * v1 - z[0]; z[1] = 2.f * v2 - z[1]; v = v - k * v1 - v2; }
-      if (lpHz < 19000.f) { float* z = G->lp[c]; const float v3 = v - z[1], v1 = l1 * z[0] + l2 * v3, v2 = z[1] + l2 * z[0] + l3 * v3; z[0] = 2.f * v1 - z[0]; z[1] = 2.f * v2 - z[1]; v = v2; }
-      if (drv > .001f) { float u[4]; ovUp(&G->os[c], 4, v, u); for (i32 j = 0; j < 4; j++) u[j] = overStep(u[j] * dg, &G->ls[c], fsat, fsatI) * dn; const float w = ovDown(&G->os[c], 4, u); v += (w - v) * minf(1.f, drv * 30.f); }
-      if (phs > .001f) { float y = v + G->pfb[c] * .5f; for (i32 st = 0; st < 4; st++) { const float o = apc * y + G->ph[c][st]; G->ph[c][st] = y - apc * o; y = o; } G->pfb[c] = y; v = v + (y - v) * phs * .5f + y * phs * .5f; }
-      x[c] = v; }
+    { f2 v = { x[0], x[1] }, lo, bp; svfP(hp, v, h1, h2, h3, lo, bp); v = v - k * bp - lo; if (lpHz < 19000.f) { svfP(lpz, v, l1, l2, l3, lo, bp); v = lo; }
+      if (bend) { f4 u[2]; opUp<4>(os, v, u); for (i32 j = 0; j < 2; j++) u[j] = opStep(u[j] * dg, ls, FSAT, FSATI) * dn; const f2 w = opDown<4>(os, u); v += (w - v) * minf(1.f, drv * 30.f); }
+      if (phs > .001f) { const f2 c = f2s(ap[i]); f2 y = v + G->pfb * .5f; for (i32 st = 0; st < 4; st++) { const f2 o = c * y + G->ph[st]; G->ph[st] = y - c * o; y = o; } G->pfb = y; v = v + (y - v) * phs * .5f + y * phs * .5f; }
+      x[0] = v[0]; x[1] = v[1]; }
     if (hold > 1 || q > 0.f) { if (G->hc++ % hold == 0) for (i32 c = 0; c < 2; c++) G->hold[c] = q > 0.f ? floorf_(x[c] * q + .5f) / q : x[c]; x[0] = G->hold[0]; x[1] = G->hold[1]; }
     // delay (ping-pong) and reverb run on the processed sound and are mixed back in
     float wet[2] = { 0, 0 };
     if (dly > .001f) { const u32 r = (G->dw - (u32)dS) & (GDL - 1); const float d0 = G->dl[0][r], d1 = G->dl[1][r]; G->dl[0][G->dw & (GDL - 1)] = x[0] + d1 * fb; G->dl[1][G->dw & (GDL - 1)] = x[1] * .3f + d0 * fb; G->dw++; wet[0] += d0 * dly; wet[1] += d1 * dly; }
     if (rev > .001f) for (i32 c = 0; c < 2; c++) { const float in = (x[0] + x[1]) * .25f; float acc = 0;
-        for (i32 j = 0; j < 4; j++) { const i32 len = CL[j] + c * 23; float& z = G->cb[c][j][(u32)G->ci[j] % (u32)len]; const float y = z; G->cl[c][j] += (y - G->cl[c][j]) * .45f; z = in + G->cl[c][j] * cfb; acc += y; }
+        { float (*b)[1700] = G->cb[c]; i32* e = ci[c]; const f4 y = { b[0][e[0]], b[1][e[1]], b[2][e[2]], b[3][e[3]] }; cl[c] += (y - cl[c]) * .45f; const f4 z = in + cl[c] * cfb; for (i32 j = 0; j < 4; j++) b[j][e[j]] = z[j]; acc = y[0] + y[1] + y[2] + y[3]; }
         acc = grinAP(G->ab[c][0], GA0 + c * 7, G->ai[0], acc * .25f); acc = grinAP(G->ab[c][1], GA1 + c * 5, G->ai[1], acc); wet[c] += acc * rev * 1.4f; }
-    for (i32 j = 0; j < 4; j++) G->ci[j]++;
+    for (i32 c = 0; c < 2; c++) for (i32 j = 0; j < 4; j++) if (++ci[c][j] >= CL[j] + c * 23) ci[c][j] = 0;
     float o[2] = { x[0] + wet[0], x[1] + wet[1] };
     if (wid != 1.f) { const float mm = (o[0] + o[1]) * .5f, sd = (o[0] - o[1]) * .5f * wid; o[0] = mm + sd; o[1] = mm - sd; }
     const float comp = 1.f / (1.f + .6f * a);   // keeps the level roughly steady as the chain thickens
     L[i] = dry[0] + (o[0] * comp * pg - dry[0]) * mix; R[i] = dry[1] + (o[1] * comp * pg - dry[1]) * mix; }
+  for (i32 j = 0; j < 4; j++) G->ci[j] += n; G->hp = hp; G->lp = lpz; for (i32 c = 0; c < 2; c++) st4(G->cl[c], cl[c]); G->os = os; if (bend) opStop(G->ls, ls);
   f->vis[0] = a;
 }

@@ -131,7 +131,7 @@ function renderChopPage(w, pi, tabs) {
       b.addEventListener('click', () => { if (Date.now() - (b._pd || 0) < 800) return; playSlice(pi, k, .25); });   // d-pad OK, keyboard
       pads.append(b); }
     const bk = h('div', 'sbanks'); [['9–16', 1], ['1–8', 0]].forEach(([l, i]) => { const kb = btn(l, () => { if (Math.floor(UI.slice / 8) !== i) { UI.slice = Math.min(i * 8, n - 1); renderView(); } }, 'key sm lamp' + (bank === i ? ' on' : '')); kb.disabled = i === 1 && n <= 8; kb.setAttribute('aria-label', 'Slices ' + l); bk.append(kb); });
-    box.append(pads, bk); w.append(box); }
+    box.append(pads, bk); w.append(box); w.classList.add('hassp'); }
   // not chopped: the three ways to slice it are on the screen, under the tabs; the display keeps the room
   const on = (by, div) => !!c && c.by === by && (by !== 'e' || c.div === div);
   sndSub(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)]]);

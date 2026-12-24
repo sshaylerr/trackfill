@@ -1,6 +1,6 @@
 // Functional checks for effect modes: feed known signals through one effect on one pad and measure.
 const fs = require('fs'), path = require('path'), H = require('../js/host.js'), M = require('../js/model.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, '../build/engine.wasm')));
+const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, process.env.ENGINE === 'simd' ? '../build/engine-simd.wasm' : '../build/engine.wasm')));
 const SR = 48000;
 function sample(fn, sec) { const n = Math.round(sec * SR), d = new Int16Array(n); for (let i = 0; i < n; i++) d[i] = Math.round(Math.max(-1, Math.min(1, fn(i / SR, i))) * 32767); return { id: 'x', data: d, frames: n, ch: 1, sr: SR }; }
 async function run(smp, fx, sec = 1) {

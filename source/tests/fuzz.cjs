@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const H = require('../js/host.js'), M = require('../js/model.js'), SP = require('../js/synthpresets.js');
-const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, '../build/engine.wasm')));
+const wasm = new WebAssembly.Module(fs.readFileSync(path.join(__dirname, process.env.ENGINE === 'simd' ? '../build/engine-simd.wasm' : '../build/engine.wasm')));
 const kit = new Map(M.ALL_BUILTINS.map(([k, name]) => { const s = M.buildKitSample(k, name); return [s.id, s]; })), KEYS = [...kit.keys()];
 const SECS = +process.argv[2] || 20, SEED = +process.argv[3] || (Date.now() % 100000);
 const PRESETS = [...SP.SYN_PRESETS.slice(0, 12), ...SP.FM_PRESETS.slice(0, 6), ...SP.SU_PRESETS.slice(0, 4), ...SP.SFX_PRESETS.slice(0, 4)];

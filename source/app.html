@@ -739,17 +739,17 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .cx .cgrid>.selr .sw{width:100%;height:auto;padding:0;margin:0} .cx .cgrid .sw-rotary .rot{max-width:84px;width:100%;height:auto}
 .cx .sw-rotary .rotk,.cx .sw-rotary .rv{display:none}
 .cx .cgrid .cbh{grid-row:auto;height:14px;align-self:end;text-align:center;font:700 10.5px/14px "Archivo Narrow",var(--font-ui);letter-spacing:.06em;color:var(--cink)}
-.cx .cgrid:has(.cbh){grid-template-rows:14px}
+.cx .cgrid.hasbh{grid-template-rows:14px}
 .cx .cbc{flex-direction:row!important;gap:3px;padding:0 3px!important} .cx .cbc>button{flex:1;min-width:0;height:34px;padding:0 2px}
 .cx .cbc:not(.two)>button{flex:0 1 80%}
 .cx .cswrow{display:flex;gap:4px;padding-top:4px} .cx .cswrow>button{flex:1;height:30px}
 .cx .apiGap{width:4px;flex:none} .cx .apiBot .apiBtn{min-width:0;padding:0 2px}
 .cx .cplate.api .cgrid{padding-top:6px}
 .detail.slim{grid-template-columns:minmax(0,1fr)} .detail.slim .dbtns{flex-direction:row;gap:5px} .detail.slim .dbtns>*{flex:1 1 0;min-width:0;height:34px} .detail.slim .dbtns>.scopebox{flex:1.4 1 0}
-.cx .cwin.tight.tighter .cgrid{grid-auto-rows:41px} .cx .cwin.tight.tighter .cgrid .cbh{display:none} .cx .cwin.tight.tighter .cgrid:has(.cbh){grid-template-rows:none} .cx .cwin.tight.tighter .cgrid>.knob svg,.cx .cwin.tight.tighter .sw-rotary .rotk{width:25px;height:25px}
+.cx .cwin.tight.tighter .cgrid{grid-auto-rows:41px} .cx .cwin.tight.tighter .cgrid .cbh{display:none} .cx .cwin.tight.tighter .cgrid.hasbh{grid-template-rows:none} .cx .cwin.tight.tighter .cgrid>.knob svg,.cx .cwin.tight.tighter .sw-rotary .rotk{width:25px;height:25px}
 .cx .cwin.tight.tighter .cvu.cdisp,.cx .cwin.tight.tighter .cvu2.cdisp{min-height:30px;padding:3px} .cx .cwin.tight.tighter .cbc>button{height:28px} .cx .cwin.tight.tighter .cplate.api .cgrid{padding-top:2px}
 /* short of room: tighter cells, the values on the display (and the d-pad's window), the selectors just their knob and setting */
-.cx .cwin.tight .ctop{height:26px} .cx .cwin.tight .cgrid{grid-auto-rows:46px} .cx .cwin.tight .cgrid:has(.cbh){grid-template-rows:12px} .cx .cwin.tight .cgrid .cbh{height:12px;line-height:12px;font-size:9px}
+.cx .cwin.tight .ctop{height:26px} .cx .cwin.tight .cgrid{grid-auto-rows:46px} .cx .cwin.tight .cgrid.hasbh{grid-template-rows:12px} .cx .cwin.tight .cgrid .cbh{height:12px;line-height:12px;font-size:9px}
 .cx .cwin.tight .cgrid>.knob svg{width:28px;height:28px} .cx .cwin.tight .cgrid .knob .kval{display:none}
 .cx .cwin.tight .sw-rotary .rot{display:none} .cx .cwin.tight .sw-rotary .rotk{display:block;width:28px;height:28px} .cx .cwin.tight .sw-rotary .rv{display:block;font:400 8px/9px var(--font-lcd);color:var(--cink)}
 .cx .cwin.tight .cgrid .selr .klab{display:none} .cx .cwin.tight .cbc>button{height:30px} .cx .cwin.tight .apiBot{padding:4px 2px 6px} .cx .cwin.tight .apiBtn{height:24px}
@@ -1167,7 +1167,7 @@ html[data-glass="off"] #sheet::after{display:none}
 .sd .sdmrow{margin:8px 12px 0;flex:none}
 .sd .disp.sdc{flex:1 1 auto;min-height:0;margin:6px 0 0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0}
 .sd .chopWave,.sd .disp.sdc+.disp{margin-top:6px}
-html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:1 1 auto!important}   /* the faceplate takes what the slice pads leave (they stop at their own most), so its screen never collapses to its padding */ html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
+html[data-px] #view .soundView.pxw.hassp>.pxdev{flex:1 1 auto!important}   /* the faceplate takes what the slice pads leave (they stop at their own most), so its screen never collapses to its padding */ html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
 html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] #view .soundView.pxw>.sndpads .spads{grid-auto-rows:minmax(0,1fr)!important;gap:calc(4*var(--u))!important}
 html[data-px] #app #view .soundView.pxw>.sndpads.short .slp{justify-content:center!important;align-items:flex-start!important;flex-direction:column!important;padding-top:0!important;padding-bottom:0!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .pn{display:none!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .nm{position:static!important;margin:0!important;line-height:1!important}   /* slice pads too short for two lines: the time alone, in the middle (the order reads left to right) */
 html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
@@ -1305,7 +1305,7 @@ body.tight #deck.low{grid-template-columns:minmax(0,1fr) auto auto auto;grid-tem
 .sd .sdsong #bTempo{height:22px} .sd .sdsong #bTempo b{font-size:15px} .sd .sdsong #bTempo small{font-size:11px} .sd .sdsong #bMenu{height:22px}
 .sd .sdsong #note{left:0;top:0;height:22px;width:calc(100% - 90px)}
 /* the Sound screen's song line follows the deck's own sizes: on a short phone the same tighter lines, on a narrow one the bar count gives the scene's name its room */
-body:has(#deck.low) .sd .sdsong{padding-bottom:6px} @media (max-height:740px){body:has(#deck.low) .sd .sdsong{margin-top:6px;height:20px;padding-bottom:4px} body:has(#deck.low) .sd .sdsong #dhd{gap:9px} body:has(#deck.low) .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:20px}}
+body.dlow .sd .sdsong{padding-bottom:6px} @media (max-height:740px){body.dlow .sd .sdsong{margin-top:6px;height:20px;padding-bottom:4px} body.dlow .sd .sdsong #dhd{gap:9px} body.dlow .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:20px}}
 body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{gap:9px} body.tight .sd .sdsong :is(.dpos,#bTempo,#bMenu){height:22px}
 /* engine colour (2026-11-28): the nameplate above the knobs, the pointers, the page tab's mark and modulation arcs */
 .soundView .nplate{display:flex;align-items:center;gap:8px;height:14px;flex:none;margin:2px 6px -2px;font:600 10.5px var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--i-leg);opacity:.8}
@@ -1314,7 +1314,7 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view.short .soundView .nplate{display:none}
 .soundView[data-eng] :is(.ik,.idet) .ki{stroke:var(--ec)!important} .soundView[data-eng] .sdtabs button.on::after{background:var(--ec)} .soundView[data-eng] .km{stroke:var(--ec)!important}
 .soundView[data-eng] .sdmap .mc.modded .klab::before{background:var(--ec)}
-#view:has(>:is(.padsView,.soundView,.seqView)){margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .seqView{padding-bottom:4px} .soundView{padding-bottom:4px} #view:has(>:is(.soundView,.seqView)){margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
+#view.pg{margin:0 -4px;padding:2px 4px 0} .padsView{padding:0 0 4px} .seqView{padding-bottom:4px} .soundView{padding-bottom:4px} #view.pg.pg2{margin-top:-2px;padding-top:2px}   /* the Sound screen starts where the deck does, with room above for its bezel's outer line */ .padsView .toolbar .keys{height:100%} .padsView .toolbar{overflow:visible}   /* the page reaches 4px past the column, so the pads' edges and the picked pad's ring aren't clipped, while the pads line up with the keys above and below */
 .pdw .pdph{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;pointer-events:none;will-change:transform}
 :is(.ik,.idet) .kcap::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--i-kn1) 0 2.5deg,var(--i-kn2) 2.5deg 5deg);transform:rotate(var(--kr,0deg))}   /* only the ridges turn with the pointer: the shadow and the shine stay where the light is */
 /* Map mode: the page stays put; one line of sources takes the place of the line under the name, the same height */
@@ -1793,7 +1793,7 @@ html[data-px] #view .pxdev .pxst8 .c0{background:#C8382A} html[data-px] #view .p
 html[data-px] #view .pxdev .kgrid>*{grid-column:var(--cs,auto) / span var(--sp,30)!important;grid-row:auto!important}
 
 html[data-px] #view .pxdev .pxro .mc{flex-direction:row!important;justify-content:flex-start!important}
-html[data-px] #view .pxdev .pxscr .sdsub:not(:has(button,.sdinfo)){display:none!important}
+html[data-px] #view .pxdev .pxscr .sdsub.bare{display:none!important}
 html[data-px] #view .pxdev .pxlcd>*{background-color:var(--lcdbg,#000)!important}
 html[data-px] #view .pxdev .pxlcd :is(.fxm,.fxm i){background:var(--lcdbg,#000)}
 html[data-rd][data-px] #app #view .pxdev[data-dev] .pxlcd .parts .pchip.pchip.on{color:var(--lcdbg)!important}   /* a lit chip: the screen's glass colour on its ink */
@@ -1958,7 +1958,7 @@ html[data-px] #view .sbpg .sbkeys .sbsep{display:none!important}
 html[data-px] #app>#view,html[data-px] #app>#view.snug{margin:0!important;padding:0!important}
 
 /* the pad card and its knobs: one screen (the view clips, so the card reaches down instead) */
-html[data-px] body:has(#view .padsView .pdk) #deck{margin-bottom:calc(-6*var(--u))!important}
+html[data-px] body #deck#deck.pads.pads.pads{margin-bottom:calc(-6*var(--u))!important}
 html[data-px] #app .padsView .pdk{margin-top:0!important}
 /* the key row over the page tabs, as the mockup: 20 high keys 2 apart, the tabs 22 high, 6 between */
 html[data-px] #app #tabs{margin-top:0!important;height:calc(22*var(--u))!important;gap:calc(2*var(--u))!important}
@@ -1972,7 +1972,6 @@ html[data-px] :is(#app,#sheet) .kw.haspxk>:not(canvas.pxk){display:none!importan
 html[data-px] :is(#app,#sheet) .kw.haspxk>canvas.pxk{display:block!important;position:absolute!important;image-rendering:pixelated;pointer-events:none}
 
 html[data-px] #app #top .tb svg{width:calc(13*var(--u))!important;height:calc(13*var(--u))!important}
-html[data-px] #app #top .dpos #dBar[style*="none"]{display:none!important}
 
 html[data-px] #app #top .tb.ic>svg{display:none!important}
 html[data-px] #app #top .tb.ic>canvas.pxi{display:block;image-rendering:pixelated;flex:none}
@@ -2154,7 +2153,7 @@ html[data-skin="desk"][data-rd][data-px] #app #top #bMenu{background:var(--w-fac
 html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,#scenes){box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-dk),inset 2px 2px 0 var(--w-hi),inset -2px -2px 0 var(--w-dk)!important}
 
 /* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
-html[data-px] #top #bMenu:has(canvas){gap:0!important} html[data-px] #top #bMenu:has(canvas)>i{display:none!important}
+html[data-px] #top #bMenu{gap:0!important} html[data-px] #top #bMenu>i{display:none!important}
 html[data-px] #app #deck #bLoop.dseg{width:calc(20*var(--u))!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important}
 html[data-px] #app #deck #bLoop.dseg::after{width:calc(9*var(--u))!important;height:calc(9*var(--u))!important;background:var(--accent)!important;-webkit-mask:var(--ic-loop) center/contain no-repeat;mask:var(--ic-loop) center/contain no-repeat;image-rendering:pixelated}
 html[data-px] #app #deck #bLoop.dseg.song::after{-webkit-mask-image:var(--ic-song);mask-image:var(--ic-song)}
@@ -2213,7 +2212,7 @@ html[data-skin="desk"][data-px] #sheet .st.ok{color:#007000!important} html[data
 html[data-skin="desk"][data-px] #sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
 html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip{color:var(--dsb)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsb) 55%,var(--dsi))!important}   /* FM's parts screen is drawn through an inverting filter: its chips take the colours the other way round (the other screens keep the plain chip colours above) */
 html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
-html[data-px] #view .fxView .fxPanel:has(.fxli){overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}   /* the list of devices to add is a picker: it scrolls, like the sound browser */
+html[data-px] #view .fxView .fxPanel.fxl{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}   /* the list of devices to add is a picker: it scrolls, like the sound browser */
 html[data-px] #app #view .sbpg>.sbkeys{height:auto!important;min-height:0!important;flex:none!important;align-items:stretch}   /* the browser's keys sit in their own row, at the same height as every page's bottom row */
 /* the drum's edit pages (2026-12-21): Quick · Body · Attack · Noise chips at the top of its screen, as on the synths' part screens */
 .disp.hasch{display:flex;flex-direction:column;gap:4px;padding-top:4px} .disp.hasch .dcv{position:relative;flex:1 1 0;min-height:0}
@@ -2224,7 +2223,7 @@ html[data-rd][data-px] #view .pxdev .drchips{gap:calc(3*var(--u))!important;padd
 html[data-rd][data-px] #app #view .pxdev .drchips .pchip{height:max(calc(18*var(--u)),30px)!important;padding:0 calc(2*var(--u))!important;border-radius:var(--pxr,0)!important;background:none!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 45%,var(--dsb))!important;color:var(--dsi)!important;font:400 var(--px-t0)/1 var(--fs)!important;text-transform:uppercase;white-space:nowrap;overflow:hidden}
 html[data-rd][data-px] #app #view .pxdev .drchips .pchip.on{background:var(--dsi)!important;color:var(--dsb)!important;box-shadow:none!important}
 html[data-rd][data-px] #app #view .pxdev .pxscr .sdsub{flex-wrap:nowrap!important;align-items:center} html[data-rd][data-px] #app #view .pxdev .pxscr .sdsub>.drchips{flex:1 1 auto!important;gap:calc(3*var(--u))!important} html[data-rd][data-px] #app #view .pxdev .pxscr .sdsub>.drchips>.pchip{flex:1 1 auto!important;justify-content:center;text-align:center}
-@media (max-height:720px){html[data-rd][data-px] #app #view .pxdev .pxscr .sdsub:has(>.cats){display:none!important}}   /* a short phone: the picture keeps the room (the sound list picks the same) */
+@media (max-height:720px){html[data-rd][data-px] #app #view .pxdev .pxscr .sdsub.hascats{display:none!important}}   /* a short phone: the picture keeps the room (the sound list picks the same) */
 html[data-px] #app #view .pxw>.sdh.maph{height:auto!important;align-items:center!important}   /* Map: the line of sources wraps under the name and keys, and the faceplate makes room for it */
 /* editable names (2026-12-21): the pad's name on the Sound page and a group's or bus's name on its effects page are boxes, like the
    project's name in the menu, so you can see they can be typed in */
@@ -2420,7 +2419,7 @@ html[data-skin="desk"][data-mac][data-px] #app #view .mx2 :is(.sname,.fval,.ms2 
   </header>
   <section id="deck" aria-label="Song">
     <div id="dhd"><div class="dpos"><b id="dScene"></b><span id="dBar"></span></div><div id="note" role="status" aria-live="polite"></div><button class="dseg" id="bLoop" aria-label="Playback mode"></button><button class="dtempo" id="bTempo" aria-label="Tempo"><b>96</b><small>bpm</small></button><button class="dmenu" id="bMenu" aria-label="Project menu"><i></i><i></i><i></i></button></div><i id="drule" aria-hidden="true"></i>
-    <div id="dstrip"><span id="dSong"></span></div>
+    <div id="dstrip"></div>
     <nav id="scenes" aria-label="Scenes"></nav>
     <div id="dpad"></div>
   </section>
@@ -2481,7 +2480,16 @@ html[data-skin="desk"][data-mac][data-px] #app #view .mx2 :is(.sname,.fval,.ms2 
 <script>
 'use strict';
 /* ================= build-time payloads ================= */
-const WASM_BYTES = (() => { const s = atob("@WASM_B64@"), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; })();
+// The engine, built twice from the same source: one that works on four numbers at a time and needs about half the processor time (packed; Safari 16.4 and
+// later, and every current browser), and one for browsers without that. They sound the same.
+const ENGINE = { simd: "@WASM_SIMD_B64@", plain: "@WASM_B64@", bytes: null, fast: false, noFast: false };
+const unB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function engineBytes() { if (ENGINE.bytes) return ENGINE.bytes;
+  if (!ENGINE.noFast) try {   // a ten-instruction program that only a browser with vector instructions accepts
+    if (WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]))) {
+      const u = new Uint8Array(await new Response(new Blob([unB64(ENGINE.simd)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      if (WebAssembly.validate(u)) { ENGINE.bytes = u; ENGINE.fast = true; return u; } } } catch (e) {}
+  ENGINE.fast = false; return ENGINE.bytes = unB64(ENGINE.plain); }
 const WT_SRC = "@WT_SRC@";   // the wavetable maths, for the render worker
 const HOST_SRC = "@HOST_SRC@", WORKLET_SRC = HOST_SRC + `
 class TFProc extends AudioWorkletProcessor {
@@ -2542,11 +2550,12 @@ const PXDRAW = (() => { const C = CanvasRenderingContext2D.prototype, N = {}, S 
   C.closePath = function () { if (on(this)) { const s = st(this); if (s.cur && s.cur.length) { s.cur.push(s.cur[0].slice()); s.cur.closed = true; } } return N.closePath.call(this); };
   C.rect = function (x, y, w, h) { if (on(this)) { add(this, x, y, true); add(this, x + w, y); add(this, x + w, y + h); add(this, x, y + h); add(this, x, y); st(this).cur.closed = true; } return N.rect.call(this, x, y, w, h); };
   if (N.roundRect) C.roundRect = function (x, y, w, h) { if (on(this)) { add(this, x, y, true); add(this, x + w, y); add(this, x + w, y + h); add(this, x, y + h); add(this, x, y); st(this).cur.closed = true; } return N.roundRect.apply(this, arguments); };   // square corners in the pixel look (a rounded box was left out of the drawing altogether)
-  C.arc = function (x, y, r, a0, a1, ccw) { if (on(this)) { let d = a1 - a0; if (ccw) { if (d > 0) d -= Math.PI * 2 * Math.ceil(d / (Math.PI * 2)); } else if (d < 0) d += Math.PI * 2 * Math.ceil(-d / (Math.PI * 2)); if (Math.abs(d) > Math.PI * 2) d = Math.sign(d) * Math.PI * 2;
+  // (a display can have no room for a moment, in a dialog that is closing: a circle is a point there, not an error that stops the drawing)
+  C.arc = function (x, y, r, a0, a1, ccw) { if (!(r > 0)) r = 0; if (on(this)) { let d = a1 - a0; if (ccw) { if (d > 0) d -= Math.PI * 2 * Math.ceil(d / (Math.PI * 2)); } else if (d < 0) d += Math.PI * 2 * Math.ceil(-d / (Math.PI * 2)); if (Math.abs(d) > Math.PI * 2) d = Math.sign(d) * Math.PI * 2;
       const n = Math.max(6, Math.ceil(Math.abs(d) * Math.max(4, r) / 2)), s = st(this); for (let i = 0; i <= n; i++) { const a = a0 + d * i / n; add(this, x + r * Math.cos(a), y + r * Math.sin(a), i === 0 && !s.cur); } }
     return N.arc.call(this, x, y, r, a0, a1, ccw); };
-  C.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { if (on(this)) { const n = 48, s = st(this); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, cx = rx * Math.cos(a), cy = ry * Math.sin(a); add(this, x + cx * Math.cos(rot) - cy * Math.sin(rot), y + cx * Math.sin(rot) + cy * Math.cos(rot), i === 0 && !s.cur); } }
-    return N.ellipse.apply(this, arguments); };
+  C.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { if (!(rx > 0)) rx = 0; if (!(ry > 0)) ry = 0; if (on(this)) { const n = 48, s = st(this); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, cx = rx * Math.cos(a), cy = ry * Math.sin(a); add(this, x + cx * Math.cos(rot) - cy * Math.sin(rot), y + cx * Math.sin(rot) + cy * Math.cos(rot), i === 0 && !s.cur); } }
+    return N.ellipse.call(this, x, y, rx, ry, rot, a0, a1, ccw); };
   const last = g => { const s = st(g); return s.cur && s.cur.length ? s.cur[s.cur.length - 1] : null; }, inv = (g, p) => { const m = g.getTransform().inverse(); return [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]; };
   C.quadraticCurveTo = function (cx, cy, x, y) { if (on(this)) { const l = last(this); if (l) { const [x0, y0] = inv(this, l); for (let i = 1; i <= 16; i++) { const t = i / 16, u = 1 - t; add(this, u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y); } } else add(this, x, y, true); } return N.quadraticCurveTo.call(this, cx, cy, x, y); };
   C.bezierCurveTo = function (ax, ay, bx, by, x, y) { if (on(this)) { const l = last(this); if (l) { const [x0, y0] = inv(this, l); for (let i = 1; i <= 24; i++) { const t = i / 24, u = 1 - t; add(this, u * u * u * x0 + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * x, u * u * u * y0 + 3 * u * u * t * ay + 3 * u * t * t * by + t * t * t * y); } } else add(this, x, y, true); } return N.bezierCurveTo.call(this, ax, ay, bx, by, x, y); };
@@ -2604,7 +2613,7 @@ function pxKnobPaint(el, pre) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !
       for (let q = 0; q < pw; q++) pxLine(g, x0 + q * ox - (pw - 1) * ox / 2, y0 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, x1 + q * ox - (pw - 1) * ox / 2, y1 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, ln); } }
   else { const mx = el.closest('.mxp') && !el.closest('.sdrv'), on = mx ? V('--w-kv') || V('--px-tx') : V('--o-kn') || V('--accent'), th = Math.max(2, Math.round(D / 7)) * k;   // Desktop's mixer is window grey: its knobs take the window's ink
     pxRing(g, c, c, r - th, r, el.closest('.mxp') && V('--w-kt') || '#403E39', -135, 135); if (deg > -135) pxRing(g, c, c, r - th, r, on, -135, deg); } }
-function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(); } catch (_) {}
+function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { pxIcons(); } catch (_) {}
   const todo = [];
   for (const el of document.querySelectorAll('#view .knob.ik, #view .idet, #sheet .knob.ik, #sheet .idet')) { if (el.closest('.synDev,.dev,.cwin')) continue; const kw = el.querySelector(':scope > .kw'); if (!kw) continue;
     if (el._pxkw !== kw) { el._pxkw = kw; const cv = document.createElement('canvas'); cv.className = 'pxk'; kw.append(cv); el._pxcv = cv; kw.classList.add('haspxk');
@@ -2622,7 +2631,10 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
   document.querySelectorAll('#view .sndpads').forEach(sp => { const t = sp.querySelector('.slp'); sp.classList.toggle('short', !!t && t.offsetHeight < 40); }); }
 // the top bar's icons, drawn on the screen's pixels as the mockup draws them
 const PX_ICO = { bPlay: 20, bRec: 20, bUndo: 18, bEdit: 18, bPanel: 18, bMenu: 18 };
-function pxIcons() { const cs = getComputedStyle(document.getElementById('top') || document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
+// (reading the colours makes the browser work out the page's styles there and then, so it is done only when a key's state, its drawing or the look changed)
+let icSig = ''; const icState = () => { let k = UI.pxSkin + UI.pxTheme + PXU + '|' + PXG + (T.playing ? 'p' : 's'); for (const id in PX_ICO) { const b = document.getElementById(id); if (b) k += '|' + b.className + (b.querySelector(':scope > canvas.pxi') ? '' : '!'); } return k; };
+function pxIcons() { if (icState() === icSig) return; pxIconsDraw(); icSig = icState(); }
+function pxIconsDraw() { const cs = getComputedStyle(document.getElementById('top') || document.documentElement), T0 = cs.getPropertyValue('--px-tx').trim(), D = cs.getPropertyValue('--px-dm').trim(), BG = cs.getPropertyValue('--px-bg').trim();
   for (const id in PX_ICO) { const b = document.getElementById(id); if (!b) continue; const kind = id === 'bPlay' ? (T.playing ? 'stop' : 'play') : id, on = b.classList.contains('on') && id !== 'bRec', T1 = b.classList.contains('pnk') ? '#F0402C' : on ? (cs.getPropertyValue('--px-ion').trim() || BG) : T0;
     let cv = b.querySelector(':scope > canvas.pxi'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'pxi'; b.append(cv); }
     if (RD()) { pxIconFine(b, cv, kind, PX_ICO[id], T1, D); continue; }
@@ -2648,7 +2660,9 @@ function pxIconFine(b, cv, kind, wu, T1, D) { const s = PXU / PXG, w = Math.roun
   if (kind === 'bPanel') { const X = Math.round(cx), Y = Math.round(cy); R(X - 1, Y - 9, t, 6, T1); R(X - 1, Y + 3, t, 6, T1); R(X - 9, Y - 1, 6, t, T1); R(X + 3, Y - 1, 6, t, T1); R(X - 1, Y - 1, t, t, D); }
   if (kind === 'bMenu') { const x0 = Math.round(cx - 8); for (const k of [-6, -1, 4]) R(x0, Math.round(cy) + k, 16, t, T1); } }
 function pxKnobsSoon() { if (!PXK.raf) PXK.raf = requestAnimationFrame(pxKnobs); }
-addEventListener('DOMContentLoaded', () => { if (document.fonts) document.fonts.ready.then(() => setTimeout(() => { try { dBarFit(); } catch (_) {} }, 250)); PXK.ob = new MutationObserver(pxKnobsSoon); PXK.ob.observe(document.body, { childList: true, subtree: true }); pxKnobsSoon(); });
+addEventListener('DOMContentLoaded', () => { // only elements coming or going can bring a knob, an icon or a new shape of page: words that change don't, nor do the canvases pxKnobs adds itself
+  const part = L => { for (const n of L) if (n.nodeType === 1 && !(n.localName === 'canvas' && (n.className === 'pxk' || n.className === 'pxi'))) return true; return false; };
+  PXK.ob = new MutationObserver(rs => { for (const r of rs) if (part(r.addedNodes) || part(r.removedNodes)) { pxKnobsSoon(); return; } }); PXK.ob.observe(document.body, { childList: true, subtree: true }); pxKnobsSoon(); });
 function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI.pxTheme) || PX_THEMES[0], st = document.documentElement.style;
   const cols = px ? PX_PADS : PAD_COLORS0;   // 2026-12-21: eight clear hues again, in every theme; the four families made pads hard to tell apart cols.forEach((c, i) => PAD_COLORS[i] = c);
   if (px) { st.setProperty('--accent', t.ac); st.setProperty('--accent-ink', '#0A0A09'); } else { st.removeProperty('--accent'); st.removeProperty('--accent-ink'); }
@@ -2800,7 +2814,7 @@ function applyTheme() {   // one body in two finishes (the old colour themes are
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
     const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), mix = (a, pct, b) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v * pct + B[i] * (1 - pct))).join(',') + ')'; }, a = '#E5552F';
     [['accent-hi', .62, '#ffffff'], ['accent-lo', .72, '#000000'], ['accent-deep', .34, '#000000'], ['accent-ring', .52, '#111111']].forEach(([k, p, b]) => root.style.setProperty('--' + k, mix(a, p, b))); root.style.setProperty('--accent-glow', 'rgba(229,85,47,.55)'); }
-  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); headFit(); ikRefit(); $('#pstrip')._k = null; if (P) refreshStrip(); }; document.fonts.load('500 12px "Instrument Sans"').then(refit); for (const f of ['PxText', 'PxSmall']) document.fonts.load('16px ' + f, 'A·').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
+  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); ikRefit(); $('#pstrip')._k = null; if (P) refreshStrip(); }; document.fonts.load('500 12px "Instrument Sans"').then(refit); for (const f of ['PxText', 'PxSmall']) document.fonts.load('16px ' + f, 'A·').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
   document.body.dataset.pads = UI.padStyle === 'dark' ? 'dark' : 'tint'; readColors();
   const m = document.querySelector('meta[name="theme-color"]'), sk = isPx() ? pxSkinOf(UI.pxSkin) : null; if (m) m.content = !sk ? silver ? '#CBC8C1' : '#282725' : !skinMac(sk) ? '#000080' : skinDark(sk) ? '#26263C' : '#6666AA';   // a browser's own bar above the page: the title bar's blue, or Classic's desktop
 }
@@ -3089,16 +3103,16 @@ async function startEngine() {
     await c0.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' })));
     if (ctx !== c0) return;
     // hand over the compiled module when the browser allows it (code already optimised survives a restart); the bytes otherwise. The first engine on a module warms its code.
-    const mod = ENG.byBytes ? null : await getModule().catch(() => null), warm = !ENG.warmed || !mod;
+    const mod = ENG.byBytes ? null : await getModule().catch(() => null), warm = !ENG.warmed || !mod; await engineBytes();
     if (ctx !== c0) return;   // restarted while this one was loading
     const clip = ctx.createWaveShaper(); clip.curve = new Float32Array([-1, 1]); clip.oversample = 'none'; clip.connect(ctx.destination);   // second hard clip, belt and braces
     const make = (wasm, warm) => new AudioWorkletNode(c0, 'tf-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { wasm, warm } });
     const plug = node => { node.connect(clip);
       node.port.onmessage = e => { if (ENG.node !== node) return; if (e.data.t !== 'bytes') return onEngine(e.data);   // (a node that was replaced has nothing more to say)
-        ENG.byBytes = true; try { node.disconnect(); plug(make(WASM_BYTES, true)); } catch (err) { onEngine({ t: 'err', msg: String(err && err.message || err) }); } };
+        ENG.byBytes = true; try { node.disconnect(); plug(make(ENGINE.bytes, true)); } catch (err) { onEngine({ t: 'err', msg: String(err && err.message || err) }); } };
       ENG.node = node; ENG.sent.clear(); UPQ.jobs.length = 0; syncProject(); sendClick(); };
     let node = null; if (mod) try { node = make(mod, warm); } catch (e) { node = null; }
-    plug(node || make(WASM_BYTES, true));
+    plug(node || make(ENGINE.bytes, true));
   } catch (e) { if (ctx !== c0) return;   // this one was replaced by a restart while it loaded: not a real failure
     ENG.err = e.message || String(e); ENG.errLog = (ENG.errLog || []).concat('start: ' + ENG.err).slice(-5); console.error(e); alertNote('The audio engine could not start: ' + ENG.err, ['Engine check', openDiag]); }
 }
@@ -3134,11 +3148,14 @@ function onEngine(m) {
     alertNote(`Safety mute on ${who}: ${m.why === 1 ? 'it produced invalid audio' : 'levels ran away'}. It has been reset.` + (n - lastTrip < 4000 ? ' Check feedback, resonance and drive.' : ''));
     lastTrip = n; trail('safety mute: ' + who + (m.why === 1 ? ' (invalid audio)' : ' (runaway level)')); TRAIL.trips = TRAIL.trips.concat(new Date().toTimeString().slice(0, 8) + ' ' + who + (m.why === 1 ? ': invalid audio' : ': runaway level') + ' · effects ' + ((P.chans[m.ch] || {}).fx || []).filter(f => f.on).map(f => (FX_DEFS[f.type] || {}).name + (FX_DEFS[f.type] && FX_DEFS[f.type].modes.length > 1 ? ' ' + FX_DEFS[f.type].modes[f.mode || 0].n : '')).join(', ')).slice(-8);
   } else if (m.t === 'err' && /^display data/.test(m.msg)) { appError(m.msg); SCOPE.key = null; setTimeout(() => { if (typeof scopeWant === 'function') scopeWant(); }, 500);   // the engine dropped a display's numbers: ask for them again (sound was never affected)
+  } else if (m.t === 'err' && (!ENG.ready || /^while rendering/.test(m.msg)) && ENGINE.fast) {   // the fast engine failed on this device: the other one takes over, and stays
+    trail('fast engine: ' + m.msg); ENG.errLog = (ENG.errLog || []).concat('fast engine: ' + m.msg).slice(-5); ENGINE.noFast = true; ENGINE.fast = false; ENGINE.bytes = null; modWait = null; ENG.warmed = false; AUD.restarting = false; restartAudio(true);
   } else if (m.t === 'err') { ENG.err = m.msg; ENG.errLog = (ENG.errLog || []).concat(m.msg).slice(-5); alertNote('Audio engine error: ' + m.msg, ['Engine check', openDiag]); }
   else if (m.t === 'oom') { const freed = engineTidy(true); if (freed && m.key && !ENG.oomRetry.has(m.key)) { ENG.oomRetry.add(m.key); ENG.sent.delete('T' + m.key); ENG.sent.delete(m.key); ensureTable(m.key); ensureSample(m.key, true); setTimeout(() => ENG.oomRetry.delete(m.key), 5000); }
     else alertNote('Out of memory: remove unused sounds or effects, or freeze pads'); }
 }
-async function getModule() { if (!wasmModule) wasmModule = await WebAssembly.compile(WASM_BYTES); return wasmModule; }
+let modWait = null;
+function getModule() { return modWait || (modWait = (async () => wasmModule = await WebAssembly.compile(await engineBytes()))().catch(e => { modWait = null; throw e; })); }   // compiled once, however many ask for it at the same time
 async function renderOffline(order, tail, tap, onProgress, opts = {}) {
   const mod = await getModule(), samples = new Map();
   for (const id of usedSampleIds()) { const s = SAMPLES.get(id); if (s) samples.set(id, s); }
@@ -3384,10 +3401,10 @@ function renderAll() { pxRoles(); osTitle(); renderScenes(); renderView(); updat
 function setView(v) { if (UI.entry) UI.entry.close(); if (typeof SB !== 'undefined' && SB.on) sbClose(); if (UI.sheet && v !== UI.view) closeSheet();   // a menu belongs to the page it was opened on: changing page closes it
   if (v !== UI.view) UI.map = null;   // Map mode belongs to the synth page: leaving it ends it, so knobs never stay stuck picking
   const from = UI.view; navReset(); UI.view = v; renderView(); savePrefs(); if (from !== v) pageMove(from, v); }
-// changing page: the new page settles in from the side of its tab. The screen moves as one; the transport and the tabs stay still, and a tap never waits on it
+// changing page: the new page settles in from the side of its tab. What every page shares (the toolbar, the scenes, the tabs) stays still, and a tap never waits on it
 const PAGE_ORDER = ['pads', 'sound', 'seq', 'mix'], PAGE_MOTION = { slide: { px: 48, ms: 220, n: 'Slide' }, subtle: { px: 10, ms: 140, n: 'Subtle' }, off: { px: 0, ms: 0, n: 'Off' } };   // Menu › Page motion
 function pageMove(from, to) { const a = PAGE_ORDER.indexOf(from), b = PAGE_ORDER.indexOf(to), M = PAGE_MOTION[UI.motion] || PAGE_MOTION.slide; if (a < 0 || b < 0 || !M.ms) return;
-  const dir = b > a ? 1 : -1, V = $('#view'), dk = $('#deck'), parts = e => [...e.children].flatMap(c => getComputedStyle(c).display === 'contents' ? parts(c) : c), out = parts(V); if (dk && !V.contains(dk)) out.unshift(...parts(dk));   // the whole screen moves, its song line too: what is inside the two boxes, which cut it off at the screen's edges
+  const dir = b > a ? 1 : -1, parts = e => [...e.children].flatMap(c => getComputedStyle(c).display === 'contents' ? parts(c) : c), out = parts($('#view'));   // what is inside the page, which cuts it off at the screen's edges
   for (const el of out) if (el.animate) el.animate([{ opacity: 0, transform: `translateX(${dir * M.px}px)` }, { opacity: 1, transform: 'none' }], { duration: M.ms, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
 function renderView() {
   for (const k in HELD) if (k[0] !== 's') padUp(k.includes('~') ? k : +k);   // strip pads (keys 's…') live in the panel and keep playing
@@ -3398,14 +3415,15 @@ function renderView() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (UI.view === 'fx' ? UI.fxBack : UI.view)));
   $('#deck').classList.toggle('min', UI.view === 'sound' && !isPx()); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
-  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFitSoon();   // the Sound page: one display, its first line the song's
-  updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top')); headFit();
+  const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss);   // the Sound page: one display, its first line the song's
+  V.classList.toggle('pg', /^(pads|sound|seq)$/.test(UI.view)); V.classList.toggle('pg2', /^(sound|seq)$/.test(UI.view));
+  updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
 }
 function updateTransport() {
-  $('#bPlay').innerHTML = T.playing ? '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7.5 5.2 19 12 7.5 18.8z"/></svg>';
-  $('#bPlay').classList.toggle('on', T.playing); const r = $('#bRec'); r.classList.toggle('armed', T.rec && !T.playing); r.classList.toggle('on', T.rec && T.playing);
+  const pk = $('#bPlay'), kind = T.playing ? 'stop' : 'play'; if (pk._k !== kind) { pk._k = kind; pk.innerHTML = T.playing ? '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7.5 5.2 19 12 7.5 18.8z"/></svg>'; }
+  pk.classList.toggle('on', T.playing); const r = $('#bRec'); r.classList.toggle('armed', T.rec && !T.playing); r.classList.toggle('on', T.rec && T.playing);
   $('#bLoop').classList.toggle('song', T.loop !== 'scene');
-  $('#bLoop').innerHTML = `<i${T.loop === 'scene' ? ' class="on"' : ''}><span class="lg">Loop scene</span><span class="sh">Loop</span></i><i${T.loop === 'scene' ? '' : ' class="on"'}><span class="lg">Play song</span><span class="sh">Song</span></i>`; $('#bTempo b').textContent = String(+P.bpm.toFixed(1));
+  const lk = $('#bLoop'); if (lk._k !== T.loop) { lk._k = T.loop; lk.innerHTML = `<i${T.loop === 'scene' ? ' class="on"' : ''}><span class="lg">Loop scene</span><span class="sh">Loop</span></i><i${T.loop === 'scene' ? '' : ' class="on"'}><span class="lg">Play song</span><span class="sh">Song</span></i>`; } const tb = $('#bTempo b'), tt = String(+P.bpm.toFixed(1)); if (tb.textContent !== tt) tb.textContent = tt; pxKnobsSoon();
 }
 // while the sound is off, the meter's screen says so (no shade over the page); the next touch anywhere wakes it and still does what it touched
 function updateSoundChip() { const need = !ctx || ctx.state !== 'running'; document.body.classList.toggle('asleep', need && !WAKE.off);
@@ -3485,10 +3503,10 @@ const SLOTP = { scene: -2, px: -1 };
 // the song display's header: the scene you're on (or the one playing) and where in it; the strip line: how much song there is
 const DECK = { sig: '' };
 function deckInfo(pos) { const i = pos && pos.scene >= 0 ? pos.scene : UI.scene, sc = P.scenes[i]; if (!sc) return;
-  const bars = sc.bars * Math.max(1, sc.repeat || 1), b = pos && pos.scene >= 0 ? Math.min(bars, Math.floor(pos.tick / BAR) + 1) : 0, n = P.scenes.filter(x => noteCount(x)).length;
-  const sig = i + '|' + b + '|' + bars + '|' + sc.name + '|' + n + '|' + P.scenes.length; if (sig === DECK.sig) return; DECK.sig = sig;
-  $('#dScene').textContent = sc.name || 'Scene ' + (i + 1); const db = $('#dBar'), bt = b ? (isPx() ? `${b}/${bars}` : `bar ${b} of ${bars}`) : `${bars} bar${bars > 1 ? 's' : ''}`; const fk = bt + '|' + $('#dScene').textContent + '|' + innerWidth; if (db._k !== fk) { db.textContent = bt; db._k = fk; dBarFitSoon(); }
-  $('#dSong').innerHTML = `<b>${n}</b> scene${n === 1 ? '' : 's'} made`; }
+  const bars = sc.bars, b = Math.min(bars, Math.floor((pos && pos.scene >= 0 ? pos.tick : playFrom()) / BAR) + 1);   // the bar heard now, or the one Play starts from
+  const sig = i + '|' + b + '|' + bars + '|' + sc.name + '|' + P.scenes.length; if (sig === DECK.sig) return; DECK.sig = sig;
+  const nm = $('#dScene'), db = $('#dBar'), t = sc.name || 'Scene ' + (i + 1), w = '0'.repeat(String(bars).length) + '/' + bars;
+  if (nm.textContent !== t) nm.textContent = t; if (db.dataset.w !== w) db.dataset.w = w; db.textContent = b + '/' + bars; }   // data-w: the longest reading, whose room the count always keeps
 function updatePlayingSlot(pos) { const sc = $('#scenes'), i = pos ? pos.scene : -1, kids = sc.children; deckInfo(pos);
   if (i !== SLOTP.scene || (kids[i] && !kids[i].classList.contains('playing'))) { for (let k = 0; k < kids.length; k++) { const on = k === i; if (kids[k].classList.contains('playing') !== on) kids[k].classList.toggle('playing', on); const pr = kids[k].querySelector('.prog'); if (!on && pr) pr.style.transform = 'scaleX(0)'; } SLOTP.scene = i; SLOTP.px = -1; }
   if (i < 0 || !kids[i]) return; const f = Math.max(0, Math.min(1, pos.tick / sceneLen(i))), px = Math.round(f * 56); if (px === SLOTP.px) return; SLOTP.px = px;
@@ -3542,14 +3560,14 @@ function padArtFit() { const g = document.querySelector('.padsView .grid'), p = 
   const room = pn.getBoundingClientRect().top - nm.getBoundingClientRect().top - (parseFloat(cs.paddingTop) || 0) - 1;
   g.style.setProperty('--nml', String(room >= 2 * lh ? 2 : 1)); g.style.setProperty('--nms', String(room >= 1.36 * lh ? 2 : 1)); g.classList.toggle('tight', room >= 2 * lh && room < 2 * lh + 3 * PXU); }   // tight: two lines just fit, so the selected name's highlight drops its extra padding
 function refreshPadDots() {
-  const grid = document.querySelector('.grid'); if (!grid) return; grid.classList.toggle('swapping', UI.swapFrom != null && !UI.keys); const sc = P.scenes[UI.scene], chop = padChop(), kb = document.querySelector('.kbtn'); if (kb) kb.textContent = chopOf(UI.pad) ? 'Chop' : 'Keys'; const km = UI.keys && document.querySelector('.padsView .kmode'); if (km) { const ml = keysModeLabel(UI.pad), b = km.querySelector('b'); if (b.textContent !== ml) b.textContent = ml; }   // the mode key follows the Keys sheet as it changes
+  const grid = document.querySelector('.grid'); if (!grid) return; grid.classList.toggle('swapping', UI.swapFrom != null && !UI.keys); const sc = P.scenes[UI.scene], chop = padChop(), kb = document.querySelector('.kbtn'); if (kb) { const t = chopOf(UI.pad) ? 'Chop' : 'Keys'; if (kb.textContent !== t) kb.textContent = t; } const km = UI.keys && document.querySelector('.padsView .kmode'); if (km) { const ml = keysModeLabel(UI.pad), b = km.querySelector('b'); if (b.textContent !== ml) b.textContent = ml; }   // the mode key follows the Keys sheet as it changes
   [...grid.children].forEach(pd => { const cell = +pd.dataset.cell; let pi, name;
     let pn = null, kc = null;
     if (UI.keys) { pi = UI.pad; if (chop) name = cell < chop.pts.length ? sliceName(UI.pad, cell) : '—'; else { kc = keyCell(cell); name = kc.name; pn = kc.pn; }
       pd.classList.add('kp'); pd.classList.remove('sel', 'has', 'frz'); }
     else { pi = UI.bank * 16 + cell; const p = P.pads[pi]; name = padUsed(p) ? (p.name || (p.src === 'synth' ? 'Synth' : p.src === 'audio' ? 'Audio' : 'Sound')) : 'Empty'; pd.classList.remove('kp');
       pd.classList.toggle('sel', UI.pad === pi); pd.classList.toggle('has', !!(sc.notes[pi] && sc.notes[pi].length)); pd.classList.toggle('frz', !!p.frz); }
-    const p = P.pads[pi]; pd.style.setProperty('--pc', chop ? sliceCol(cell) : PAD_COLORS[p.color]); if (chop) pd.classList.toggle('sel', cell === UI.slice); pd.classList.toggle('empty', !padUsed(p) || (chop && cell >= chop.pts.length)); pd.classList.toggle('cursor', UI.panel && UI.keys && cell === UI.keyCell);
+    const p = P.pads[pi], pc = chop ? sliceCol(cell) : PAD_COLORS[p.color]; if (pd._pc !== pc) { pd._pc = pc; pd.style.setProperty('--pc', pc); } if (chop) pd.classList.toggle('sel', cell === UI.slice); pd.classList.toggle('empty', !padUsed(p) || (chop && cell >= chop.pts.length)); pd.classList.toggle('cursor', UI.panel && UI.keys && cell === UI.keyCell);
     pd.classList.toggle('klatch', !!(kc && ((KEYS.latch && KEYS.latch.pi === pi && KEYS.latch.cell === cell) || (KEYS.arpN && KEYS.arpN.pi === pi && !KEYS.arpN.held.size && !kc.chord && KEYS.arpN.notes.some(x => x.semi === kc.semi))))); pd.classList.toggle('kroot', !!(kc && kc.root)); pd.classList.toggle('kout', !!(kc && kc.out)); pd.classList.toggle('kchord', !!(kc && kc.chord)); pd.classList.toggle('kprog', !!(kc && kc.prog)); if (kc && kc.none) pd.classList.add('empty');
     const html = `<i class="pf"></i><span class="pn">${chop ? cell + 1 : pn != null ? esc(pn) : padLabel(pi)}</span><span class="nm">${esc(name)}</span>`; if (pd._h !== html) { pd.innerHTML = html; pd._h = html; pd._art = null; NMFIT.add(pd); }
     padArtWant(pd, chop ? -1 : pi); }); if (NMFIT.size && !nmRaf) nmRaf = requestAnimationFrame(nmFitRun);
@@ -3573,7 +3591,9 @@ function keysStatus(pi) { const kx = kxOf(pi), oc = UI.oct ? ` · Oct ${UI.oct >
 const FLASH = new Map(), PADEL = [];
 const padEl = c => { let el = PADEL[c]; if (!el || !el.isConnected) el = PADEL[c] = document.querySelector(`.grid .pad[data-cell="${c}"]`); return el; };
 function flashCell(cell) { const pd = padEl(cell); if (!pd) return; if (!FLASH.has(cell)) pd.classList.add('hit'); FLASH.set(cell, performance.now() + 110); wake(); }
-function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now) { FLASH.delete(c); const pd = padEl(c); if (pd) pd.classList.remove('hit'); } }
+// (a pad under a finger stays lit; its two lights, the finger's and the note's, always go out together)
+const flashBusy = () => { for (const c of FLASH.keys()) if (!PADHELD.has(c)) return true; return false; };
+function flashExpire(now) { for (const [c, t] of FLASH) if (t <= now && !PADHELD.has(c)) { FLASH.delete(c); const pd = padEl(c); if (pd) pd.classList.remove('hit', 'held'); } }
 // sequenced notes light the pads; for a chopped pad the slice number comes along (k), so its slice lights and the playhead runs
 function flashPad(pi, k = -1) {
   if (k >= 0 && chopShown()) { slicePlayed(pi, k, Math.max(0, ((ctx && (ctx.outputLatency || ctx.baseLatency)) || 0) * 1000 - 10)); return; }
@@ -3631,7 +3651,15 @@ const releaseAllPads = () => { for (const f of PADPTR.values()) f(); PADPTR.clea
 addEventListener('blur', releaseAllPads); document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllPads(); });
 // pads under a finger (or a key) stay pressed down until let go; playback only flashes them
 const PADHELD = new Map();   // pad → fingers on it
-function padHeld(cell, on) { const n = Math.max(0, (PADHELD.get(cell) || 0) + (on ? 1 : -1)); if (n) PADHELD.set(cell, n); else PADHELD.delete(cell); const pd = document.querySelector(`.grid .pad[data-cell="${cell}"]`); if (pd) pd.classList.toggle('held', n > 0); }
+function padHeld(cell, on) { const n = Math.max(0, (PADHELD.get(cell) || 0) + (on ? 1 : -1)); if (n) PADHELD.set(cell, n); else PADHELD.delete(cell); const pd = padEl(cell); if (!pd) return;
+  if (n) pd.classList.add('held'); else if (!FLASH.has(cell)) pd.classList.remove('held'); else if (FLASH.get(cell) <= performance.now()) flashExpire(performance.now()); else wake(); }
+/* Playing a pad also picks it. Marking it is done in the next frame. Its display and knobs are built anew, which takes the page a moment in which it can't
+   answer the next finger, so that waits for a gap: 45 ms after a single tap, and while a run is being played (taps under 180 ms apart) until 180 ms after the last. */
+const PICK = { raf: 0, tm: 0, due: false, hit: -1e9 };
+function padPicked() { PICK.due = true; if (!PICK.raf) PICK.raf = requestAnimationFrame(() => { PICK.raf = 0; const c = UI.keys || padChop() ? -1 : UI.pad - UI.bank * 16; if (c < 0 || c > 15) return;
+  for (const e of document.querySelectorAll('.padsView .grid .pad.sel')) if (+e.dataset.cell !== c) e.classList.remove('sel'); const e = document.querySelector(`.padsView .grid .pad[data-cell="${c}"]`); if (e) e.classList.add('sel'); }); }
+function padRun() { const now = performance.now(), gap = now - PICK.hit; PICK.hit = now; if (PICK.due) { clearTimeout(PICK.tm); PICK.tm = setTimeout(pickFollow, gap < 180 ? 180 : 45); } }
+function pickFollow() { clearTimeout(PICK.tm); PICK.tm = 0; PICK.due = false; refreshPadDots(); updatePanel(); }
 let holdSeq = 0;
 function padDown(cell, hk = cell) {   // hk: the key this press is held under (the panel's pad strip uses its own); returns the key to let go of
   if (HELD[hk] != null) hk = hk + '~' + (++holdSeq);   // a second finger on a held pad: its own note, let go on its own
@@ -3640,7 +3668,8 @@ function padDown(cell, hk = cell) {   // hk: the key this press is held under (t
   const fromStrip = typeof hk === 'string' && hk[0] === 's', flash = fromStrip ? () => {} : c => queueMicrotask(() => flashCell(c)); if (!fromStrip) queueMicrotask(() => padHeld(cell, true));   // the panel's pads light themselves, never the big grid; lighting up waits until every finger's note is sent
   if (UI.keys) { pi = UI.pad; if (!fromStrip) UI.keyCell = cell; if (chop) { semi = cell; if (cell >= chop.pts.length) { flash(cell); return hk; } } else { kc = keyCell(cell); if (kc.none) { flash(cell); return hk; } semi = kc.semi; } }
   else if (UI.swapFrom != null) { const a = UI.swapFrom; UI.swapFrom = null; pi = UI.bank * 16 + cell; if (a === pi) { refreshPadDots(); hint('Swap canceled'); } else { swapPads(a, pi); UI.pad = pi; } return hk; }
-  else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; requestAnimationFrame(() => { refreshPadDots(); updatePanel(); }); } }   // screen updates wait until the note is sent
+  else { pi = UI.bank * 16 + cell; if (UI.pad !== pi) { UI.pad = pi; UI.tl.target = null; padPicked(); } }   // screen updates wait until the note is sent
+  padRun();
   const pad = P.pads[pi]; flash(cell); if (pad && pad.src === 'audio') { toast('Audio track: its clips play with the song (Timeline › Keys edits them)'); return hk; }
   if (!hasSound(pad)) { if (!UI.keys && UI.view !== 'pads') toast('Empty pad'); return hk; }   // on the Pads page the display already says so
   const tag = tagSeq++; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi));   // still on its way to the engine: send it now, before the note
@@ -4206,7 +4235,7 @@ function openSheet(title, build, onClose) { const from = UI.justClosed && UI.jus
   UI.sheetCur = { title, build, onClose, back: from }; UI.sheetBack = from ? () => { const b = from; closeSheet(); UI.justClosed = b.back; openSheet(b.title, b.build, b.onClose); } : null;
   card.className = 'card'; card.removeAttribute('style'); card._at = null; osDialog(card, hd, title, from); build(card); if (at && at.isConnected && [...card.children].every(e => e.matches('.shTitle,.shBtns,.list,.lb'))) { card.classList.add('mnu', 'drop'); card._at = at; }
   if (isPx()) sheetWrap(card); const mn = card.classList.contains('mnu'); UI.sheetCur.menu = mn; S.classList.toggle('pop', mn); S.hidden = false; UI.sheet = true; $('#app').classList.toggle('off', !mn); $('#bMenu').classList.toggle('on', mn && !card._at); placeSheet(); fitFonts(card); osRgFit(card); card.scrollTop = 0; sheetScroller(card).scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
-function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; $('#app').classList.remove('off', 'dlg'); $('#bMenu').classList.remove('on'); renderScenes(); renderView(); }
+function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; scopeShut($('#sheet')); $('#app').classList.remove('off', 'dlg'); $('#bMenu').classList.remove('on'); renderScenes(); renderView(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('click', e => { const c = !UI.sheet && e.target.closest ? e.target.closest('.cb') : null; UI.dropAt = c && !c.closest('#sheet') ? c : null; }, true);   // a drop-down's list opens under it
 function confirmBtn(label, again, fn, cls = 'btn warn') { const b = btn(label, e => { if (e) e.stopPropagation(); if (b._armed) { fn(); return; } b._armed = true; b.textContent = again; setTimeout(() => { b._armed = false; b.textContent = label; }, 3000); }, cls); return b; }
@@ -4297,7 +4326,7 @@ async function runChecks() {
   const cpu = REP.cpu || 0;
   add(!ENG.ready ? 'fail' : cpu > .7 ? 'warn' : 'ok', 'Audio engine', !ENG.ready ? 'Not running, so there’s no sound. Try Restart audio below; if that doesn’t help, reload the page.'
     : cpu > .7 ? 'Near the limit. Freeze synth pads or remove effects.' : 'Running smoothly.',
-    ENG.ready ? `load ${Math.round(cpu * 100)}% · ${REP.voices} voices` : (ENG.err || 'starting…'));
+    (ENG.ready ? `load ${Math.round(cpu * 100)}% · ${REP.voices} voices` : (ENG.err || 'starting…')) + (ENGINE.bytes ? ENGINE.fast ? ' · fast engine' : ' · basic engine' : ''));
   if (TRAIL.trips.length) add('warn', 'Safety mutes', 'A channel was muted and reset.', TRAIL.trips.join(' | '));
   if (ENG.errLog && ENG.errLog.length || APPERR.log.length) add('fail', 'Recent problems', 'Errors logged. Copy results for details.', [...(ENG.errLog || []), ...APPERR.log].join(' | '));
   if (DEVTEST.res) { const r = DEVTEST.res; add(r.st, 'Device power', r.detail, r.tech); }
@@ -4316,18 +4345,17 @@ async function runChecks() {
 }
 /* Device power: how much of this device's sound time the built-in demo takes (rendered here, the same work the engine does live),
    compared with a recent laptop, and how much the open song takes. */
-const DEVTEST = { res: null, running: false }, DEV_REF = .041;   // the demo's share of real time on the reference laptop (tools/perf/bench.cjs)
+const DEVTEST = { res: null, running: false }, DEV_REF = { fast: [.018, .16], basic: [.038, .21] };   // the demo's and a busy song's share of real time on the reference laptop, with either engine (tools/perf/bench.cjs)
 async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = true;
   try { const mod = await getModule(), time = async (proj, scene) => { await warmBuiltins(proj); const smp = new Map(); for (const p of proj.pads) { const s = p.sample && SAMPLES.get(p.sample); if (s) smp.set(p.sample, s); }
         const tables = new Map(); for (const k of tableKeys(proj.pads)) { const t = tableFor(k); if (t) tables.set(k, t); }
         await new Promise(r => setTimeout(r, 30)); return (await tfRenderOffline(mod, proj, smp, { sr: 48000, order: [{ scene, reps: 1 }], tail: 0, tables, time: true })).busy; };
     const demo = demoProject(); await time(demo, 1); const d = Math.min(await time(demo, 1), await time(demo, 1));   // once to warm up, then the better of two
     const order = songOrder(), sc = order[0] ? order[0].scene : UI.scene; let song = null; try { song = (await renderOffline([{ scene: sc, reps: 1 }], 0, null, null, { maxSec: 6, time: true })).busy; } catch (e) {}   // its first 6 seconds
-    const speed = DEV_REF / d, busy = .304 / speed;   // a busy song (stress test 2's full mix) on this device
+    const ref = DEV_REF[ENGINE.fast ? 'fast' : 'basic'], speed = ref[0] / d, busy = ref[1] / speed;   // busy: stress test 2's full mix on this device
     const st = busy < .5 ? 'ok' : busy < .9 ? 'warn' : 'fail';
     const detail = (busy < .5 ? 'Plenty of headroom.' : busy < .9 ? 'Fine for most songs. Freeze pads in very busy ones.'
       : 'Limited. Freeze synth pads and share reverbs on a send.')
-    'Menus open inside the main screen, under the song line, in the same place on every page with the d-pad on or off. Map keeps the display still: with a source lit, each value shows that source’s amount in its place. On silver, the d-pad keys’ names are readable again.',
       + (song != null ? ` This song uses about ${Math.max(1, Math.round(song * 100))}% of what it can do${song > .7 ? ', which is close to the limit' : ''}.` : '');
     DEVTEST.res = { st, detail, tech: `demo ${(d * 100).toFixed(1)}% of real time · ${speed.toFixed(2)}× the reference laptop · busy song ≈ ${Math.round(busy * 100)}%${song != null ? ' · this song ' + (song * 100).toFixed(1) + '%' : ''}` };
   } catch (e) { DEVTEST.res = { st: 'warn', detail: 'The test couldn’t finish. Try again, or restart audio first.', tech: e.message }; }
@@ -4336,8 +4364,12 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-24c', [
-    'CPU: effects take far less of it, about half on recent versions of iOS. The sound is the same.',
-    'Pads: a touch always plays the pad under your finger.',
+    'CPU: songs take about half of it or less on recent versions of iOS. The sound is the same.',
+    'Pads: a touch always plays the pad under your finger, lights go on and off at once, and fast runs no longer wait for the screen.',
+    'Top bar: the keys, tempo and bar stay put whatever the scene is called. Long names end in an ellipsis, and the bar reads 1/8, playing or stopped.',
+    'Sound page, timeline and mixer: names no longer move the controls.',
+    'Classic: the screen behind “Tap to start sound” is dimmed.',
+    'Analyzer: closing it no longer brings up “Something went wrong” later on.',
   ]],
   ['2026-12-24b', [
     'Appearance: System (Desktop or Classic) and Theme (Light or Dark). Classic has a dark theme now.',
@@ -4751,10 +4783,7 @@ function navInfo() {
   return what.split('\n')[0] + '\n' + flip + 'OK opens Edit'; }
 function updatePanel() { if (!UI.panel) return; if (UI.strip) { refreshStrip(); return; } navEnsure(); setInfo(navInfo(), NAV.mode === 'edit'); }
 // the song display and the rows around it get more compact on short phones and with the d-pad open (set at once, so nothing settles a frame later)
-// the bar count gives way when the scene's name needs the room (a long name, or 'bar 3 of 16' while playing): the name is never cut
-let dBarT = 0; const dBarFitSoon = () => { if (!dBarT) dBarT = requestAnimationFrame(() => { dBarT = 0; dBarFit(); }); };   // once a frame, however many changes asked
-function dBarFit() { const db = $('#dBar'), dp = db.parentElement, sc = $('#dScene'); db.style.display = ''; if (dp.clientWidth && (dp.scrollWidth > dp.clientWidth + .5 || sc.scrollWidth > sc.clientWidth + .5 || db.scrollWidth > db.clientWidth + .5)) db.style.display = 'none'; }
-function deckFit() { $('#deck').classList.toggle('low', innerHeight < 800 || !!UI.panel || UI.view === 'pads'); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); requestAnimationFrame(padArtFit); }   // the pads' height changes with the panel: fit their names again
+function deckFit() { const low = innerHeight < 800 || !!UI.panel || UI.view === 'pads'; $('#deck').classList.toggle('low', low); document.body.classList.toggle('dlow', low); $('#deck').classList.toggle('plow', UI.view === 'pads' && !(innerHeight < 800 || !!UI.panel)); document.body.classList.toggle('tight', innerHeight < 760 && !!UI.panel); requestAnimationFrame(padArtFit); }   // the pads' height changes with the panel: fit their names again
 function togglePanel() {
   UI.panel = !UI.panel; $('#panel').hidden = !UI.panel; dpFit(); deckFit(); if (INFO.el) noteDone(); $('#bPanel').classList.toggle('on', UI.panel);
   if (!UI.panel) { if (NAV.mode === 'edit') navEndEdit(true); NAV.mode = 'nav'; if (NAV.el) NAV.el.classList.remove('nf', 'ne'); if (UI.view === 'seq') drawTL(); else drawChop(); updatePanel(); }
@@ -4924,7 +4953,7 @@ function frameBody(ts) {
   const fdt = Math.min(.1, (ts - (lastFrame || ts)) / 1000); lastFrame = ts;   // ~60 fps is plenty for meters and playheads, even on a 120 Hz screen
   guarded('meters', () => meterFeed(fdt)); guarded('meter', drawMeter); if (FLASH.size) guarded('pads', () => flashExpire(performance.now()));
   let scoping = false; guarded('scope', () => { scoping = scopeMoving(); if (scoping) scopeFrame(Math.min(.1, (ts - (frame.prev || ts)) / 1000)); }); frame.prev = ts;
-  const busy = scoping || T.playing || METQ.length || FLQ.length || FLASH.size || METER.l > 0 || METER.r > 0 || LVL.pk[0] > 0 || LVL.pk[1] > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0 || (m.pv && (m.pv[0] > .01 || m.pv[1] > .01))) || conMetersBusy()));
+  const busy = scoping || T.playing || METQ.length || FLQ.length || flashBusy() || METER.l > 0 || METER.r > 0 || LVL.pk[0] > 0 || LVL.pk[1] > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0 || (m.pv && (m.pv[0] > .01 || m.pv[1] > .01))) || conMetersBusy()));
   if (busy) nextFrame(); else { frameOn = false; return; }   // nothing moving: stop drawing until woken
   if (!ctx) return;
   if (UI.view === 'mix') guarded('mixer meters', () => { for (const m of STRIP_METERS) for (let k = 0; k < 2; k++) { const db = m.v[k] > 1e-5 ? 20 * Math.log10(m.v[k]) : -99, f = tfFaderPos(m.v[k]);   // stereo, on the fader's own scale: 0 dBFS sits on the unity mark
@@ -4956,7 +4985,7 @@ async function boot() {
     UI.follow = pr.follow !== false; UI.seenLog = typeof pr.seenLog === 'string' ? pr.seenLog : null; UI.rptR = [96, 48, 32, 24, 16, 12].includes(pr.rptR) ? pr.rptR : 24;
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }
   applyTheme(); stripShow(); $('#panel').classList.toggle('mirror', UI.mirror); $('#panel').hidden = !UI.panel; dpFit(); $('#bPanel').classList.toggle('on', UI.panel);
-  renderAll(); wake(); markDirty(); setTimeout(showUpdates, 900);
+  renderAll(); wake(); markDirty(); setTimeout(showUpdates, 900); setTimeout(() => getModule().catch(() => {}), 250);   // the engine is unpacked and compiled before the first tap asks for it
   await abLoad(); brLoad(); setTimeout(abTick, 15000); setTimeout(refCleanup, 60000); setInterval(abTick, 5 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(abTick, 4000); });
   if (!DB.ok) setTimeout(() => alertNote('This browser is not keeping your work between visits.', ['Back up', backupAll]), 1200);
   // Safari clears a website's storage after a week unused, but never an app on the Home Screen: say so (at most once a week) when that applies
