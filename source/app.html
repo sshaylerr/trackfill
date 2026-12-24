@@ -3608,19 +3608,22 @@ addEventListener('pointerup', padRelease, true); addEventListener('pointercancel
    and a touch in a gap or just past an edge goes to the nearest pad (gaps were about a tenth of the grid: fast hits there played
    nothing). Raw touch events are also the most direct path WebKit has; the mouse still works through pointer events. */
 function bindPadGrid(grid, sel = '.pad', down = c => padDown(c), up = (c, k) => padUp(k === undefined ? c : k), slop = 24) {
-  let rects = null; const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { rects = null; }) : null; if (ro) ro.observe(grid);
+  let rects = null, at = null, chk = true; const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { rects = null; }) : null; if (ro) ro.observe(grid);
+  // the pad that was really touched, straight from the event: always right, and nothing has to be measured before the note goes out
+  const under = t => { let e = t.target; if (e && e.nodeType === 3) e = e.parentElement; e = e && e.closest ? e.closest(sel) : null; return e && grid.contains(e) ? +e.dataset.cell : -1; };
+  const fresh = () => { const r = grid.getBoundingClientRect(); if (!at || r.left !== at.left || r.top !== at.top || r.width !== at.width || r.height !== at.height) { at = r; rects = null; } };   // the grid can move without changing its size: measured places are checked before they are used
   const cellAt = (x, y, sl = slop) => { if (!rects) rects = [...grid.querySelectorAll(sel)].map(p => [+p.dataset.cell, p.getBoundingClientRect()]); let best = -1, bd = 1e9;
     for (const [c, r] of rects) { const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = c; } }
     return bd <= sl * sl ? best : -1; };
   const on = new Map();   // touch id → the pad it is on
   const press = (id, c) => { let k; on.set(id, c); padPressId(id, () => { k = down(c); }, () => up(c, k)); };
   grid.addEventListener('touchstart', e => { e.preventDefault(); ensureAudio();
-    for (const t of e.changedTouches) { const c = cellAt(t.clientX, t.clientY); if (c < 0) continue; press('t' + t.identifier, c); } }, { passive: false });
+    chk = true; for (const t of e.changedTouches) { let c = under(t); if (c < 0) { fresh(); c = cellAt(t.clientX, t.clientY); } if (c < 0) continue; press('t' + t.identifier, c); } }, { passive: false });
   grid.addEventListener('touchmove', e => { e.preventDefault();   // sliding onto another pad lets go of the last one and plays the new one (only once well inside it, so an edge never flickers)
-    for (const t of e.changedTouches) { const id = 't' + t.identifier; if (!on.has(id)) continue; const c = cellAt(t.clientX, t.clientY, 0); if (c < 0 || c === on.get(id)) continue; press(id, c); } }, { passive: false });
+    if (chk) { chk = false; fresh(); } for (const t of e.changedTouches) { const id = 't' + t.identifier; if (!on.has(id)) continue; const c = cellAt(t.clientX, t.clientY, 0); if (c < 0 || c === on.get(id)) continue; press(id, c); } }, { passive: false });
   const end = e => { e.preventDefault(); for (const t of e.changedTouches) { on.delete('t' + t.identifier); padReleaseId('t' + t.identifier); } };
   grid.addEventListener('touchend', end, { passive: false }); grid.addEventListener('touchcancel', end, { passive: false });
-  grid.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; const c = cellAt(e.clientX, e.clientY); if (c < 0) return; let k; padPress(e, () => { k = down(c); }, () => up(c, k)); });
+  grid.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; let c = under(e); if (c < 0) { fresh(); c = cellAt(e.clientX, e.clientY); } if (c < 0) return; let k; padPress(e, () => { k = down(c); }, () => up(c, k)); });
 }
 function padPressId(id, down, up) { const old = PADPTR.get(id); if (old) { PADPTR.delete(id); old(); } PADPTR.set(id, up); down(); }
 function padReleaseId(id) { const f = PADPTR.get(id); if (f) { PADPTR.delete(id); f(); } }
@@ -4332,6 +4335,10 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-24c', [
+    'CPU: effects take far less of it, about half on recent versions of iOS. The sound is the same.',
+    'Pads: a touch always plays the pad under your finger.',
+  ]],
   ['2026-12-24b', [
     'Appearance: System (Desktop or Classic) and Theme (Light or Dark). Classic has a dark theme now.',
     'No window frame around the app: the title bar runs edge to edge and up behind the clock.',

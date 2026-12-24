@@ -39,7 +39,7 @@ static float distAuto(i32 m, float dg, float ch) {
   float si = 0, so = 0; for (i32 i = 0; i < 64; i++) { const float x = 0.25f * fsin(6.28318531f * (i + 0.5f) / 64.f); const float y = distCurve(m, x * dg, ch); si += x * x; so += y * y; }
   if (m == 4) { float mean = 0; for (i32 i = 0; i < 64; i++) mean += distCurve(m, 0.25f * fsin(6.28318531f * (i + 0.5f) / 64.f) * dg, ch); mean /= 64.f; so -= 64.f * mean * mean; }
   return so > 1e-9f ? sqrtf_(si / so) : 1.f; }
-static void fx_dist(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_dist(Fx* f, float* L, float* R, i32 n) {
   DistSt* t = (DistSt*)f->st; float* s = f->s; const i32 m = f->mode;
   const float drDb = linmap(s[0], 0, 42), dg = db2lin(drDb), tone = s[1], ch = s[2], mix = s[4], og = db2lin(linmap(s[5], -24, 6));
   const float hpA = s[3] > 0.001f ? onepole(expmap(s[3], 20, 800)) : 0.f, split = expmap(ch, 60, 400), spA = onepole(split);
@@ -68,7 +68,7 @@ static inline float inflCurve(float x, float A, float B, float C, float D, i32 c
   float a = fabsf_(x); if (clip && a > 1.f) a = 1.f;
   float y; if (a < 1.f) { const float a2 = a * a, a3 = a2 * a; y = A * a + B * a2 + C * a3 - D * (a2 - 2.f * a3 + a2 * a2); } else y = a;
   return x < 0.f ? -y : y; }
-static void fx_inflate(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_inflate(Fx* f, float* L, float* R, i32 n) {
   InflSt* t = (InflSt*)f->st; float* s = f->s;
   const float ig = db2lin(linmap(s[0], -6, 12)), e = s[1], cp = linmap(s[2], -0.5f, 0.5f), og = db2lin(linmap(s[5], -12, 6)); const i32 clip = disc(s[3], 2), bands = disc(s[4], 2);
   const float A = 1.5f + cp, B = -2.f * cp, C = cp - 0.5f, D = 0.0625f - cp * 0.25f + cp * cp * 0.25f, fs = 4.f * SR, aL = 1.f - fexp(-6.28318531f * 240.f / fs), aH = 1.f - fexp(-6.28318531f * 2400.f / fs), gm = f->s[6];
@@ -101,7 +101,7 @@ static void resoTune(ResoSt* r, const Fx* f) {
   else for (i32 d = 0; d < nsc; d++) pc[np++] = sc[d];
   r->nv = 0; for (i32 o = 0; o < range && r->nv < RNV; o++) for (i32 k = 0; k < np && r->nv < RNV; k++) { const float midi = 48.f + 12.f * oct + root + pc[k] + 12.f * o; r->hz[r->nv++] = 440.f * fexp((midi - 69.f) * 0.0577622650f); }
 }
-static void fx_reso(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_reso(Fx* f, float* L, float* R, i32 n) {
   ResoSt* r = (ResoSt*)f->st; float* s = f->s;
   { i32 changed = 0; for (i32 i = 0; i < 14; i++) if (r->key[i] != f->tab[i]) { r->key[i] = f->tab[i]; changed = 1; }
     const float sig = s[0] * 7.f + s[1] * 13.f + s[2] * 17.f; if (sig != r->key[15]) { r->key[15] = sig; changed = 1; } if (changed || !r->nv) resoTune(r, f); }

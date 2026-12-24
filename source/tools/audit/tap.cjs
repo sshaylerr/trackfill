@@ -21,6 +21,11 @@ const { chromium } = require('playwright'); (async () => { const [, , skin, W = 
   await tap('#bPlay'); ok(await ev(`T.playing`), 'Play starts'); await wait(500); const p1 = await ev(`JSON.stringify(REP.pos)`); await wait(250); ok(p1 !== await ev(`JSON.stringify(REP.pos)`), 'the play head runs', p1); await tap('#bPlay'); ok(!(await ev(`T.playing`)), 'Play stops');
   // ---- tabs
   for (const [t, v] of [['Sound', 'sound'], ['Timeline', 'seq'], ['Mixer', 'mix'], ['Pads', 'pads']]) { await tap('#tabs button', t); ok(await ev(`UI.view`) === v, 'tab ' + t, await ev(`UI.view`)); }
+  // ---- pads: each one plays when it is touched, also after the grid has moved without changing size, and a touch in a gap goes to the nearest one
+  for (const dy of [0, -90, 0]) { await ev(`document.querySelector('#view .grid').style.transform = ${dy} ? 'translateY(${dy}px)' : ''`); await wait(60);
+    const at = await ev(`[...document.querySelectorAll('#view .grid .pad')].map(e => { const r = e.getBoundingClientRect(); return [+e.dataset.cell, r.left + r.width / 2, r.top + r.height / 2, r.right]; })`), off = [];
+    for (const [cell, x, y, r] of at) for (const px of cell % 4 < 3 ? [x, r + .5] : [x]) { await touch('touchStart', px, y); const got = await ev(`[PADPTR.size, UI.pad % 16]`); await touch('touchEnd'); if (got[0] !== 1 || got[1] !== cell) off.push(cell + '>' + got.join(':')); }
+    ok(!off.length, `all 16 pads answer a touch${dy ? ' after the grid has moved' : ''}`, off.join(' ')); }
   // ---- menu, appearance
   await tap('#bMenu'); ok(await ev(`!!UI.sheet || !document.querySelector('#sheet').hidden`), 'menu opens'); const other = skin.startsWith('mac') ? 'Desktop' : 'Classic';
   await tap('#sheet button', 'Appearance'); await wait(200); const names = await ev(`[...document.querySelectorAll('#sheet .card button, #sheet .card [role=radio]')].map(e=>e.textContent.trim()).filter(Boolean).join(' / ')`); await tap('#sheet [role=radio], #sheet button, #sheet label', '\\|?' + other); ok((await ev(`UI.pxSkin`)) !== skin, 'Appearance: ' + other, names); await wait(300);

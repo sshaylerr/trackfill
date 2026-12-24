@@ -22,7 +22,7 @@ static inline float gcomp(float ldb, float thr, float ratio, float knee) {
   return o > 0.f ? sl * o : 0.f;
 }
 // Opto (an optical-cell leveller): params Peak reduction, Gain, Mode (comp/limit), Emphasis, Mix, Tube
-static void fx_opto(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_opto(Fx* f, float* L, float* R, i32 n) {
   Comp2St* c = (Comp2St*)f->st; float* s = f->s;
   float thr = -6.f - 42.f * s[0], mk = db2lin(linmap(s[1], 0, 30)), ratio = disc(s[2], 2) ? 14.f : 3.2f, emph = s[3], mix = s[4], tube = s[5];
   const float dcA = 1.f - 6.28318531f * 10.f / SR, aA = fexp(-1.f / (0.010f * SR)), lpA = onepole(1500.f), chUp = 1.f / (1.2f * SR), chDn = 1.f / (5.f * SR);
@@ -42,7 +42,7 @@ static void fx_opto(Fx* f, float* L, float* R, i32 n) {
   f->vis[0] = c->env;
 }
 // FET (a fast FET limiting amplifier): params Input, Output, Attack, Release, Ratio (4/8/12/20/All), Mix. Feedback detection, colour grows with gain reduction.
-static void fx_fet(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_fet(Fx* f, float* L, float* R, i32 n) {
   Comp2St* c = (Comp2St*)f->st; float* s = f->s;
   float in = db2lin(linmap(s[0], 0, 36)), out = db2lin(linmap(s[1], -24, 12)), atk = expmap(s[2], 0.00002f, 0.0008f), rel = expmap(s[3], 0.05f, 1.1f), mix = s[5];
   i32 r = disc(s[4], 5); const float ratios[5] = { 4.f, 8.f, 12.f, 20.f, 30.f }; float ratio = ratios[r], knee = r == 4 ? 0.f : 3.f, thr = -24.f;
@@ -60,7 +60,7 @@ static void fx_fet(Fx* f, float* L, float* R, i32 n) {
   f->vis[0] = c->env;
 }
 // VCA (bus-compressor-like): params Threshold, Ratio (2/4/10), Attack (6 steps), Release (4 steps + Auto), Makeup, Mix, Key HPF
-static void fx_vca(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
+static NOINL void fx_vca(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
   Comp2St* c = (Comp2St*)f->st; float* s = f->s;
   const float ratios[3] = { 2.f, 4.f, 10.f }, atks[6] = { 0.0001f, 0.0003f, 0.001f, 0.003f, 0.01f, 0.03f }, rels[4] = { 0.1f, 0.3f, 0.6f, 1.2f };
   float thr = linmap(s[0], -40, 0), ratio = ratios[disc(s[1], 3)], mk = db2lin(linmap(s[4], 0, 20)), mix = s[5];
@@ -105,7 +105,7 @@ static void eq2Coef(Fx* f, EQ2St* e) {
     bq2Set(&e->q[4], BQ_HS, expmap(s[10], 1500, 16000), 0.7071f, linmap(s[9], -15, 15)); e->og = db2lin(linmap(s[11], -12, 12)); e->drive = 0.08f;
   }
 }
-static void fx_eq2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_eq2(Fx* f, float* L, float* R, i32 n) {
   EQ2St* e = (EQ2St*)f->st; i32 dirty = 0;
   for (i32 i = 0; i < NPARAM; i++) if (f->s[i] != f->last[i]) { dirty = 1; f->last[i] = f->s[i]; }
   if (dirty) eq2Coef(f, e);
@@ -138,7 +138,7 @@ static inline float filtDw(float v) { return clampf((v * 24.f - 0.05f) * 2.f, 0.
 static inline float filtDrive(Filt2St* t, i32 c, float x, float dg, float dw, float mk, float mix, float* dry) {
   if (dw <= 0.f) return x; float u[4]; ovUp(&t->os[c], 4, x * dg + 1e-18f, u); for (i32 j = 0; j < 4; j++) u[j] = fsat(u[j]);
   const float y = ovDown(&t->os[c], 4, u) * mk; if (mix < 0.9995f) *dry = ovLate(&t->dry[c], 4, x, dw); return dw < 1.f ? x + (y - x) * dw : y; }
-static void fx_filt2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_filt2(Fx* f, float* L, float* R, i32 n) {
   Filt2St* t = (Filt2St*)f->st; float* s = f->s; const i32 m = f->mode;
   if (m == 6) {   // Comb: Freq, Feedback, Damping, Mix, Rate, Depth, Env
     float oct = filtMotion(t, f, expmap(s[4], 0.05f, 20.f), s[5] * 3.f, linmap(s[6], -1, 1), disc(s[7], 8), L, R, n);
@@ -231,7 +231,7 @@ static float satAuto(i32 m, float dg, i32 classic) {
   else y = 0.5f * (fabsf_(sat2Curve(m, A * dg)) + fabsf_(sat2Curve(m, -A * dg)));
   return clampf(A / maxf(y, 1e-6f), 1.f / dg, 1.f);
 }
-static void fx_sat2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_sat2(Fx* f, float* L, float* R, i32 n) {
   Sat2St* t = (Sat2St*)f->st; float* s = f->s; const i32 m = f->mode;
   float dg = db2lin(linmap(s[0], 0, 36) + (disc(s[2], 2) ? 20.f : 0.f)), tone = linmap(s[1], -1, 1), mix = s[3], og = db2lin(linmap(s[4], -24, 6));
   float hpA = s[5] > 0.001f ? onepole(expmap(s[5], 20, 500)) : 0.f, lpA = onepole(expmap(s[6], 1000, 20000)), tlA = onepole(900.f), emA = onepole(3000.f), dcA = 1.f - 6.28318531f * 10.f / SR;
@@ -251,7 +251,7 @@ static void fx_sat2(Fx* f, float* L, float* R, i32 n) {
 
 /* ================= Delay: Tape, Analog ================= */
 struct Delay2St { float bL[DLEN], bR[DLEN]; u32 w; float d, hpL, hpR, lpL, lpR, wph, fph, fn, fnz; u32 rng; };
-static void fx_delay2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_delay2(Fx* f, float* L, float* R, i32 n) {
   Delay2St* d = (Delay2St*)f->st; float* s = f->s; const i32 m = f->mode;
   i32 sync = disc(s[0], 2), div = disc(s[1], 11), pp = disc(s[5], 2);
   float target = clampf(sync ? DIVS[div] * 60.f / BPM * SR : expmap(s[2], 1, 2000) * 0.001f * SR, 1.f, (float)(DLEN - 4 - 0.02f * SR));
@@ -301,7 +301,7 @@ static FdnP fdnParams(const Fx* f) { const float* s = f->s; const i32 m = f->mod
   else { p.mix = s[0]; p.pre = linmap(s[1], 0, 300); p.size = linmap(s[2], 0.5f, 3.5f); p.decay = expmap(s[3], 1.f, 100.f); p.grav = linmap(s[4], -1, 1); p.modD = s[5] * 24.f; p.modR = expmap(s[6], 0.25f, 4.f);
     p.lcut = expmap(s[7], 20, 1000); p.hcut = expmap(s[8], 1000, 20000); p.freeze = disc(s[9], 2); p.highM = 0.6f; p.highX = 7000.f; p.diff = 0.78f; p.depth = 1.f; }
   return p; }
-static void fx_fdn(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_fdn(Fx* f, float* L, float* R, i32 n) {
   FdnSt* r = (FdnSt*)f->st; const i32 m = f->mode; const u32 RL = r->RL ? r->RL : (r->RL = fdnRL(m)); float* line = r->line;
   const FdnP P = fdnParams(f); const float mix = P.mix, pre = P.pre, decay = P.decay, size = P.size, hcut = P.hcut, lcut = P.lcut, depth = P.depth, esize = P.esize, bassM = P.bassM, bassX = P.bassX, highM = P.highM, highX = P.highX, modD = P.modD, modR = P.modR, grav = P.grav, diff = P.diff; const i32 color = P.color, freeze = P.freeze;
   const float lA = onepole(bassX), hA = onepole(highX), wlA = onepole(hcut), whA = onepole(lcut); const float nrm = epMix(mix);
@@ -352,7 +352,7 @@ static void fx_fdn(Fx* f, float* L, float* R, i32 n) {
    both channels go in on their own (each has its pre-delay, reflections and diffusion; the left feeds the even lines and the right the odd
    ones), so a sound panned or widened before the reverb is still where it was in its first reflections; the moving lines are read through four points,
    so a long tail keeps its air; Size glides instead of jumping; and Classic gets the 16-line network, dense within a few hundredths of a second. */
-static void fx_verb(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_verb(Fx* f, float* L, float* R, i32 n) {
   FdnSt* r = (FdnSt*)f->st; const i32 m = f->mode; const u32 RL = r->RL ? r->RL : (r->RL = fdnRL(m)), rm = RL - 1; float* line = r->line; Fdn2* r2 = (Fdn2*)(line + 16 * RL);
   const FdnP P = fdnParams(f); const float mix = P.mix, nrm = epMix(mix), diff = P.diff, grav = P.grav; const i32 color = P.color;
   const float lA = onepole(P.bassX), hA = onepole(P.highX), wlA = onepole(P.hcut), whA = onepole(P.lcut), q = color == 0 ? 2048.f : 0.f, inG = P.freeze ? 0.f : 1.f;
@@ -402,7 +402,7 @@ static void fx_verb(Fx* f, float* L, float* R, i32 n) {
 enum { PA = 2048, PB = 8192, PC = 16384, PD = 32768 };
 struct PlateSt { float pre[PLEN]; u32 pw; float bw, hp, dampA, dampB, lA, lB; float ap[4][PA]; u32 apw[4]; float mA[PB], mB[PB]; u32 mw; float dA1[PD], dA2[PD], dB1[PD], dB2[PD]; u32 dw; float aA[PC], aB[PC]; u32 aw; float ph; };
 struct Plate2St { PlateSt p; float pre[PLEN], ap[4][PA], bw, hp; };   // the newer design: the right side's own way in
-static void fx_plate(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_plate(Fx* f, float* L, float* R, i32 n) {
   Plate2St* p2 = f->gen >= 2 ? (Plate2St*)f->st : 0;
   PlateSt* p = (PlateSt*)f->st; float* s = f->s; const float sc = SR / 29761.f * linmap(s[5], 0.5f, 1.5f);
   float mix = s[0], nrm = epMix(mix), decay = expmap(s[2], 0.2f, 20.f), damp = onepole(expmap(s[3], 1000, 20000)), bw = onepole(expmap(s[4], 1000, 20000)), ex = s[6] * 16.f * SR / 48000.f, lc = onepole(expmap(s[7], 20, 1000)), width = s[8];
@@ -452,7 +452,7 @@ static void fx_plate(Fx* f, float* L, float* R, i32 n) {
 struct Chorus2St { float bL[CLEN], bR[CLEN]; u32 w; float ph, lp[2], fb[2]; };
 static inline float chRead(const float* b, u32 w, float d) { return rdBack(b, CLEN - 1, w, d); }
 static inline float tri(float ph) { return ph < 0.5f ? ph * 4.f - 1.f : 3.f - ph * 4.f; }
-static void fx_chorus2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_chorus2(Fx* f, float* L, float* R, i32 n) {
   Chorus2St* c = (Chorus2St*)f->st; float* s = f->s; const i32 m = f->mode; const float ms = 0.001f * SR;
   if (m == 3) {   // Flanger: Rate, Depth, Manual, Feedback, Mix, Stereo
     float rate = expmap(s[0], 0.02f, 5.f), dep = s[1], man = expmap(s[2], 0.1f, 10.f) * ms, fb = linmap(s[3], -0.95f, 0.95f), mix = s[4], st = s[5] * 0.5f;
@@ -480,7 +480,7 @@ static void fx_chorus2(Fx* f, float* L, float* R, i32 n) {
 
 /* ================= Clipper: Smooth and Warm (2x oversampled); same controls as Classic ================= */
 struct Clip2St { OvS os[2], dry[2]; Stp ls[2]; float dc[2], dcy[2]; };
-static void fx_clip2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_clip2(Fx* f, float* L, float* R, i32 n) {
   Clip2St* t = (Clip2St*)f->st; float* s = f->s; float dg = db2lin(linmap(s[0], 0, 24)), ceil = db2lin(linmap(s[1], -24, 0)), knee = s[2], mix = s[3], ic = 1.f / ceil, pin = 0, pout = 0;
   const float dcA = 1.f - 6.28318531f * 10.f / SR, k = 0.05f + 0.6f * knee, lin = 1.f - k, ik = 1.f / k, wk = 1.f + knee, wz = fsat(0.12f), wn = 1.f / (1.f + knee * 0.2f);
   for (i32 c = 0; c < 2; c++) { float* x = c ? R : L; t->ls[c].i = OVNEW;
@@ -498,7 +498,7 @@ static void fx_clip2(Fx* f, float* L, float* R, i32 n) {
 
 /* ================= Bitcrush: Digital, 12-bit, Lo-fi ================= */
 struct Crush2St { float hL, hR, cnt, comp; SVF sv[2]; u32 rng; float nz, ng; };
-static void fx_crush2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_crush2(Fx* f, float* L, float* R, i32 n) {
   Crush2St* c = (Crush2St*)f->st; float* s = f->s;
   if (f->mode == 1) {   // 12-bit (the classic hip-hop sampler): 26.04 kHz with no anti-alias filter, 12-bit, then a 4-pole low-pass. Params Drive, Filter, Resonance, Mix
     float dg = db2lin(linmap(s[0], 0, 18)), mix = s[3], step = 26040.f / SR, a1, a2, a3, k; svf_coef(expmap(s[1], 500, 18000), 0.6f + s[2] * 4.f, &a1, &a2, &a3, &k);
@@ -518,7 +518,7 @@ static void fx_crush2(Fx* f, float* L, float* R, i32 n) {
 }
 
 /* ================= Phaser: Phase 90 ================= */
-static void fx_phase90(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_phase90(Fx* f, float* L, float* R, i32 n) {
   PhaserSt* p = (PhaserSt*)f->st; float* s = f->s; float rate = expmap(s[0], 0.1f, 10.f), mix = s[1], fb = disc(s[2], 2) ? 0.0f : 0.35f;   // script logo: with feedback; block logo: without
   p->ph += rate * n / SR; if (p->ph >= 1.f) p->ph -= floorf_(p->ph);
   float lfo = 0.5f + 0.5f * fsin(6.28318531f * p->ph), fc = 250.f * fexp(lfo * 2.1f), tn = ftan(3.14159265f * fc / SR), a = (tn - 1.f) / (tn + 1.f);
@@ -552,7 +552,7 @@ static inline float limSoftI(float x) { const float a = fabsf_(x); return a <= 0
 static inline u32 limW(const Fx* f) { return (u32)clampf(expmap(f->s[3], 0.1f, 5.f) * 0.001f * SR * (f->mode == 1 ? 0.6f : 1.f), 1.f, (float)(LBUF / 2)); }   // the look-ahead in samples
 static inline float limLate(const Fx* f) { const i32 tp = disc(f->s[4], 2), clip = f->mode == 1 || f->mode == 2; return (float)(limW(f) - 1 + (tp ? TPD : 0) + (clip ? 4 + (tp ? LW2 - 1 + TPD : 0) : 0)); }   // how late the sound comes out
 // params: Gain, Ceiling, Release, Lookahead, True peak
-static void fx_limit(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_limit(Fx* f, float* L, float* R, i32 n) {
   LimSt* l = (LimSt*)f->st; float* s = f->s; const i32 st = f->mode, clip = st == 1 || st == 2, even = f->gen >= 2; if (!tpkReady) tpkInit();
   const float gain = db2lin(linmap(s[0], 0, 24)), ceil = db2lin(linmap(s[1], -12, 0)), relMs = expmap(s[2], 1, 1000); const i32 tp = disc(s[4], 2);
   const u32 W = limW(f); if (W != l->a.W) { limWinSet(&l->a, W); l->rel = 1.f; l->slow = 0.f; }
@@ -594,7 +594,7 @@ static void mbXover(MbSt* m, float f1, float f2) {
 // Classic params: Low xover, High xover, Threshold, Ratio, Below thr, Below ratio, Attack, Release, Low gain, Mid gain, High gain, Output
 // Squash params:     Low xover, High xover, Depth, Time, Upward, Downward, In gain, Low gain, Mid gain, High gain, Out gain
 static inline float mbCeil(float x) { const float T = 8.f, K = 4.f; float a = fabsf_(x); if (a <= T) return x; float y = T + K * fsat((a - T) / K); return x < 0 ? -y : y; }
-static void fx_mband(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_mband(Fx* f, float* L, float* R, i32 n) {
   MbSt* m = (MbSt*)f->st; float* s = f->s; const i32 squash = f->mode == 1;
   float f1 = expmap(s[0], 60, 600), f2 = expmap(s[1], 1000, 10000); mbXover(m, f1, f2 < f1 * 2.f ? f1 * 2.f : f2);
   float thrA, rA, thrB, rB, atk, rel, gb[3], ing = 1.f, outg;
@@ -648,7 +648,7 @@ static float mbdAboveSlope(float v) { if (v < 0.2f) { float r = 1.f / (1.f + (0.
 static float mbdBelowSlope(float v) { if (v >= 0.5f) return 1.f - 1.f / expmap((v - 0.5f) * 2.f, 1.f, 8.f); if (v <= 0.005f) return -60.f; return -(expmap((0.5f - v) * 2.f, 1.f, 8.f) - 1.f); }
 static inline float mbdKnee(float over, float slope, float k) {   // gain in dB, for a level `over` dB past a threshold, with a soft knee k dB wide
   if (k <= 0.f) return over > 0.f ? slope * over : 0.f; if (over <= -0.5f * k) return 0.f; if (over < 0.5f * k) { float t = over + 0.5f * k; return slope * t * t / (2.f * k); } return slope * over; }
-static void fx_mbd(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_mbd(Fx* f, float* L, float* R, i32 n) {
   MbdSt* m = (MbdSt*)f->st; float* s = f->s;
   float f1 = expmap(s[0], 40, 1000), f2 = expmap(s[1], 800, 12000); if (f2 < f1 * 1.5f) f2 = f1 * 1.5f; mbXover(&m->x, f1, f2);
   const float mix = s[2], tm = expmap(s[3], 0.1f, 10.f), outg = db2lin(linmap(s[4], -24, 24)), knee = s[5] >= 0.5f ? 6.f : 0.f;
@@ -695,7 +695,7 @@ struct TapeSt { OvS os[2], dry[2]; float dl[2][TBL]; float b[2][TBL]; u32 w; flo
 static const float TAPEW = 0.0025f;   // how far the wow pulls the tape, in seconds
 static inline float tapeLate(const Fx* f) { return (0.006f + f->s[2] * (f->mode == 0 ? 1.f : f->mode == 1 ? 2.2f : 3.5f) * TAPEW * 0.5f) * SR; }   // from one head to the other, at the middle of the wow
 // params: Drive, Bump, Wow, Flutter, Hiss, Tone, Mix, Output
-static void fx_tape(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_tape(Fx* f, float* L, float* R, i32 n) {
   TapeSt* t = (TapeSt*)f->st; float* s = f->s; const i32 m = f->mode;
   float dg = db2lin(linmap(s[0], -6, 24)), wow = s[2] * (m == 0 ? 1.f : m == 1 ? 2.2f : 3.5f), flt = s[3] * (m == 0 ? 1.f : 2.f), hiss = s[4] * s[4] * (m == 1 ? 0.012f : 0.005f) * noiseGate(&t->ng, L, R, n);
   float lpHz = expmap(1.f - s[5], 3000.f, 20000.f) * (m == 0 ? 1.f : m == 1 ? 0.6f : 0.4f), mix = s[6], og = db2lin(linmap(s[7], -12, 12));
@@ -720,7 +720,7 @@ static void fx_tape(Fx* f, float* L, float* R, i32 n) {
 /* ================= Gate ================= */
 struct GateSt { float env, g, hold; i32 open; };
 // params: Threshold, Range, Attack, Hold, Release, Hysteresis
-static void fx_gate(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
+static NOINL void fx_gate(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
   GateSt* g = (GateSt*)f->st; float* s = f->s;
   float thr = linmap(s[0], -80, 0), floorG = db2lin(-linmap(s[1], 0, 80)), atk = expmap(s[2], 0.05f, 50.f) * 0.001f, holdN = linmap(s[3], 0, 500) * 0.001f * SR, rel = expmap(s[4], 5.f, 2000.f) * 0.001f, hy = linmap(s[5], 0, 12);
   const float eA = fexp(-1.f / (0.0005f * SR)), eR = fexp(-1.f / (0.02f * SR)), gA = 1.f - fexp(-1.f / (atk * SR)), gR = 1.f - fexp(-1.f / (rel * SR));
@@ -740,7 +740,7 @@ enum { DSPN = 48 };
 // so each allpass costs two multiplies (y = a2(x - y2) + a1(x1 - y1) + x2). Both channels run side by side.
 struct DispSt { float h1[DSPN + 1][2], h2[DSPN + 1][2]; };
 // params: Amount, Frequency, Pinch, Mix
-static void fx_disp(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_disp(Fx* f, float* L, float* R, i32 n) {
   DispSt* d = (DispSt*)f->st; float* s = f->s; float st = 1.f + s[0] * (DSPN - 1); i32 ns = (i32)st; float frac = st - ns; if (ns >= DSPN) { ns = DSPN; frac = 0; }
   float fc = expmap(s[1], 20, 20000), Q = expmap(s[2], 0.2f, 8.f), mix = s[3];
   if (mix < 0.0005f) return;
@@ -763,7 +763,7 @@ static void fx_disp(Fx* f, float* L, float* R, i32 n) {
 
 /* ================= Utility: bass mono (added to the original; extra param 3) ================= */
 struct UtilSt { float z1, z2; };
-static void fx_util2(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_util2(Fx* f, float* L, float* R, i32 n) {
   UtilSt* u = (UtilSt*)f->st; if (!u || f->s[3] < 0.001f) return; float a = onepole(expmap(f->s[3], 20, 500));
   for (i32 i = 0; i < n; i++) { float m = (L[i] + R[i]) * 0.5f, sd = (L[i] - R[i]) * 0.5f, lo = op1(&u->z2, op1(&u->z1, sd, a), a); sd -= lo; L[i] = m + sd; R[i] = m - sd; }
 }

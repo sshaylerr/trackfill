@@ -22,7 +22,7 @@ static float pitchDetect(PitchSt* p) {
 static inline float pRead(const float* b, double pos) {   // between samples, through four of them (as rdBack in engine.cpp)
   const double fl = floor_dd(pos); const u32 i0 = (u32)(long long)fl; const float x = (float)(pos - fl), xm = b[(i0 - 1u) & (PSL - 1)], x0 = b[i0 & (PSL - 1)], x1 = b[(i0 + 1u) & (PSL - 1)], x2 = b[(i0 + 2u) & (PSL - 1)];
   return ((((x2 - xm) * 0.16666667f + (x0 - x1) * 0.5f) * x + (xm + x1) * 0.5f - x0) * x + x1 - xm * 0.33333333f - x0 * 0.5f - x2 * 0.16666667f) * x + x0; }
-static void fx_pitch(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_pitch(Fx* f, float* L, float* R, i32 n) {
   PitchSt* p = (PitchSt*)f->st; float* s = f->s; const i32 m = f->mode;
   const u32 lat = (u32)(0.045f * SR); const float Pmax = 0.0125f * SR, Pmin = 0.001f * SR;
   float ratio = 1.f, fr = 1.f, mix = 1.f, og = 1.f, drv = 0.f, robotHz = 0.f, g0 = 1.f, g1 = 0.f, dryL = 0.f;
@@ -64,7 +64,7 @@ static const float HA[4] = { 0.6923878f, 0.9360654322959f, 0.9882295226860f, 0.9
 struct FShAP { float x1, x2, y1, y2; };
 static inline float ap2(FShAP* q, float a2, float x) { const float y = a2 * (x + q->y2) - q->x2; q->x2 = q->x1; q->x1 = x; q->y2 = q->y1; q->y1 = y; return y; }
 struct FSh2St { FShAP a[2][4], b[2][4]; float d1[2]; double ph[2]; float fb[2]; };
-static void fx_fshift(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_fshift(Fx* f, float* L, float* R, i32 n) {
   FSh2St* t = (FSh2St*)f->st; float* s = f->s;
   const float v = linmap(s[0], -1, 1), hz = (v >= 0 ? 1.f : -1.f) * v * v * 2000.f, st = s[1], fbk = s[2] * 0.9f, mix = s[3];
   const double inc[2] = { (double)hz / SR, (double)hz * (1.0 - 2.0 * st) / SR };   // Stereo: the right side's shift goes from the same to the opposite
@@ -81,7 +81,7 @@ static void fx_fshift(Fx* f, float* L, float* R, i32 n) {
 /* ----- Ring mod: the sound times a tone (sidebands above and below; bells, robots, clangs) ----- */
 // params: Frequency (20 Hz … 5 kHz), Shape (sine, triangle, square), Amount (0: tremolo-like AM, 1: full ring), Stereo (the right tone's phase offset), Mix
 struct RingSt { double ph; OvS os[2], dry[2]; };
-static void fx_ring(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_ring(Fx* f, float* L, float* R, i32 n) {
   RingSt* t = (RingSt*)f->st; float* s = f->s; const float hz = expmap(s[0], 20.f, 5000.f), amt = s[2], off = s[3] * 0.5f, mix = s[4], mg = epMix(mix * amt); const i32 shape = disc(s[1], 3);
   const float inc = hz / SR * 0.25f, g = 1.f + amt * 0.41f, dw = minf(1.f, mix * 200.f);
   for (i32 i = 0; i < n; i++) {   // at four times the rate: the sums above the top of the range are filtered out instead of folding back down
@@ -97,7 +97,7 @@ static void fx_ring(Fx* f, float* L, float* R, i32 n) {
 /* ----- Imager: stereo width in four bands (the sides only: the middle, and so mono, never changes), plus Stereoize for mono sounds ----- */
 // params: Low/Mid/High splits, Width ×4 (0–200%), Stereoize, Output
 struct ImgSt { float l1[2], l2[2], l3[2], l4[2], l5[2], l6[2]; float dl[2048]; u32 dw; float ap[4]; float cor[3]; };
-static void fx_imager(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_imager(Fx* f, float* L, float* R, i32 n) {
   ImgSt* t = (ImgSt*)f->st; float* s = f->s;
   const float a1 = onepole(expmap(s[0], 60, 600)), a2 = onepole(expmap(s[1], 400, 4000)), a3 = onepole(expmap(s[2], 2000, 16000)), w0 = s[3] * 2.f, w1 = s[4] * 2.f, w2 = s[5] * 2.f, w3 = s[6] * 2.f, sz = s[7], og = db2lin(linmap(s[8], -12, 12));
   const u32 dly = (u32)(0.012f * SR); const float hpA = onepole(300.f);
@@ -116,7 +116,7 @@ static void fx_imager(Fx* f, float* L, float* R, i32 n) {
 /* ----- De-esser: turns down sibilance (the "s" and "t" sounds) when the band above Frequency gets loud ----- */
 // params: Frequency (3–12 kHz), Threshold, Range (most it turns down), Mode (Split: only the highs; Wide: the whole sound), Listen (hear what it reacts to)
 struct DeesSt { BQ2 hp; float env, gr, z[2]; i32 set; float lastF; };
-static void fx_deess(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_deess(Fx* f, float* L, float* R, i32 n) {
   DeesSt* t = (DeesSt*)f->st; float* s = f->s; const float fq = expmap(s[0], 3000.f, 12000.f), thr = linmap(s[1], -50.f, 0.f), range = linmap(s[2], 0.f, 24.f); const i32 wide = disc(s[3], 2), listen = disc(s[4], 2);
   if (!t->set || fabsf_(fq - t->lastF) > 1.f) { bq2Set(&t->hp, BQ_HP, fq, 0.707f, 0.f); t->lastF = fq; t->set = 1; }
   const float at = 1.f - fexp(-1.f / (0.0008f * SR)), rl = 1.f - fexp(-1.f / (0.06f * SR)), gs = 1.f - fexp(-1.f / (0.002f * SR)); float most = 0.f;
@@ -138,7 +138,7 @@ static void fx_deess(Fx* f, float* L, float* R, i32 n) {
 struct AirSt { BQ2 hm, hh; float em, eh, gm, gh; i32 set; };
 static inline float airW(float lv) {   // how much of the lift a band gets at this level (dBFS): all of it when quiet, none when loud, none in silence
   const float up = clampf((lv + 6.f) / -40.f, 0.f, 1.f), fl = clampf((lv + 90.f) / 15.f, 0.f, 1.f); return up * up * (3.f - 2.f * up) * fl; }
-static void fx_air(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_air(Fx* f, float* L, float* R, i32 n) {
   AirSt* t = (AirSt*)f->st; float* s = f->s; const float km = s[0] * 10.f, kh = s[1] * 12.f, trim = db2lin(linmap(s[3], -12.f, 12.f)), mix = s[4];
   if (!t->set) { bq2Set(&t->hm, BQ_HP, 3000.f, 0.6f, 0.f); bq2Set(&t->hh, BQ_HP, 9000.f, 0.6f, 0.f); t->gm = t->gh = 0.f; t->set = 1; }
   const float at = 1.f - fexp(-1.f / (0.001f * SR)), rl = 1.f - fexp(-1.f / (0.08f * SR)), gs = 1.f - fexp(-1.f / (0.003f * SR)); float mm = 0.f, mh = 0.f, wm = 0.f, wh = 0.f;
@@ -190,7 +190,7 @@ static void tm_look(TameSt* t, const float* s) {
     i32 sel = -1; float best = 1.f / 6.f; for (i32 j = 0; j < TM_SL; j++) if (!((used >> j) & 1) && fabsf_(t->sl[j].lf - lf) < best) { best = fabsf_(t->sl[j].lf - lf); sel = j; }
     if (sel < 0) { float q = -0.5f; for (i32 j = 0; j < TM_SL; j++) if (!((used >> j) & 1) && t->sl[j].g > q) { q = t->sl[j].g; sel = j; } if (sel >= 0) t->sl[sel].lf = lf; }
     if (sel < 0) continue; used |= 1 << sel; t->sl[sel].tlf = lf; t->sl[sel].tg = cut; } }
-static void fx_tame(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_tame(Fx* f, float* L, float* R, i32 n) {
   TameSt* t = (TameSt*)f->st; float* s = f->s; const i32 mode = disc(s[7], 3), lis = disc(s[8], 2); const float mix = s[9], Q = linmap(s[2], 2.5f, 12.f);
   if (!t->set) { for (i32 i = 0; i < TM_N; i++) t->win[i] = 0.5f - 0.5f * fcos(6.28318531f * i / TM_N); for (i32 k = 0; k < TM_N / 2; k++) { t->cs[k] = fcos(6.28318531f * k / TM_N); t->sn[k] = fsin(6.28318531f * k / TM_N); }
     for (i32 j = 0; j < TM_SL; j++) { t->sl[j].lf = t->sl[j].tlf = 10.f; t->sl[j].g = t->sl[j].tg = 0.f; } t->cnt = (i32)(((u32)(__SIZE_TYPE__)f >> 4) % TM_HOP); t->set = 1; }   // instances look at different moments, so their transforms never pile into one block
@@ -222,7 +222,7 @@ static const float HY_RM[HY_V] = { 1.f, .83f, 1.19f, .71f, 1.31f, .91f, 1.09f, .
 static const float HY_MS[HY_V] = { 7.1f, 12.3f, 9.7f, 14.9f, 8.4f, 16.2f, 10.8f, 11.6f };
 static const float HY_P0[HY_V] = { 0.f, .37f, .71f, .13f, .53f, .89f, .29f, .61f };
 static const float DM_MS[4] = { 4.3f, 7.9f, 11.7f, 16.1f }, DM_G[4] = { .5f, -.42f, .36f, -.3f }, DM_R[4] = { .23f, .31f, .19f, .27f };
-static void fx_hyper(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_hyper(Fx* f, float* L, float* R, i32 n) {
   HyperSt* t = (HyperSt*)f->st; float* s = f->s;
   const float rate = expmap(s[0], 0.05f, 5.f), cents = s[1] * 35.f, spread = s[3], mix = s[4], lcf = expmap(s[5], 20.f, 800.f), size = linmap(s[6], 0.3f, 2.f), dim = s[7], nrm = epMix(mix);
   const i32 N = 2 + disc(s[2], 7);

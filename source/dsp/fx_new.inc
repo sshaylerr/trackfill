@@ -13,7 +13,7 @@ static inline double beatAt(i32 i) { return gBeat + (double)i * BPM / (60.0 * SR
 
 /* ----- Autopan: Sync, Division (1/16 … 2 bars), Rate, Depth, Shape (sine, triangle, square), Phase ----- */
 struct APSt { float ph, sq; };
-static void fx_autopan(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_autopan(Fx* f, float* L, float* R, i32 n) {
   APSt* a = (APSt*)f->st; float* s = f->s; const i32 sync = s[0] > .5f, shape = (i32)(s[4] * 2.f + .5f); const float div = SYNC_DIV[1 + (i32)(s[1] * 5.f + .5f)], hz = expmap(s[2], .05f, 20.f), depth = s[3], off = s[5];
   for (i32 i = 0; i < n; i++) {
     float ph; if (sync) ph = (float)(beatAt(i) / div) + off; else { a->ph += hz / SR; a->ph -= floorf_(a->ph); ph = a->ph + off; } ph -= floorf_(ph);
@@ -27,7 +27,7 @@ static void fx_autopan(Fx* f, float* L, float* R, i32 n) {
 /* ----- LFO Tool: a drawn shape (the table) on the volume and a low-pass: trance gate, pumper, tremolo, filter wobble ----- */
 // params: Sync, Division (1/32 … 4 bars), Rate, Depth, Filter, Smooth, Phase, Stereo
 struct LTSt { float ph, y[2], z[2][2]; };
-static void fx_lfotool(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_lfotool(Fx* f, float* L, float* R, i32 n) {
   LTSt* t = (LTSt*)f->st; float* s = f->s; const i32 sync = s[0] > .5f; const float div = SYNC_DIV[(i32)(s[1] * 7.f + .5f)], hz = expmap(s[2], .05f, 20.f), depth = s[3], flt = s[4];
   const float sm = s[5] * s[5] * 0.05f, a = sm > 1e-5f ? 1.f - fexp(-1.f / (sm * SR)) : 1.f, off = s[6], st = s[7] * 0.5f;
   float* X[2] = { L, R };
@@ -46,7 +46,7 @@ static void fx_lfotool(Fx* f, float* L, float* R, i32 n) {
 enum { VLEN = 131072 };
 struct VinSt { float b[2][VLEN]; u32 w; double rd, xo; float xc, sp, t, lag0, wph, ck, ckz, pop, popz, rum, lp[2][2], hp[2], ng; i32 state; u32 rng; };   // state: 0 playing, 1 stopping, 2 stopped, 3 starting
 static inline float vrnd(u32* r) { *r ^= *r << 13; *r ^= *r >> 17; *r ^= *r << 5; return (float)(*r & 0xffffff) / 8388608.f - 1.f; }
-static void fx_vinyl(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_vinyl(Fx* f, float* L, float* R, i32 n) {
   VinSt* v = (VinSt*)f->st; float* s = f->s; if (!v->rng) { v->rng = 0x1234567u; v->sp = 1.f; }
   const float ngt = noiseGate(&v->ng, L, R, n), crk = s[0] * s[0] * ngt, nz = s[1] * s[1] * ngt, wear = s[2], wow = s[3], mix = s[7], tStop = expmap(s[5], .05f, 4.f), tStart = expmap(s[6], .05f, 4.f), D0 = 0.012f * SR;
   const i32 want = s[4] > .5f;
@@ -91,7 +91,7 @@ enum { SLEN = 131072 };
 struct SMech { i32 act; u32 start; double rp; float sp, t; };
 struct StepSt { float b[2][SLEN]; u32 w; i32 step; SMech cur, old; float xf, xfN, z[2][2]; i32 init; };
 static inline float stepRead(const StepSt* S, i32 c, double p) { return rdBack(S->b[c], SLEN - 1, S->w, (float)((double)S->w - p)); }
-static void fx_step(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_step(Fx* f, float* L, float* R, i32 n) {
   StepSt* S = (StepSt*)f->st; float* s = f->s;
   const i32 lenSel = (i32)(s[0] * 2.f + .5f), repSel = (i32)(s[1] * 3.f + .5f);
   const float spb = lenSel == 0 ? 4.f : lenSel == 1 ? 2.f : 8.f;   // steps per beat
@@ -137,7 +137,7 @@ static void fx_step(Fx* f, float* L, float* R, i32 n) {
 enum { GDL = 65536, GC0 = 1557, GC1 = 1617, GC2 = 1491, GC3 = 1422, GA0 = 556, GA1 = 441 };
 struct GrinSt { float hp[2][2], lp[2][2], ph[2][4], phl, pfb[2], dl[2][GDL]; u32 dw; float cb[2][4][1700]; i32 ci[4]; float cl[2][4]; float ab[2][2][600]; i32 ai[2]; float amt, hold[2]; i32 hc; OvS os[2]; Stp ls[2]; };
 static inline float grinAP(float* buf, i32 len, i32& idx, float x) { const float b = buf[idx]; const float y = -x + b; buf[idx] = x + b * 0.5f; if (++idx >= len) idx = 0; return y; }
-static void fx_grin(Fx* f, float* L, float* R, i32 n) {
+static NOINL void fx_grin(Fx* f, float* L, float* R, i32 n) {
   GrinSt* G = (GrinSt*)f->st; float* s = f->s; const i32 m = f->mode, autoSel = (i32)(s[1] * 5.f + .5f);
   static const float AB[6] = { 0, 4, 8, 16, 32, 64 };
   float target = s[0]; if (autoSel) { const double b = gBeat / AB[autoSel]; target = (float)(b - floor_dd(b)); }
