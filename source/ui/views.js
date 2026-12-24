@@ -46,7 +46,7 @@ function renderSeq(V) {
   const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
   const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
   for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], [isPx() ? 'Auto' : 'Automation', auto, goAuto, false]]) {
-    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
+    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; if (t === 'Audio' || t === 'Chop' || t === 'Keys') b.classList.add('tlkt'); tabs.append(b); }
   if (auto) TL.lastAuto = tl.lane;
   const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
   if (isPx()) { const sc = P.scenes[UI.scene] || {}, hd = h('div', 'tlhd'), nm = h('span'), dm = h('span', 'dm'); nm.textContent = sc.name || 'Scene ' + (UI.scene + 1); dm.textContent = (sc.bars || 1) * Math.max(1, sc.repeat || 1) + ' bars'; hd.append(nm, dm, lb); row.append(hd, tabs, btn(snapName(tl.snap), openSnap, 'tk')); }
@@ -725,3 +725,5 @@ function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.
 const FX_TINY = { Chorus: 'Chor', Filter: 'Filt', Delay: 'Dly', Crush: 'Crsh', Trans: 'Trns', Phase: 'Phas', Limit: 'Lim', Multi: 'MB', Steps: 'Stps', Vinyl: 'Vnyl', Shape: 'Shpe', Pitch: 'Ptch', Shift: 'Shft', Image: 'Img', 'De-ess': 'DeEs', Hyper: 'Hypr' };
 function fxSlotName(f, md) { const sh = FX_DEFS[f.type].short, tiny = FX_TINY[sh] || sh, first = md || sh, alts = [sh, tiny].filter((x, i, a) => x !== first && a.indexOf(x) === i);
   return '<span class="fxn"' + (alts[0] ? ' data-alt="' + esc(alts[0]) + '"' : '') + (alts[1] ? ' data-alt2="' + esc(alts[1]) + '"' : '') + '>' + esc(first) + '</span>'; }
+// the Keys tab names what the picked pad plays (Keys, Chop or Audio): picking another pad in the timeline only redraws it, so the name follows here
+function tlKeysTab() { const b = document.querySelector('.seqView .sdtabs .tlkt'); if (!b) return; const t = isAudioPad(UI.pad) ? 'Audio' : chopOf(UI.pad) ? 'Chop' : 'Keys'; if (b.textContent !== t) b.textContent = t; }

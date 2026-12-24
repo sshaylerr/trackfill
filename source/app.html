@@ -1198,7 +1198,7 @@ body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> 
 .sd .sdmrow{margin:8px 12px 0;flex:none}
 .sd .disp.sdc{flex:1 1 auto;min-height:0;margin:6px 0 0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0}
 .sd .chopWave,.sd .disp.sdc+.disp{margin-top:6px}
-html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:0 0 auto!important} html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
+html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:1 1 auto!important}   /* the faceplate takes what the slice pads leave (they stop at their own most), so its screen never collapses to its padding */ html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
 html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] #view .soundView.pxw>.sndpads .spads{grid-auto-rows:minmax(0,1fr)!important;gap:calc(4*var(--u))!important}
 html[data-px] #app #view .soundView.pxw>.sndpads.short .slp{justify-content:center!important;align-items:flex-start!important;flex-direction:column!important;padding-top:0!important;padding-bottom:0!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .pn{display:none!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .nm{position:static!important;margin:0!important;line-height:1!important}   /* slice pads too short for two lines: the time alone, in the middle (the order reads left to right) */
 html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:calc(3*var(--u))!important;margin-bottom:calc(3*var(--u))!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
@@ -2651,7 +2651,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
       new MutationObserver(() => pxKnobPaint(el)).observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }
     todo.push(el); }
   const vs = new Map(), pre = todo.map(el => { const dev = el.closest('.pxdev') || document.documentElement; if (!vs.has(dev)) vs.set(dev, pxkVars(dev)); return { w: el._pxkw.clientWidth, kr: el._pxkw.getBoundingClientRect(), vars: vs.get(dev) }; });
-  const scr = [...document.querySelectorAll('#view .pxscr')], hs = scr.map(d => d.clientHeight);
+  const scr = [...document.querySelectorAll('#view .pxscr')]; scr.forEach(d => d.classList.remove('gone')); const hs = scr.map(d => d.clientHeight);   // measured shown: a hidden screen has no height, so it would never come back
   todo.forEach((el, i) => pxKnobPaint(el, pre[i])); let again = false;
   // a screen squeezed on a short phone: first the faceplate's name row steps aside to give it room, and only a screen still too small to read is hidden
   scr.forEach((d, i) => d.classList.toggle('lo', hs[i] < 100));   // a low screen: its parts pack closer, so their keys stay inside
@@ -3839,6 +3839,7 @@ function drawRuler(g) {
 // The timeline is drawn whole into a cached bitmap; while playing, most frames only copy it and draw the playhead over it
 // (a full redraw a few times a second still picks up anything that changed, like notes being recorded).
 function drawTL() {
+  if (typeof tlKeysTab === 'function') tlKeysTab();
   if (!TL.cv || !TL.cv.isConnected || !TL.W) return; const W = TL.W, H = TL.H, pw = TL.cv.width, ph = TL.cv.height; tlClamp();
   let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); } C._fmOf = TL.cv; C._fmT = 0;
   const g = TL.cacheCx; g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0);
@@ -4434,6 +4435,7 @@ const CHANGES = [
     'Fixed: the d-pad could stay open after closing it.',
     'No more catch-up stall after switching scenes quickly.',
     'Fewer explanations: empty states and notes just name the state.',
+    'Fixed: the Chop page’s screen could be hidden, and the Timeline’s Keys / Chop / Audio tab now follows the picked track.',
   ]],
   ['2026-12-22', [
     'The app is now TurboTrack 2000, with a new floppy disk icon and a start-up screen for each finish.',

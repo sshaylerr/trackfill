@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z5qww9iArJFOUredYgrSHjstAZ4lTl1BUTiGeGE5T9w=' 'sha256-yncyStoGTHiSm5/+oSAVrSUn3/1xocrGUPCW4MSXgFU=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-+yWDzq4u0oGPLVo5dmkzEnncLlKi+xvTfdQDUnI7mNI=' 'sha256-lKvp6bMUog1FhNagI0EjD/BFE6gyHw6BR6gYXDoMWvY=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z5qww9iArJFOUredYgrSHjstAZ4lTl1BUTiGeGE5T9w=' 'sha256-yncyStoGTHiSm5/+oSAVrSUn3/1xocrGUPCW4MSXgFU=' 'sha256-+e4Nn9XTZo2H1xknVctiSS8c0Fat8mFRWeWEPLbyXSo=' 'sha256-jufa1M25y5de51C+xiQiW092ejgub+WlWK7Z12+hJ+c=' 'sha256-oMcsYZtkAf2lDyaPtDugrNEAxFxp1FXFJD6MZqK7e0E=' 'sha256-lKvp6bMUog1FhNagI0EjD/BFE6gyHw6BR6gYXDoMWvY=' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1232,7 +1232,7 @@ body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> 
 .sd .sdmrow{margin:8px 12px 0;flex:none}
 .sd .disp.sdc{flex:1 1 auto;min-height:0;margin:6px 0 0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0}
 .sd .chopWave,.sd .disp.sdc+.disp{margin-top:6px}
-html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:0 0 auto!important} html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
+html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:1 1 auto!important}   /* the faceplate takes what the slice pads leave (they stop at their own most), so its screen never collapses to its padding */ html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
 html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] #view .soundView.pxw>.sndpads .spads{grid-auto-rows:minmax(0,1fr)!important;gap:calc(4*var(--u))!important}
 html[data-px] #app #view .soundView.pxw>.sndpads.short .slp{justify-content:center!important;align-items:flex-start!important;flex-direction:column!important;padding-top:0!important;padding-bottom:0!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .pn{display:none!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .nm{position:static!important;margin:0!important;line-height:1!important}   /* slice pads too short for two lines: the time alone, in the middle (the order reads left to right) */
 html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:calc(3*var(--u))!important;margin-bottom:calc(3*var(--u))!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
@@ -5920,7 +5920,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
       new MutationObserver(() => pxKnobPaint(el)).observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }
     todo.push(el); }
   const vs = new Map(), pre = todo.map(el => { const dev = el.closest('.pxdev') || document.documentElement; if (!vs.has(dev)) vs.set(dev, pxkVars(dev)); return { w: el._pxkw.clientWidth, kr: el._pxkw.getBoundingClientRect(), vars: vs.get(dev) }; });
-  const scr = [...document.querySelectorAll('#view .pxscr')], hs = scr.map(d => d.clientHeight);
+  const scr = [...document.querySelectorAll('#view .pxscr')]; scr.forEach(d => d.classList.remove('gone')); const hs = scr.map(d => d.clientHeight);   // measured shown: a hidden screen has no height, so it would never come back
   todo.forEach((el, i) => pxKnobPaint(el, pre[i])); let again = false;
   // a screen squeezed on a short phone: first the faceplate's name row steps aside to give it room, and only a screen still too small to read is hidden
   scr.forEach((d, i) => d.classList.toggle('lo', hs[i] < 100));   // a low screen: its parts pack closer, so their keys stay inside
@@ -7247,6 +7247,7 @@ function drawRuler(g) {
 // The timeline is drawn whole into a cached bitmap; while playing, most frames only copy it and draw the playhead over it
 // (a full redraw a few times a second still picks up anything that changed, like notes being recorded).
 function drawTL() {
+  if (typeof tlKeysTab === 'function') tlKeysTab();
   if (!TL.cv || !TL.cv.isConnected || !TL.W) return; const W = TL.W, H = TL.H, pw = TL.cv.width, ph = TL.cv.height; tlClamp();
   let C = TL.cache; if (!C || C.width !== pw || C.height !== ph) { C = TL.cache = document.createElement('canvas'); C.width = pw; C.height = ph; TL.cacheCx = C.getContext('2d'); } C._fmOf = TL.cv; C._fmT = 0;
   const g = TL.cacheCx; g.setTransform(TL.dpr, 0, 0, TL.dpr, 0, 0);
@@ -8468,7 +8469,7 @@ function renderSeq(V) {
   const goNotes = keys => { tl.target = null; tl.lane = 'notes'; tl.mode = keys ? 'keys' : 'bank'; tl.sel = null; tl.sy = null; tl.cursor.row = keys ? (chopOf(UI.pad) ? 0 : KEY_HI) : UI.pad % 16; renderView(); };
   const goAuto = () => { if (auto) return; const k = TL.lastAuto && tfParseKey(TL.lastAuto).c === tgt ? TL.lastAuto : tgt + '.-1.0'; tl.lane = k; tl.selPt = -1; tl.sel = null; renderView(); };
   for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], [isPx() ? 'Auto' : 'Automation', auto, goAuto, false]]) {
-    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; tabs.append(b); }
+    const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; if (t === 'Audio' || t === 'Chop' || t === 'Keys') b.classList.add('tlkt'); tabs.append(b); }
   if (auto) TL.lastAuto = tl.lane;
   const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
   if (isPx()) { const sc = P.scenes[UI.scene] || {}, hd = h('div', 'tlhd'), nm = h('span'), dm = h('span', 'dm'); nm.textContent = sc.name || 'Scene ' + (UI.scene + 1); dm.textContent = (sc.bars || 1) * Math.max(1, sc.repeat || 1) + ' bars'; hd.append(nm, dm, lb); row.append(hd, tabs, btn(snapName(tl.snap), openSnap, 'tk')); }
@@ -9147,6 +9148,8 @@ function padArtPaint(g, p, W, H, dpr) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.
 const FX_TINY = { Chorus: 'Chor', Filter: 'Filt', Delay: 'Dly', Crush: 'Crsh', Trans: 'Trns', Phase: 'Phas', Limit: 'Lim', Multi: 'MB', Steps: 'Stps', Vinyl: 'Vnyl', Shape: 'Shpe', Pitch: 'Ptch', Shift: 'Shft', Image: 'Img', 'De-ess': 'DeEs', Hyper: 'Hypr' };
 function fxSlotName(f, md) { const sh = FX_DEFS[f.type].short, tiny = FX_TINY[sh] || sh, first = md || sh, alts = [sh, tiny].filter((x, i, a) => x !== first && a.indexOf(x) === i);
   return '<span class="fxn"' + (alts[0] ? ' data-alt="' + esc(alts[0]) + '"' : '') + (alts[1] ? ' data-alt2="' + esc(alts[1]) + '"' : '') + '>' + esc(first) + '</span>'; }
+// the Keys tab names what the picked pad plays (Keys, Chop or Audio): picking another pad in the timeline only redraws it, so the name follows here
+function tlKeysTab() { const b = document.querySelector('.seqView .sdtabs .tlkt'); if (!b) return; const t = isAudioPad(UI.pad) ? 'Audio' : chopOf(UI.pad) ? 'Chop' : 'Keys'; if (b.textContent !== t) b.textContent = t; }
 
 /* ---------- chop page: a classic sampler's slice editor ----------
    A big zoomable waveform with coloured slice regions and numbered markers, an overview strip on top,
@@ -14131,6 +14134,7 @@ const CHANGES = [
     'Fixed: the d-pad could stay open after closing it.',
     'No more catch-up stall after switching scenes quickly.',
     'Fewer explanations: empty states and notes just name the state.',
+    'Fixed: the Chop page’s screen could be hidden, and the Timeline’s Keys / Chop / Audio tab now follows the picked track.',
   ]],
   ['2026-12-22', [
     'The app is now TurboTrack 2000, with a new floppy disk icon and a start-up screen for each finish.',
