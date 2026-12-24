@@ -2501,7 +2501,7 @@ html[data-skin="mpc"][data-px] #app #meter #bMon.on{background:#C3C8C8!important
 <div id="sheet" hidden><div class="card"></div></div>
 
 <input type="file" id="fileAudio" accept="audio/*,.wav,.wave,.aif,.aiff,.aifc,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.caf,.zip,application/zip" multiple hidden>
-<input type="file" id="fileProj" accept=".json,application/json" hidden>
+<input type="file" id="fileProj" accept=".zip,application/zip,.json,application/json" multiple hidden>
 
 <script>
 /* Can this browser run Trackfill? Written in old-style JavaScript on purpose, so it runs, and can explain, even where the app itself can't.
@@ -2932,7 +2932,7 @@ async function projNew(p, name) { if (name) p.name = name; const id = await proj
 async function projBoot() {
   let cur = await DB.get('kv', 'current'), rec = cur && await DB.get('projects', cur);
   if (!rec) { const old = await DB.get('kv', 'project');   // the single project from before projects existed becomes the first one
-    const p = old ? migrate(old) : demoProject(); cur = await projCreate(p); await DB.put('kv', 'current', cur); if (old) DB.del('kv', 'project'); rec = await DB.get('projects', cur); }
+    const p = old ? migrate(old) : demoProject(); cur = await projCreate(p); await DB.put('kv', 'current', cur); if (old) DB.del('kv', 'project'); rec = (await DB.get('projects', cur)) || { data: p }; }   // (a browser that keeps nothing still starts)
   const meta = await DB.get('pmeta', cur); PROJ.id = cur; PROJ.created = meta ? meta.created : Date.now();
   return migrate(rec.data); }
 // samples no project, snapshot or template uses any more are removed (built-in sounds are never stored)
@@ -2978,48 +2978,6 @@ async function openSnapshots(id) { const sn = await DB.get('projects', 'snap:' +
     st.append(h('p', 'note', 'Last 5 opens. Opening one makes a copy.')); const l = h('div', 'list');
     list.forEach(x => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${new Date(x.at).toLocaleString()}</b><span>${esc(projSub(Object.assign(projMeta(x.data), { modified: x.at })))}</span></div>`;
       li.onclick = () => { closeSheet(); projNew(migrate(JSON.parse(JSON.stringify(x.data))), (x.data.name || 'Project') + ' (snapshot)'); }; l.append(li); }); st.append(l); }); }
-/* ---------- backups: every project and template, your sounds, your drums and synth presets, in one file ----------
-   Built in a worker straight from the device's storage (the app keeps playing smoothly while a big backup comes together); without workers, on the page. */
-const AB_WORKER = `const b64 = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-onmessage = async e => { try {
-  const db = await new Promise((res, rej) => { const r = indexedDB.open('trackfill'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-  const q = (st, f) => new Promise((res, rej) => { const x = f(db.transaction(st).objectStore(st)); x.onsuccess = () => res(x.result); x.onerror = () => rej(x.error); });
-  const projects = []; for (const m of (await q('pmeta', o => o.getAll())) || []) { const r = await q('projects', o => o.get(m.id)); if (r) projects.push({ meta: m, data: r.data }); }
-  const samples = {}; for (const k of (await q('samples', o => o.getAllKeys())) || []) { if (!/^u:/.test(String(k))) continue; const s = await q('samples', o => o.get(k)); if (s && s.data instanceof Int16Array) samples[k] = { name: s.name, sr: s.sr, ch: s.ch, frz: !!s.frz, wt: s.wt || 0, folder: s.folder || '', tags: s.tags || [], atags: s.atags || [], aud: !!s.aud, added: s.added || 0, data: b64(s.data) }; }
-  const extra = { userDrums: (await q('kv', o => o.get('userDrums'))) || [], synPresets: (await q('kv', o => o.get('synPresets'))) || [], wtBrowse: (await q('kv', o => o.get('wtBrowse'))) || null };
-  const blob = new Blob([JSON.stringify(Object.assign({ format: 'trackfill-all', version: e.data.version, saved: new Date().toISOString(), projects, samples }, extra))], { type: 'application/json' });
-  db.close(); postMessage({ ok: true, blob, n: projects.length }); } catch (err) { postMessage({ ok: false, msg: String(err && err.message || err) }); } };`;
-function buildBackup() { return new Promise(async res => {
-  const onPage = async () => { const projects = [], samples = {};
-    for (const m of await DB.all('pmeta')) { const r = await DB.get('projects', m.id); if (r) projects.push({ meta: m, data: r.data }); }
-    for (const [id, s] of SAMPLES) if (id.startsWith('u:') && s.data instanceof Int16Array) samples[id] = sampleToFile(s);
-    const extra = { userDrums: (await DB.get('kv', 'userDrums')) || [], synPresets: (await DB.get('kv', 'synPresets')) || [], wtBrowse: (await DB.get('kv', 'wtBrowse')) || null };
-    res({ blob: new Blob([JSON.stringify(Object.assign({ format: 'trackfill-all', version: PROJECT_VERSION, saved: new Date().toISOString(), projects, samples }, extra))], { type: 'application/json' }), n: projects.length }); };
-  if (!DB.db || typeof Worker === 'undefined') return onPage();
-  let w = null; try { w = new Worker(URL.createObjectURL(new Blob([AB_WORKER], { type: 'text/javascript' }))); } catch (e) { return onPage(); }
-  const t = setTimeout(() => { w.terminate(); onPage(); }, 60000);
-  w.onmessage = e => { clearTimeout(t); w.terminate(); if (e.data && e.data.ok) res({ blob: e.data.blob, n: e.data.n }); else onPage(); };
-  w.onerror = () => { clearTimeout(t); w.terminate(); onPage(); }; w.postMessage({ version: PROJECT_VERSION }); }); }
-const backupName = () => 'turbotrack-backup-' + new Date().toISOString().slice(0, 10) + '.trackfill.json';
-async function backupAll() { await projSave(); toast('Preparing the backup…'); const b = await buildBackup(); if (await saveFile(backupName(), b.blob) !== false) abDone(); }
-
-/* ---------- auto backup (optional): once a day or once a week, if anything changed, a backup is made in the background while nothing
-   plays, then offered with one tap (an iPhone only lets a page save a file when you tap). Off by default. ---------- */
-const AB = { every: 'off', last: 0, changed: 0, ready: null, busy: false, offered: 0 };
-// the reference track (since replaced): clear the files it kept on the device
-async function refCleanup() { if (!DB.ok || !DB.db) return; const keys = await DB.req('kv', 'readonly', s => s.getAllKeys()).catch(() => null); if (keys) for (const k of keys) if (typeof k === 'string' && k.startsWith('ref:')) DB.del('kv', k); }
-async function abLoad() { const r = await DB.get('kv', 'autoBackup'); if (r && typeof r === 'object') { AB.every = ['off', 'day', 'week'].includes(r.every) ? r.every : 'off'; AB.last = +r.last || 0; AB.changed = +r.changed || 0; } }
-const abStore = () => DB.put('kv', 'autoBackup', { every: AB.every, last: AB.last, changed: AB.changed });
-function abTouched() { const n = Date.now(); if (n - AB.changed > 60000) { AB.changed = n; abStore(); } AB.ready = null; }   // something was saved (written at most once a minute)
-function abDone() { AB.last = Date.now(); AB.ready = null; abStore(); }
-const abDue = () => AB.every !== 'off' && AB.changed > AB.last && Date.now() - AB.last >= (AB.every === 'day' ? 20 * 36e5 : 6.5 * 864e5);
-async function abTick() { if (!abDue() || AB.busy || T.playing || UI.sheet || document.visibilityState !== 'visible' || Date.now() - AB.offered < 3 * 36e5) return;
-  AB.busy = true; try { await projSave(); const b = AB.ready || await buildBackup(); AB.ready = b;
-    if (T.playing || UI.sheet) return;   // started playing or opened something meanwhile: offered at the next quiet moment
-    AB.offered = Date.now(); openSheet('Backup ready', card => { const st = h('div', 'stack'); card.append(st);
-      st.append(h('p', 'note', `Your ${b.n} project${b.n === 1 ? '' : 's'}, sounds, drums and presets, ready to keep somewhere safe (Files or iCloud Drive).` + (AB.last ? ' Last backup ' + ago(AB.last) + '.' : '')));
-      const g = h('div', 'g2'); g.append(btn('Later', () => closeSheet()), btn('Save backup', async () => { closeSheet(); if (await saveFile(backupName(), b.blob) !== false) abDone(); }, 'btn hot')); st.append(g); });
-  } finally { AB.busy = false; } }
 
 let saveTimer = 0;
 function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); syncKey(); }
@@ -4428,6 +4386,10 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-24', [
+    'Fixed: backing up could close the app when you have a lot of recordings. A backup is now a zip with your sounds as ordinary WAVs, written piece by piece. A big one is saved in parts.',
+    'Restore a backup takes several files at once. Older backup files still open.',
+  ]],
   ['2026-12-23', [
     'Desktop and Workstation are lighter to draw: their colours and the two-tone screens are worked out once instead of filtered live.',
     'CPU readout and an Analyzer key are back at the right end of the level line.',
@@ -4611,11 +4573,12 @@ function makeZip(files) { const enc = new TextEncoder(), parts = [], central = [
 let dlP = null; function capDownloads() { if (!dlP) dlP = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null); return dlP; }
 // On its own website (the home-screen app) there is no Claude save service: the file goes to the share sheet (Save to Files, AirDrop…),
 // which iPhone only opens from a tap, so a long export first shows a "ready" sheet with the button to tap.
+async function handFile(file) {   // to the share sheet where there is one, otherwise as a download: false if you backed out
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return true; } } catch (e) { if (e && e.name === 'AbortError') return false; }
+  const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10 * 60000); return true; }
 function shareFile(filename, data) {
   const type = /\.wav$/.test(filename) ? 'audio/wav' : /\.mp3$/.test(filename) ? 'audio/mpeg' : /\.zip$/.test(filename) ? 'application/zip' : 'application/json', blob = data instanceof Blob ? data : new Blob([data], { type });
-  const file = new File([blob], filename, { type }), go = async () => {
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); closeSheet(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); closeSheet(); };
+  const file = new File([blob], filename, { type }), go = async () => { if (await handFile(file)) closeSheet(); };
   openSheet('Ready to save', card => { const b = btn('Save or share ' + filename, go, 'btn on'); b.style.width = '100%'; b.style.height = '56px';
     card.append(b, h('p', 'note', 'Save to Files keeps it on this iPhone.')); });
   return true;
@@ -4675,36 +4638,6 @@ async function bounceScene() { if (busy) return; busy = true; toast('Bouncing sc
   try { const r = await renderOffline([{ scene: UI.scene, reps: 1 }], 1.5, -1), name = 'Bounce ' + (UI.scene + 1), id = addUserSample(name, r.sr, 2, interleave([r.L, r.R], r.L.length));
     pushUndo('pad:' + UI.pad); touchPad(UI.pad); Object.assign(P.pads[UI.pad], { sample: id, name, start: 0, end: 1, pitch: 0, fine: 0, reverse: false, mode: 'one' }); syncPad(UI.pad); markDirty(); renderView(); toast(`Scene ${UI.scene + 1} is now on ${padLabel(UI.pad)}`); }
   catch (e) { console.error(e); alertNote('Bounce failed: ' + e.message); } busy = false; }
-function i16ToB64(a) { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
-// a sound from a backup file: only your own sounds (u:…) are taken, never over one you already have, and only if it adds up
-function sampleFromFile(id, s) { if (!/^u:[A-Za-z0-9_-]{1,40}$/.test(id) || SAMPLES.has(id) || !s || typeof s !== 'object') return null;
-  const sr = +s.sr, ch = s.data ? s.ch | 0 : Array.isArray(s.chans) ? s.chans.length : 0; if (!(sr >= 8000 && sr <= 192000) || !(ch === 1 || ch === 2)) return null;
-  let data; try { if (typeof s.data === 'string') data = b64ToI16(s.data); else if (Array.isArray(s.chans) && s.chans.every(b => typeof b === 'string')) { const chans = s.chans.map(b => { const i16 = b64ToI16(b), f32 = new Float32Array(i16.length); for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768; return f32; }); data = interleave(chans, chans[0].length); } } catch (e) { return null; }
-  if (!data || !data.length || data.length % ch) return null;
-  const rec = { id, name: tfName(s.name, 24) || 'Sound', sr, ch, frames: data.length / ch, data, added: +s.added > 0 ? +s.added : Date.now() }; if (s.frz && typeof s.frz === 'object') rec.frz = s.frz;
-  const wt = s.wt | 0; if (wt >= 1 && wt <= 64 && ch === 1 && data.length === wt * 2048) rec.wt = wt;   // a wavetable comes back as a wavetable, in its folder with its tags
-  const tags = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').slice(0, 40).map(t => tfName(t, 20)).filter(Boolean) : [];
-  if (typeof s.folder === 'string' && s.folder) rec.folder = s.folder.split('/').map(p => tfName(p, 30)).filter(Boolean).slice(0, 6).join('/'); rec.tags = tags(s.tags); rec.atags = tags(s.atags); if (s.aud) rec.aud = 1; return rec; }
-function b64ToI16(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Int16Array(u.buffer); }
-// a sound as a backup file holds it (both kinds of backup; session-only renders and built-in sounds are never written)
-const sampleToFile = s => ({ name: s.name, sr: s.sr, ch: s.ch, frz: !!s.frz, wt: s.wt || 0, folder: s.folder || '', tags: s.tags || [], atags: s.atags || [], aud: !!s.aud, added: s.added || 0, data: i16ToB64(s.data) });
-async function saveBackup() { const samples = {}; for (const id of usedSampleIds()) { const s = SAMPLES.get(id); if (s && id.startsWith('u:') && s.data instanceof Int16Array) samples[id] = sampleToFile(s); }
-  let txt; try { txt = JSON.stringify({ format: 'trackfill', version: PROJECT_VERSION, saved: new Date().toISOString(), project: P, samples }); } catch (e) { alertNote('This project is too big for one file on this device. Try Back up all, or shorter recordings.', ['Back up all', backupAll]); return; }   // (a string that big fails on some phones)
-  await saveFile(slug(P.name) + '.trackfill.json', txt); }
-$('#fileProj').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const d = JSON.parse(await f.text());
-    if (d.format === 'trackfill-all' && Array.isArray(d.projects)) {   // a full backup: every song and template comes back as its own entry; nothing here is replaced
-      for (const [id, sm] of Object.entries(d.samples || {})) { const rec = sampleFromFile(id, sm); if (rec) { SAMPLES.set(id, rec); DB.put('samples', id, rec); } }
-      let n = 0; for (const x of d.projects) { if (!x || !x.data) continue; await projCreate(migrate(x.data), x.meta && x.meta.kind === 'template' ? 'template' : 'project'); n++; }
-      if (Array.isArray(d.userDrums)) { let k = 0; for (const u of d.userDrums.slice(0, 500)) { if (!u || typeof u !== 'object') continue; const id = drumAddUser(u.mod, u.n, u.v, u.kind, u.x); if (id && !DRUM_MODS[u.mod].types[id].lib) { DRUM_MODS[u.mod].types[id].lib = true; k++; } } if (k) userDrumsSave(); }
-      if (Array.isArray(d.synPresets) && typeof USER_PRESETS !== 'undefined') { const have = new Set(USER_PRESETS.map(x => JSON.stringify(x.syn))); let k = 0;
-        for (const x of d.synPresets.slice(0, 1000)) if (x && x.n && x.syn && typeof x.syn === 'object' && !have.has(JSON.stringify(x.syn))) { USER_PRESETS.push(Object.assign({}, x, { n: tfName(x.n, 30), syn: normalizeSyn(x.syn) })); have.add(JSON.stringify(x.syn)); k++; } if (k) saveUserPresets(); }
-      if (d.wtBrowse && typeof d.wtBrowse === 'object') { for (const k of (d.wtBrowse.fav || [])) if (typeof k === 'string') BR.fav.add(k); BR.recent = [...new Set(BR.recent.concat((d.wtBrowse.recent || []).filter(k => typeof k === 'string')))].slice(0, 30); brSave(); }   // favourite and recent tables
-      closeSheet(); toast(`Restored ${n} project${n === 1 ? '' : 's'} and templates`); return; }
-    if (d.format !== 'trackfill' || !d.project) throw new Error('not a TurboTrack 2000 backup');
-    for (const [id, sm] of Object.entries(d.samples || {})) { const rec = sampleFromFile(id, sm); if (rec) { SAMPLES.set(id, rec); DB.put('samples', id, rec); ENG.sent.delete(id); } }
-    closeSheet(); await projNew(migrate(d.project)); }
-  catch (err) { alertNote('Couldn’t open that file: ' + err.message); } });
 
 /* ================= precision panel: select → OK → adjust → OK (keep) or BACK (cancel) =================
    Arrows move a focus ring between every control on screen by position (up/down/left/right).
