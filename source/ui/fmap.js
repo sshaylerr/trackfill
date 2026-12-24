@@ -1,17 +1,15 @@
-/* ---------- the Desktop and Workstation colours, worked out once (2026-12-23) ----------
-   These two finishes used to recolour parts of the screen (the pad display, scenes, timeline, mixer, Workstation's screens and
-   sheets) with a CSS filter: the phone re-ran that filter over those areas on every frame anything in them moved. Now the same
-   colours are computed when the finish is picked: every style rule that colours something in those areas gets a recoloured
+/* ---------- the Desktop and Classic colours, worked out once (2026-12-23) ----------
+   These two finishes used to recolour parts of the screen (the pad display, scenes, timeline) with a CSS filter: the phone re-ran
+   that filter over those areas on every frame anything in them moved. Now the same colours are computed when the finish is picked: every style rule that colours something in those areas gets a recoloured
    copy, colours that come from further up are recoloured where the area starts, and canvases there draw in recoloured colours.
    The picture is the same to the pixel (the filter's maths is applied to each colour instead of to each pixel), and nothing
    is filtered while you play. */
 const FM = { gen: 1, sk: null, chain: null, cache: new Map(), out: new Set(), style: null, roots: [], vars: [], kc: new Map(), lc: new Map() };
-const FM_CHAINS = { desk: 'invert(1) hue-rotate(180deg) brightness(.77) contrast(1.15)', mpc: 'grayscale(1) invert(1) sepia(.55) hue-rotate(155deg) saturate(.75) brightness(.76) contrast(1.12)' };
+const FM_OWN = ['#000080', 'rgb(0, 0, 128)', '#333399', 'rgb(51, 51, 153)'];   // the systems' own accents (css/os.css), already right on white
+const FM_WHITE = 'invert(1) hue-rotate(180deg) brightness(1.02) contrast(1.06)', FM_CHAINS = { desk: FM_WHITE, mac: FM_WHITE };   // both systems show a document on pure white
 const FM_REG = {
-  desk: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.padsView .chopwave)'],
-  mpc: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots)', '#sheet .card:not(:has(.pcols,.edcols,.ttlogo))',
-    '#sheet .card:has(.pcols)>.shTitle', '#sheet .card:has(.pcols) .shBody>:not(.pcols)', '#sheet .card:has(.edcols)>.shTitle', '#sheet .card:has(.edcols) .edit>:not(.edcols)', '#sheet .card .edcols>.au',
-    '#sheet .card:has(.ttlogo)>.shTitle', '#sheet .card:has(.ttlogo) .stack>:not(.ttlogo)'] };
+  desk: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.padsView .chopwave)'],
+  mac: ['#app :is(#dpad,.pdk,#scenes,.tlwrap,.padsView .chopwave)'] };   // Classic: the screens as white document wells
 function fmChain(s) { const out = [], re = /([a-z-]+)\(([^)]*)\)/g; let m; while ((m = re.exec(s))) { const v = m[2].trim(); let n = parseFloat(v); if (v.endsWith('%')) n /= 100; if (v === '') n = 1; out.push([m[1], n]); } return out; }
 // one colour through the filter, as the browser does it: in sRGB, each step clamped
 function fmRGB(chain, r, g, b) { const cl = x => x < 0 ? 0 : x > 1 ? 1 : x; let c = [r / 255, g / 255, b / 255];
@@ -49,12 +47,12 @@ const fmSplit = t => { const out = []; let d = 0, cur = '', q = ''; for (const c
 function fmDecls(text) { const out = []; let depth = 0, cur = '', q = '';   // split a rule's text into declarations, at semicolons outside brackets and quotes
   for (const ch of text) { if (q) { if (ch === q) q = ''; } else if (ch === '"' || ch === "'") q = ch; else if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ';' && !depth) { out.push(cur); cur = ''; continue; } cur += ch; }
   if (cur.trim()) out.push(cur); return out.map(d => { const i = d.indexOf(':'); return i < 0 ? null : [d.slice(0, i).trim(), d.slice(i + 1).trim()]; }).filter(Boolean); }
-function fmBuild() { const px = 'px' in document.documentElement.dataset, sk = px ? document.documentElement.dataset.skin : null, chain = sk && FM_CHAINS[sk] ? fmChain(FM_CHAINS[sk]) : null;
+function fmBuild() { const ds = document.documentElement.dataset, px = 'px' in ds, sk = px ? ds.skin : null, key = sk === 'desk' && 'mac' in ds ? 'mac' : sk, chain = key && FM_CHAINS[key] && !('dk' in ds) ? fmChain(FM_CHAINS[key]) : null;   // Desktop dark keeps its screens dark, as they are drawn
   if (!FM.style) { FM.style = document.createElement('style'); FM.style.id = 'fmcss'; document.head.append(FM.style); }
-  FM.gen++; FM.cache.clear(); FM.out.clear(); FM.kc.clear(); FM.lc.clear(); FM.sk = chain ? sk : null; FM.chain = chain; FM.roots.forEach(fmUnroot); FM.roots = [];
+  FM.gen++; FM.cache.clear(); FM.out.clear(); for (const c of FM_OWN) FM.out.add(c); FM.kc.clear(); FM.lc.clear(); FM.sk = chain ? key : null; FM.chain = chain; FM.roots.forEach(fmUnroot); FM.roots = [];
   lcdScan([document.body]); if (!chain) { FM.style.textContent = ''; return; }
   const pre = `html[data-skin="${sk}"][data-px] `, inside = '[data-fm] ', self = '[data-fm]';   // the areas themselves are marked with data-fm (fmRoots; an attribute, since some areas have their class names rewritten), so the copies stay short and quick to match
-  FM.sel = FM_REG[sk].map(s => pre + s).join(',');
+  FM.sel = FM_REG[key].map(s => pre + s).join(',');
   const out = [], vars = new Set();
   const rule = (r, wrapOpen, wrapClose) => { const ds = fmDecls(r.style.cssText).filter(([p]) => FM_PROP.test(p)); if (!ds.length) return;
     const body = ds.map(([p, v]) => { const im = /!\s*important\s*$/i.test(v); let val = im ? v.replace(/!\s*important\s*$/i, '').trim() : v; for (const m of val.matchAll(/var\(\s*(--[\w-]+)/g)) vars.add(m[1]); val = p.startsWith('--') && FM_TRI.test(val) ? fmTri(val) : fmVal(val); return `${p}:${val}${im ? '!important' : ''}`; }).join(';');
@@ -111,11 +109,13 @@ const fmOn = cv => { if (!cv) return null; const t = cv._fmOf || cv; if (cv._fmT
 // colours the page sets on one element (a pad's colour, a strip's name chip): recoloured when that element is in one of the areas.
 // An element coloured before it is placed is looked at again once it is on the page.
 const FM_LIT1 = /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(?:white|black)\b/;
-const FM_SD = { own: new WeakMap(), pend: new Set(), sp: CSSStyleDeclaration.prototype.setProperty };
-(() => { const own = FM_SD.own, pend = FM_SD.pend, sp = FM_SD.sp;
+const FM_SD = { own: new WeakMap(), pend: new Set(), inP: new WeakSet(), sp: CSSStyleDeclaration.prototype.setProperty };
+// held weakly, so a page that is thrown away before it was ever shown can be let go
+const fmWait = el => { if (FM_SD.inP.has(el)) return; FM_SD.inP.add(el); FM_SD.pend.add(typeof WeakRef === 'function' ? new WeakRef(el) : { deref: () => el }); };
+(() => { const own = FM_SD.own, sp = FM_SD.sp;
   for (const P of [HTMLElement.prototype, SVGElement.prototype]) { const d = Object.getOwnPropertyDescriptor(P, 'style'); if (!d || !d.get) continue;
     Object.defineProperty(P, 'style', { configurable: true, enumerable: d.enumerable, get() { const st = d.get.call(this); own.set(st, this); return st; }, set: d.set }); }
-  const map = (st, v) => { if (typeof v !== 'string' || !FM_LIT1.test(v)) return v; const el = own.get(st); if (!el) return v; if (!el.isConnected) { if (FM.chain) pend.add(el); return v; }
+  const map = (st, v) => { if (typeof v !== 'string' || !FM_LIT1.test(v)) return v; const el = own.get(st); if (!el) return v; if (!el.isConnected) { if (FM.chain) fmWait(el); return v; }
     const l = el.closest('.pxdev .pxlcd'); if (l && 'px' in document.documentElement.dataset) { const L = lcdOf(l); if (L) v = v.replace(FM_LIT, m => L.col(m)); }
     return FM.chain && el.closest('[data-fm]') ? fmValOnce(v) : v; };
   CSSStyleDeclaration.prototype.setProperty = function (k, v, pr) { return sp.call(this, k, map(this, v), pr); };
@@ -124,9 +124,9 @@ const FM_SD = { own: new WeakMap(), pend: new Set(), sp: CSSStyleDeclaration.pro
     let o = proto, d = null; while (o && !(d = Object.getOwnPropertyDescriptor(o, k))) o = Object.getPrototypeOf(o); if (!d || !d.set) continue;
     Object.defineProperty(o, k, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, map(this, v)); } }); }
 })();
-function fmPending() { const pend = FM_SD.pend; if (!pend.size) return; for (const el of pend) { if (!el.isConnected) continue; pend.delete(el); if (!el.closest('[data-fm]')) continue; const st = el.style;
+function fmPending() { const pend = FM_SD.pend; if (!pend.size) return; for (const w of pend) { const el = w.deref(); if (el && !el.isConnected) continue; pend.delete(w); if (!el) continue; FM_SD.inP.delete(el); if (!el.closest('[data-fm]')) continue; const st = el.style;
     for (let i = 0; i < st.length; i++) { const k = st[i], v = st.getPropertyValue(k); if (v && FM_LIT1.test(v)) FM_SD.sp.call(st, k, fmValOnce(v), st.getPropertyPriority(k)); } }
-  if (pend.size > 4000) pend.clear(); }
+  if (pend.size > 4000) { pend.clear(); FM_SD.inP = new WeakSet(); } }
 
 // colours written into the page's markup (style="color: ..."), in what was just added to one of the areas
 function fmAttrs(add) { for (const n of add) { if (!n.isConnected) continue; const inR = n.closest('[data-fm]'); const list = inR ? [n, ...n.querySelectorAll('[style]')] : [...n.querySelectorAll('[data-fm] [style], [data-fm][style]')];
@@ -140,7 +140,10 @@ function lcdOf(l) { const dev = l.closest('.pxdev'); if (!dev) return null; cons
   const key = lt + '|' + (l.getAttribute('class') || '') + '|' + fmKey(l.parentElement), hit = FM.lc.get(key);   // a screen like one seen before shares its colours
   if (hit) { l._lcdG = FM.gen; l._lcd = hit.L; lcdApply(l, hit.set); return hit.L; }
   const cs = getComputedStyle(dev);
-  const P = s => FM_PARSE(cs.getPropertyValue(s).trim() || '#000') || [0, 0, 0, 1], ink = P(lt ? '--dsb' : '--dsi'), glass = P(lt ? '--dsi' : '--dsb'), k = parseFloat(getComputedStyle(l).getPropertyValue('--lcdk')) || 1, ch = lt ? LCD_GI : LCD_G, cache = new Map(), seeC = new Map();
+  const P = s => FM_PARSE(cs.getPropertyValue(s).trim() || '#000') || [0, 0, 0, 1], L = lcdInk(P(lt ? '--dsb' : '--dsi'), P(lt ? '--dsi' : '--dsb'), parseFloat(getComputedStyle(l).getPropertyValue('--lcdk')) || 1, lt ? LCD_GI : LCD_G);
+  l._lcdG = FM.gen; l._lcd = L; lcdApply(l, null); const set = lcdVars(l, L); set.push(['--lcdbg', `rgb(${L.bg.join(',')})`]); lcdApply(l, set); FM.lc.set(key, { L, set }); return L; }
+// one screen's ink, glass and brightness as functions. Apart from lcdOf, because they are kept: in there they would keep the whole page they were first made on.
+function lcdInk(ink, glass, k, ch) { const cache = new Map(), seeC = new Map();
   const rgb = (r, g, b) => { const v = fmRGB(ch, r, g, b); return [0, 1, 2].map(i => Math.round(Math.max(v[i] * ink[i] / 255, glass[i]) * k)); };
   const bg = rgb(0, 0, 0);
   // a see-through colour (its own alpha, or the canvas's globalAlpha as ga): the screen used to blend it over its black first and then
@@ -150,7 +153,7 @@ function lcdOf(l) { const dev = l.closest('.pxdev'); if (!dev) return null; cons
     else { const a = Math.max(A, 1e-3), q = bd && FM_PARSE(bd) || [0, 0, 0], U = bd ? rgb(q[0], q[1], q[2]) : bg, M = rgb(p[0] * a + q[0] * (1 - a), p[1] * a + q[1] * (1 - a), p[2] * a + q[2] * (1 - a)), b = Math.min(1, Math.max(a, ...M.map((m, i) => m > U[i] ? (m - U[i]) / (255 - U[i] || 1) : U[i] > m ? (U[i] - m) / (U[i] || 1) : 0))),   // too bright or dark to reach at its own fade: drawn less faded
       x = M.map((m, i) => Math.round(Math.min(255, Math.max(0, (m - (1 - b) * U[i]) / b)))); o = `rgba(${x.join(',')},${+b.toFixed(3)})`; }
     cache.set(key, o); return o; };
-  l._lcdG = FM.gen; l._lcd = { col, rgb, bgHex: '#' + bg.map(x => x.toString(16).padStart(2, '0')).join(''), see: c => { let v = seeC.get(c); if (v === undefined) { const q = FM_PARSE(c); v = !!q && q[3] < 1; seeC.set(c, v); } return v; } }; lcdApply(l, null); const set = lcdVars(l, l._lcd); set.push(['--lcdbg', `rgb(${bg.join(',')})`]); lcdApply(l, set); FM.lc.set(key, { L: l._lcd, set }); return l._lcd; }
+  return { col, rgb, bg, bgHex: '#' + bg.map(x => x.toString(16).padStart(2, '0')).join(''), see: c => { let v = seeC.get(c); if (v === undefined) { const q = FM_PARSE(c); v = !!q && q[3] < 1; seeC.set(c, v); } return v; } }; }
 function lcdScan(add) { if (!('px' in document.documentElement.dataset)) return; for (const n of add) { if (!n.isConnected) continue;
     for (const l of n.matches('.pxdev .pxlcd') ? [n] : n.querySelectorAll('.pxlcd')) if (l.closest('.pxdev')) lcdOf(l); } }
 // every custom property the page's styles define, once (the LCD recolours the colour ones where it starts)

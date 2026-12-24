@@ -21,7 +21,7 @@ function sndSub(w, list) { const ks = list.filter(x => x && x !== '|'), sd = w.q
   const at = sd.querySelector(':scope>.sdtabs'); if (at) at.after(r); else sd.append(r); return r; }
 // the keys under a pad's controls: the page's own actions first, then Mute, Solo, Effects and Mixer, until there are four
 function padActs(pi, own = []) { const C = P.chans[pi], ms = k => () => { pushUndo('chan:' + pi); C[k] = !C[k]; syncChan(pi); markDirty(); renderView(); };
-  const std = [['Mute', ms('mute'), !!C.mute], ['Solo', ms('solo'), !!C.solo], ['Effects ›', () => openFxAt(pi, 0)], ['Mixer ›', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]];
+  const std = [['Mute', ms('mute'), !!C.mute], ['Solo', ms('solo'), !!C.solo], ['Effects…', () => openFxAt(pi, 0)], ['Mixer', () => { UI.mixPage = Math.floor(pi / 8); UI.mixSel = pi; setView('mix'); }]];
   own = own.filter(Boolean); if (!own.length) return [std[0], std[1], '|', std[2], std[3]];
   return [...own, '|', ...std.slice(0, Math.max(0, 4 - own.length))]; }
 // the captions under a picture: left says what it shows, right what to do or where it goes; the right one goes when they would meet
@@ -126,9 +126,9 @@ function mixPic(pi) {
   cards.classList.add(n > 4 ? 'two' : 'one'); cards.style.setProperty('--n', Math.max(1, n > 4 ? Math.ceil((n + (n < NSLOTS ? 1 : 0)) / 2) : n + (n < NSLOTS ? 1 : 0)));
   C.fx.forEach((f, s) => { const md = f.mode ? FX_DEFS[f.type].modes[f.mode].n : null, cur = s === (UI.fxCh === pi ? clamp(UI.fxSlot, 0, n - 1) : 0), b = h('button', 'mfx' + (f.on ? '' : ' off') + (cur ? ' cur' : '')), cv = h('canvas');
     b.innerHTML = `<span data-short="${esc(FX_DEFS[f.type].short)}">${esc(FX_DEFS[f.type].name || FX_DEFS[f.type].short)}</span>`; b.append(cv); b.onclick = () => openFxAt(pi, s); b.setAttribute('aria-label', 'Effect ' + (s + 1) + ': ' + (FX_DEFS[f.type].name || FX_DEFS[f.type].short) + (md ? ', ' + md : '')); cv._fx = s; cards.append(b); new ResizeObserver(() => { const ff = P.chans[pi].fx[s]; if (ff && cv.isConnected) drawFxThumb(cv, ff, cv.parentNode.classList.contains('cur') ? engCol(pi) : COL.ink); }).observe(cv); });
-  if (n < NSLOTS) { const add = btn(n ? '+ add' : '+ Add effect', () => openFxAt(pi, n), 'mfx add'); add.setAttribute('aria-label', 'Add an effect'); cards.append(add); }
+  if (n < NSLOTS) { const add = btn(isPx() || !n ? '+ Add effect' : '+ add', () => openFxAt(pi, n), 'mfx add'); add.setAttribute('aria-label', 'Add an effect'); cards.append(add); }
   const foot = h('div', 'mixcap'); let d = tfDest(P, pi); const path = []; while (d >= 0 && d !== TF.SPEAKER && path.length < 6) { path.push(chanName(d)); d = tfDest(P, d); } if (d === TF.SPEAKER) path.push('Speaker');
-  foot.innerHTML = `<span>${esc([P.pads[pi].name || padLabel(pi), ...path].join(' › '))}</span><span>${n ? 'tap an effect to open it' : 'no effects yet'}</span>`;
+  foot.innerHTML = `<span>${esc([P.pads[pi].name || padLabel(pi), ...path].join(' › '))}</span>`;
   const row = h('div', 'mixrow'), lw = h('div', 'mixlw'); lw.append(left); row.append(lw, cards); box.append(row, foot);
   requestAnimationFrame(() => { drawMixCards(cards, pi); drawMixLeft(); }); scopeView(left, drawMixLeft); new ResizeObserver(() => { if (left.isConnected) drawMixLeft(); }).observe(left); return box;
 }
@@ -164,7 +164,7 @@ function drawMixLeft() {
     const sx = Math.max(px + R + 12, 120), sw = W - sx - 6; if (sw > 14) { [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sy = y0 + hh * (k ? .72 : .3); vText(g, nm, sx, sy + 4, COL.mute, 'left', 10.5, 400); g.fillStyle = COL.line; g.fillRect(sx + 10, sy, sw - 10, 3); g.fillStyle = acc; g.fillRect(sx + 10, sy, (sw - 10) * clamp(v, 0, 1), 3); }); }
     return; }
   const y0 = 10, hh = H - 24, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
-  for (let k = 0; k < 2; k++) { const x = 8 + k * 9; g.fillStyle = 'rgba(236,231,220,.08)'; g.fillRect(x, y0, 6, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
+  for (let k = 0; k < 2; k++) { const x = 8 + k * 9; g.fillStyle = isPx() ? COL.line : 'rgba(236,231,220,.08)'; g.fillRect(x, y0, 6, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
     g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 6, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 6, y0 + hh - Yd(r)); g.globalAlpha = 1; }
   const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120; g.fillStyle = acc; g.fillRect(4, Math.round(Yd(vdb)) - 1, 23, 2);
   vText(g, 'level', 4, H - 6, COL.mute, 'left', 10.5, 400);
@@ -174,13 +174,8 @@ function drawMixLeft() {
   [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sx = 34, sy = y0 + hh * .62 + k * 18, sw = Math.max(16, W - sx - 20); g.fillStyle = COL.line; g.fillRect(sx + 12, sy, sw, 3); g.fillStyle = COL.ink; g.globalAlpha = .8; g.fillRect(sx + 12, sy, sw * clamp(v, 0, 1), 3); g.globalAlpha = 1; vText(g, nm, sx, sy + 2, COL.mute, 'left', 10.5, 400); });
 }
 
-/* ----- the empty pad: the ways to give it a sound, as tiles ----- */
-function emptyPadView(pi) { const box = h('div', 'scr disp emptypg'), grid = h('div', 'etiles');
-  const tile = (t, sub, fn) => { const b = h('button', 'etile'); b.innerHTML = `<b>${esc(t)}</b>`; b.onclick = fn; grid.append(b); };
-  tile('Browse sounds', '', () => openSoundBrowser(pi));
-  tile('Synth', '', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); });
-  tile('Drum', '', () => openDrumModules(pi));
-  tile('Import a sample', '', () => pickAudio(pi));
-  tile('Audio track', '', () => { makeAudioPad(pi); renderView(); });
-  tile('Bounce a scene', '', () => { UI.pad = pi; bounceScene(); });
-  box.append(grid); return box; }
+/* ----- the empty pad: the ways to give it a sound, as buttons ----- */
+function emptyPadView(pi) { const box = h('div', 'gb emptypg'), grid = h('div', 'g2');
+  grid.append(btn('Browse sounds…', () => openSoundBrowser(pi)), btn('Import a sample…', () => pickAudio(pi)), btn('Synth…', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); }), btn('Drum…', () => openDrumModules(pi)),
+    btn('Audio track', () => { makeAudioPad(pi); renderView(); }), btn('Bounce a scene', () => { UI.pad = pi; bounceScene(); }));
+  box.append(h('div', 'sec', 'Put on this pad'), grid); return box; }

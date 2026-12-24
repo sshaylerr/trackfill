@@ -81,7 +81,7 @@ function renderAudioEd(V, w, sd, row, bar) {   // the Timeline's shell (deck, ta
   const sp = btn('Split', audSplit, 'key lamp'); sp.setAttribute('aria-label', 'Split at the cursor'); const del = btn('Delete', audDelete, 'key lamp warn'); del.setAttribute('aria-label', 'Delete clip');
   bar.append(zo, zi, fb, sp, del);
   const wrap = h('div', 'tlwrap'), cv = h('canvas', 'navc'); cv.setAttribute('aria-label', 'Audio editor'); cv._ctl = audCtl; cv._draw = audDraw; wrap.append(cv);
-  if (isPx()) sd.append(row, wrap); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
+  if (isPx()) sd.append(row, osPane(wrap)); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
   AED.cv = cv; audBind(cv); requestAnimationFrame(() => { audSize(); if (AED.fitFor !== UI.scene || !AED.zoom) audFitScene(UI.scene); audDraw(); }); }
 function audSize() { const cv = AED.cv; if (!cv || !cv.isConnected) return; const r = innerBox(cv.parentNode); AED.dpr = Math.min(3, devicePixelRatio || 1); AED.W = r.width; AED.H = r.height; cv.width = Math.round(r.width * AED.dpr); cv.height = Math.round(r.height * AED.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; }
 // the view: one scene across the width (as on the timeline), zoom out toward the whole song
@@ -221,7 +221,7 @@ function renderAudioSound(w, pi, head) {
   }
   const tools = () => { if (UI.view !== 'seq') { UI.tl.mode = 'keys'; UI.tl.lane = 'notes'; UI.tl.target = null; } openEdit(); };
   sndInst(w, pi, { tabs: pages, body: [disp], grid: g });
-  sndKeys(w, [['Import', () => audImport(pi)], ['Split', () => { audSplit(); renderView(); }], ['Duplicate', () => { audDuplicate(); renderView(); }], '|', ['Tools ›', tools]]); requestAnimationFrame(drawDisp); }
+  sndKeys(w, [['Import', () => audImport(pi)], ['Split', () => { audSplit(); renderView(); }], ['Duplicate', () => { audDuplicate(); renderView(); }], '|', ['Tools…', tools]]); requestAnimationFrame(drawDisp); }
 // the screen: the scene the picked clip is in, its bars, and its clips as outlines; the picked one in colour. Tap a clip to pick it.
 const AUDPIC = { boxes: [] };
 function bindAudioPic(cv, pi) { cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, b = AUDPIC.boxes.find(q => x >= q.x0 - 4 && x <= q.x1 + 4);

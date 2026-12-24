@@ -473,8 +473,8 @@ function chanDefaultName(c) { const k = chanKind(c); return k === 'group' ? 'Gro
 /* ---------- the console (a project's mixer can be a console; None keeps the plain mixer) ----------
    Every channel has a channel EQ (eq: before or after its inserts) and the console's character (drv); groups, buses and the master
    also have a bus compressor (bus: the stepped VCA design). Engine slots 8 and 9, so their automation keys are "c.8.i" and "c.9.i". */
-const CONSOLES = [['none', 'None', 'The plain mixer'], ['clean', 'Clean', 'Large-format desk: four-band EQ, bus compressor'],
-  ['punchy', 'Punchy', 'Discrete desk: stepped EQ, punchy compressor'], ['warm', 'Warm', 'Classic module: fixed-point EQ, smooth compressor']];
+const CONSOLES = [['none', 'None', 'The plain mixer'], ['clean', 'Clean', 'Four-band EQ, bus compressor'],
+  ['punchy', 'Punchy', 'Stepped EQ, punchy compressor'], ['warm', 'Warm', 'Fixed-point EQ, smooth compressor']];
 const CEQ_P = [P_('High-pass', 0, v => v <= .001 ? 'Off' : fHz(expmap(v, 16, 350))), P_('Low-pass', 1, v => v >= .999 ? 'Off' : fHz(expmap(v, 3000, 22000))),
   P_('HF gain', .5, v => fSign(v, -15, 15)), P_('HF freq', .706, v => fHz(expmap(v, 1500, 16000))), P_('HF shape', 0, null, ['Shelf', 'Bell']),
   P_('HMF gain', .5, v => fSign(v, -15, 15)), P_('HMF freq', .654, v => fHz(expmap(v, 600, 7000))), P_('HMF Q', .6476, v => expmap(v, .1, 3.5).toFixed(2)),

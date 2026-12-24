@@ -232,16 +232,16 @@ function synSpecial(pi, what) {
 /* ----- the synth Sound page ----- */
 let synCv = null;
 // engines: one faceplate each
-const SYN_ENGINES = [{ id: 'analog', n: 'Analog', blurb: 'Three oscillators into a ladder: basses, leads, pads', look: { face: '#1b1a19', face2: '#121212', cap: '#e6dcc6', ind: '#1a1714', ring: '#f2b544', track: '#050505', ink: '#ece5d4', ink2: '#a59c88', scr: '#0c0d0e', sw: '#0b0b0c', swInk: '#f0c35a', tex: 'none' } },
-  { id: 'fm', n: 'FM', blurb: 'Four operators with modes: keys, bells, growls', look: { face: '#15171a', face2: '#0c0d0f', cap: '#2b2f35', ind: '#e9edf0', ring: '#4fd1c5', track: '#050607', ink: '#e4e8eb', ink2: '#87909a', scr: '#06090a', sw: '#1b1e23', swInk: '#4fd1c5', tex: 'none' } }, { id: 'wt', n: 'Wavetable', blurb: 'Two morphing wavetables: growls, pads, leads', look: { face: '#17161d', face2: '#0e0d12', cap: '#2c2a36', ind: '#ece9ff', ring: '#9b8cff', track: '#060509', ink: '#e8e6f2', ink2: '#8d89a3', scr: '#07060b', sw: '#1c1a24', swInk: '#9b8cff', tex: 'none' } },
+const SYN_ENGINES = [{ id: 'analog', n: 'Analog', blurb: 'Three oscillators: basses, leads, pads', look: { face: '#1b1a19', face2: '#121212', cap: '#e6dcc6', ind: '#1a1714', ring: '#f2b544', track: '#050505', ink: '#ece5d4', ink2: '#a59c88', scr: '#0c0d0e', sw: '#0b0b0c', swInk: '#f0c35a', tex: 'none' } },
+  { id: 'fm', n: 'FM', blurb: 'Four operators: keys, bells, growls', look: { face: '#15171a', face2: '#0c0d0f', cap: '#2b2f35', ind: '#e9edf0', ring: '#4fd1c5', track: '#050607', ink: '#e4e8eb', ink2: '#87909a', scr: '#06090a', sw: '#1b1e23', swInk: '#4fd1c5', tex: 'none' } }, { id: 'wt', n: 'Wavetable', blurb: 'Two wavetables: growls, pads, leads', look: { face: '#17161d', face2: '#0e0d12', cap: '#2c2a36', ind: '#ece9ff', ring: '#9b8cff', track: '#060509', ink: '#e8e6f2', ink2: '#8d89a3', scr: '#07060b', sw: '#1c1a24', swInk: '#9b8cff', tex: 'none' } },
   { id: 'gr', n: 'Granular', blurb: 'Grains from any sound: textures, stretches', look: { face: '#141917', face2: '#0c100e', cap: '#28302c', ind: '#e6f2ec', ring: '#5fd3a0', track: '#050706', ink: '#e3ece7', ink2: '#86978e', scr: '#060908', sw: '#19201c', swInk: '#5fd3a0', tex: 'none' } },
-  { id: 'sub', n: 'Sub', blurb: 'Clean sub with harmonics above it: subs and 808s', look: { face: '#1b1517', face2: '#120d0f', cap: '#33272b', ind: '#f6e7ea', ring: '#ff6b81', track: '#070405', ink: '#f0e4e7', ink2: '#a3878e', scr: '#0a0607', sw: '#21181b', swInk: '#ff6b81', tex: 'none' } },
-  { id: 'ins', n: 'Instrument', blurb: 'Pianos, stabs, strings, choirs, keys and basses', look: { face: '#1a1814', face2: '#110f0c', cap: '#2e2a22', ind: '#f3ead7', ring: '#e8c37a', track: '#060504', ink: '#efe6d4', ink2: '#a3977e', scr: '#0a0907', sw: '#1f1c16', swInk: '#e8c37a', tex: 'none' } },
+  { id: 'sub', n: 'Sub', blurb: 'Clean sub and harmonics: subs, 808s', look: { face: '#1b1517', face2: '#120d0f', cap: '#33272b', ind: '#f6e7ea', ring: '#ff6b81', track: '#070405', ink: '#f0e4e7', ink2: '#a3878e', scr: '#0a0607', sw: '#21181b', swInk: '#ff6b81', tex: 'none' } },
+  { id: 'ins', n: 'Instrument', blurb: 'Pianos, stabs, strings, choirs, keys', look: { face: '#1a1814', face2: '#110f0c', cap: '#2e2a22', ind: '#f3ead7', ring: '#e8c37a', track: '#060504', ink: '#efe6d4', ink2: '#a3977e', scr: '#0a0907', sw: '#1f1c16', swInk: '#e8c37a', tex: 'none' } },
   { id: 'sfx', n: 'FX', blurb: 'One sweep: risers, drops, impacts, lasers', look: { face: '#14181d', face2: '#0d1014', cap: '#252b33', ind: '#e6f0ff', ring: '#5aa9ff', track: '#05070a', ink: '#e3eaf3', ink2: '#8494a8', scr: '#06080b', sw: '#191e25', swInk: '#5aa9ff', tex: 'none' } }];
 function openEnginePicker(pi) {
-  openSheet('Synth engine', card => { const st = h('div', 'stack');
-    for (const e of SYN_ENGINES) { const b = btn(`<b>${e.n}</b><i>${esc(e.blurb)}</i>`, () => { closeSheet(); setEngine(pi, e.id); }, 'btn prow' + (e.id === (synOf(pi).eng || 'analog') ? ' on' : '')); st.append(b); }
-    st.append(btn('<b>Not a synth</b><i>Sample, drum or audio track</i>', () => { closeSheet(); openSynthSource(pi); }, 'btn prow')); card.append(st); });
+  openSheet('Synth engine', card => { const st = h('div', 'list');
+    for (const e of SYN_ENGINES) { const b = osRow(e.n, esc(e.blurb), e.id === (synOf(pi).eng || 'analog'), () => { closeSheet(); setEngine(pi, e.id); }); st.append(b); }
+    st.append(osRow('Not a synth', 'Sample, drum or audio track', false, () => { closeSheet(); openSynthSource(pi); })); card.append(st); });
 }
 // a new engine keeps the shared frame (sub, noise, filter, envelopes, LFOs, macros, modulation) and starts from its own Init
 function setEngine(pi, id) { const S = synOf(pi); if ((S.eng || 'analog') === id) return; pushUndo('pad:' + pi); touchPad(pi); S.eng = id; S.name = 'Init'; if (id === 'wt' && !S.wt) S.wt = { a: 'w:Basic Shapes', b: 'w:Basic Shapes' }; if (id === 'gr' && !(S.gr && S.gr.src)) S.gr = { src: P.pads[pi].sample || 'b:jvox' }; if (id === 'sfx') S.p.flt = S.p.flt || 'Off'; if (id === 'ins' && !S.ins) S.ins = 'i:house'; if (id === 'ins') { S.p.flt = 'Off'; S.p.as = S.p.as ?? 1; } if (id === 'sub') { S.p.flt = 'Off'; if (P.pads[pi].voice === 'poly') P.pads[pi].voice = 'mono'; } S.sig = patchSig(S); SYN_ST.pg = 0;
@@ -282,7 +282,7 @@ function renderSynthSound(w, pi, head) {
   sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
-  openSheet('Filter model', card => { const g = h('div', 'g3'); opts.filter(m => m !== 'Off').forEach(m => g.append(btn(m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }, 'btn' + (cur === m ? ' on' : '')))); card.append(g); }); }
+  openSheet('Filter model', card => { const g = h('div', 'lb c2'); opts.filter(m => m !== 'Off').forEach(m => g.append(osItem(m, cur === m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }))); card.append(g); }); }
 function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
 function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
 
@@ -298,12 +298,12 @@ function applySynthPreset(pi, pr) {
 // the sound source: a pad plays its sample or a synth (presets live inside the synth, on the faceplate)
 function openSynthSource(pi) {
   const pad = P.pads[pi], smp = pad.sample ? (SAMPLES.get(pad.sample) || {}).name || 'Sound' : 'none loaded';
-  openSheet('Sound source · ' + padLabel(pi), card => { const st = h('div', 'stack');
-    st.append(btn(`Sample <span class="lsub">${esc(smp)}</span>`, () => { if (pad.src === 'sample') { closeSheet(); return; } pushUndo('pad:' + pi); pad.src = 'sample'; syncPad(pi); markDirty(); closeSheet(); renderAll(); }, 'btn' + (pad.src === 'sample' ? ' on' : '')),
-      btn(`Synth <span class="lsub">${pad.syn ? (TF_ENGS[pad.syn.eng] || 'Analog') + ' · ' + esc(pad.syn.name || 'Init') : 'Analog · Init'}</span>`, () => { closeSheet(); if (pad.src === 'synth' && pad.syn) return; if (pad.syn) { pushUndo('pad:' + pi); pad.src = 'synth'; pad.mode = 'gate'; syncPad(pi); markDirty(); renderAll(); } else applySynthPreset(pi, SYN_INIT); }, 'btn' + (pad.src === 'synth' ? ' on' : '')));
-    st.append(btn(`Drum <span class="lsub">${pad.drum ? esc(DRUM_MODS[pad.drum.mod].n + ' · ' + drumTypeName(pad.drum.mod, pad.drum.type)) : 'Kick, snare, clap, hats, perc · or a whole kit'}</span>`, () => { closeSheet(); if (pad.src === 'drum') return;
-      if (pad.drum) { pushUndo('pad:' + pi); pad.src = 'drum'; pad.mode = 'one'; refreshDrum(pi); renderAll(); } else { makeDrumPad(pi, 'kick', 'DnB Punch'); UI.snd = 0; renderAll(); } }, 'btn' + (pad.src === 'drum' ? ' on' : '')));
-    st.append(btn(`Audio track <span class="lsub">recordings along the song: vocals, a reference</span>`, () => { closeSheet(); if (pad.src !== 'audio') makeAudioPad(pi); renderAll(); }, 'btn' + (pad.src === 'audio' ? ' on' : '')));
+  openSheet('Sound source · ' + padLabel(pi), card => { const st = h('div', 'stack'), l = h('div', 'list'); st.append(h('div', 'sec', 'This pad plays'), l);
+    l.append(osRow('Sample', esc(smp), pad.src === 'sample', () => { if (pad.src === 'sample') { closeSheet(); return; } pushUndo('pad:' + pi); pad.src = 'sample'; syncPad(pi); markDirty(); closeSheet(); renderAll(); }),
+      osRow('Synth', pad.syn ? (TF_ENGS[pad.syn.eng] || 'Analog') + ' · ' + esc(pad.syn.name || 'Init') : 'Analog · Init', pad.src === 'synth', () => { closeSheet(); if (pad.src === 'synth' && pad.syn) return; if (pad.syn) { pushUndo('pad:' + pi); pad.src = 'synth'; pad.mode = 'gate'; syncPad(pi); markDirty(); renderAll(); } else applySynthPreset(pi, SYN_INIT); }),
+      osRow('Drum', pad.drum ? esc(DRUM_MODS[pad.drum.mod].n + ' · ' + drumTypeName(pad.drum.mod, pad.drum.type)) : 'Kick, snare, clap, hats, perc, or a whole kit', pad.src === 'drum', () => { closeSheet(); if (pad.src === 'drum') return;
+      if (pad.drum) { pushUndo('pad:' + pi); pad.src = 'drum'; pad.mode = 'one'; refreshDrum(pi); renderAll(); } else { makeDrumPad(pi, 'kick', 'DnB Punch'); UI.snd = 0; renderAll(); } }),
+      osRow('Audio track', 'Recordings along the song: vocals', pad.src === 'audio', () => { closeSheet(); if (pad.src !== 'audio') makeAudioPad(pi); renderAll(); }));
     st.append(h('div', 'sec', 'Clear')); const cl = h('div', 'g3'); const b = Math.floor(pi / 16);
     cl.append(confirmBtn('Pad', 'Again', () => { closeSheet(); clearPad(pi); }), confirmBtn('Bank ' + BANKS[b], 'Again', () => { closeSheet(); clearPads(Array.from({ length: 16 }, (_, k) => b * 16 + k), 'Bank ' + BANKS[b]); }),
       confirmBtn('All pads', 'Again', () => { closeSheet(); clearPads(Array.from({ length: 64 }, (_, k) => k), 'All pads'); }));
@@ -338,14 +338,16 @@ function openPresetBrowser(pi) {
       // save: type a name and save, or update the preset you started from
       const sv = h('div', 'saveRow'), inp = h('input', 'textin'); inp.value = S.name && S.name !== 'Init' ? S.name : ''; inp.placeholder = 'Name your sound'; inp.maxLength = 24;
       const go = () => { if (savePresetAs(pi, inp.value)) { closeSheet(); renderView(); } }; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
-      sv.append(inp, btn('Save', go, 'btn on')); st.append(h('div', 'sec', changed ? 'Save · this sound has changes' : 'Save'), sv);
+      sv.append(inp, btn('Save', go, 'btn hot')); st.append(h('div', 'sec', changed ? 'Save · this sound has changes' : 'Save'), sv);
       const mine = USER_PRESETS.filter(u => sameEng(u, pi));
-      if (mine.length) { st.append(h('div', 'sec', 'Yours')); const l = h('div', 'g2');
-        for (const u of mine) l.append(btn(editing ? `${esc(u.n)} <span class="lsub warn">remove</span>` : esc(u.n), () => { if (editing) { USER_PRESETS = USER_PRESETS.filter(x => x !== u); saveUserPresets(); draw(); return; } closeSheet(); applyUserPreset(pi, u); }, 'btn' + (S.name === u.n ? ' on' : '')));
-        l.append(btn(editing ? 'Done removing' : 'Remove presets…', () => { editing = !editing; draw(); }, 'btn warn')); st.append(l); }
-      let grp = null, l = null;
-      for (const pr of engPresets(pi)) { if (pr.g !== grp) { grp = pr.g; st.append(h('div', 'sec', grp)); l = h('div', 'g2'); st.append(l); }
-        l.append(btn(esc(pr.n), () => { closeSheet(); applySynthPreset(pi, pr); }, 'btn' + (S.name === pr.n ? ' on' : ''))); } };
+      const gs = [];
+      if (mine.length) { const l = []; gs.push(['Yours', l]);
+        for (const u of mine) l.push(osItem(editing ? `${esc(u.n)} <span class="lsub warn">remove</span>` : esc(u.n), S.name === u.n, () => { if (editing) { USER_PRESETS = USER_PRESETS.filter(x => x !== u); saveUserPresets(); draw(); return; } closeSheet(); applyUserPreset(pi, u); }));
+        }
+      let grp = null;
+      for (const pr of engPresets(pi)) { if (pr.g !== grp) { grp = pr.g; gs.push([grp, []]); }
+        gs[gs.length - 1][1].push(osItem(esc(pr.n), S.name === pr.n, () => { closeSheet(); applySynthPreset(pi, pr); })); }
+      st.append(osTree(gs, 'pre' + (S.eng || ''), 2)); if (mine.length) { const g = h('div', 'g2'); g.append(btn(editing ? 'Done removing' : 'Remove presets…', () => { editing = !editing; draw(); })); st.append(g); } };
     draw(); });
 }
 /* ----- the screen ----- */
@@ -604,11 +606,10 @@ function drawInDisp(g, W, H, v, txt, col, S) {
   txt(`${d.n} · ${Z.length} zone${Z.length > 1 ? 's' : ''}${layers.length > 1 ? ' · ' + layers.length + ' layers' : ''}`, 8, 10); txt(Z.some(q => q.le) ? (v('ilo') === 'Off' ? 'loop off' : 'looped') : 'one-shot', W - 8, 10, COL.mute, 'right');
 }
 function openInsPicker(pi) { const S = synOf(pi);
-  openSheet('Instrument', card => { const st = h('div', 'stack'); card.append(st);
-    for (const grp of INS_GROUPS) { const items = insList().filter(x => x.g === grp); if (!items.length) continue; st.append(h('div', 'sec', grp)); const l = h('div', 'list');
-      for (const it of items) { const li = h('div', 'li' + (S.ins === it.key ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(it.n)}</b></div>`;
-        li.onclick = () => { closeSheet(); const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }; l.append(li); }
-      st.append(l); } }); }
+  openSheet('Instrument', card => { const gs = [];
+    for (const grp of INS_GROUPS) { const items = insList().filter(x => x.g === grp); if (items.length) gs.push([grp, items.map(it => osItem(esc(it.n), S.ins === it.key,
+      () => { closeSheet(); const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }))]); }
+    card.append(osTree(gs, 'ins', 2)); }); }
 function drawSuDisp(g, W, H, v, tab, txt, grid, col) {
   const oct = v('suo'), f1 = 130.8128 * Math.pow(2, oct), xo = v('sxo'), sh = v('sus'), amt = v('shm'), oe = v('sho'), tilt = v('sht'), note = NOTE_NAMES[0] + (3 + oct);
   const amps = [1]; for (let k = 2; k <= 10; k++) { let a = 0; if (k & 1) { const tri = ((k >> 1) & 1 ? -1 : 1) / (k * k), sq = 1 / k; a = sh <= .5 ? tri * sh * 2 : tri * (2 - sh * 2) + sq * (sh * 2 - 1); }
@@ -775,7 +776,7 @@ function noisePart(pi, tab) { const v = id => synV(pi, id), lv = v('nzl'), on = 
 const fmRatio = (pi, f) => synV(pi, f + 'x') === 'On' ? hzStr(synV(pi, f + 'z')) : '×' + (+((synV(pi, f + 'c') < .5 ? .5 : synV(pi, f + 'c')) * (1 + synV(pi, f + 'f'))).toFixed(2));
 function fmAlgLayout(pi, W, H) { const al = TF_ALGS.find(a => a[0] === synV(pi, 'alg')) || TF_ALGS[0], tg = [0, al[1], al[2], al[3]], car = al[4], d = [0, 0, 0, 0];
   for (let k = 1; k < 4; k++) for (let t = 0; t < k; t++) if ((tg[k] >> t) & 1) d[k] = Math.max(d[k], d[t] + 1);
-  const maxD = Math.max(...d), rows = [...Array(maxD + 1)].map((_, r) => [0, 1, 2, 3].filter(k => d[k] === r)), out = H - 4, gap = 8, rowH = (out - 4) / (maxD + 1), bh = Math.min(34, rowH - gap), box = [];
+  const maxD = Math.max(...d), rows = [...Array(maxD + 1)].map((_, r) => [0, 1, 2, 3].filter(k => d[k] === r)), out = H - 4, rowH = (out - 4) / (maxD + 1), gap = rowH < 18 ? 2 : 8, bh = Math.max(3, Math.min(34, rowH - gap)), box = [];
   rows.forEach((ks, r) => { const n = ks.length, bw = Math.min(W - 8, (W - 4 - (n - 1) * 6) / n); ks.forEach((k, i) => { const x0 = (W - (n * bw + (n - 1) * 6)) / 2 + i * (bw + 6); box[k] = { x: x0, y: out - 4 - rowH * (r + 1) + gap / 2 + (rowH - gap - bh) / 2, w: bw, h: bh }; }); });
   return { al, tg, car, box, out }; }
 function drawFmAlg(g, W, H, col, pi, lit) { const L = fmAlgLayout(pi, W, H), cur = /^f\d$/.test(synTab()) ? +synTab()[1] - 1 : -1, ink = COL.ink;
@@ -784,11 +785,13 @@ function drawFmAlg(g, W, H, col, pi, lit) { const L = fmAlgLayout(pi, W, H), cur
     if ((L.car >> k) & 1) { g.beginPath(); g.moveTo(b.x + b.w / 2, b.y + b.h); g.lineTo(b.x + b.w / 2, L.out); g.stroke(); } }
   g.fillStyle = hexA(ink, .3); g.fillRect(4, L.out, W - 8, 1);
   if (synV(pi, 'ffb') > .001) { const b = L.box[3]; g.beginPath(); g.arc(b.x + b.w, b.y + b.h / 2, Math.min(7, b.h * .3), -Math.PI / 2, Math.PI / 2); g.strokeStyle = hexA(ink, .3 + .5 * synV(pi, 'ffb')); g.stroke(); }
+  const ys = [...new Set(L.box.map(b => b.y))].sort((a, b) => a - b), row = new Map(ys.map((y, i) => [y, i])), pitch = ys.length > 1 ? ys[1] - ys[0] : 99;
   for (let k = 0; k < 4; k++) { const b = L.box[k], f = 'f' + (k + 1), on = k === cur, lv = synV(pi, f + 'l'), heard = lv > .0005, c = on ? col : heard ? hexA(ink, .6) : COL.dim;
-    g.beginPath(); g.roundRect ? g.roundRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1, 3) : g.rect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); if (on) { g.fillStyle = hexA(col, .1); g.fill(); } g.strokeStyle = on ? col : hexA(ink, .22); g.lineWidth = 1; g.stroke();
-    g.font = `400 10px ${FONT_UI}`; g.textBaseline = 'middle'; g.fillStyle = on ? ink : COL.mute; g.textAlign = 'left'; g.fillText(String(k + 1), b.x + 6, b.y + 10);
-    if (b.w > 64) { g.textAlign = 'right'; g.fillText(fmRatio(pi, f), b.x + b.w - 5, b.y + 10); g.textAlign = 'left'; }
-    const wx = b.x + (b.w > 64 ? 18 : 14), ww = b.x + b.w - (b.w > 64 ? 30 : 4) - wx, wh = Math.max(6, b.h - 12); if (ww > 8) { g.save(); g.translate(wx, b.y + 6); drawFilled(g, ww, wh, x => fmWave(synV(pi, f + 'w'), x * 2), col, on, heard, null, true); g.restore(); } } }
+    if (b.h >= 10) { g.beginPath(); g.roundRect ? g.roundRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1, 3) : g.rect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); if (on) { g.fillStyle = hexA(col, .1); g.fill(); } g.strokeStyle = on ? col : hexA(ink, .22); g.lineWidth = 1; g.stroke(); }
+    const low = pitch < 12, ty = low ? b.y + b.h / 2 : b.y + 10, tx = low && row.get(b.y) % 2 ? 10 : 0;   // rows closer than a line of type: every other number steps to the side, and the ratios wait for more room
+    g.font = `400 10px ${FONT_UI}`; g.textBaseline = 'middle'; g.fillStyle = on ? ink : COL.mute; g.textAlign = 'left'; g.fillText(String(k + 1), b.x + 6 + tx, ty);
+    if (b.w > 64 && !low) { g.textAlign = 'right'; g.fillText(fmRatio(pi, f), b.x + b.w - 5, ty); g.textAlign = 'left'; }
+    const wx = b.x + (low ? 26 : b.w > 64 ? 18 : 14), ww = b.x + b.w - (b.w > 64 && !low ? 30 : 4) - wx, wh = low ? b.h : Math.max(6, b.h - 12); if (ww > 8) { g.save(); g.translate(wx, low ? b.y : b.y + 6); drawFilled(g, ww, wh, x => fmWave(synV(pi, f + 'w'), x * 2), col, on, heard, null, true); g.restore(); } } }
 // one operator's output over one of its cycles, with what feeds it (approximate, for the picture)
 function fmOpOut(pi, k, x, depth = 0) { const f = 'f' + (k + 1), v = id => synV(pi, id), al = TF_ALGS.find(a => a[0] === v('alg')) || TF_ALGS[0], tg = [0, al[1], al[2], al[3]], md = v(f + 'm'), rk = Math.max(.5, v(f + 'c')) * (1 + v(f + 'f'));
   let m = 0; if (depth < 3) for (let j = 0; j < 4; j++) if ((tg[j] >> k) & 1) { const rj = Math.max(.5, v('f' + (j + 1) + 'c')) * (1 + v('f' + (j + 1) + 'f')); m += v('f' + (j + 1) + 'l') * fmOpOut(pi, j, x * rj / rk, depth + 1); }
@@ -822,7 +825,7 @@ function drawWtFall(g, W, H, col, lit, pi, o) { const S = synOf(pi), t = tableFo
 function wtPart(pi, o, tab) { const S = synOf(pi), w = 'w' + o, v = id => synV(pi, id), lv = v(w + 'l'), on = lv > .0005, key = S.wt && S.wt[o], t = tableFor(key), fi = t ? 1 + Math.round(v(w + 'p') * (t.F - 1)) : 0;
   return { tab: w, lit: tab === w, on, title: 'Osc ' + o.toUpperCase(), right: (tableName(key) || 'Basic Shapes') + ' ›', rightAct: () => openTablePicker(pi, o), flexBig: 1,
     big: tuneBig(v(w + 'o'), v(w + 's')), sub: Math.round(v(w + 'f')) ? sgn(Math.round(v(w + 'f'))) + ' ct' : '',
-    foot: !on ? 'off' : t ? `frame ${fi} of ${t.F}` : 'no table', chip: { l: 'No fund', on: v(w + 'h') === 'Remove', act: () => { pushUndo('pad:' + pi); synSet(pi, w + 'h', v(w + 'h') === 'Remove' ? 'Keep' : 'Remove'); syncPad(pi); } },
+    foot: !on ? 'off' : t ? `frame ${fi}/${t.F}` : 'no table', chip: { l: 'No fund', on: v(w + 'h') === 'Remove', act: () => { pushUndo('pad:' + pi); synSet(pi, w + 'h', v(w + 'h') === 'Remove' ? 'Keep' : 'Remove'); syncPad(pi); } },
     scan: f => synSet(pi, w + 'p', clamp((f - .2) / .64, 0, 1)), draw: (g, W, H, col, lit) => drawWtFall(g, W, H, col, lit, pi, o) }; }
 // Sub: three scopes hatched with fine vertical lines (the air the sub pushes): the sub itself, its harmonics as stacked bars, the 808 drop
 function drawHatch(g, W, H, fn, col, lit, on, step = 3) { const c = !on ? COL.dim : lit ? col : hexA(COL.ink, .55), mid = Math.round(H / 2) + .5, A = H * .36;
@@ -838,7 +841,7 @@ function suParts(pi, tab) { const v = id => synV(pi, id), oc = v('suo'), sh = v(
       draw: (g, W, H, col, lit) => { const n = 5, bw = Math.min(14, W / (n * 1.7)), gap = (W - n * bw) / (n + 1), base = H - 14, c = lit ? col : hexA(COL.ink, .55);
         hs.forEach((a, i) => { const x = Math.round(gap + i * (bw + gap)), top = base - Math.max(0, Math.min(1, a)) * (base - 8); g.fillStyle = c; g.globalAlpha = i ? (lit ? .8 : .6) : (lit ? 1 : .75); for (let y = base; y >= top; y -= 4) g.fillRect(x, Math.round(y), Math.round(bw), 1); g.globalAlpha = 1;
           g.fillStyle = COL.mute; g.font = `400 9px ${FONT_UI}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(i + 1), x + bw / 2, H - 2); g.textAlign = 'left'; }); } },
-    { tab: 's8', lit: tab === 's8', on: drop > .05 || ck > .001, title: '808', right: drop > .05 ? sgn(Math.round(drop)) + ' st' : 'off', foot: (drop > .05 ? 'drop ' + secStr(dt) : 'drop off') + ' · ' + (ck > .001 ? 'click ' + pctStr(ck) : 'no click'),
+    { tab: 's8', lit: tab === 's8', on: drop > .05 || ck > .001, flex: '1.25 1 0', title: '808', right: drop > .05 ? sgn(Math.round(drop)) + ' st' : 'off', foot: drop > .05 ? secStr(dt) + (ck > .001 ? ' + click' : '') : ck > .001 ? 'click ' + pctStr(ck) : 'no click',
       draw: (g, W, H, col, lit) => drawHatch(g, W, H, s8, col, lit, drop > .05 || ck > .001, 2) }]; }
 // Granular and Instrument: one wide panel, the source as drawn before
 const noTxt = () => {};
@@ -1013,10 +1016,9 @@ function pickTableFile(pi, o) {
       card.append(g2, h('p', 'note', unknown.length === 1 ? 'Most files use 2048.' : 'Frame size unknown. Most use 2048.')); }); };
   inp.click(); }
 function openTableFromSound(pi, o) {
-  openSheet('Make a table from a sound', card => { const l = h('div', 'list'), all = [...SAMPLES.values()].filter(s => !s.frz && !s.wt && !s.drum && !s.ins).sort((a, b) => (b.added || 0) - (a.added || 0));
-    for (const smp of all.slice(0, 60)) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(smp.name)}</b><span>${(smp.frames / smp.sr).toFixed(2)} s</span></div>`;
-      li.onclick = () => { closeSheet(); const mono = new Float32Array(smp.frames); for (let i = 0; i < smp.frames; i++) { let a = 0; for (let c = 0; c < smp.ch; c++) a += smp.data[i * smp.ch + c]; mono[i] = a / smp.ch / 32767; }
-        const t = wtFromSample(mono, smp.sr); if (!t) { toast('Could not find a steady pitch in that sound'); return; } const id = saveUserTable(smp.name.slice(0, 16) + ' table', t.raw, t.F); setTable(pi, o, id); toast(`Made a ${t.F}-frame table from "${smp.name}"`); };
+  openSheet('Make a table from a sound', card => { const l = h('div', 'lb c2'), all = [...SAMPLES.values()].filter(s => !s.frz && !s.wt && !s.drum && !s.ins).sort((a, b) => (b.added || 0) - (a.added || 0));
+    for (const smp of all.slice(0, 60)) { const li = osItem(esc(smp.name), false, () => { closeSheet(); const mono = new Float32Array(smp.frames); for (let i = 0; i < smp.frames; i++) { let a = 0; for (let c = 0; c < smp.ch; c++) a += smp.data[i * smp.ch + c]; mono[i] = a / smp.ch / 32767; }
+        const t = wtFromSample(mono, smp.sr); if (!t) { toast('Could not find a steady pitch in that sound'); return; } const id = saveUserTable(smp.name.slice(0, 16) + ' table', t.raw, t.F); setTable(pi, o, id); toast(`Made a ${t.F}-frame table from "${smp.name}"`); });
       l.append(li); }
     card.append(all.length ? l : h('p', 'note', 'Import a sound first.')); });
 }
@@ -1057,10 +1059,10 @@ function openGrainSource(pi) {
   const S = synOf(pi), cur = S.gr && S.gr.src, pick = k => { closeSheet(); if (k.startsWith('b:')) buildBuiltin(k.slice(2)); pushUndo('pad:' + pi); touchPad(pi); S.gr = { src: k }; GRPEAK.clear(); syncPad(pi); markDirty(); renderView(); audition(pi); };
   openSheet('Grain source', card => { const st = h('div', 'stack'); card.append(st);
     const onPads = [...new Set(P.pads.map(p => p.sample).filter(k => k && !k.startsWith('d:')))], mine = [...SAMPLES.values()].filter(x => !x.frz && !x.wt && !x.drum && !x.builtin && !x.ins).sort((a, b) => (b.added || 0) - (a.added || 0)).map(x => x.id);
-    const sec = (title, keys) => { if (!keys.length) return; st.append(h('div', 'sec', title)); const l = h('div', 'list'); for (const k of keys) { const li = h('div', 'li' + (k === cur ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(soundName(k))}</b></div>`; li.onclick = () => pick(k); l.append(li); } st.append(l); };
+    const gs = [], sec = (title, keys) => { if (keys.length) gs.push([title, keys.map(k => osItem(esc(soundName(k)), k === cur, () => pick(k)))]); };
     sec('On pads', onPads); sec('Your sounds', mine.filter(k => !onPads.includes(k)).slice(0, 40));
     for (const [title, keys] of PACKS) sec(title, keys.map(k => 'b:' + k).filter(k => !onPads.includes(k)));
-    st.append(''); });
+    st.append(osTree(gs, 'grs', 2)); });
 }
 
 /* ----- LFO editor: drag points, tap to add, double-tap to remove, drag a line to bend it ----- */
@@ -1105,8 +1107,8 @@ const lfoCtl = {
   back() { return false; },
   del() { const pts = this.s.pts(); if (pts.length <= 2) return; this.s.undo(); pts.splice(LFOED.sel, 1); LFOED.sel = Math.max(0, LFOED.sel - 1); this.s.changed(); } };
 function openLfoShapes(pi, k) {
-  openSheet('LFO ' + (k + 1) + ' shape', card => { const g = h('div', 'g2');
-    for (const n in LFO_SHAPES) g.append(btn(n, () => { pushUndo('pad:' + pi); synOf(pi).lfo[k] = LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; lfoChanged(pi); closeSheet(); }));
+  openSheet('LFO ' + (k + 1) + ' shape', card => { const g = h('div', 'lb c2');
+    for (const n in LFO_SHAPES) g.append(osItem(n, false, () => { pushUndo('pad:' + pi); synOf(pi).lfo[k] = LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; lfoChanged(pi); closeSheet(); }));
     card.append(g); });
 }
 
@@ -1129,26 +1131,24 @@ function mapTidy(pi, id) { const S = synOf(pi), n = (S.mods || []).length; if (!
 // the pad's insert effects and their settings as map targets (settings with a fixed set of choices are left out); a dot marks one already modulated
 function openFxTargets(pi) {
   const S = synOf(pi), C = P.chans[pi];
-  openSheet('Modulate an effect', card => { const st = h('div', 'stack');
+  openSheet('Modulate an effect', card => { const gs = [];
     C.fx.forEach((f, s) => { const d = FX_DEFS[f.type], md = f.mode ? d.modes[f.mode].n : '', ps = fxParams(f);
-      st.append(h('div', 'sec', `${s + 1} · ${esc(d.name)}${md ? ' · ' + esc(md) : ''}`)); const g = h('div', 'g3');
+      const g = []; gs.push([`${s + 1} · ${d.name}${md ? ' · ' + md : ''}`, g]);
       ps.forEach((p, i) => { if (p.opts) return; const id = `fx:${s}:${i}`, used = (S.mods || []).find(m => m.d === id);
-        g.append(btn(`${used ? '<i class="sdot" style="background:' + SRC_COL(used.s) + '"></i>' : ''}${esc(p.n)}`, () => { closeSheet(); openConn(pi, id); }, 'btn srcbtn')); });
-      st.append(g); });
-    card.append(st); });
+        g.push(osItem(`${used ? '<i class="sdot" style="background:' + SRC_COL(used.s) + '"></i>' : ''}${esc(p.n)}`, false, () => { closeSheet(); openConn(pi, id); })); }); });
+    card.append(osTree(gs, 'fxt', 2)); });
 }
 // every source in one sheet, grouped and coloured: lights one (no control given) or adds it to a control
 function openSourcePicker(pi, id, done) {
   const M = UI.map || (UI.map = { src: -1 }), S = synOf(pi);
-  openSheet(id ? 'Add a source · ' + mapTgt(pi, id).l : 'Light a source', card => { const st = h('div', 'stack');
+  openSheet(id ? 'Add a source · ' + mapTgt(pi, id).l : 'Light a source', card => { const gs = [];
     for (const [title, ids] of [['Envelopes', [0, 1, 2]], ['LFOs', [3, 4, 5, 6, 11]], ['Playing', [7, 8, 9, 10, 16]], ['Macros', [12, 13, 14, 15]]]) {
-      st.append(h('div', 'sec', title)); const g = h('div', 'g3');
+      const g = []; gs.push([title, g]);
       for (const s of ids) { const on = id ? !!mapRoute(pi, id, s) : M.src === s;
-        g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(TF_SRC[s])}`, () => { closeSheet();
+        g.push(osItem(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(TF_SRC[s])}`, on, () => { closeSheet();
           if (id) { if (!mapRoute(pi, id, s)) { pushUndo('pad:' + pi); S.mods = S.mods || []; S.mods.push({ s, d: id, a: .25, c: 0 }); syncPad(pi); markDirty(); } if (done) done(); else renderView(); }
-          else { M.src = M.src === s ? -1 : s; renderView(); } }, 'btn srcbtn' + (on ? ' on' : ''))); }
-      st.append(g); }
-    card.append(st); });
+          else { M.src = M.src === s ? -1 : s; renderView(); } })); } }
+    card.append(osTree(gs, 'src', 2)); });
 }
 /* a control's connections, as drawn: for each source its amount, curve, Via and Remove; then Add a source */
 function openConn(pi, id) {
@@ -1161,20 +1161,20 @@ function openConn(pi, id) {
         const sec = h('div', 'sec csec', `<i class="sdot" style="background:${SRC_COL(m.s)}"></i>${esc(TF_SRC[m.s])}`); st.append(sec);
         const amt = paramEl({ label: 'Amount', min: -1, max: 1, step: .01, coarse: .05, big: .2, def: 0, bipolar: true, fmt: mapPct, noFocus: true,
           get: () => m.a, set: x => { m.a = x; syncPad(pi); markDirty(); }, onStart: () => pushUndo('pad:' + pi) }); st.append(amt);
-        const g = h('div', 'g4 hrow ccurve'); ['Linear', 'Exp', 'Log', 'S-curve'].forEach((n, c) => g.append(btn(n, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); draw(); }, 'btn' + ((m.c || 0) === c ? ' on' : '')))); st.append(g);
+        const g = h('div', 'g4 hrow ccurve'); ['Linear', 'Exp', 'Log', 'S-curve'].forEach((n, c) => g.append(osRadio(n, (m.c || 0) === c, () => { pushUndo('pad:' + pi); m.c = c; syncPad(pi); markDirty(); draw(); }))); st.append(g);
         const r = h('div', 'g2');
-        r.append(btn('Via <span class="cvia">' + (m.v == null ? 'None' : esc(TF_SRC[m.v])) + ' ›</span>', () => openVia(pi, id, m), 'btn'),
+        r.append(osCombo('Via', m.v == null ? 'None' : TF_SRC[m.v], () => openVia(pi, id, m)),
           btn('Remove ' + esc(SRC_SHORT[m.s]), () => { pushUndo('pad:' + pi); S.mods.splice(S.mods.indexOf(m), 1); if (UI.map && UI.map.src === m.s) UI.map.src = -1; syncPad(pi); markDirty(); draw(); sub(); }, 'btn warn'));
         st.append(r); }
       if (rs.length < 4) { const a = h('div', 'g2'); a.append(btn(rs.length ? 'Add a source' : 'Pick a source', () => openSourcePicker(pi, id, () => openConn(pi, id)), 'btn')); st.append(a); }
-      if (card.isConnected) fitFonts(card); };
+      if (card.isConnected) { fitFonts(card); osRgFit(card); } };
     draw(); card.append(st); }, () => renderView());
 }
 // Via: scale a connection by another source
 function openVia(pi, id, m) {
-  openSheet('Via · ' + TF_SRC[m.s] + ' → ' + mapTgt(pi, id).l, card => { const st = h('div', 'stack'), g = h('div', 'g3');
-    g.append(btn('None', () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn' + (m.v == null ? ' on' : '')));
-    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(btn(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(n)}`, () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }, 'btn srcbtn' + (m.v === s ? ' on' : ''))); });
+  openSheet('Via · ' + TF_SRC[m.s] + ' → ' + mapTgt(pi, id).l, card => { const st = h('div', 'stack'), g = h('div', 'lb c2');
+    g.append(osItem('None', m.v == null, () => { pushUndo('pad:' + pi); delete m.v; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); }));
+    TF_SRC.forEach((n, s) => { if (s !== m.s) g.append(osItem(`<i class="sdot" style="background:${SRC_COL(s)}"></i>${esc(n)}`, m.v === s, () => { pushUndo('pad:' + pi); m.v = s; syncPad(pi); markDirty(); closeSheet(); openConn(pi, id); })); });
     st.append(g); card.append(st); });
 }
 // arcs on modulated knobs: the range the modulation can reach. With a source lit, only that source's, in its colour;
@@ -1200,10 +1200,10 @@ function paintMods(g, pi) {
 /* ----- Follow: this pad plays the notes of the pads you pick (of notes that start together, the lowest) ----- */
 function openFollow(pi) {
   const pad = P.pads[pi]; let bank = Math.floor(((pad.follow || [])[0] ?? pi) / 16);
-  openSheet('Follow · ' + padLabel(pi), card => { const top = h('div', 'row'), grid = h('div', 'tgrid'); grid.style.marginTop = '10px';
-    const draw = () => { const f = pad.follow = pad.follow || []; top.innerHTML = ''; top.append(seg(['A', 'B', 'C', 'D'], bank, i => { bank = i; draw(); }), btn('Off', () => { pushUndo('pad:' + pi); pad.follow = []; syncPad(pi); markDirty(); draw(); }, 'key sm' + (f.length ? '' : ' on'))); grid.innerHTML = '';
+  openSheet('Follow · ' + padLabel(pi), card => { const top = h('div', 'ptabs'), grid = h('div', 'tgrid'), off = h('div', '');
+    const draw = () => { const f = pad.follow = pad.follow || []; top.innerHTML = ''; top.append(osTabs([...BANKS].map(b => 'Bank ' + b), bank, i => { bank = i; draw(); })); off.innerHTML = ''; off.append(osCheck('Follow the pads marked here', f.length > 0, () => { if (!f.length) { hint('Tap the pads to follow'); return; } pushUndo('pad:' + pi); pad.follow = []; syncPad(pi); markDirty(); draw(); })); grid.innerHTML = '';
       for (const i of padOrder(16)) { const q = bank * 16 + i, p = P.pads[q], b = btn(esc(p.name || padLabel(q)), () => { pushUndo('pad:' + pi); const k = f.indexOf(q); if (k >= 0) f.splice(k, 1); else if (f.length < 16) f.push(q); syncPad(pi); markDirty(); draw(); }, f.includes(q) ? 'on' : '');
-        if (q === pi) b.disabled = true; grid.append(b); } if (grid.isConnected) fitFonts(grid); };
-    draw(); card.append(top, grid); }, () => renderView());
+        if (q === pi) b.disabled = true; osCell(b, p); grid.append(b); } if (grid.isConnected) fitFonts(grid); };
+    draw(); card.append(off, top, osPane(grid)); }, () => renderView());
 }
 

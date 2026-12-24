@@ -15,7 +15,7 @@ function renderPads(V) {
   // four columns over the pads' four: Repeat and the Keys (or Chop) key never move, whatever the pads are playing
   if (UI.keys && chopOf(UI.pad)) top.append(h('i', 'tgap'), rptKey(), btn('Chop', () => { UI.keys = false; renderView(); }, 'key sm on kbtn'));
   else if (UI.keys) { const oct = h('div', 'koct'); oct.append(btn(IC.left, () => keysOct(-1), 'key sm ic'), btn(IC.right, () => keysOct(1), 'key sm ic'));
-    const ml = keysModeLabel(UI.pad), mb = btn('', () => openKeysSheet(UI.pad), 'key sm kmode'); mb.innerHTML = `<span class="lg">${ml} ▾</span><span class="sh">${ml === '16 Levels' ? 'Levels' : ml} ▾</span>`;
+    const ml = keysModeLabel(UI.pad), mb = osCombo('', ml, () => openKeysSheet(UI.pad), 'key sm kmode'); mb.setAttribute('aria-label', 'Play as: ' + ml);
     top.append(oct, mb, rptKey(), btn('Keys', () => { UI.keys = false; stopLatch(); renderView(); }, 'key sm on kbtn')); }
   else top.append(seg(['A', 'B', 'C', 'D'], UI.bank, i => { UI.bank = i; UI.pad = i * 16 + UI.pad % 16; renderView(); savePrefs(); }), rptKey(), btn(ck(), () => { UI.keys = true; renderView(); }, 'key sm kbtn'));
   // Import and Capture live in Edit › Pad; the picked pad's name and waveform are on the display above
@@ -48,8 +48,8 @@ function renderSeq(V) {
   for (const [t, on, go, off] of [['Notes', isNotes && tl.mode === 'bank', () => goNotes(false), tgt >= G0], [isAudioPad(UI.pad) ? 'Audio' : chop ? 'Chop' : 'Keys', isNotes && tl.mode === 'keys', () => goNotes(true), tgt >= G0], [isPx() ? 'Auto' : 'Automation', auto, goAuto, false]]) {
     const b = btn(t, go, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.disabled = true; if (t === 'Audio' || t === 'Chop' || t === 'Keys') b.classList.add('tlkt'); tabs.append(b); }
   if (auto) TL.lastAuto = tl.lane;
-  const lb = h('button', 'tk lanebox'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i>▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
-  if (isPx()) { const sc = P.scenes[UI.scene] || {}, hd = h('div', 'tlhd'), nm = h('span'), dm = h('span', 'dm'); nm.textContent = sc.name || 'Scene ' + (UI.scene + 1); dm.textContent = (sc.bars || 1) * Math.max(1, sc.repeat || 1) + ' bars'; hd.append(nm, dm, lb); row.append(hd, tabs, btn(snapName(tl.snap), openSnap, 'tk')); }
+  const lb = h('button', 'tk lanebox cb'); lb.innerHTML = `<b data-alt="${esc(laneTitle(true))}"${tl.lane === 'notes' && tl.mode === 'keys' ? ` data-alt2="${padLabel(UI.pad)}"` : ''}>${esc(laneTitle())}</b><i class="car">▾</i>`; lb.setAttribute('aria-label', 'Choose lane'); lb.onclick = () => openLaneSheet(tgt);   // cramped: the short title, then just the pad
+  if (isPx()) { const sc = P.scenes[UI.scene] || {}, hd = h('div', 'tlhd'), nm = h('span'), dm = h('span', 'dm'); nm.textContent = sc.name || 'Scene ' + (UI.scene + 1); dm.textContent = (sc.bars || 1) * Math.max(1, sc.repeat || 1) + ' bars'; hd.append(nm, dm, lb); row.append(hd, tabs, osCombo('Snap', snapName(tl.snap), openSnap, 'tk')); }
   else row.append(tabs, btn(snapName(tl.snap), openSnap, 'tk'), lb);
   const bar = h('div', 'tlkeys');
   if (aud) { renderAudioEd(V, w, sd, row, bar); return; }
@@ -63,7 +63,7 @@ function renderSeq(V) {
   else bar.append(btn('Draw', () => { tl.draw = !tl.draw; renderView(); }, 'key lamp' + (tl.draw ? ' on' : '')), btn('Shapes', openShapes, 'key lamp'));
   const del = btn('Delete', () => isNotes ? deleteSelNote() : autoCtl.del(), 'key lamp warn'); del.setAttribute('aria-label', 'Delete'); bar.append(del);
   const wrap = h('div', 'tlwrap' + (UI.tlSlide ? ' slide' + UI.tlSlide : '')), cv = h('canvas', 'navc'); UI.tlSlide = 0; cv.setAttribute('aria-label', 'Timeline'); TL.glow = h('div', 'tlglow'); TL.glow.append(h('div'), h('div')); TL.litSig = null; TL.head = h('i', 'tlhead'); TL.headOn = null; TL.headX = null; wrap.append(cv, TL.glow, TL.head);
-  if (isPx()) sd.append(row, wrap); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
+  if (isPx()) sd.append(row, osPane(wrap)); else sd.append($('#deck'), row, wrap); w.append(sd, bar); V.append(w); if (!isPx()) $('#deck').classList.add('inl');
   TL.cv = cv; TL.cx = cv.getContext('2d'); bindTL(cv); sizeTL();
 }
 // switch the bank the timeline shows (from the lane menu, a vertical swipe, or Shift + ↑↓); keeps the same row selected
@@ -93,13 +93,12 @@ function openBankSheet() {
 const tl0 = () => UI.tl.lane === 'notes' && UI.tl.mode === 'bank';
 function openPadSheet() {
   const sc = P.scenes[UI.scene]; let bank = UI.bank;
-  openSheet('Pad', card => { const seg = h('div', 'lnseg'), grid = h('div', 'lnpads');
-    const draw = () => { seg.innerHTML = ''; grid.innerHTML = '';
-      for (let b = 0; b < 4; b++) seg.append(btn('Bank ' + BANKS[b], () => { bank = b; draw(); }, 'tk' + (b === bank ? ' on' : '')));
+  openSheet('Pad', card => { const tabs = h('div', 'ptabs'), grid = h('div', 'lnpads');
+    const draw = () => { tabs.innerHTML = ''; grid.innerHTML = ''; tabs.append(osTabs([...BANKS].map(b => 'Bank ' + b), bank, b => { bank = b; draw(); }));
       for (const k of [12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3]) { const pi = bank * 16 + k, pd = P.pads[pi], n = (sc.notes[pi] || []).length, cl = sc.clips && sc.clips[pi] ? sc.clips[pi].length : 0;   // laid out as on the Pads page
         const t = btn('', () => { UI.pad = pi; UI.bank = bank; UI.tl.target = null; UI.tl.lane = 'notes'; UI.tl.mode = 'keys'; UI.tl.sel = null; UI.tl.sy = null; UI.tl.cursor.row = chopOf(pi) ? 0 : KEY_HI; AED.sel = null; closeSheet(); if (UI.view !== 'seq') setView('seq'); else renderView(); }, 'lnpad' + (padUsed(pd) ? '' : ' dim') + (pi === UI.pad ? ' on' : ''));
         t.innerHTML = `<i style="background:${PAD_COLORS[pd.color]}"></i><span>${esc(pd.name || '—')}</span><small>${padLabel(pi)}${n ? ' · ' + n : cl ? ' · ' + cl + ' clip' + (cl > 1 ? 's' : '') : ''}</small>`; t.setAttribute('aria-label', padLabel(pi) + ' ' + (pd.name || 'empty')); grid.append(t); } };
-    draw(); card.append(seg, grid); }); }
+    draw(); card.append(tabs, osPane(grid)); }); }
 // the sections of a channel's automation: [title, [[key, name], ...]]
 function autoSections(c) { const S = [];
   if (c === MASTER) S.push(['Song', [[TF_TEMPO_KEY, 'Tempo']]]);
@@ -111,7 +110,7 @@ function autoSections(c) { const S = [];
   if (c < G0 && P.pads[c].src === 'synth' && P.pads[c].syn) S.push(['Synth', synAutoIds(c).map(id => [c + '.-3.' + TFSYN_ID[id].i, TFSYN_ID[id].l])]);
   if (conOn()) { const C = P.chans[c]; S.push(['Console EQ', [[`${c}.8.-1`, 'In / out']].concat(conEqP(C.eq).map((p, i) => p.opts ? null : [`${c}.8.${i}`, p.n]).filter(Boolean))]);
     if (C.bus) S.push(['Bus comp', [[`${c}.9.-1`, 'In / out']].concat(conBusP(C.bus).map((p, i) => p.opts ? null : [`${c}.9.${i}`, p.n]).filter(Boolean))]); }
-  P.chans[c].fx.forEach((f, s) => S.push([FX_DEFS[f.type].name, [[`${c}.${s}.-1`, 'On / off']].concat(fxParams(f).map((p, i) => p.opts ? null : [`${c}.${s}.${i}`, p.n]).filter(Boolean)), 'Insert ' + (s + 1)]));
+  P.chans[c].fx.forEach((f, s) => S.push([FX_DEFS[f.type].name, [[`${c}.${s}.-1`, 'On / off']].concat(fxParams(f).map((p, i) => p.opts ? null : [`${c}.${s}.${i}`, p.n]).filter(Boolean)), String(s + 1)]));   // an insert goes by its number, as in the channel's row of inserts
   return S; }
 const openChannelPicker = () => openAutoSheet(tlTarget());   // other channels are the tabs along the top of the Automate menu
 function autoChans(c) { const L = [...Array(16)].map((_, i) => UI.bank * 16 + i).filter(i => padUsed(P.pads[i]));
@@ -125,14 +124,14 @@ function openAutoSheet(c0) {
     const draw = () => { const k0 = keep, rw0 = box.querySelector('.lnchs'), rl = rw0 ? rw0.scrollLeft : 0; keep = null; box.innerHTML = ''; const S = autoSections(c), cur = UI.tl.lane !== 'notes' && tlTarget() === c ? UI.tl.lane : null;
       if (sec == null || sec >= S.length) { sec = cur ? Math.max(0, S.findIndex(x => x[1].some(k => k[0] === cur))) : 0; if (!cur && TL.autoSec && TL.autoSec.c === c) sec = Math.min(S.length - 1, TL.autoSec.i); }
       // the channels: the picked one is a tab that opens into the panel below
-      const row = h('div', 'lnchs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; keep = { l: 0, r: 0 }; c = ch; sec = null; draw(); }, 'lnch' + (ch === c ? ' on' : ''));
+      const row = h('div', 'lnchs keys sdtabs'); for (const ch of autoChans(c)) { const t = btn('', () => { if (ch === c) return; keep = { l: 0, r: 0 }; c = ch; sec = null; draw(); }, 'key sm lnch' + (ch === c ? ' on' : ''));
         t.innerHTML = `<i style="background:${ch < G0 ? PAD_COLORS[P.pads[ch].color] : COL.mute}"></i><span>${esc(chanName(ch))}</span>`; t.setAttribute('aria-label', 'Channel ' + chanLabel(ch) + ' ' + chanName(ch)); row.append(t); }
-      const pn = h('div', 'lnpanel'), n = S.reduce((a, x) => a + x[1].filter(k => has(k[0])).length, 0), ph = h('div', 'lnph');
+      const pn = h('div', 'pane lnpanel'), n = S.reduce((a, x) => a + x[1].filter(k => has(k[0])).length, 0), ph = h('div', 'lnph');
       ph.innerHTML = `<i style="background:${c < G0 ? PAD_COLORS[P.pads[c].color] : COL.mute}"></i><b>${esc(c < G0 ? chanLabel(c) + ' ' + chanName(c) : chanName(c))}</b><span>${n ? '· ' + n + ' automated in this scene' : '· none in this scene'}</span>`;
-      const two = h('div', 'ln2'), l = h('div', 'l'), r = h('div', 'r');
-      S.forEach(([t, items, sub], i) => { const b = btn('', () => { keep = { l: l.scrollTop, r: 0 }; sec = i; TL.autoSec = { c, i }; draw(); }, i === sec ? 'on' : ''); b.innerHTML = `<span class="n">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : '') + (i === sec ? '<em>▸</em>' : ''); l.append(b); });
-      const [st, items] = S[sec]; r.append(h('div', 'rt', st));
-      for (const [k, nm] of items) { const b = btn('', () => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = k; UI.tl.selPt = -1; UI.tl.sel = null; TL.autoSec = { c, i: sec }; closeSheet(); if (UI.view !== 'seq') setView('seq'); }, 'tk' + (k === cur ? ' on' : '')); b.innerHTML = `<span>${esc(nm)}</span>` + (has(k) ? '<b></b>' : ''); r.append(b); }
+      const two = h('div', 'ln2'), l = h('div', 'l lb'), r = h('div', 'r lb');
+      S.forEach(([t, items, sub], i) => { const b = btn('', () => { keep = { l: l.scrollTop, r: 0 }; sec = i; TL.autoSec = { c, i }; draw(); }, 'li one' + (i === sec ? ' on' : '')); if (sub) b.setAttribute('aria-label', `Insert ${sub} ${t}`); b.innerHTML = `<span class="n">${sub ? `<small>${esc(sub)}</small>` : ''}${esc(t)}</span>` + (items.some(k => has(k[0])) ? '<b></b>' : ''); l.append(b); });
+      const items = S[sec][1];
+      for (const [k, nm] of items) { const b = btn('', () => { UI.tl.target = c === UI.pad ? null : c; UI.tl.lane = k; UI.tl.selPt = -1; UI.tl.sel = null; TL.autoSec = { c, i: sec }; closeSheet(); if (UI.view !== 'seq') setView('seq'); }, 'li one' + (k === cur ? ' on' : '')); b.innerHTML = `<span>${esc(nm)}</span>` + (has(k) ? '<b></b>' : ''); r.append(b); }
       two.append(l, r); pn.append(ph, two); box.append(row, pn);
       requestAnimationFrame(() => { const on = row.querySelector('.on'); if (k0) { row.scrollLeft = rl; l.scrollTop = k0.l; r.scrollTop = k0.r; return; }
         if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 8); const lo = l.querySelector('.on'), lb = l.getBoundingClientRect(); if (lo && lo.getBoundingClientRect().bottom > lb.bottom) l.scrollTop += lo.getBoundingClientRect().top - lb.top - 8; }); };
@@ -150,8 +149,7 @@ function renderSound(V) {
   head.append(btn(IC.left, () => go(-1), 'key ic'), badge, nm, synHeadKey(pi)); if (pad.src === 'synth') head.append(mapKey(pi)); head.append(btn(IC.right, () => go(1), 'key ic'));
   if (pad.src === 'synth' && pad.syn) { renderSynthSound(w, pi, head); V.append(w); return; }
   if (pad.src === 'audio') { renderAudioSound(w, pi, head); V.append(w); return; }
-  if (pad.src === 'sample' && !pad.sample) { sndInst(w, pi, { kind: 'empty', body: [emptyPadView(pi)] }); w.classList.add('emptyPad');   // nothing on it yet: the ways to give it a sound
-    sndKeys(w, [['Browse', () => openSoundBrowser(pi)], ['Import', () => pickAudio(pi)], ['Bounce', () => bounceScene()]]); V.append(w); return; }
+  if (pad.src === 'sample' && !pad.sample) { sndInst(w, pi, { kind: 'empty', body: [emptyPadView(pi)] }); w.classList.add('emptyPad'); V.append(w); return; }   // nothing on it yet: the ways to give it a sound
   const pages = seg(pad.src === 'drum' && pad.drum ? ['Drum', ...SND_PAGES.slice(1)] : SND_PAGES, UI.snd, i => { UI.snd = i; renderView(); }); pages.style.display = 'grid'; pages.style.gridTemplateColumns = 'repeat(5,1fr)'; pages.querySelectorAll('.key').forEach(k => k.style.width = '100%');
   if (UI.snd === PG.SAMPLE && pad.src === 'drum' && pad.drum) { renderDrumPage(w, pi, head, pages); V.append(w); return; }
   if (UI.snd === PG.CHOP) { renderChopPage(w, pi, pages); V.append(w); return; }
@@ -170,7 +168,7 @@ function renderSound(V) {
       pad.mode === 'loop' ? padParam(pi, 'loopS', { label: 'Loop start', step: .001, coarse: .01, big: .05, def: .25, fmt: v => (v * 100).toFixed(1) + '%' }) : padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
       cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)));
     keys = [[{ one: 'One-shot', gate: 'Gate', loop: 'Loop' }[pad.mode] || 'Gate', () => setMode(pi, { one: 'gate', gate: 'loop', loop: 'one' }[pad.mode] || 'one'), null, 'mode'],   // one key steps through how the pad plays, so the row keeps four keys
-      ['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], '|', ['Tools ›', () => openSoundTools(pi)], ['Effects ›', () => openFxAt(pi, 0)]];
+      ['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], '|', ['Tools…', () => openSoundTools(pi)], ['Effects…', () => openFxAt(pi, 0)]];
   } else if (UI.snd === PG.AMP) {
     g.append(padParam(pi, 'atk', { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' }),
       padParam(pi, 'rel', { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' }),
@@ -283,7 +281,7 @@ function renderMix2(V, chs) {
   sd.append(h('div', 'sdsong'), hd, tabs, box); ikMap(g, map);
   w.append(sd, h('div', 'nplate', `<i></i>${esc(c === MASTER ? 'Master' : chanLabel(c) + ' · ' + (isPad ? P.pads[c].name || '—' : chanName(c)))}`), g);
   const ms = (k) => () => { pushUndo('chan:' + c); C[k] = !C[k]; syncChan(c); markDirty(); renderView(); };
-  sndKeys(w, [c !== MASTER && ['Mute', ms('mute'), !!C.mute], c !== MASTER && ['Solo', ms('solo'), !!C.solo], c !== MASTER && '|', ['Effects ›', () => openFx(c, 'mix')], isPad && ['Sound ›', () => { UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); }]]);
+  sndKeys(w, [c !== MASTER && ['Mute', ms('mute'), !!C.mute], c !== MASTER && ['Solo', ms('solo'), !!C.solo], c !== MASTER && '|', ['Effects…', () => openFx(c, 'mix')], isPad && ['Sound', () => { UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); }]]);
   V.append(w); fitFonts(box); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
 }
 /* the pixel look's mixer (2026-12-19), as its mockup: the console and the bank on a panel, Faders / EQ / Comp / Sends and Master on the next line,
@@ -291,21 +289,21 @@ function renderMix2(V, chs) {
    The selected strip's name opens its channel card: output, effects, analyzer, drive, its sound. */
 function renderMixPx(V, chs) {
   const con = conOn() ? P.console : 'none', w = h('div', 'soundView inst mx2 mxp'); w.dataset.con = con; w.dataset.eng = 'mix';
-  const hd = mixPxHead(con);
-  const box = h('div', 'scr disp sdc mxs' + (UI.mixSlide ? ' slide' + UI.mixSlide : '')); UI.mixSlide = 0; bindSwipe(box);
+  const hd = mixPxHead(con), few = !osMac() && (Math.min(innerWidth, 780) - 22) / 8 < 31 * PXL;   // few: no room for the words Mute and Solo, only their letters
+  const box = h('div', 'scr disp sdc mxs' + (few ? ' msl' : '') + (UI.mixSlide ? ' slide' + UI.mixSlide : '')); UI.mixSlide = 0; bindSwipe(box);
   for (let k = 0; k < 8; k++) { const ch = chs[k]; if (ch == null) { box.append(h('div', 'strip gap')); continue; } box.append(strip2(ch, con, null)); }
-  w.append(hd, box, mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
+  w.append(hd, osPane(box), mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
 }
 function mixPxHead(con) {
   const mode = UI.mixMode || 'faders', hd = h('div', 'mxhd'), r1 = h('div', 'mxr'), r2 = h('div', 'mxr');
-  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'tk mxt'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
+  const tt = btn(`<span>${con === 'none' ? 'No console' : esc(conName())}</span><span class="car">▾</span>`, openConsolePicker, 'tk mxt cb'); tt.setAttribute('aria-label', 'Console: ' + (con === 'none' ? 'none' : conName()));
   const an = btn('Analyzer', () => openAnalyzer(UI.mixSel), 'tk man'); an.setAttribute('aria-label', 'Analyzer for the selected channel');
   r1.append(tt, h('span', 'dm', esc(MIX_NAMES(UI.mixPage))), an);
   const tabs = h('div', 'sdtabs mxtabs');   // the same tabs as the Timeline's Notes / Keys / Auto
   for (const [id, name] of [...CON_MODES, ['sends', 'Sends']]) { const off = con === 'none' && (id === 'eq' || id === 'bus'), on = id === 'sends' ? !!UI.mxSends && mode === 'faders' : id === mode && !(id === 'faders' && UI.mxSends);
     const b = btn(name, () => { if (off) { openConsolePicker(); return; } if (id === 'sends' || id === 'faders') { UI.mxSends = id === 'sends'; UI.mixMode = 'faders'; renderView(); return; } UI.mixMode = id; renderView(); }, (on ? 'on' : '') + (off ? ' off' : '')); if (off) b.setAttribute('aria-label', name + ': pick a console first'); tabs.append(b); }
   r2.append(tabs);
-  const mb = btn('Master ›', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
+  const mb = btn('Master', () => { UI.mixPage = MIX_PAGES.length - 1; UI.mixSel = MASTER; renderView(); }, 'tk mst'); mb.setAttribute('aria-label', 'Master channel'); r2.append(mb);
   hd.append(r1, r2); return hd;
 }
 // a console's EQ or bus compressor in the pixel look: the bank's channels as a row to pick from, then the console's faceplate: the EQ's
@@ -338,20 +336,16 @@ function renderMixPxCon(V, chs) {
     const cap = f.type === 40 && CEQ_CAPS[i]; if (cap) { el.style.setProperty('--cap', cap[0]); el.style.setProperty('--capl', cap[1]); }   // the Clean desk's knobs in their bands' colours
     g.append(el); });
   if (!bus) { tog('Pre', !f.post, flip(() => { f.post = false; }), 'EQ before the effects'); tog('Post', !!f.post, flip(() => { f.post = true; }), 'EQ after the effects'); }
-  const sd = h('div', 'sd'), map = h('div'), id = Object.assign({}, PX_CON[con] || PX_CON.clean); id.s = bus ? (c === MASTER ? 'master bus compressor' : chanName(c) + ' bus compressor') : 'channel eq · ' + (c < G0 ? chanLabel(c) : chanName(c));
+  const sd = h('div', 'sd'), map = h('div'), id = Object.assign({ con: PX_CON[con] ? con : 'clean' }, PX_CON[con] || PX_CON.clean); id.s = bus ? (c === MASTER ? 'master bus compressor' : chanName(c) + ' bus compressor') : 'channel eq · ' + (c < G0 ? chanLabel(c) : chanName(c));
   sd.append(pick, scr); ikMap(g, map); const inner = h('div', 'mxpcw'); pxDevice(inner, c, { grid: g, after: [sw], rows: LAY.map(r => r.filter(i => i < ps.length && !(ps[i].opts && ps[i].opts.length === 2)).length) }, sd, id); if (!f.on) inner.classList.add('off');
-  w.append(mixPxHead(con), ...inner.childNodes, mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
+  w.append(mixPxHead(con), osPane(...inner.childNodes), mixBanks()); V.append(w); requestAnimationFrame(() => UI.regs.forEach(f => f.upd && f.upd()));
 }
 // a channel's card (the pixel look's mixer): what the old lower panel held
 function openChanCard(c) { const C = P.chans[c], isPad = c < G0;
-  openSheet(c === MASTER ? 'Master' : chanLabel(c) + ' · ' + (isPad ? P.pads[c].name || '—' : chanName(c)), card => { const list = h('div', 'list');
-    const li = (t, v, fn) => { const e = h('div', 'li'); e.innerHTML = `<div class="lt"><b>${esc(t)}</b><span>${esc(v)}</span></div><span class="car">›</span>`; e.onclick = fn; list.append(e); };
-    if (c < R0) li('Output', destName(c), () => { closeSheet(); openOutputPicker(c); });
-    li('Effects', C.fx.length ? C.fx.length + ' on this channel' : 'None', () => { closeSheet(); openFx(c, 'mix'); });
-    li('Analyzer', 'Open', () => { closeSheet(); openAnalyzer(c); });
-    if (isPad) li('Sound', P.pads[c].name || 'Open its sound', () => { closeSheet(); UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); });
-    card.append(list);
-    if (conOn()) { const g = h('div', 'kgrid mxdrv'), map = h('div'); g.append(keyParam(c + '.-1.4', { label: 'Drive' })); ikMap(g, map); card.append(g); } }); }
+  openSheet(c === MASTER ? 'Master' : chanLabel(c) + ' · ' + (isPad ? P.pads[c].name || '—' : chanName(c)), card => { const go = f => () => { closeSheet(); f(); };
+    if (c < R0) { const o = h('div', 'cbs'); o.append(osCombo('Output', destName(c), go(() => openOutputPicker(c)))); card.append(o); }
+    const g = h('div', 'g' + (isPad ? 3 : 2)); g.append(btn('Effects' + (C.fx.length ? ' (' + C.fx.length + ')' : '') + '…', go(() => openFx(c, 'mix'))), btn('Analyzer…', go(() => openAnalyzer(c)))); if (isPad) g.append(btn('Sound…', go(() => { UI.pad = c; UI.bank = Math.floor(c / 16); setView('sound'); })));
+    card.append(g); if (conOn()) card.append(keyParam(c + '.-1.4', { label: 'Drive', kind: 'param' })); }); }
 function strip2(c, con, after) {
   const C = P.chans[c], isPad = c < G0, used = !isPad || padUsed(P.pads[c]), col = chanCol(c);
   const el = h('div', 'strip' + (c === MASTER ? ' mst' : '') + (c === UI.mixSel ? ' sel' : '') + (used ? '' : ' empty') + (C.mute ? ' muted' : '')); el.style.setProperty('--sc', col);
@@ -360,8 +354,8 @@ function strip2(c, con, after) {
   const fd = keyParam(c + '.-1.0', { kind: 'fader', label: chanLabel(c) + ' volume', fmt: shortDb, unity: .85, onSwipe: mixSwipe, onTap: pick, after: c === UI.mixSel ? after : null });
   const m = { c, el: fd._meter, v: [0, 0] }; if (con === 'punchy') { m.pk = fd._meter.map(i => { const b = h('b', 'fpk'); i.parentElement.append(b); return b; }); m.pv = [0, 0]; } STRIP_METERS.push(m);
   const ms = h('div', 'ms2');
-  if (c !== MASTER) { const mb = btn('M', () => { pushUndo('chan:' + c); C.mute = !C.mute; mb.classList.toggle('on', C.mute); el.classList.toggle('muted', C.mute); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 'm' + (C.mute ? ' on' : ''));
-    const sb = btn('S', () => { pushUndo('chan:' + c); C.solo = !C.solo; sb.classList.toggle('on', C.solo); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 's' + (C.solo ? ' on' : ''));
+  if (c !== MASTER) { const ck = (w, l) => `<span class="lg">${w}</span><span class="sh">${l}</span>`, mb = btn(ck('Mute', 'M'), () => { pushUndo('chan:' + c); C.mute = !C.mute; mb.classList.toggle('on', C.mute); el.classList.toggle('muted', C.mute); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 'm' + (C.mute ? ' on' : ''));
+    const sb = btn(ck('Solo', 'S'), () => { pushUndo('chan:' + c); C.solo = !C.solo; sb.classList.toggle('on', C.solo); syncChan(c); markDirty(); if (c === UI.mixSel) renderView(); }, 's' + (C.solo ? ' on' : ''));
     mb.setAttribute('aria-label', chanLabel(c) + ' mute'); sb.setAttribute('aria-label', chanLabel(c) + ' solo'); ms.append(mb, sb); }
   else ms.classList.add('none');
   if (isPx()) { const top = h('div', 'srings'); for (const i of UI.mxSends ? [2, 3] : [1]) { if (i > 1 && c >= R0) continue; const k = keyParam(c + '.-1.' + i, { label: STRIP[i].label }); ikDress(k); k.classList.add('sring'); top.append(k); } if (conOn() && !UI.mxSends) { const k = keyParam(c + '.-1.4', { label: 'Drive' }); ikDress(k); k.classList.add('sring', 'sdrv'); top.append(k); }
@@ -424,7 +418,7 @@ function openFx(c, back) { navReset(); UI.fxCh = c; UI.fxBack = back || 'mix'; U
 function openParallel(c, s0) { const C = P.chans[c], n = Math.max(1, C.fx.length);
   openSheet('Parallel', card => { const st = h('div', 'stack'); card.append(st);
     const set = p => { pushUndo('chan:' + c); C.par = p; fxChanged(c); closeSheet(); openParallel(c, s0); };
-    const row = h('div', 'g2'); row.append(btn('Off', () => set(null), 'btn' + (C.par ? '' : ' on')), btn(C.par ? `Inserts ${C.par[0] + 1}–${C.par[1] + 1}` : `Start at insert ${s0 + 1}`, () => { if (!C.par) set([s0, s0]); }, 'btn' + (C.par ? ' on' : '')));
+    const row = h('div', 'g2'); row.append(osRadio('Off', !C.par, () => set(null)), osRadio(C.par ? `Inserts ${C.par[0] + 1}–${C.par[1] + 1}` : `Start at insert ${s0 + 1}`, C.par, () => { if (!C.par) set([s0, s0]); }));
     st.append(h('div', 'sec', 'Section'), row);
     if (C.par) { const g = h('div', 'g2');
       g.append(paramEl({ label: 'First', min: 1, max: n, step: 1, coarse: 1, big: 2, get: () => C.par[0] + 1, set: v => { pushUndo('chan:' + c); C.par = [v - 1, Math.max(v - 1, C.par[1])]; fxChanged(c); }, def: 1, fmt: v => 'Insert ' + v, noFocus: true }),
@@ -546,11 +540,13 @@ function fxRows(f) { if (f.type === FX_TYPES.MBD) return mbdRows(f); if (eq5On(f
 function hexMix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 // how bright a colour reads (0 to 1): a dark ring's labels are darkened less, so they stay readable on its window
 const ringLum = hx => { const v = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+// an effect's colour: its ring's, or its screen's where the ring is black
+const fxRing = (t, m) => { const lk = fxLook(t, m), ok = v => /^#[0-9a-f]{6}$/i.test(v || '') && ringLum(v) > .03; return [lk.ring, lk.scrAcc].find(ok) || '#E8913A'; };
 function pxFxPlate(c, s, f, fh, dev, g, rows) {
-  const D = FX_DEFS[f.type], m = f.mode | 0, md = D.modes[m] || D.modes[0], lk = fxLook(f.type, m), ring = /^#[0-9a-f]{6}$/i.test(lk.ring || '') ? lk.ring : '#E8913A';
-  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent' };
+  const D = FX_DEFS[f.type], m = f.mode | 0, md = D.modes[m] || D.modes[0], ring = fxRing(f.type, m);
+  const id = { t: D.logo || D.name, s: md.n || '', tf: 's', pl: '#1A1A18', lg: '#E9E6DC', bb: '#2E2D29', bi: '#E9E6DC', bo: ring, boi: '#0A0A09', sb: hexMix(ring, '#000000', .9), si: ring, sm: hexMix(ring, '#000000', ringLum(ring) < .2 ? .45 : .65), sf: '#000', kc: '#2A2926', kl: '#E9E6DC', ke: '#000', kt: 'transparent', kd: hexMix(ring, '#000000', ringLum(ring) < .2 ? 0 : .38), ao: ringLum(ring) < .2 ? .85 : .62 };   // kd: its colour for a light plate
   const w = h('div', 'soundView inst fxpx'), sd = h('div', 'sd'), hd = h('div', 'sdh fxpxh'), map = h('div');
-  const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey'; hd.insertBefore(mk, hd.children[2] || null); }
+  const mk = dev.querySelector('.modeKey'); hd.append(...fh.children); if (mk) { mk.className = 'tk modeKey cb'; hd.insertBefore(mk, hd.children[1] || null); }
   for (const b of hd.querySelectorAll('.key')) b.classList.add('tk');
   const row = dev.querySelector('.fxvrow'); sd.append(hd); if (row) sd.append(row);
   const after = [...dev.children].filter(n => n !== g && !n.classList.contains('devHead') && n !== row);
@@ -558,22 +554,23 @@ function pxFxPlate(c, s, f, fh, dev, g, rows) {
 function renderFx(V) {
   const c = UI.fxCh, C = P.chans[c], w = h('div', 'fxView'), head = h('div', 'shead');
   const badge = h('div', 'lcdbox', chanLabel(c)); badge.style.flex = '0 0 46px';
-  head.append(btn((UI.fxBack === 'sound' ? 'Sound' : 'Mixer'), () => setView(UI.fxBack), 'key'), badge);
+  const bk = btn('<i></i>' + (UI.fxBack === 'sound' ? 'Sound' : 'Mixer'), () => setView(UI.fxBack), 'key bk'); bk.setAttribute('aria-label', 'Back to ' + (UI.fxBack === 'sound' ? 'Sound' : 'the mixer')); head.append(bk, badge);
   if (c >= G0 && c < MASTER) { const nm = h('input'); nm.value = C.name; nm.maxLength = 14; nm.setAttribute('aria-label', 'Channel name'); nm.onfocus = () => pushUndo('chan:' + c); nm.oninput = () => { C.name = nm.value; markDirty(); }; head.append(nm); }
   else { const b = h('div', 'lcdbox', esc(chanName(c))); b.style.flex = '1'; head.append(b); }
   const slots = h('div', 'slots'); UI.fxSlot = clamp(UI.fxSlot, 0, Math.min(NSLOTS - 1, C.fx.length));
   for (let s = 0; s < NSLOTS; s++) { const f = C.fx[s], md = f && f.mode ? FX_DEFS[f.type].modes[f.mode].n : null, k = btn(`<span class="led"></span><span class="lcd" style="font-size:8px;color:var(--dim)">${s + 1}</span>${f ? fxSlotName(f, md) : (s === C.fx.length ? '+' : '')}`,
       () => { if (s <= C.fx.length) { UI.fxSlot = s; renderView(); } }, 'key' + (s === UI.fxSlot ? ' cur' : '') + (f && f.on ? ' lit' : ''));
-    if (f) { const lk = fxLook(f.type, f.mode | 0); k.style.boxShadow = `inset 0 -3px 0 ${lk.ring}, 0 2px 0 #050506`; }
-    if (C.par && s >= C.par[0] && s <= C.par[1]) { k.classList.add('par'); k.style.boxShadow = (k.style.boxShadow ? k.style.boxShadow + ', ' : '') + 'inset 0 3px 0 var(--accent)'; }   // the parallel section: a bar along the top of its slots
+    if (f) k.style.setProperty('--pc', fxRing(f.type, f.mode | 0));   // its colour along the top, as on the pads
+    if (C.par && s >= C.par[0] && s <= C.par[1]) { k.classList.add('par'); }   // the parallel section: a line under its slots
     if (s > C.fx.length) k.disabled = true; slots.append(k); }
   const panel = h('div', 'fxPanel'), f = C.fx[UI.fxSlot], s = UI.fxSlot;
   if (f) {
     const params = fxParams(f), fh = h('div', 'fxHead');
     const move = dir => { const t = s + dir; if (t < 0 || t >= C.fx.length) return; pushUndo('all'); [C.fx[s], C.fx[t]] = [C.fx[t], C.fx[s]]; const map = C.fx.map((_, i) => i); map[s] = t; map[t] = s; remapSlots(c, map); UI.fxSlot = t; fxChanged(c); };
-    fh.append(btn(f.on ? 'On' : 'Off', () => { pushUndo('chan:' + c); f.on = !f.on; fxChanged(c); }, 'key sm' + (f.on ? ' on' : '')), h('div', 'lcdbox', `Insert ${s + 1}`),
-      btn('PAR', () => openParallel(c, s), 'key sm' + (C.par && s >= C.par[0] && s <= C.par[1] ? ' on' : '')), btn(IC.left, () => move(-1), 'key sm ic'), btn(IC.right, () => move(1), 'key sm ic'),
-      confirmBtn('✕', '?', () => { pushUndo('all'); C.fx.splice(s, 1); const map = []; for (let i = 0; i < NSLOTS; i++) map[i] = i < s ? i : i === s ? -1 : i - 1; remapSlots(c, map); UI.fxSlot = Math.max(0, s - 1); fxChanged(c); }, 'key sm ic warn'));
+    fh.append(osCheck('On', f.on, () => { pushUndo('chan:' + c); f.on = !f.on; fxChanged(c); }),
+      btn('Parallel', () => openParallel(c, s), 'key sm' + (C.par && s >= C.par[0] && s <= C.par[1] ? ' on' : '')), btn('', () => move(-1), 'key sm ar lf'), btn('', () => move(1), 'key sm ar rt'),
+      confirmBtn('Remove', 'Sure?', () => { pushUndo('all'); C.fx.splice(s, 1); const map = []; for (let i = 0; i < NSLOTS; i++) map[i] = i < s ? i : i === s ? -1 : i - 1; remapSlots(c, map); UI.fxSlot = Math.max(0, s - 1); fxChanged(c); }, 'key sm'));
+    fh.querySelector('.lf').setAttribute('aria-label', 'Move earlier'); fh.querySelector('.rt').setAttribute('aria-label', 'Move later');
     const ref = {}, dev = deviceEl(c, s, f, ref), redrawVis = () => ref.fn && ref.fn();
     const g = h('div', 'kgrid k8'), notesDuck = f.type === FX_TYPES.DUCK && Math.round(f.p[0]) === 0;
     const cell = i => { if (i === -1) return blankCell();
@@ -602,38 +599,37 @@ function renderFx(V) {
     if (isPx()) panel.append(pxFxPlate(c, s, f, fh, dev, g, eq5On(f) ? [3, 2] : null)); else panel.append(fh, dev);
     if (c < G0 && P.pads[c].frz) panel.append(h('p', 'note', 'Frozen. Editing effects unfreezes.'));
   } else {
-    panel.append(h('div', 'sec', 'Add a device to insert ' + (s + 1)));
+    panel.append(h('div', 'sec', 'Add to insert ' + (s + 1)));
     // one device per line, grouped, like every other menu: colour dot (the device's faceplate), name, and its modes or what it does
     const add = t => { pushUndo('chan:' + c); const nf = newFx(t); if (t === FX_TYPES.DUCK) { const kick = P.pads.findIndex(p => p.sample === 'b:dkick' || p.sample === 'b:kick'); if (kick >= 0 && kick !== c) nf.trig = [kick]; }
       C.fx.push(nf); UI.fxSlot = C.fx.length - 1; fxChanged(c); };
     const ABOUT = { Hyper: 'detuned voices for huge, wide sounds', Tame: 'finds the frequencies ringing out and dips just those', Air: 'brightness that lifts quiet detail more than loud peaks', Multiband: 'three bands, each pushed down above and lifted below: gentle glue to over-the-top', Autopan: 'moves the sound left and right', 'Shaper': 'a drawn shape on the volume: gate, pump, tremolo', Vinyl: 'crackle, wear and the turntable stop', 'Step FX': 'paint stutters, reverses and tape stops on a grid', Grin: 'one knob for the whole build-up', Ducker: 'ducks this channel when a pad plays or a sound gets loud', Utility: 'gain, pan, width, bass mono', Transient: 'more or less attack and sustain', Gate: 'cuts the sound below a threshold', Disperser: 'smears a band in time: zaps and thicker hits', Inflate: 'louder and denser, without squashing', Resonator: 'tuned strings that ring in the song\'s key', 'Frequency shift': 'moves every frequency by the same Hz: metallic, detuned', 'Ring mod': 'the sound times a tone: bells, robots, clangs', Imager: 'stereo width in four bands, mono-safe', 'De-esser': 'tames harsh s and t sounds' };
     const GROUPS = [['Tone', ['EQ', 'Air', 'Filter', 'Saturation', 'Distortion', 'Clipper', 'Bitcrush', 'Tape', 'Vinyl']], ['Dynamics', ['Compressor', 'Limiter', 'Multiband', 'Inflate', 'Transient', 'Gate', 'De-esser', 'Tame', 'Ducker']], ['Pitch and colour', ['Pitch', 'Frequency shift', 'Ring mod', 'Resonator']], ['Rhythm and build-ups', ['Step FX', 'Shaper', 'Autopan', 'Grin']], ['Space and movement', ['Delay', 'Reverb', 'Chorus', 'Hyper', 'Phaser', 'Disperser']], ['Stereo and utility', ['Imager', 'Utility']]];
-    const seen = new Set();
-    for (const [title, names] of GROUPS.concat([['More', FX_DEFS.filter(d => !d.legacy).map(d => d.name)]])) { const l = h('div', 'list');
+    const seen = new Set(), gs = [];
+    for (const [title, names] of GROUPS.concat([['More', FX_DEFS.filter(d => !d.legacy).map(d => d.name)]])) { const l = [];
       for (const n of names) { const t = FX_DEFS.findIndex(d => d.name === n); if (t < 0 || seen.has(t)) continue; seen.add(t); const d = FX_DEFS[t], full = t === FX_TYPES.DUCK && duckerCount() >= MAX_DUCKERS, lk = fxLook(t, 0);
         const li = h('div', 'li fxli' + (full ? ' off' : '')); li.innerHTML = `<span class="sdot" style="background:${lk.ring}"></span><div class="lt"><b>${esc(d.name)}</b><span>${esc(full ? 'all 8 duckers in use' : d.modes.length > 1 ? d.modes.map(m => m.n).join(' · ') : ABOUT[d.name] || '')}</span></div>`;
-        if (!full) li.onclick = () => add(t); l.append(li); }
-      if (l.children.length) panel.append(h('div', 'sec', title), l); }
-    panel.append('');
+        if (!full) li.onclick = () => add(t); l.push(li); }
+      if (l.length) gs.push([title, l]); }
+    panel.append(osScroll(osTree(gs, 'fx'), 'fr'));
   }
   w.append(head, slots, panel); V.append(w);
 }
 function openTriggers(c, s) {
   const f = P.chans[c].fx[s]; let bank = Math.floor((f.trig[0] ?? 0) / 16);
-  openSheet('Duck on notes from', card => { const top = h('div', 'row'), grid = h('div', 'tgrid'); grid.style.marginTop = '10px';
-    const draw = () => { top.innerHTML = ''; top.append(seg(['A', 'B', 'C', 'D'], bank, i => { bank = i; draw(); })); grid.innerHTML = '';
-      for (const i of padOrder(16)) { const pi = bank * 16 + i, p = P.pads[pi], b = btn(esc(p.name || padLabel(pi)), () => { pushUndo('chan:' + c); const k = f.trig.indexOf(pi); if (k >= 0) f.trig.splice(k, 1); else f.trig.push(pi); syncChan(c); markDirty(); draw(); }, f.trig.includes(pi) ? 'on' : ''); grid.append(b); } };
-    draw(); card.append(top, grid); });
+  openSheet('Duck on notes from', card => { const top = h('div', 'ptabs'), grid = h('div', 'tgrid');
+    const draw = () => { top.innerHTML = ''; top.append(osTabs([...BANKS].map(b => 'Bank ' + b), bank, i => { bank = i; draw(); })); grid.innerHTML = '';
+      for (const i of padOrder(16)) { const pi = bank * 16 + i, p = P.pads[pi], b = btn(esc(p.name || padLabel(pi)), () => { pushUndo('chan:' + c); const k = f.trig.indexOf(pi); if (k >= 0) f.trig.splice(k, 1); else f.trig.push(pi); syncChan(c); markDirty(); draw(); }, f.trig.includes(pi) ? 'on' : ''); osCell(b, p); grid.append(b); } };
+    draw(); card.append(top, osPane(grid)); });
 }
 function openKeyPicker(c, s) {
   const f = P.chans[c].fx[s];
   const gate = f.type === FX_TYPES.GATE;
-  openSheet(gate ? 'Gate opens when this gets loud' : 'Duck when this gets loud', card => { const list = h('div', 'list');
-    const add = (k, title, sub) => { const li = h('div', 'li' + ((f.key ?? null) === k ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
-      li.onclick = () => { pushUndo('chan:' + c); f.key = k; syncChan(c); markDirty(); closeSheet(); }; list.append(li); };
-    add(null, gate ? 'Itself' : 'None', gate ? 'own channel' : 'inactive in audio mode');
+  openSheet(gate ? 'Gate opens when this gets loud' : 'Duck when this gets loud', card => { const list = h('div', 'lb c2');
+    const add = (k, title) => list.append(osItem(esc(title), (f.key ?? null) === k, () => { pushUndo('chan:' + c); f.key = k; syncChan(c); markDirty(); closeSheet(); }));
+    add(null, gate ? 'Itself' : 'None');
     for (let k = 0; k < NCHANS; k++) { if (k === c) continue; if (k < G0 && !padUsed(P.pads[k])) continue; if (k >= G0 && k < R0 && !chanUsed(k) && !P.chans[k].fx.length) continue;
-      add(k, chanLabel(k) + ' · ' + chanName(k), k < G0 ? 'pad' : chanKind(k)); }
+      add(k, chanLabel(k) + ' ' + chanName(k)); }
     card.append(list); });
 }
 
@@ -642,19 +638,19 @@ function openSoundTools(pi) {
   openSheet(padLabel(pi) + ' tools', card => {
     // sound in (load, pick, bounce), then its edits, then the pad's colour; clearing it comes last
     const g = h('div', 'g2');
-    g.append(btn('Load files…', () => { closeSheet(); pickAudio(pi); }), btn('Library…', () => { closeSheet(); openLibrary(); }), btn('Bounce scene here', () => { closeSheet(); bounceScene(); }));
+    g.append(btn('Load files…', () => { closeSheet(); pickAudio(pi); }), btn('Library…', () => { closeSheet(); openLibrary(); }), btn('Bounce scene', () => { closeSheet(); bounceScene(); }));
     card.append(h('div', 'sec', 'Sound'), g);
     if (pad.sample && pad.src !== 'drum' && pad.src !== 'synth') {   // edits: settings on the pad, the sample itself never changes
       card.append(h('div', 'sec', 'Edits'));
-      const e = h('div', 'kgrid'), redraw = () => drawDisp(), secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pc = v => (v * 100).toFixed(1) + '%';
-      e.append(padParam(pi, 'gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
-        selEl('Normalise', ['Off', 'On'], () => pad.norm ? 1 : 0, k => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!k; syncPad(pi); markDirty(); hint(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); }),
-        padParam(pi, 'fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), padParam(pi, 'fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
-        padParam(pi, 'silA', { label: 'Silence from', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), padParam(pi, 'silB', { label: 'Silence to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
+      const e = h('div', 'g2 pp'), secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pc = v => (v * 100).toFixed(1) + '%', sl = (k, o) => padParam(pi, k, Object.assign({ kind: 'param' }, o));
+      e.append(sl('gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
+        osCheck('Normalise', pad.norm, () => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !pad.norm; syncPad(pi); markDirty(); hint(pad.norm ? `Normalised: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB to reach -1 dBFS` : 'Normalise off'); closeSheet(); openSoundTools(pi); }),
+        sl('fin', { label: 'Fade in', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }), sl('fout', { label: 'Fade out', min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs }),
+        sl('silA', { label: 'Silence', step: .001, coarse: .01, big: .05, def: 0, fmt: pc }), sl('silB', { label: 'to', step: .001, coarse: .01, big: .05, def: 0, fmt: v => v <= pad.silA ? 'Off' : pc(v) }));
       const re = h('div', 'g2'); re.append(btn('Reset edits', () => { pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1 }); syncPad(pi); markDirty(); closeSheet(); renderView(); hint('Edits reset'); }));
       card.append(e, re); }
     card.append(h('div', 'sec', 'Pad colour'));
-    const t = h('div', 'tgrid pcols'); PAD_COLORS.forEach((c, i) => { const b = btn(`<span style="display:block;height:6px;border-radius:1px;background:${c};box-shadow:0 0 6px ${c}"></span>`, () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, pad.color === i ? 'on' : ''); b.setAttribute('aria-label', 'Color ' + (i + 1)); t.append(b); });
+    const t = h('div', 'edcols'); PAD_COLORS.forEach((c, i) => { const b = btn('', () => { pushUndo('pad:' + pi); pad.color = i; pad.cman = true; markDirty(); closeSheet(); }, 'btn sw' + (pad.color === i ? ' on' : '')); b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); t.append(b); });
     const cl = h('div', 'g2'); cl.append(confirmBtn('Clear pad', 'Tap again to clear', () => { pushUndo('pad:' + pi); touchPad(pi); pad.sample = null; syncPad(pi); markDirty(); closeSheet(); }));
     card.append(t, h('div', 'sec', 'Pad'), cl);
   });
@@ -672,18 +668,18 @@ function openFilterLfo(c, s) { const f = P.chans[c].fx[s]; if (!f) return;
       vText(g, 'up', 10, 14, COL.mute, 'left', 9.5); vText(g, 'down', 10, H - 22, COL.mute, 'left', 9.5); };
     cv._ctl = lfoCtl; cv._draw = draw; cv.setAttribute('aria-label', 'LFO shape');
     bindLfo(cv, { pts: () => f.lfo, changed: () => { syncChan(c); markDirty(); draw(); }, draw, undo: () => pushUndo('chan:' + c), snap: x => Math.round(x * 32) / 32 });
-    const l = h('div', 'list'); for (const n in FX_LFO_SHAPES) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b></div>`; li.onclick = () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); draw(); }; l.append(li); }
+    const l = h('div', 'lb c2'); for (const n in FX_LFO_SHAPES) l.append(osItem(esc(n), false, () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); draw(); }));
     card.append(box, h('div', 'sec', 'Shapes'), l); requestAnimationFrame(draw); }); }
 function openFxShapes(c, s) { const f = P.chans[c].fx[s];
-  openSheet('Shaper shape', card => { const l = h('div', 'list');
-    for (const n in FX_LFO_SHAPES) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b></div>`; li.onclick = () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); closeSheet(); }; l.append(li); }
+  openSheet('Shaper shape', card => { const l = h('div', 'lb c2');
+    for (const n in FX_LFO_SHAPES) l.append(osItem(esc(n), false, () => { pushUndo('chan:' + c); f.lfo = FX_LFO_SHAPES[n].map(q => Object.assign({ c: 0 }, q)); LFOED.sel = 0; syncChan(c); markDirty(); closeSheet(); }));
     card.append(l); }); }
 const STEP_PATTERNS = { Clear: Array(16).fill(0), 'Stutter end': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2], 'Tape stop end': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6],
   'Gate 8ths': [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1], 'Reverse fill': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3], 'Half-time drop': [0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4],
   'Filter sweep': [0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5], 'Jungle chop': [0, 0, 2, 0, 0, 3, 0, 0, 0, 1, 2, 2, 0, 0, 6, 6] };
 function openStepPatterns(c, s) { const f = P.chans[c].fx[s];
-  openSheet('Step FX pattern', card => { const l = h('div', 'list');
-    for (const n in STEP_PATTERNS) { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b></div>`; li.onclick = () => { pushUndo('chan:' + c); f.steps = STEP_PATTERNS[n].slice(); syncChan(c); markDirty(); closeSheet(); }; l.append(li); }
+  openSheet('Step FX pattern', card => { const l = h('div', 'lb c2');
+    for (const n in STEP_PATTERNS) l.append(osItem(esc(n), false, () => { pushUndo('chan:' + c); f.steps = STEP_PATTERNS[n].slice(); syncChan(c); markDirty(); closeSheet(); }));
     card.append(l); }); }
 // the action palette: one key per action, coloured like its steps on the screen
 function stepPalette(c, s) { const row = h('div', 'keys stepPal'); if (UI.stepTool == null) UI.stepTool = 2;

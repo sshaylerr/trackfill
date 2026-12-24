@@ -135,7 +135,7 @@ function renderChopPage(w, pi, tabs) {
   // not chopped: the three ways to slice it are on the screen, under the tabs; the display keeps the room
   const on = (by, div) => !!c && c.by === by && (by !== 'e' || c.div === div);
   sndSub(w, [['By hits', () => chopBy(pi, 't'), on('t')], ['Even 8', () => chopBy(pi, 'e', 8), on('e', 8)], ['Even 16', () => chopBy(pi, 'e', 16), on('e', 16)]]);
-  sndKeys(w, padActs(pi, [['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ['Tools ›', () => openChopTools(pi)]]));
+  sndKeys(w, padActs(pi, [['To pads', () => c ? spreadSlices(pi) : toast('Chop it first: By hits, Even 8 or Even 16')], ['Tools…', () => openChopTools(pi)]]));
   requestAnimationFrame(drawChop);
 }
 
@@ -205,15 +205,15 @@ function openChopTools(pi) {
   if (!s) { toast('Load a sound first'); return; }
   openSheet(padLabel(pi) + ' chop tools', card => {
     const top = h('div', 'g2');
-    top.append(btn(c ? 'Chop: on' : 'Chop: off', () => { closeSheet(); setChop(pi, !c); }, 'btn' + (c ? ' on' : '')));
-    if (c) top.append(btn(c.choke ? 'Choke: on' : 'Choke: off', () => { pushUndo('pad:' + pi); c.choke = !c.choke; syncPad(pi); markDirty(); closeSheet(); drawChop(); }, 'btn' + (c.choke ? ' on' : '')));
+    top.append(osCheck('Chop into slices', c, () => { closeSheet(); setChop(pi, !c); }));
+    if (c) top.append(osCheck('Choke', c.choke, () => { pushUndo('pad:' + pi); c.choke = !c.choke; syncPad(pi); markDirty(); closeSheet(); drawChop(); }));
     card.append(top);
-    const dur = (pad.end - pad.start) * s.frames / s.sr; card.append(h('div', 'sec', 'Fit to tempo: how long is this sound?'));
-    const fit = h('div', 'g2'); fit.append(btn('Off', () => { pushUndo('pad:' + pi); pad.tempo = 0; syncPad(pi); markDirty(); closeSheet(); renderView(); }, 'btn' + (pad.tempo ? '' : ' on')));
+    const dur = (pad.end - pad.start) * s.frames / s.sr; card.append(h('div', 'sec', 'How long is this sound?'));
+    const fit = h('div', 'g2'); fit.append(osRadio('Off', !pad.tempo, () => { pushUndo('pad:' + pi); pad.tempo = 0; syncPad(pi); markDirty(); closeSheet(); renderView(); }));
     for (const [beats, l] of [[1, '1 beat'], [2, '2 beats'], [4, '1 bar'], [8, '2 bars'], [16, '4 bars'], [32, '8 bars']]) { const bpm = beats * 60 / dur; if (bpm < 20 || bpm > 300) continue;
-      fit.append(btn(`${l} · ${bpm.toFixed(1)} BPM`, () => { pushUndo('pad:' + pi); touchPad(pi); pad.tempo = Math.round(bpm * 10) / 10; syncPad(pi); markDirty(); closeSheet(); renderView(); toast(pad.wm && pad.wm !== 'Repitch' ? `Stretches (${pad.wm}) from ${pad.tempo} to ${P.bpm} BPM` : `Plays at ${P.bpm} BPM by repitching from ${pad.tempo}`); }, 'btn' + (Math.abs(pad.tempo - bpm) < .06 ? ' on' : ''))); }
+      fit.append(osRadio(`${l} · ${bpm.toFixed(1)}`, Math.abs(pad.tempo - bpm) < .06, () => { pushUndo('pad:' + pi); touchPad(pi); pad.tempo = Math.round(bpm * 10) / 10; syncPad(pi); markDirty(); closeSheet(); renderView(); toast(pad.wm && pad.wm !== 'Repitch' ? `Stretches (${pad.wm}) from ${pad.tempo} to ${P.bpm} BPM` : `Plays at ${P.bpm} BPM by repitching from ${pad.tempo}`); })); }
     card.append(fit);
-    { const sb = h('div', 'g2'); sb.append(btn('Stretch: ' + (pad.wm || 'Repitch'), () => { closeSheet(); openStretch(pi); }, 'btn' + (pad.wm && pad.wm !== 'Repitch' ? ' on' : ''))); card.append(sb); }
+    { const sb = h('div', 'cbs'); sb.append(osCombo('Stretch', pad.wm || 'Repitch', () => { closeSheet(); openStretch(pi); })); card.append(sb); }
     if (!c) return;
     card.append(h('div', 'sec', 'Slices'));
     const g = h('div', 'g2'), n = c.pts.length, k = clamp(UI.slice, 0, n - 1);

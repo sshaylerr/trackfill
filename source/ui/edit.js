@@ -211,55 +211,56 @@ function openEdit() {
   const tabs = { bars: notes ? ['Notes', 'Tools', 'Bars', 'Scene'] : ['Bars', 'Scene'], pad: ['Pad', 'Scene'], fx: ['Effect', 'Scene'], chan: ['Channel', 'Scene'], clip: ['Clip', 'Scene'] }[ctx];
   let tab = notes && selItems().length ? 'Notes' : tabs.includes(ED.tab[ctx]) ? ED.tab[ctx] : tabs[0];
   openSheet('Edit', card => {
-    const body = h('div', 'edit'), title = card.querySelector('.shTitle span'); card.append(body);
-    // keys: (label, fn, enabled, opts) — opts.stay keeps the sheet open (the timeline redraws behind it), opts.w spans columns
-    const key = (label, fn, on = true, o = {}) => { const b = btn(label, () => { fn(); if (!UI.sheet) return; if (o.stay) draw(); else closeSheet(); }, 'btn' + (o.cls ? ' ' + o.cls : '')); if (!on) b.disabled = true; if (o.w) b.style.gridColumn = 'span ' + o.w; return b; };
+    const outer = h('div', 'edit'), title = card.querySelector('.shTitle span'); let body = outer; card.append(outer);
+    // keys: (label, fn, enabled, opts) — opts.stay keeps the sheet open (the timeline redraws behind it), opts.w: its share of a row of twelve (a third unless it says), so every row fills up
+    const key = (label, fn, on = true, o = {}) => { const b = btn(label, () => { fn(); if (!UI.sheet) return; if (o.stay) draw(); else closeSheet(); }, 'btn' + (o.cls ? ' ' + o.cls : '')); if (!on) b.disabled = true; return wide(b, o.w || 4); }, wide = (b, w) => { b.style.gridColumn = 'span ' + w; return b; };
     const grid = (...ks) => { const g = h('div', 'g4 hrow edg'); ks.forEach(k => g.append(k)); body.append(g); };
-    const draw = () => { const keys = () => [...body.querySelectorAll('.btn')], fi = NAV.el && body.contains(NAV.el) ? keys().indexOf(NAV.el) : -1; body.innerHTML = ''; title.innerHTML = 'Edit' + (CLIP ? ` <i class="clipline">· Clip <b>${esc(CLIP.label)}</b></i>` : '');
-      if (tabs.length > 1) { const tb = h('div', 'g' + tabs.length + ' hrow edtabs'); for (const t of tabs) tb.append(btn(t, () => { tab = ED.tab[ctx] = t; draw(); }, 'btn sm' + (t === tab ? ' on' : ''))); body.append(tb); }
+    const draw = () => { const keys = () => [...outer.querySelectorAll('.btn')], fi = NAV.el && outer.contains(NAV.el) ? keys().indexOf(NAV.el) : -1; outer.innerHTML = ''; title.innerHTML = 'Edit' + (CLIP ? ` <i class="clipline">· Clip <b>${esc(CLIP.label)}</b></i>` : '');
+      if (tabs.length > 1) { const tb = h('div', 'keys sdtabs edtabs'); for (const t of tabs) tb.append(btn(t, () => { tab = ED.tab[ctx] = t; draw(); }, 'key sm' + (t === tab ? ' on' : ''))); outer.append(tb); }
+      body = h('div', 'pane'); outer.append(body);
       const n = selItems().length, sc = P.scenes[UI.scene];
       if ((tab === 'Notes' || tab === 'Tools' || tab === 'Bars') && UI.view === 'seq' && tl.lane === 'notes') edOverview(body, tab === 'Bars');
       if (tab === 'Clip') { const has = !!audSelInfo();
-        grid(key('Copy', audCopy, has), key('Paste', audPaste, clipIs('clip'), { stay: 1 }), key('Duplicate', audDuplicate, has, { stay: 1, cls: 'hot' }), key('Delete', audDelete, has, { stay: 1, cls: 'warn' }),
-          key('Split at cursor', audSplit, has, { stay: 1, w: 2 }), key('Reverse', () => { const x = audSelInfo(); if (x) { pushUndo('all'); audSet('rev', !x.c.rev); } }, has, { stay: 1 }), key('To a pad', audToPad, has),
-          key('Import a recording…', () => { closeSheet(); audImport(UI.pad); }, true, { w: 4 })); }
+        grid(key('Copy', audCopy, has), key('Paste', audPaste, clipIs('clip'), { stay: 1 }), key('Duplicate', audDuplicate, has, { stay: 1, cls: 'hot' }),
+          key('Delete', audDelete, has, { stay: 1, cls: 'warn', w: 6 }), key('Reverse', () => { const x = audSelInfo(); if (x) { pushUndo('all'); audSet('rev', !x.c.rev); } }, has, { stay: 1, w: 6 }),
+          key('Split at cursor', audSplit, has, { stay: 1, w: 6 }), key('To a pad', audToPad, has, { w: 6 }), key('Import a recording…', () => { closeSheet(); audImport(UI.pad); }, true, { w: 12 })); }
       if (tab === 'Notes') {
-        grid(key('Copy', () => copyNotes(), n > 0), key('Cut', () => copyNotes(true), n > 0), key('Paste', pasteNotes, clipIs('notes'), { stay: 1 }), key('Delete', deleteSel, n > 0, { cls: 'warn' }),
-          key('Duplicate', () => duplicateNote(), n > 0, { stay: 1, cls: 'hot' }), key('Fill to end', () => duplicateNote(true), n > 0, { stay: 1 }), key('Select all', selectAll, true, { stay: 1 }),
-          key(tl.mode === 'bank' ? 'Select track' : 'Select key', () => selectRow(tl.sel ? selRowOf(tl.sel) : tl.cursor.row), true, { stay: 1 }),
-          key(n ? 'Quantize' : 'Quantize all', () => quantizeNotes(ED.qs), true, { stay: 1 }), ...[1, .75, .5].map(q => key(Math.round(q * 100) + '%', () => { ED.qs = q; }, true, { stay: 1, cls: 'sm' + (ED.qs === q ? ' on' : '') }))); }
+        grid(key('Cut', () => copyNotes(true), n > 0), key('Copy', () => copyNotes(), n > 0), key('Paste', pasteNotes, clipIs('notes'), { stay: 1 }),
+          key('Duplicate', () => duplicateNote(), n > 0, { stay: 1, cls: 'hot' }), key('Fill to end', () => duplicateNote(true), n > 0, { stay: 1 }), key('Delete', deleteSel, n > 0, { cls: 'warn' }),
+          key('Select all', selectAll, true, { stay: 1, w: 6 }), key(tl.mode === 'bank' ? 'Select track' : 'Select key', () => selectRow(tl.sel ? selRowOf(tl.sel) : tl.cursor.row), true, { stay: 1, w: 6 }),
+          key(n ? 'Quantize' : 'Quantize all', () => quantizeNotes(ED.qs), true, { stay: 1, w: 6 }), ...[1, .75, .5].map(q => key(Math.round(q * 100) + '%', () => { ED.qs = q; }, true, { stay: 1, w: 2, cls: 'sm' + (ED.qs === q ? ' on' : '') }))); }
       if (tab === 'Tools') { const g = snapName(tl.snap || 24);   // acts on the selection, or every note in view
-        grid(key('Legato', toolLegato, true, { stay: 1 }), key('Length ' + g, toolLength, true, { stay: 1 }), key('Reverse', toolReverse, true, { stay: 1 }), key('Chop ' + g, toolChop, true, { stay: 1 }),
-          key('×2 speed', () => toolSpeed(.5), true, { stay: 1 }), key('½ speed', () => toolSpeed(2), true, { stay: 1 }), key('Humanize', toolHumanize, true, { stay: 1, w: 2 }),
-          key('Note ▼', () => toolTranspose(-1), true, { stay: 1 }), key('Note ▲', () => toolTranspose(1), true, { stay: 1 }), key('Oct ▼', () => toolTranspose(-1, true), true, { stay: 1 }), key('Oct ▲', () => toolTranspose(1, true), true, { stay: 1 })); }
-      if (tab === 'Bars') { const lab = h('div', 'lcdbox edr', `Bar ${EDR.from + 1}${EDR.len > 1 ? '–' + (EDR.from + EDR.len) : ''} / ${sc.bars}`); lab.style.gridColumn = 'span 2';
-        grid(key('◀', () => { EDR.from = Math.max(0, EDR.from - 1); }, EDR.from > 0, { stay: 1 }), lab, key('▶', () => { EDR.from = Math.min(sc.bars - 1, EDR.from + 1); EDR.len = Math.min(EDR.len, sc.bars - EDR.from); }, EDR.from < sc.bars - 1, { stay: 1 }),
-          ...[1, 2, 4, 8].map(k => key(k + (k > 1 ? ' bars' : ' bar'), () => { EDR.len = k; }, EDR.from + k <= sc.bars, { stay: 1, cls: 'sm' + (EDR.len === k ? ' on' : '') })),
+        grid(key('Legato', toolLegato, true, { stay: 1 }), key('Reverse', toolReverse, true, { stay: 1 }), key('Humanize', toolHumanize, true, { stay: 1 }),
+          key('Length ' + g, toolLength, true, { stay: 1, w: 6 }), key('Chop ' + g, toolChop, true, { stay: 1, w: 6 }), key('½ speed', () => toolSpeed(2), true, { stay: 1, w: 6 }), key('×2 speed', () => toolSpeed(.5), true, { stay: 1, w: 6 }),
+          key('Note ▼', () => toolTranspose(-1), true, { stay: 1, w: 3 }), key('Note ▲', () => toolTranspose(1), true, { stay: 1, w: 3 }), key('Oct ▼', () => toolTranspose(-1, true), true, { stay: 1, w: 3 }), key('Oct ▲', () => toolTranspose(1, true), true, { stay: 1, w: 3 })); }
+      if (tab === 'Bars') { const lab = h('div', 'lcdbox edr', `Bar ${EDR.from + 1}${EDR.len > 1 ? '–' + (EDR.from + EDR.len) : ''} / ${sc.bars}`); wide(lab, 8);
+        grid(key('◀', () => { EDR.from = Math.max(0, EDR.from - 1); }, EDR.from > 0, { stay: 1, w: 2 }), lab, key('▶', () => { EDR.from = Math.min(sc.bars - 1, EDR.from + 1); EDR.len = Math.min(EDR.len, sc.bars - EDR.from); }, EDR.from < sc.bars - 1, { stay: 1, w: 2 }),
+          ...[1, 2, 4, 8].map(k => key(k + (k > 1 ? ' bars' : ' bar'), () => { EDR.len = k; }, EDR.from + k <= sc.bars, { stay: 1, w: 3, cls: 'sm' + (EDR.len === k ? ' on' : '') })),
           key('Copy', copyBars), key('Paste', pasteBars, clipIs('bars'), { stay: 1 }), key('Duplicate', duplicateBars, EDR.from + EDR.len * 2 <= 16, { stay: 1, cls: 'hot' }), key('Clear', clearBars, true, { stay: 1, cls: 'warn' }),
           // the loop range and start point, as the ruler sets them by touch
           ...(() => { const a = EDR.from * BAR, b = Math.min(sc.bars, EDR.from + EDR.len) * BAR, L = tl.loop, looping = L && L.on && L.scene === UI.scene && L.a === a && L.b === b, S = tl.start && tl.start.scene === UI.scene ? tl.start.t : 0;
-            return [key(looping ? 'Loop off' : 'Loop ' + (EDR.len > 1 ? 'these bars' : 'this bar'), () => { tl.loop = looping ? Object.assign(L, { on: false }) : { scene: UI.scene, a, b, on: true }; sendRange(); hint(tl.loop.on ? `Loop ${rangeStr(a, b)}` : 'Loop off'); }, true, { stay: 1, w: 2, cls: looping ? 'on' : '' }),
-              key(S === a && a > 0 ? 'Start: from bar 1' : 'Start at bar ' + (EDR.from + 1), () => { tl.start = S === a || a === 0 ? null : { scene: UI.scene, t: a }; hint(tl.start ? `Plays from bar ${EDR.from + 1}` : 'Plays from the start'); }, true, { stay: 1, w: 2 })]; })()); }
+            return [key(looping ? 'Loop off' : 'Loop ' + (EDR.len > 1 ? 'these bars' : 'this bar'), () => { tl.loop = looping ? Object.assign(L, { on: false }) : { scene: UI.scene, a, b, on: true }; sendRange(); hint(tl.loop.on ? `Loop ${rangeStr(a, b)}` : 'Loop off'); }, true, { stay: 1, w: 8, cls: looping ? 'on' : '' }),
+              key(S === a && a > 0 ? 'Start: from bar 1' : 'Start at bar ' + (EDR.from + 1), () => { tl.start = S === a || a === 0 ? null : { scene: UI.scene, t: a }; hint(tl.start ? `Plays from bar ${EDR.from + 1}` : 'Plays from the start'); }, true, { stay: 1, w: 12 })]; })()); }
       if (tab === 'Pad') { const pi = UI.view === 'mix' ? UI.mixSel : UI.pad;
-        grid(key('Copy', () => copyPad(pi)), key('Paste', () => pastePad(pi), clipIs('pad')), key('Duplicate', () => duplicatePad(pi), hasSound(P.pads[pi]), { cls: 'hot' }), confirmBtn('Clear', 'Again', () => { closeSheet(); clearPad(pi); }),
-          key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 2 }),
-          key('Duplicate + notes', () => duplicatePadAll(pi), padUsed(P.pads[pi]) || P.scenes.some(sc => sc.notes[pi] && sc.notes[pi].length), { w: 2, cls: 'hot' }),
-          key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 2 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 2 }));
+        grid(key('Copy', () => copyPad(pi)), key('Paste', () => pastePad(pi), clipIs('pad')), key('Duplicate', () => duplicatePad(pi), hasSound(P.pads[pi]), { cls: 'hot' }), wide(confirmBtn('Clear', 'Again', () => { closeSheet(); clearPad(pi); }), 6),
+          key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 6 }),
+          key('Duplicate + notes', () => duplicatePadAll(pi), padUsed(P.pads[pi]) || P.scenes.some(sc => sc.notes[pi] && sc.notes[pi].length), { w: 6 }),
+          key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 6 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 12 }));
         const cr = h('div', 'edcols'); cr.setAttribute('role', 'group'); cr.setAttribute('aria-label', 'Pad colour');   // the pad's colour: eight swatches, the current one marked
         const man = !!P.pads[pi].cman;   // picked by hand; Auto goes back to the colour of what the pad holds (kick, bass…)
         PAD_COLORS.forEach((c, i) => { const on = man && P.pads[pi].color === i, b = btn('', () => { pushUndo('pad:' + pi); P.pads[pi].color = i; P.pads[pi].cman = true; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sw' + (on ? ' on' : ''));
           b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); cr.append(b); });
-        const au = btn('Auto', () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sm au' + (man ? '' : ' on')); au.setAttribute('aria-pressed', man ? 'false' : 'true'); cr.append(au);
-        body.append(h('div', 'sec edsec', 'Colour'), cr); }
+        const au = osCheck('Colour from what the pad plays', !man, () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); });
+        body.append(h('div', 'sec edsec', 'Colour'), cr, au); }
       if (tab === 'Channel') { const c = UI.mixSel;
-        grid(key('Copy', () => copyChan(c)), key('Paste', () => pasteChan(c), clipIs('chan')), key('Copy FX', () => copyChain(c), P.chans[c].fx.length > 0), key('Paste FX', () => pasteChain(c), clipIs('chain'))); }
+        grid(key('Copy', () => copyChan(c), true, { w: 6 }), key('Paste', () => pasteChan(c), clipIs('chan'), { w: 6 }), key('Copy effects', () => copyChain(c), P.chans[c].fx.length > 0, { w: 6 }), key('Paste effects', () => pasteChain(c), clipIs('chain'), { w: 6 })); }
       if (tab === 'Effect') { const c = UI.fxCh, s = UI.fxSlot, f = P.chans[c].fx[s];
-        grid(key('Copy', () => copyFx(c, s), !!f), key(f ? 'Replace' : 'Paste', () => pasteFx(c, s, false), clipIs('fx')), key('Insert', () => pasteFx(c, s + 1, true), clipIs('fx') && !!f), key('Duplicate', () => duplicateFx(c, s), !!f, { cls: 'hot' }),
-          key('Copy chain', () => copyChain(c), P.chans[c].fx.length > 0, { w: 2 }), key('Paste chain', () => pasteChain(c), clipIs('chain'), { w: 2 })); }
+        grid(key('Copy', () => copyFx(c, s), !!f, { w: 6 }), key('Duplicate', () => duplicateFx(c, s), !!f, { w: 6, cls: 'hot' }), key(f ? 'Paste over' : 'Paste', () => pasteFx(c, s, false), clipIs('fx'), { w: 6 }), key('Paste after', () => pasteFx(c, s + 1, true), clipIs('fx') && !!f, { w: 6 }),
+          key('Copy all', () => copyChain(c), P.chans[c].fx.length > 0, { w: 6 }), key('Paste all', () => pasteChain(c), clipIs('chain'), { w: 6 })); }
       if (tab === 'Scene') { const i = UI.scene;
-        grid(key('Copy', () => copyScene(i)), key('Paste', () => pasteScene(i), clipIs('scene'), { stay: 1 }), key('Duplicate', () => duplicateScene(i), P.scenes.length < MAX_SCENES, { stay: 1, cls: 'hot' }), confirmBtn('Clear', 'Again', () => { clearScene(i); draw(); }),
-          key('◀ Move', () => moveScene(UI.scene, -1), i > 0, { stay: 1, w: 2 }), key('Move ▶', () => moveScene(UI.scene, 1), i < P.scenes.length - 1, { stay: 1, w: 2 }),
-          key('Add after', () => insertScene(i, false), P.scenes.length < MAX_SCENES, { stay: 1, w: 2 }), confirmBtn('Remove', 'Again', () => { deleteScene(i); draw(); }), key('Import MIDI…', pickMidi, true)); }
+        grid(key('Copy', () => copyScene(i)), key('Paste', () => pasteScene(i), clipIs('scene'), { stay: 1 }), key('Duplicate', () => duplicateScene(i), P.scenes.length < MAX_SCENES, { stay: 1, cls: 'hot' }),
+          key('◀ Move', () => moveScene(UI.scene, -1), i > 0, { stay: 1, w: 6 }), key('Move ▶', () => moveScene(UI.scene, 1), i < P.scenes.length - 1, { stay: 1, w: 6 }),
+          key('Add after', () => insertScene(i, false), P.scenes.length < MAX_SCENES, { stay: 1 }), wide(confirmBtn('Clear', 'Again', () => { clearScene(i); draw(); }), 4), wide(confirmBtn('Remove', 'Again', () => { deleteScene(i); draw(); }), 4), key('Import MIDI…', pickMidi, true, { w: 12 })); }
       if (fi >= 0) { const ks = keys(); let k = ks[Math.min(fi, ks.length - 1)]; if (k && k.disabled) k = ks.find(x => !x.disabled); if (k) setNav(k, true); }   // the d-pad stays where it was
       if (UI.panel) requestAnimationFrame(updatePanel); };
     draw();
