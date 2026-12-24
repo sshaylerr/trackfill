@@ -30,12 +30,12 @@ function brSheet(pi, o) {
   const S = synOf(pi), cur = () => (synOf(pi).wt || {})[o];
   openSheet('Table · Osc ' + o.toUpperCase(), card => {
     const st = h('div', 'stack brStack'); card.append(st);
-    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search names, folders, tags'; q.value = BR.q; q.style.flex = '1'; top.append(q, btn('⋯', () => brMore(pi, o), 'btn sm')); st.append(top);
-    const chips = h('div', 'chips'), tchips = h('div', 'chips brTags'), body = h('div', 'stack');  st.append(chips, tchips, body);
-    const draw = () => { chips.innerHTML = ''; tchips.innerHTML = ''; body.innerHTML = '';
-      for (const [v, l] of [['all', 'All'], ['fav', '★ Favorites'], ['recent', 'Recent'], ['factory', 'Factory'], ['yours', 'Yours']]) { const c = h('button', 'chip' + (BR.filt === v ? ' on' : ''), l); c.onclick = () => { BR.filt = v; BR.folder = null; draw(); }; chips.append(c); }
+    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search names, folders, tags'; q.value = BR.q; q.style.flex = '1'; top.append(q, btn('Tools…', () => brMore(pi, o))); st.append(top);
+    const tabs = h('div', 'ptabs'), tags = h('div', 'g3'), body = h('div', 'stack'), KINDS = [['all', 'All'], ['fav', 'Favorites'], ['recent', 'Recent'], ['factory', 'Factory'], ['yours', 'Yours']]; st.append(tabs, osPane(tags, body));
+    const draw = () => { tabs.innerHTML = ''; tags.innerHTML = ''; body.innerHTML = '';
+      tabs.append(osTabs(KINDS.map(k => k[1]), KINDS.findIndex(k => k[0] === BR.filt), i => { BR.filt = KINDS[i][0]; BR.folder = null; draw(); }));
       const all = brItems(), scope = brFilter(all), count = {}; for (const x of scope) for (const t of x.tags) count[t] = (count[t] || 0) + 1;
-      for (const t of [...BR.tags].concat(Object.keys(count).filter(t => !BR.tags.has(t)).sort((a, b) => count[b] - count[a]).slice(0, 12))) { const c = h('button', 'chip' + (BR.tags.has(t) ? ' on' : ''), t + (count[t] ? ' ' + count[t] : '')); c.onclick = () => { BR.tags.has(t) ? BR.tags.delete(t) : BR.tags.add(t); draw(); }; tchips.append(c); }
+      for (const t of [...BR.tags].concat(Object.keys(count).filter(t => !BR.tags.has(t)).sort((a, b) => count[b] - count[a]).slice(0, 12))) tags.append(osCheck(esc(t), BR.tags.has(t), () => { BR.tags.has(t) ? BR.tags.delete(t) : BR.tags.add(t); draw(); }));
       const flat = BR.q.trim() || BR.tags.size || BR.filt === 'fav' || BR.filt === 'recent';
       if (!flat && BR.folder == null) {   // the folders
         const folders = {}; for (const x of scope) { const top = x.folder.split('/')[0]; folders[top] = (folders[top] || 0) + 1; }
@@ -60,13 +60,13 @@ function brSheet(pi, o) {
 // the ⋯ menu: bringing tables in, this table's tools, and working out every tag again
 function brMore(pi, o) { const S = synOf(pi), cur = (S.wt || {})[o], fid = 'w' + o + 'h';
   openSheet('Tables', card => { const st = h('div', 'stack'); card.append(st);
-    let l = h('div', 'g2'); l.append(btn('Import wavetables… <span class="lsub">WAVs, or a zip (a pack gets its own folder)</span>', () => { closeSheet(); pickTableFile(pi, o); }), btn('From a sound…', () => { closeSheet(); openTableFromSound(pi, o); })); st.append(h('div', 'sec', 'Make a table'), l);
+    let l = h('div', 'g2'); l.append(btn('Import wavetables…', () => { closeSheet(); pickTableFile(pi, o); }), btn('From a sound…', () => { closeSheet(); openTableFromSound(pi, o); })); st.append(h('div', 'sec', 'Make a table'), l);
     st.append(h('div', 'sec', 'This table')); l = h('div', 'g2'); const noF = (S.p[fid] ?? 'Keep') === 'Remove';
-    l.append(btn(noF ? 'Fundamental: removed' : 'Fundamental: kept', () => { pushUndo('pad:' + pi); synSet(pi, fid, noF ? 'Keep' : 'Remove'); closeSheet(); renderView(); }, 'btn' + (noF ? ' on' : '')));
+    l.append(osCheck('Keep the fundamental', !noF, () => { pushUndo('pad:' + pi); synSet(pi, fid, noF ? 'Keep' : 'Remove'); closeSheet(); renderView(); }));
     for (const [tool, label] of [['nolow', 'Remove low harmonics'], ['smooth', 'Smooth'], ['align', 'Phase align'], ['normalize', 'Normalize']])
       l.append(btn(label, () => { const t0 = tableRaw(cur); if (!t0) return; closeSheet(); const src = SAMPLES.get(cur), id = saveUserTable(tableName(cur).slice(0, 16) + ' · ' + label.split(' ')[0].toLowerCase(), wtTool(t0.raw, t0.F, tool), t0.F, { folder: src && src.folder }); setTable(pi, o, id); hint(`Made "${tableName(id)}"`); }));
     st.append(l, h('div', 'sec', 'Library'));
-    st.append(btn('Scan library <span class="lsub">work out the tags of every table again from its sound (your own tags stay)</span>', () => { closeSheet(); brScan(); }, 'btn')); }); }
+    st.append(btn('Work out every tag again', () => { closeSheet(); brScan(); })); }); }
 async function brScan() { const mine = [...SAMPLES.values()].filter(s => s.wt); toast(`Scanning ${mine.length} table${mine.length === 1 ? '' : 's'}…`); let n = 0;
   for (const s of mine) { const t = tableRaw(s.id); if (!t) continue; s.atags = wtAnalyze(t.raw, t.F, s.name); DB.put('samples', s.id, s); if (++n % 10 === 0) { if (n % 50 === 0) toast(`Scanning… ${n} of ${mine.length}`); await new Promise(r => setTimeout(r, 0)); } }   // (a breath every ten, so the app stays responsive)
   toast(`Scanned ${n} table${n === 1 ? '' : 's'}`); }
@@ -74,12 +74,12 @@ async function brScan() { const mine = [...SAMPLES.values()].filter(s => s.wt); 
 function brEdit(x, pi, o) { const s = x.s; if (!s) return;
   openSheet('Table · ' + s.name, card => { const st = h('div', 'stack'); card.append(st); const save = () => { DB.put('samples', s.id, s); };
     const nm = h('input', 'textin'); nm.value = s.name; nm.maxLength = 24; nm.oninput = () => { s.name = tfName(nm.value, 24) || 'Table'; save(); }; st.append(h('div', 'sec', 'Name'), nm);
-    const folders = [...new Set(brItems().filter(i => !i.factory).map(i => i.folder))].sort(), fl = h('div', 'chips'); fl.style.flexWrap = 'wrap';
-    for (const f of folders) { const c = h('button', 'chip' + ((s.folder || 'Unfiled') === f ? ' on' : ''), f); c.onclick = () => { s.folder = f === 'Unfiled' ? '' : f; save(); closeSheet(); brEdit(x, pi, o); }; fl.append(c); }
+    const folders = [...new Set(brItems().filter(i => !i.factory).map(i => i.folder))].sort(), fl = h('div', 'g2');
+    for (const f of folders) fl.append(osRadio(esc(f), (s.folder || 'Unfiled') === f, () => { s.folder = f === 'Unfiled' ? '' : f; save(); closeSheet(); brEdit(x, pi, o); }));
     const nf = h('input', 'textin'); nf.placeholder = 'Or a new folder (Pack/Sub for one inside another)'; nf.maxLength = 60; nf.onchange = () => { const v = nf.value.split('/').map(p => tfName(p.trim(), 30)).filter(Boolean).join('/'); if (v) { s.folder = v; save(); closeSheet(); brEdit(x, pi, o); } };
     st.append(h('div', 'sec', 'Folder'), fl, nf);
-    const auto = new Set(s.atags || []), tl = h('div', 'chips'); tl.style.flexWrap = 'wrap'; const mine = new Set(s.tags || []);
-    for (const t of [...new Set([...BR_TAGS, ...mine, ...auto])]) { const on = mine.has(t) || auto.has(t), c = h('button', 'chip' + (on ? ' on' : ''), t + (auto.has(t) && !mine.has(t) ? ' ·' : '')); c.onclick = () => { if (mine.has(t)) mine.delete(t); else if (auto.has(t)) { auto.delete(t); s.atags = [...auto]; } else mine.add(t); s.tags = [...mine]; save(); closeSheet(); brEdit(x, pi, o); }; tl.append(c); }
+    const auto = new Set(s.atags || []), tl = h('div', 'g3'); const mine = new Set(s.tags || []);
+    for (const t of [...new Set([...BR_TAGS, ...mine, ...auto])]) { const on = mine.has(t) || auto.has(t), c = osCheck(esc(t) + (auto.has(t) && !mine.has(t) ? ' ·' : ''), on, () => { if (mine.has(t)) mine.delete(t); else if (auto.has(t)) { auto.delete(t); s.atags = [...auto]; } else mine.add(t); s.tags = [...mine]; save(); closeSheet(); brEdit(x, pi, o); }); tl.append(c); }
     const nt = h('input', 'textin'); nt.placeholder = 'Add a tag'; nt.maxLength = 20; nt.onchange = () => { const v = tfName(nt.value.trim().toLowerCase(), 20); if (v) { mine.add(v); s.tags = [...mine]; save(); closeSheet(); brEdit(x, pi, o); } };
     st.append(h('div', 'sec', 'Tags (· = worked out from the sound)'), tl, nt);
     const used = P.pads.some(p => p.syn && p.syn.wt && (p.syn.wt.a === s.id || p.syn.wt.b === s.id));

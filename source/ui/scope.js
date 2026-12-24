@@ -260,14 +260,12 @@ function drawStereo(g, W, H) { const A = SCOPE.an, sz = Math.min(H - 8, W * .55)
 const AN_DRAW = { loud: drawLoud, spec: drawSpec, sgram: drawSgram, wave: drawWave2, stereo: drawStereo };
 // the reference laid over the spectrum: any other channel (a reference song on an audio track, muted or sent to the speaker so it stays out of the mix)
 function openRefPicker(c) {
-  openSheet('Reference', card => { const l = h('div', 'list'), pr = anPrefs();
-    const row = (ch, name, sub) => { const li = h('div', 'li' + ((UI.anRef ?? null) === ch ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(name)}</b><span>${esc(sub)}</span></div>`;
-      li.onclick = () => { UI.anRef = ch; closeSheet(); openAnalyzer(c); }; l.append(li); };
-    row(null, 'None', 'Just the mix');
+  openSheet('Reference', card => { const l = h('div', 'lb c2'), pr = anPrefs(), row = (ch, name) => l.append(osItem(esc(name), (UI.anRef ?? null) === ch, () => { UI.anRef = ch; closeSheet(); openAnalyzer(c); }));
+    row(null, 'None');
     for (let ch = 0; ch < MASTER; ch++) { if (ch === c) continue; if (ch < NPADS ? !padUsed(P.pads[ch]) : !P.chans[ch].name && !(P.chans[ch].fx || []).length && ch >= G0 && !P.pads.some((_, i) => tfDest(P, i) === ch)) continue;
-      row(ch, chanLabel(ch) + ' ' + chanName(ch), ch < NPADS ? (P.pads[ch].src === 'audio' ? 'Audio track' : 'Pad') + ' · before its fader' : 'Before its fader'); }
-    const m = h('div', 'g2'); m.append(btn('Match level: ' + (pr.refMatch === 0 ? 'Off' : 'On'), () => { pr.refMatch = pr.refMatch === 0 ? 1 : 0; savePrefs(); closeSheet(); openRefPicker(c); }, 'btn' + (pr.refMatch === 0 ? '' : ' on')));
-    card.append(l, m); });
+      row(ch, chanLabel(ch) + ' ' + chanName(ch)); }
+    const m = h('div', 'g2'); m.append(osCheck('Match level', pr.refMatch !== 0, () => { pr.refMatch = pr.refMatch === 0 ? 1 : 0; savePrefs(); closeSheet(); openRefPicker(c); }));
+    card.append(h('div', 'sec', 'Heard before its fader'), l, m); });
 }
 function openAnalyzer(c) {
   SCOPE.sheet = c; SCOPE.an = null; scopeWant(); { const m = document.getElementById('bMon'); if (m) m.classList.toggle('on', c === MASTER); }
@@ -275,7 +273,7 @@ function openAnalyzer(c) {
     const st = h('div', 'anstack'); card.append(st); const pr = anPrefs();
     const build = () => { st.innerHTML = ''; SCOPE.views = SCOPE.views.filter(v => !st.contains(v.cv) && v.cv.isConnected);
       for (const [k, name, , ht] of AN_PANELS) { const p = h('div', 'anp' + (pr[k] ? ' open' : '')), hd = h('div', 'anh');
-        const tg = btn(`<span class="car">${pr[k] ? '▾' : '▸'}</span> ${name}`, () => { pr[k] = pr[k] ? 0 : 1; savePrefs(); scopeWant(); build(); }, 'anTitle'); hd.append(tg);
+        const tg = btn(`<i></i>${name}`, () => { pr[k] = pr[k] ? 0 : 1; savePrefs(); scopeWant(); build(); }, 'anTitle' + (pr[k] ? '' : ' shut')); tg.setAttribute('aria-expanded', String(!!pr[k])); hd.append(tg);
         if (k === 'loud' && pr[k]) hd.append(btn('Reset', () => { send({ t: 'anReset' }); if (SCOPE.an) { SCOPE.an.hs.fill(-120); SCOPE.an.hn = 0; } }, 'key sm'));
         if (k === 'spec' && pr[k]) hd.append(btn(UI.anRef != null ? 'Ref ' + chanLabel(UI.anRef) : 'Ref', () => openRefPicker(c), 'key sm' + (UI.anRef != null ? ' on' : '')));
         if (k === 'spec' && pr[k]) hd.append(btn('Side', () => { pr.side = pr.side ? 0 : 1; savePrefs(); scopeWant(); build(); }, 'key sm' + (pr.side ? ' on' : '')), btn('Tilt ' + (pr.tilt || 0), () => { pr.tilt = pr.tilt === 3 ? 4.5 : pr.tilt === 4.5 ? 0 : 3; savePrefs(); build(); }, 'key sm'));

@@ -96,7 +96,7 @@ function renderDrumPage(w, pi, head, pages) {
     cellBtn('More', d.key !== 'Free' ? 'Key: ' + d.key : 'Options', () => openDrumMore(pi)));
   const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, secLabel: EP ? EP[1] : null, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g });
   const mk = mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod];
-  sndSub(w, Object.keys(DRUM_MODS).map(mk)); sndKeys(w, padActs(pi, [['Kit ›', () => openKitBuilder(pi)]])); requestAnimationFrame(drawDrumDisp);
+  sndSub(w, Object.keys(DRUM_MODS).map(mk)); sndKeys(w, padActs(pi, [['Kit…', () => openKitBuilder(pi)]])); requestAnimationFrame(drawDrumDisp);
 }
 // the hit as one fine line in the engine's colour, its pitch falling (dashed) above it
 function drawDrumDisp() {
@@ -144,11 +144,11 @@ function drumMoreLike(pi) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:
 function drumSwapSlot(pi, i) { const pad = P.pads[pi], d = pad.drum, s = d.slots[i]; if (!s) return; pushUndo('pad:' + pi); touchPad(pi); const cur = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] })));
   const slots = d.slots.slice(); slots[i] = cur; pad.drum = Object.assign(JSON.parse(JSON.stringify(s)), { slots }); refreshDrum(pi); renderView(); audition(pi); hint('Slot ' + 'ABCD'[i]); }
 function openDrumModules(pi) {
-  openSheet('Drum module', card => { const st = h('div', 'stack');
-    for (const mod in DRUM_MODS) { const M = DRUM_MODS[mod]; st.append(btn(`<b>${M.n}</b><span>${Object.keys(M.types).length} types</span><i>${esc(drumTypesFor(mod, 'Modern').join(' · '))}</i>`, () => { closeSheet(); makeDrumPad(pi, mod, Object.keys(M.types)[0]); }, 'btn prow' + (drumOf(pi).mod === mod ? ' on' : ''))); }
+  openSheet('Drum module', card => { const st = h('div', 'list');
+    for (const mod in DRUM_MODS) { const M = DRUM_MODS[mod]; st.append(osRow(M.n, esc(drumTypesFor(mod, 'Modern').join(', ')), drumOf(pi).mod === mod, () => { closeSheet(); makeDrumPad(pi, mod, Object.keys(M.types)[0]); })); }
     card.append(st); }); }
 function openDrumTypes(pi) { const d = drumOf(pi), M = DRUM_MODS[d.mod];
-  openSheet(M.n + ' · ' + DRUM_MACH_N[machOf(d)], card => { const g = h('div', 'g2'); for (const t of drumTypesFor(d.mod, machOf(d))) g.append(btn(esc(drumTypeName(d.mod, t)), () => { closeSheet(); setDrumType(pi, t); }, 'btn' + (d.type === t ? ' on' : ''))); card.append(g); }); }
+  openSheet(M.n + ' · ' + DRUM_MACH_N[machOf(d)], card => { const g = h('div', 'lb c2'); for (const t of drumTypesFor(d.mod, machOf(d))) g.append(osItem(esc(drumTypeName(d.mod, t)), d.type === t, () => { closeSheet(); setDrumType(pi, t); })); card.append(g); }); }
 function openDrumMachines(pi) { const d = drumOf(pi);
   openSheet('Machine · ' + DRUM_MODS[d.mod].n, card => { const l = h('div', 'list');
     for (const m of drumMachinesFor(d.mod)) { const li = h('div', 'li' + (machOf(d) === m ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${DRUM_MACH_N[m]}</b><span>${DRUM_MACH_SUB[m]}</span></div>`;
@@ -157,11 +157,11 @@ function openDrumMachines(pi) { const d = drumOf(pi);
 function openDrumMore(pi) {
   const pad = P.pads[pi], d = pad.drum, M = DRUM_MODS[d.mod];
   openSheet(M.n + ' · options', card => { const st = h('div', 'stack'); card.append(st);
-    if (M.tuned) { st.append(h('div', 'sec', 'Tuned to the key')); const g = h('div', 'g3'); for (const k of DRUM_KEYLOCK) g.append(btn(k, () => { pushUndo('pad:' + pi); d.key = k; refreshDrum(pi); closeSheet(); renderView(); audition(pi); }, 'btn' + (d.key === k ? ' on' : ''))); st.append(g); }
-    st.append(h('div', 'sec', 'Lock knobs (More like this leaves them alone)')); const lk = h('div', 'g3');
-    for (const [id, label] of M.knobs) lk.append(btn(label, () => { const i = d.locks.indexOf(id); if (i >= 0) d.locks.splice(i, 1); else d.locks.push(id); markDirty(); closeSheet(); openDrumMore(pi); }, 'btn' + (d.locks.includes(id) ? ' on' : ''))); st.append(lk);
+    if (M.tuned) { st.append(h('div', 'sec', 'Tuned to the key')); const g = h('div', 'g3'); for (const k of DRUM_KEYLOCK) g.append(osRadio(k, d.key === k, () => { pushUndo('pad:' + pi); d.key = k; refreshDrum(pi); closeSheet(); renderView(); audition(pi); })); st.append(g); }
+    st.append(h('div', 'sec', 'Kept by More like this')); const lk = h('div', 'g3');
+    for (const [id, label] of M.knobs) lk.append(osCheck(label, d.locks.includes(id), () => { const i = d.locks.indexOf(id); if (i >= 0) d.locks.splice(i, 1); else d.locks.push(id); markDirty(); closeSheet(); openDrumMore(pi); })); st.append(lk);
     st.append(h('div', 'sec', 'This drum')); const g2 = h('div', 'g2'); const T = M.types[d.type];
-    g2.append(btn('Make from a sample…', () => { closeSheet(); pickFitSample(pi); }, 'btn hot'),
+    g2.append(btn('From a sample…', () => { closeSheet(); pickFitSample(pi); }, 'btn hot'),
       ...(T && T.m === 'Yours' ? [btn('Rename', () => { closeSheet(); textSheet('Name', T.n, v => { v = (v || '').trim().slice(0, 24); if (!v) return; const was = T.n; T.n = v; drumTag(d); if (!pad.name || pad.name === was.slice(0, 12)) pad.name = v.slice(0, 12); userDrumsSave(); markDirty(); renderAll(); }); }),
         btn('Remove from Yours', () => { closeSheet(); userDrumsSave(d.type); hint('Removed from Yours (this pad keeps it)'); })] : []),
       btn('Save to library', () => { const s = SAMPLES.get(pad.sample); if (!s) return; const id = addUserSample((pad.name || drumTypeName(d.mod, d.type)).slice(0, 24), s.sr, s.ch, s.data); closeSheet(); toast(`Saved "${SAMPLES.get(id).name}" to your sounds`); }),
@@ -180,11 +180,11 @@ function openKitBuilder(pi) {
         knob('drive', 'Drive', v => Math.round(v * 100) + '%'), knob('room', 'Room', v => Math.round(v * 100) + '%')); st.append(g);
       st.append(h('div', 'sec', 'Reroll a piece')); const rr = h('div', 'g3');
       KIT_ROLES.forEach((R, i) => { const p = bank * 16 + i; if (P.pads[p].drum && P.pads[p].drum.kit) rr.append(btn(R[0], () => { rerollPiece(bank, i); }, 'btn')); }); st.append(rr); }
-    st.append(h('div', 'sec', kit ? 'Start a new kit' : 'Pick a vibe: it fills pads ' + BANKS[bank] + '01–' + BANKS[bank] + '09'));
-    let grp = null, l = null;
-    for (const V of DRUM_VIBES) { if (V[1] !== grp) { grp = V[1]; st.append(h('div', 'sec', grp)); l = h('div', 'g3'); st.append(l); }
-      l.append(confirmBtn(V[0], 'Replace pads?', () => { closeSheet(); toast('Building the ' + V[0] + ' kit…'); setTimeout(() => { buildKit(bank, V[0]); noteDone(); }, 30); }, 'btn' + (kit && kit.vibe === V[0] ? ' on' : ''))); }
-    st.append(''); }); }
+    st.append(h('div', 'sec', kit ? 'Start a new kit' : 'Fills pads ' + BANKS[bank] + '01–' + BANKS[bank] + '09'));
+    let grp = null; const vs = [];
+    for (const V of DRUM_VIBES) { if (V[1] !== grp) { grp = V[1]; vs.push([grp, []]); }
+      vs[vs.length - 1][1].push(confirmBtn(V[0], 'Replace pads?', () => { closeSheet(); toast('Building the ' + V[0] + ' kit…'); setTimeout(() => { buildKit(bank, V[0]); noteDone(); }, 30); }, 'li one' + (kit && kit.vibe === V[0] ? ' on' : ''))); }
+    st.append(osTree(vs, 'kit', 2)); }); }
 let kitT = 0; function scheduleKit(bank) { clearTimeout(kitT); kitT = setTimeout(() => { for (let i = 0; i < 16; i++) { const p = bank * 16 + i; if (P.pads[p].drum && P.pads[p].drum.kit) refreshDrum(p, true); } markDirty(); if (UI.view === 'sound') requestAnimationFrame(drawDrumDisp); }, 60); }
 function buildKit(bank, vibe) {
   pushUndo('all'); const seed = 1 + Math.floor(Math.random() * 99999), K = drumKit(vibe, seed); P.drumKits = P.drumKits || {}; P.drumKits[bank] = K.kit;
@@ -216,7 +216,7 @@ function pickMono(secs, onMono) { ensureAudio(); const inp = h('input'); inp.typ
     catch (e) { toast('Could not read that file'); } }; inp.click(); }
 function pickFitSample(pi) { pickMono(3, (x, name) => openFitKind(pi, x, name)); }
 function openFitKind(pi, x, name) { const d = P.pads[pi].drum, def = FIT_DEF[d.mod];
-  openSheet('What is it?', card => { const g = h('div', 'g3'); for (const [k, label] of FIT_KINDS) g.append(btn(label, () => { closeSheet(); runFit(pi, x, name, k); }, 'btn' + (k === def ? ' on' : ''))); card.append(g); }); }
+  openSheet('What is it?', card => { const g = h('div', 'lb c3'); for (const [k, label] of FIT_KINDS) g.append(osItem(label, k === def, () => { closeSheet(); runFit(pi, x, name, k); })); card.append(g); }); }
 function fitWorker() { try { return new Worker(URL.createObjectURL(new Blob([TF_DRUMFIT_SRC + '\nonmessage = e => { for (const m of dfSteps(e.data)) postMessage(m); };'], { type: 'text/javascript' }))); } catch (e) { return null; } }
 // without a worker: the same steps, a slice per frame
 function fitInline(msg, onMsg) { const steps = new Function(TF_DRUMFIT_SRC + '\nreturn dfSteps;')()(msg); let stop = false;

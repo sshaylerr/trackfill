@@ -16,7 +16,7 @@ const SCALES = [
   ['Locrian', [0, 1, 3, 5, 6, 8, 10], 'Major modes'],
   ['Harmonic minor', [0, 2, 3, 5, 7, 8, 11], 'Minor colours'],
   ['Melodic minor', [0, 2, 3, 5, 7, 9, 11], 'Minor colours'],
-  ['Phrygian dominant', [0, 1, 4, 5, 7, 8, 10], 'Minor colours'],
+  ['Phrygian dom.', [0, 1, 4, 5, 7, 8, 10], 'Minor colours'],
   ['Lydian dominant', [0, 2, 4, 6, 7, 9, 10], 'Minor colours'],
   ['Dorian ♯4', [0, 2, 3, 6, 7, 9, 10], 'Minor colours'],
   ['Hungarian minor', [0, 2, 3, 6, 7, 8, 11], 'Minor colours'],
@@ -29,8 +29,8 @@ const SCALES = [
   ['Hirajoshi', [0, 2, 3, 7, 8], 'World and symmetric', 5],
   ['In', [0, 1, 5, 7, 8], 'World and symmetric', 2],
   ['Whole tone', [0, 2, 4, 6, 8, 10], 'World and symmetric'],
-  ['Diminished (half-whole)', [0, 1, 3, 4, 6, 7, 9, 10], 'World and symmetric'],
-  ['Diminished (whole-half)', [0, 2, 3, 5, 6, 8, 9, 11], 'World and symmetric'],
+  ['Dim. half-whole', [0, 1, 3, 4, 6, 7, 9, 10], 'World and symmetric'],
+  ['Dim. whole-half', [0, 2, 3, 5, 6, 8, 9, 11], 'World and symmetric'],
   ['Chromatic', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'World and symmetric', 0],
 ];
 const SCALE_MINOR = 5;

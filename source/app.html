@@ -23,7 +23,7 @@
 html{height:100%;box-sizing:border-box;overscroll-behavior:none;background:#1B1B19}   /* what iOS shows in any strip outside the page (it keeps the colour it saw at launch): dark, so it reads as the phone's edge */
 *,*::before,*::after{box-sizing:border-box}
 @media (display-mode:standalone){html{height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}   /* iOS 26 home-screen app: the page is short by the status bar until it asks for the full screen, and the strip under it can only be a flat colour (WebKit 301108) */
-body{height:100%;overscroll-behavior:none;background:var(--body) radial-gradient(140% 70% at 50% 0%,var(--glow) 0%,var(--body) 60%);color:var(--ink);font-family:var(--font-ui);font-size:14px;overflow:hidden;
+body{margin:0;height:100%;overscroll-behavior:none;background:var(--body) radial-gradient(140% 70% at 50% 0%,var(--glow) 0%,var(--body) 60%);color:var(--ink);font-family:var(--font-ui);font-size:14px;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1107,7 +1107,6 @@ body[data-pads="tint"] .pad:not(.empty)::after{background:var(--pc)}
 #sheet::after{content:"";position:absolute;inset:-8px 0 0 0;clip-path:inset(8px 0 0 0);border-radius:inherit;pointer-events:none;z-index:6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 0 5px rgba(0,0,0,.7),inset 0 0 0 6px rgba(255,255,255,.035),inset 0 4px 10px 5px rgba(0,0,0,.45)}   /* the screen's bezel, the same as the glass above it, carried down the sides and bottom (the top joins the song line, so it is cut off) */
 html[data-glass="off"] #sheet::after{display:none}
 #sheet::before{content:"";position:absolute;top:0;left:6px;right:6px;height:1px;background:var(--line);z-index:7;pointer-events:none}   /* the line under the song line */
-body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> .sdsong) > :not(.sdsong), #view :has(> .sd > .sdsong) > :not(.sd)){visibility:hidden}   /* the page under a menu is hidden, so nothing wider than the screen shows at its sides; the Sound page keeps its song line */
 #sheet .card{background:var(--bg);border:0;border-radius:0 0 var(--i-rd) var(--i-rd);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07);color:var(--ink);padding:0 14px 28px}
 #sheet .shTitle{background:var(--bg);border-bottom:0;height:auto;min-height:52px;margin:0 -14px 4px;padding:10px 14px 6px;align-items:center;gap:10px}
 #sheet .shtt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column} #sheet .shTitle .shBack+.shtt{flex:1 1 auto} #sheet .shTitle span{font:500 23px/28px var(--font-ui);letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #sheet .shtt small{font:400 11.5px/16px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px} #sheet .shTitle .clipline{font-size:15px;color:var(--mute)}
@@ -1201,7 +1200,7 @@ body:has(#sheet:not([hidden])) :is(#view > :not(:has(.sdsong)), #view .sd:has(> 
 html[data-px] #view .soundView.pxw:has(>.sndpads)>.pxdev{flex:1 1 auto!important}   /* the faceplate takes what the slice pads leave (they stop at their own most), so its screen never collapses to its padding */ html[data-px] #view .soundView.pxw>.sndpads{flex:1 1 auto!important;height:auto!important;min-height:56px!important;max-height:160px;flex-shrink:1!important}   /* a chopped sample's page: the faceplate keeps its full height and the slice pads take what is left, so nothing overlaps */
 html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] #view .soundView.pxw>.sndpads .spads{grid-auto-rows:minmax(0,1fr)!important;gap:calc(4*var(--u))!important}
 html[data-px] #app #view .soundView.pxw>.sndpads.short .slp{justify-content:center!important;align-items:flex-start!important;flex-direction:column!important;padding-top:0!important;padding-bottom:0!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .pn{display:none!important} html[data-px] #app #view .soundView.pxw>.sndpads.short .slp .nm{position:static!important;margin:0!important;line-height:1!important}   /* slice pads too short for two lines: the time alone, in the middle (the order reads left to right) */
-html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:calc(3*var(--u))!important;margin-bottom:calc(3*var(--u))!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
+html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
 html[data-px] #view .pxscr.gone{visibility:hidden} html[data-px] #view .pxdev.tight>:is(.pxttl,.pxstripe,.pxst8){display:none!important} html[data-px] #app #view .pxdev.tight .pxkeys>.pxkey{min-height:max(calc(24*var(--u)),34px)!important} .sd .disp.sdc.gone>*{visibility:hidden} .sd .disp.sdc.gone,html[data-px] #app .sd .disp.sdc.gone{background:none!important;border-color:transparent!important;box-shadow:none!important}   /* too short to show anything: no empty strip either */
 .sdrule{height:1px;background:var(--line);margin:0 12px;flex:none}
 .sdmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px;padding:8px 0 10px;flex:none} .sdmap.k8{grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -1592,7 +1591,6 @@ html[data-px] #sheet .card .sec{font:400 var(--px-t0)/1 "PxSmall"!important;text
 html[data-px] .pxthemes .btn{display:flex!important;justify-content:space-between!important}
 html[data-px] .pxthemes .sw{display:flex;gap:var(--u)} html[data-px] .pxthemes .sw b{width:calc(8*var(--u));height:calc(8*var(--u));display:block}
 html[data-px] .pxthemes .btn.on{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important;background:var(--px-pn2)!important;color:var(--px-tx)!important}
-html[data-px] body[data-pxpads="solid"] .pad:not(.empty){background:color-mix(in srgb,var(--pc) 22%,var(--px-bg))!important}
 
 html[data-px] #sheet .card .btn.on:not(.pxthemes *){background:var(--px-tx)!important;color:var(--px-bg)!important}
 html[data-px] #sheet .card .btn.on:not(.pxthemes *) *{color:var(--px-bg)!important}
@@ -1661,7 +1659,6 @@ html[data-px] #app #dpad .pdl span{color:var(--px-dm)!important}
 html[data-px] #app #dpad .pdv{margin-left:auto;background:none!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;padding:0!important;height:auto!important}
 html[data-px] #app #dpad .pdw{height:calc(26*var(--u))!important;margin:calc(3*var(--u)) 0 0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 html[data-px] #app #dpad .pdph{width:max(var(--u),2px)!important;left:0!important;background:var(--accent)!important;border-radius:0!important}   /* the playhead while the picked pad sounds (2026-12-21: it had been hidden in the pixel look by mistake) */
-html[data-skin="mpc"][data-px] #app #dpad .pdph{background:#16181A!important}
 html[data-px] #app .padsView .pdk{background:var(--px-pn)!important;margin-top:calc(-6*var(--u))!important;padding:calc(4*var(--u)) calc(6*var(--u)) calc(5*var(--u))!important;gap:0!important;
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,0 calc(100% - var(--u)))}
 html[data-px] #app .pdk .knob.ik{gap:var(--u)!important;padding:0!important}
@@ -1944,7 +1941,7 @@ html[data-rd][data-px] #view .mxp .fader .ftrack{background:linear-gradient(#2E2
 html[data-rd][data-px] #view .pxdev .kgrid>:not(.pxsec){flex-direction:column!important;height:auto!important;gap:calc(3*var(--u))!important;padding-bottom:calc(2*var(--u))!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:calc(2*var(--g));width:calc(100% - 6*var(--u))!important;height:auto!important;min-height:0!important;padding:calc(3*var(--g)) calc(3*var(--u))!important;margin:0!important;position:static!important;background:var(--dsb)!important;color:var(--dsi)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsi) 25%,var(--dsb))!important;transform:none!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>*{display:none!important;height:auto!important;min-height:0!important;max-height:none!important;line-height:1!important;transform:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;text-transform:uppercase;color:inherit!important;background:none!important;padding:0!important;margin:0!important;position:static!important;white-space:nowrap}
-html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.ab{display:block!important;opacity:.62;flex:none;width:auto!important;max-width:none!important}
+html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.ab{display:block!important;opacity:var(--dao,.62);flex:none;width:auto!important;max-width:none!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.v{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;width:auto!important;max-width:none!important}
 html[data-rd][data-px] #view .pxdev :is(.knob.ik,.idet) .kw.haspxk>canvas.pxk{display:block!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin:is(.drag,.ne){background:var(--dsi)!important;color:var(--dsb)!important}
@@ -2155,7 +2152,6 @@ html[data-night] #view .pxdev[data-dev="ins"].rail2 .pxttl :is(b,span){color:#D9
 html[data-night] #view .pxdev[data-dev="fm"] .pxlcd{--lcdk:.78} html[data-night] #view .pxdev[data-dev="fm"] .kwin{filter:brightness(.78)}
 html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#2E2F2D!important;border-bottom-color:#2E2F2D!important}
 /* data-skin="desk": a late-90s desktop: window grey, raised bevelled keys, navy for what is selected, the screens stay dark like a media player's */
-/* data-skin="mpc": a 2000-era hardware sampler: grey case, grey rubber pads with printed names, a blue-grey backlit screen, red for record and what is on */
 /* mock refinements: the screens (pad display, its knobs, scene slots, the mixer's strips) keep a display's own colours inside a skin */
 html[data-surf="soft"][data-px]{--px-bg:#1B1B19!important;--px-pn:#242422!important;--px-pn2:#2E2E2B!important}
 html[data-surf="soft"][data-px] body,html[data-surf="soft"][data-px] #app{background:#1B1B19!important}
@@ -2163,83 +2159,57 @@ html[data-surf="soft"][data-rd][data-px] #app .pad{background:#20201E!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){background:#232321!important}
 /* ===== Desktop finish (2026-12-21): the app as a late-90s window on a teal desktop. Chrome is window grey with raised bevels, black
    text and navy for what is selected; every screen (pad display, scenes, faceplates, timeline, mixer strips) stays a dark sunken display. */
-html[data-skin="desk"]{--w-face:#C0C0C0;--w-hi:#FFFFFF;--w-lt:#DFDFDF;--w-sh:#808080;--w-dk:#0A0A0A;--w-sel:#000080;--w-desk:#008080;
+html[data-skin="desk"]{--w-face:#C0C0C0;--w-face2:#C0C0C0;--w-hi:#FFFFFF;--w-lt:#DFDFDF;--w-sh:#808080;--w-dk:#0A0A0A;--w-sel:#000080;--w-desk:#008080;--w-tx:#000;--w-tx2:#3A3A3A;--w-tx3:#7A7A7A;--w-field:#fff;--w-acc:#000080;--w-title:linear-gradient(90deg,#000080,#1084D0);--w-kv:#000;--w-kt:#8A8A8A;--w-chk:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%23000'><rect x='6' y='0' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='0' y='3' width='1' height='1'/><rect x='1' y='3' width='1' height='1'/><rect x='3' y='3' width='1' height='1'/><rect x='4' y='3' width='1' height='1'/><rect x='5' y='3' width='1' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='1' y='4' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='1' y='5' width='1' height='1'/><rect x='2' y='5' width='1' height='1'/><rect x='3' y='5' width='1' height='1'/><rect x='2' y='6' width='1' height='1'/></svg>");
   --w-up:inset -1px -1px 0 var(--w-dk),inset 1px 1px 0 var(--w-hi),inset -2px -2px 0 var(--w-sh),inset 2px 2px 0 var(--w-lt);
   --w-down:inset 1px 1px 0 var(--w-dk),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-sh),inset -2px -2px 0 var(--w-lt);
   --w-well:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-dk),inset -2px -2px 0 var(--w-lt)}
 html[data-skin="desk"][data-px] body{background:var(--w-desk)!important}
-html[data-skin="desk"][data-px] :is(#app,#sheet .card){--px-bg:#C0C0C0;--px-pn:#C0C0C0;--px-pn2:#D4D0C8;--px-ln:#808080;--px-tx:#000;--px-dm:#3A3A3A;--px-hi:#000;--px-mid:#3A3A3A;--px-lo:#7A7A7A;--ink:#000;--mute:#3A3A3A;--dim:#7A7A7A;--line:#808080;--panel:#C0C0C0;--raised:#D4D0C8;--print:#3A3A3A;--accent:#000080;color:#000}
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini,.padsView .chopwave){--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296;--dim:#5C5A53;--line:#46443E;--accent:#F2B33D;color:#E9E6DC}
+html[data-skin="desk"][data-dk]{--w-title:#000080;--w-face:#3A3A3A;--w-face2:#454545;--w-hi:#606060;--w-lt:#4A4A4A;--w-sh:#272727;--w-dk:#000;--w-desk:#272727;--w-tx:#E6E6E6;--w-tx2:#B8B8B8;--w-tx3:#8A8A8A;--w-field:#1E1E1E;--w-acc:#6F9CFF;--w-kv:#E6E6E6;--w-kt:#222;--w-chk:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges' fill='%23E6E6E6'><rect x='6' y='0' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='0' y='3' width='1' height='1'/><rect x='1' y='3' width='1' height='1'/><rect x='3' y='3' width='1' height='1'/><rect x='4' y='3' width='1' height='1'/><rect x='5' y='3' width='1' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='1' y='4' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='1' y='5' width='1' height='1'/><rect x='2' y='5' width='1' height='1'/><rect x='3' y='5' width='1' height='1'/><rect x='2' y='6' width='1' height='1'/></svg>")}
+html[data-skin="desk"][data-dk][data-px] #shade,html[data-skin="desk"][data-dk][data-px] #sheet{background-color:rgba(0,0,0,.55)!important}
+html[data-skin="desk"][data-px] :is(#app,#sheet .card){--px-bg:var(--w-face);--px-pn:var(--w-face);--px-pn2:var(--w-face2);--px-ln:var(--w-sh);--px-tx:var(--w-tx);--px-dm:var(--w-tx2);--px-hi:var(--w-tx);--px-mid:var(--w-tx2);--px-lo:var(--w-tx3);--ink:var(--w-tx);--mute:var(--w-tx2);--dim:var(--w-tx3);--line:var(--w-sh);--panel:var(--w-face);--raised:var(--w-face2);--print:var(--w-tx2);--accent:var(--w-acc);color:var(--w-tx)}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.fxvis,.lnch .mini,.bkmini,.padsView .chopwave){--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296;--dim:#5C5A53;--line:#46443E;--accent:#F2B33D;color:#E9E6DC}
 html[data-skin="desk"][data-px] #app{background:var(--w-face)!important;box-shadow:var(--w-up)!important;padding-left:4px!important;padding-right:4px!important}
 html[data-skin="desk"][data-px] #view,html[data-skin="desk"][data-px] #deck,html[data-skin="desk"][data-px] #view>*{background-color:transparent}
 /* the title bar */
-html[data-skin="desk"][data-px] #app #top{background:linear-gradient(90deg,#000080,#1084D0)!important;margin:3px 0 0;padding:0 2px!important}
+html[data-skin="desk"][data-px] #app #top{background:var(--w-title)!important;margin:3px 0 0;padding:0 2px!important}
 html[data-skin="desk"][data-px] #app #top :is(#dScene,#bTempo b,.tb){color:#fff!important} html[data-skin="desk"][data-px] #app #top :is(#dBar,#bTempo small){color:#C6D6EE!important}
 html[data-skin="desk"][data-rd][data-px] #app #top .tb{background:none!important;box-shadow:none!important}
-html[data-skin="desk"][data-rd][data-px] #app #top .tb.tb:not(#bTempo){background:var(--w-face)!important;box-shadow:var(--w-up)!important;color:#000!important;height:calc(var(--tapC) - 6px)!important;margin:3px 1px}
+html[data-skin="desk"][data-rd][data-px] #app #top .tb.tb:not(#bTempo){background:var(--w-face)!important;box-shadow:var(--w-up)!important;color:var(--w-tx)!important;height:calc(var(--tapC) - 6px)!important;margin:3px 1px}
 html[data-skin="desk"][data-px] #app #meter{filter:none}
 /* keys: raised grey, pressed when on, navy for a pick in a list */
-html[data-skin="desk"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini) *):not(.on):not(.sel){background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-up)!important;border:0!important;border-radius:0!important}
-html[data-skin="desk"][data-rd][data-px] :is(#app,#sheet) :is(.tk,.key,.btn,#tabs button,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.mxs,.fxvis,.lnch .mini,.bkmini) *):is(.on,.sel){background:var(--w-sel)!important;color:#fff!important;box-shadow:var(--w-down)!important;border-radius:0!important}
+html[data-skin="desk"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.fxvis,.lnch .mini,.bkmini) *):not(.on):not(.sel){background:var(--w-face)!important;color:var(--w-tx)!important;box-shadow:var(--w-up)!important;border:0!important;border-radius:0!important}
+html[data-skin="desk"][data-rd][data-px] :is(#app,#sheet) :is(.tk,.key,.btn,#tabs button,.chip,.li):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.fxvis,.lnch .mini,.bkmini) *):is(.on,.sel){background:var(--w-sel)!important;color:#fff!important;box-shadow:var(--w-down)!important;border-radius:0!important}
 html[data-skin="desk"][data-rd][data-px] #app #tabs{background:var(--w-face)!important;gap:2px!important}
-html[data-skin="desk"][data-rd][data-px] #app #tabs button.on{background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-down)!important;background-image:repeating-conic-gradient(#C0C0C0 0 25%,#fff 0 50%)!important;background-size:2px 2px!important}
+html[data-skin="desk"][data-rd][data-px] #app #tabs button.on{background:var(--w-face)!important;color:var(--w-tx)!important;box-shadow:var(--w-down)!important;background-image:repeating-conic-gradient(var(--w-face) 0 25%,var(--w-hi) 0 50%)!important;background-size:2px 2px!important}
 /* displays: sunken wells */
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs){background:#0A0A09!important;box-shadow:var(--w-well)!important}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap){background:#0A0A09!important;box-shadow:var(--w-well)!important}
 html[data-skin="desk"][data-px] #app #scenes{background:#0A0A09!important;box-shadow:var(--w-well)!important;padding:2px!important}
 html[data-skin="desk"][data-px] #app .pxdev{box-shadow:var(--w-well)!important}
 /* the pads: raised buttons with a colour stripe, pressed and filled when played */
 html[data-skin="desk"][data-rd][data-px] #app .pad{background:var(--w-face)!important;box-shadow:var(--w-up)!important}
 html[data-skin="desk"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),var(--w-up)!important}
-html[data-skin="desk"][data-rd][data-px] #app .pad .nm{color:#000!important} html[data-skin="desk"][data-rd][data-px] #app .pad .pn{color:#3A3A3A!important}
-html[data-skin="desk"][data-rd][data-px] #app .pad.empty .nm::after{color:#7A7A7A}
+html[data-skin="desk"][data-rd][data-px] #app .pad .nm{color:var(--w-tx)!important} html[data-skin="desk"][data-rd][data-px] #app .pad .pn{color:var(--w-tx2)!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad.empty .nm::after{color:var(--w-tx3)}
 html[data-skin="desk"][data-rd][data-px] #app .pad.sel{background:var(--w-face)!important}
 html[data-skin="desk"][data-rd][data-px] #app .pad.sel .nm{background:var(--w-sel)!important;color:#fff!important}
 html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:var(--w-down)!important}
-html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held) .nm{background:none!important;color:#000!important}
+html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held) .nm{background:none!important;color:var(--w-tx)!important}
 /* menus: a window with a navy title bar, list rows white like a list box */
 html[data-skin="desk"][data-px] #sheet .card{background:var(--w-face)!important;box-shadow:var(--w-up)!important;border-radius:0!important;border:0!important;padding-top:0!important}
-html[data-skin="desk"][data-px] #sheet .shTitle{background:linear-gradient(90deg,#000080,#1084D0)!important;color:#fff!important;margin:3px -2px 6px!important;padding:0 3px!important}
+html[data-skin="desk"][data-px] #sheet .shTitle{background:var(--w-title)!important;color:#fff!important;margin:3px -2px 6px!important;padding:0 3px!important}
 html[data-skin="desk"][data-px] #sheet .shTitle :is(b,span,i,div){color:#fff!important}
-html[data-skin="desk"][data-rd][data-px] #sheet .shTitle .btn{background:var(--w-face)!important;color:#000!important;box-shadow:var(--w-up)!important;height:calc(var(--tapC) - 8px)!important;min-height:0!important;margin:4px 0}
-html[data-skin="desk"][data-px] #sheet :is(.list,.sblist,.lnchs){background:#fff!important;box-shadow:var(--w-well)!important;padding:2px!important}
-html[data-skin="desk"][data-rd][data-px] #sheet :is(.list,.sblist)>:is(.li,.btn,button):not(.on):not(.sel){background:#fff!important;box-shadow:none!important}
-html[data-skin="desk"][data-px] #sheet .sec{color:#000!important}
-html[data-skin="desk"][data-px] #sheet input.textin{background:#fff!important;color:#000!important;box-shadow:var(--w-well)!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .shTitle .btn{background:var(--w-face)!important;color:var(--w-tx)!important;box-shadow:var(--w-up)!important;height:calc(var(--tapC) - 8px)!important;min-height:0!important;margin:4px 0}
+html[data-skin="desk"][data-px] #sheet :is(.list,.sblist,.lnchs){background:var(--w-field)!important;box-shadow:var(--w-well)!important;padding:2px!important}
+html[data-skin="desk"][data-rd][data-px] #sheet :is(.list,.sblist)>:is(.li,.btn,button):not(.on):not(.sel){background:var(--w-field)!important;box-shadow:none!important}
+html[data-skin="desk"][data-px] #sheet .sec{color:var(--w-tx)!important}
+html[data-skin="desk"][data-px] #sheet input.textin{background:var(--w-field)!important;color:var(--w-tx)!important;box-shadow:var(--w-well)!important}
 html[data-skin="desk"][data-px] #shade,html[data-skin="desk"][data-px] #sheet{background-color:rgba(0,64,64,.55)!important}
 html[data-skin="desk"][data-rd][data-px] #app #top #bTempo{background:none!important;box-shadow:none!important}
 html[data-skin="desk"][data-rd][data-px] #app #top #bMenu{background:var(--w-face)!important;box-shadow:var(--w-up)!important;height:calc(var(--tapC) - 6px)!important;margin:3px 1px}
-/* ===== Workstation finish (2026-12-21): a hardware sampler. A grey case, dark plastic keys with light print, grey rubber pads, and one
-   kind of screen everywhere: a blue-grey backlit LCD with dark pixels (the dark displays turned to it by a filter, so every drawing follows) */
-html[data-skin="mpc"]{--m-case:#55585C;--m-case2:#4A4D51;--m-key:#2E3033;--m-key2:#3A3C40;--m-print:#ECEAE4;--m-pad:#74777B;--m-lit:#E8553A;
-  --m-lcd:grayscale(1) invert(1) sepia(.55) hue-rotate(155deg) saturate(.75) brightness(.76) contrast(1.12)}
-html[data-skin="mpc"][data-px] body{background:#3E4043!important}
-html[data-skin="mpc"][data-px] :is(#app,#sheet .card){--px-bg:#55585C;--px-pn:#4A4D51;--px-pn2:#5E6165;--px-ln:#7A7D82;--px-tx:#ECEAE4;--px-dm:#C2C0BA;--px-hi:#ECEAE4;--px-mid:#C2C0BA;--px-lo:#8C8E92;--accent:#E8553A}
-html[data-skin="mpc"][data-px] #app{background:var(--m-case)!important}
-html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;--ink:#E9E6DC;--mute:#A6A296}
-/* the screens: one LCD */
-html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots){background:#0A0A09!important;box-shadow:0 0 0 3px #1E2023!important}
-html[data-skin="mpc"][data-px] #app :is(#dpad,.pdk){margin-left:3px;margin-right:3px}
-html[data-skin="mpc"][data-px] #sheet .card{background:#0A0A09!important;--px-bg:#0A0A09;--px-pn:#0A0A09;--px-pn2:#1A1A18;--px-ln:#6A685F;--px-tx:#E9E6DC;--px-dm:#A6A296;--px-hi:#F2EFE6;--px-mid:#A6A296;--px-lo:#5C5A53;box-shadow:0 0 0 4px #1E2023!important;border-radius:0!important}
-html[data-skin="mpc"][data-px] #sheet{background:rgba(30,32,35,.7)!important}
-/* keys: dark plastic with light print; on, they light */
-html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):not(.on):not(.sel){background:var(--m-key)!important;color:var(--m-print)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.45)!important;border:0!important;border-radius:2px!important}
-html[data-skin="mpc"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.chip,.tb):not(:is(#dpad,.pdk,#scenes,.tlwrap,.mxs,.pxdev,.sbpg>.sd,.fxPanel>.list,.soundView:not(.pxw)>.sd,.fxView .slots) *):is(.on,.sel){background:#D8D6D0!important;color:#202225!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 2px 0 var(--m-lit)!important;border-radius:2px!important}
-html[data-skin="mpc"][data-rd][data-px] #app #top{background:var(--m-case2)!important;box-shadow:inset 0 -1px 0 rgba(0,0,0,.35)}
-html[data-skin="mpc"][data-rd][data-px] #app #top #bTempo{background:none!important;box-shadow:none!important}
-html[data-skin="mpc"][data-rd][data-px] #app #top #bTempo b{color:var(--m-print)!important}
-html[data-skin="mpc"][data-rd][data-px] #app #tabs{background:var(--m-case2)!important;gap:3px!important}
-/* pads: grey rubber, the colour as a strip of print, filled and lit when played */
-html[data-skin="mpc"][data-rd][data-px] #app .pad{background:var(--m-pad)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 1px #2A2C2F!important;border-radius:4px!important}
-html[data-skin="mpc"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),inset 0 -3px 0 rgba(0,0,0,.28),0 0 0 1px #2A2C2F!important}
-html[data-skin="mpc"][data-rd][data-px] #app .pad .nm{color:#16181A!important} html[data-skin="mpc"][data-rd][data-px] #app .pad .pn{color:#2E3033!important}
-html[data-skin="mpc"][data-rd][data-px] #app .pad.empty{background:#66696D!important} html[data-skin="mpc"][data-rd][data-px] #app .pad.empty .nm::after{color:#4A4D51}
-html[data-skin="mpc"][data-rd][data-px] #app .pad.sel{background:#878A8E!important;box-shadow:inset 0 calc(3*var(--u)) 0 var(--pc),0 0 0 2px var(--m-lit)!important}
-html[data-skin="mpc"][data-rd][data-px] #app .pad.sel .nm{background:none!important;color:#0E0F10!important}
-html[data-skin="mpc"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 1px #2A2C2F,0 0 10px color-mix(in srgb,var(--pc) 60%,transparent)!important}
 /* Desktop screens (2026-12-21): white sunken fields with dark print, like the period's list boxes. The dark displays are turned by a
    lightness flip that keeps each hue, so pad colours, notes and meters stay themselves */
 /* (the Desktop areas are recoloured by ui/fmap.js, no filter) */
-html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs,#scenes){box-shadow:inset 1px 1px 0 #7F7F7F,inset -1px -1px 0 #000,inset 2px 2px 0 #FFFFFF,inset -2px -2px 0 #202020!important}
+html[data-skin="desk"][data-px] #app :is(#dpad,.pdk,.tlwrap,#scenes){box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-dk),inset 2px 2px 0 var(--w-hi),inset -2px -2px 0 var(--w-dk)!important}
 
 /* 2026-12-21b: a late-90s desktop pass across every finish: the system pixel font, light bevels for legibility, and fixes */
 html[data-px] #top #bMenu:has(canvas){gap:0!important} html[data-px] #top #bMenu:has(canvas)>i{display:none!important}
@@ -2255,9 +2225,9 @@ html[data-surf="soft"][data-rd][data-px] #app :is(.tk,.key,.btn,#tabs button,.px
 html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){box-shadow:inset 0 calc(2*var(--u)) 0 var(--pc),inset var(--g) 0 0 rgba(255,255,255,.07),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.55)!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad.empty{box-shadow:inset var(--g) var(--g) 0 rgba(255,255,255,.04),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.5)!important}
 html[data-surf="soft"][data-rd][data-px] #app :is(#dpad,.pdk,.tlwrap,.mxs){box-shadow:inset var(--g) var(--g) 0 rgba(0,0,0,.6),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(255,255,255,.07)!important}
-html[data-skin="desk"][data-px] #app #meter .bar{background:#fff!important}
-html[data-skin="desk"][data-px] #app #meter .bar i{background:#000080!important}   /* solid: the segments are the bar's mask, so they stay put while the level moves */
-html[data-skin="desk"][data-px] #app #meter .bar i.hot{background:linear-gradient(90deg,#000080 0 calc(100% - 6*var(--u)),#C00000 0)!important}
+html[data-skin="desk"][data-px] #app #meter .bar{background:var(--w-field)!important}
+html[data-skin="desk"][data-px] #app #meter .bar i{background:var(--w-acc)!important}   /* solid: the segments are the bar's mask, so they stay put while the level moves */
+html[data-skin="desk"][data-px] #app #meter .bar i.hot{background:linear-gradient(90deg,var(--w-acc) 0 calc(100% - 6*var(--u)),#C00000 0)!important}
 html[data-px] #sheet .card .param .ptrack{margin:calc(9*var(--u)) calc(4*var(--u)) calc(3*var(--u))!important;height:calc(2*var(--u))!important;border-radius:0!important;background:var(--px-bg)!important;box-shadow:inset 0 var(--g) 0 rgba(0,0,0,.6),0 var(--g) 0 rgba(255,255,255,.08)!important;overflow:visible!important}
 html[data-px] #sheet .card .param .pfill{border-radius:0!important;background:var(--px-mid)!important}
 html[data-px] #sheet .card .param .pfill::after{width:calc(6*var(--u))!important;height:calc(12*var(--u))!important;top:50%!important;margin-top:calc(-6*var(--u))!important;right:calc(-3*var(--u))!important;border-radius:0!important;background:#D8D5CC!important;border:0!important;box-shadow:inset var(--g) var(--g) 0 #fff,inset calc(-1*var(--g)) calc(-1*var(--g)) 0 #55524C!important}
@@ -2265,13 +2235,13 @@ html[data-px] #sheet .card .param .pfill.neg::after{left:calc(-3*var(--u))!impor
 html[data-surf="soft"][data-rd][data-px] #sheet .card :is(.g2,.g3,.g4,.stack,.hrow,.edg)>.btn:not(.on){box-shadow:inset var(--g) var(--g) 0 rgba(255,255,255,.09),inset calc(-1*var(--g)) calc(-1*var(--g)) 0 rgba(0,0,0,.55)!important}
 html[data-skin="desk"][data-rd][data-px] #sheet .card :is(.g2,.g3,.g4,.stack,.hrow,.edg)>.btn:not(.on){box-shadow:var(--w-up)!important}
 html[data-skin="desk"][data-rd][data-px] #sheet .card .btn.warn{color:#A00000!important}
-html[data-skin="desk"][data-px] #sheet .card .param .ptrack{background:#fff!important;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff!important}
+html[data-skin="desk"][data-px] #sheet .card .param .ptrack{background:var(--w-field)!important;box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi)!important}
 html[data-skin="desk"][data-px] #sheet .card .param .pfill{background:transparent!important}
 html[data-skin="desk"][data-px] #sheet .card .param .pfill::after{background:var(--w-face)!important;box-shadow:var(--w-up)!important}
 html[data-skin="desk"][data-px] #top{--px-ion:#000}
-html[data-skin="desk"][data-rd][data-px] #app #top :is(.tb,#bPlay,#bPanel,#bEdit).on{background:repeating-conic-gradient(#C0C0C0 0 25%,#fff 0 50%) 0 0/2px 2px!important;box-shadow:var(--w-down)!important}
+html[data-skin="desk"][data-rd][data-px] #app #top :is(.tb,#bPlay,#bPanel,#bEdit).on{background:repeating-conic-gradient(var(--w-face) 0 25%,var(--w-hi) 0 50%) 0 0/2px 2px!important;box-shadow:var(--w-down)!important}
 html[data-skin="desk"][data-px] #app #scenes{height:calc(22*var(--u) + 4px)!important}
-html[data-skin="desk"][data-px] #app :is(.mxs,.tlwrap){padding:2px!important;background-clip:padding-box}
+html[data-skin="desk"][data-px] #app .tlwrap{padding:2px!important;background-clip:padding-box}
 html[data-surf="soft"][data-px] #app :is(.mxs,.tlwrap){padding:var(--g)!important}
 /* 2026-12-21c: the first and last rows of keys sit at the same heights on the Sound, Timeline and Mixer pages */
 html[data-px] #view .pxw>.sdh{height:var(--tapC)!important;margin-top:calc(3*var(--u))!important}
@@ -2288,9 +2258,8 @@ html[data-px] #app #view .mxp .mxr .mxt.tk{padding:0 calc(4*var(--u))!important;
 html[data-px] #sheet .card{display:flex!important;flex-direction:column!important;overflow:hidden!important}
 html[data-px] #sheet .card>.shTitle{position:relative!important;flex:none!important}
 html[data-px] #sheet .card>.shBody{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 calc(-1*var(--sbx,0px));padding:0 var(--sbx,0px)}
-/* 2026-12-21e: a sweep of every page, menu and effect in all three finishes. One corner style everywhere (square; Workstation's small
-   rounding), lists with room at their edges, selected rows that stay readable on Desktop, and the last panels still in the old look */
-html[data-px]{--pxr:0px} html[data-px][data-skin="mpc"]{--pxr:2px}
+/* 2026-12-21e: a sweep of every page, menu and effect in every finish. One corner style everywhere (square), lists with room at their edges, selected rows that stay readable on Desktop, and the last panels still in the old look */
+html[data-px]{--pxr:0px}
 html[data-px] #app #tabs::after{border-radius:var(--pxr)!important}
 html[data-px] :is(#app,#sheet) :is(.slot.add .srow,.tlwrap,.lnpanel,.fxvis,.chopwave,.anbody,.fxli,.sdseg,.edview,.lnb,.lnch,.lnpad,.drow,.mbband,.tgrid>button){border-radius:var(--pxr)!important}
 html[data-px] #sheet .card :is(.tk,.chip){border-radius:var(--pxr)!important}
@@ -2324,49 +2293,33 @@ html[data-px] #app #view .pxw>.sdh .sdn{width:calc(var(--nl,6)*8*var(--u) + 8*va
 html[data-px] #app #view .fxView .shead>input{height:var(--tapC)!important;align-self:center}
 html[data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input)::placeholder{color:var(--px-dm)!important;opacity:1}
 html[data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input):focus{outline:0!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx)!important}
-html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input){background:#fff!important;color:#000!important;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff,inset 2px 2px 0 #0A0A0A,inset -2px -2px 0 #DFDFDF!important}   /* Desktop: a white, sunken text field */
-html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input)::placeholder{color:#808080!important}
+html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input){background:var(--w-field)!important;color:var(--w-tx)!important;box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-dk),inset -2px -2px 0 var(--w-lt)!important}   /* Desktop: a white, sunken text field */
+html[data-skin="desk"][data-px] #app #view :is(.pxw>.sdh .sdn,.fxView .shead>input)::placeholder{color:var(--w-tx3)!important}
 /* Edit › Pad › Colour: eight swatches in one row, the pad's own marked (2026-12-21) */
 #sheet .edcols{display:grid;grid-template-columns:repeat(8,1fr) 1.8fr;gap:6px} #sheet .edcols .btn.au{min-width:0;padding:0} #sheet .edcols .btn.sw{height:36px;min-width:0;padding:0;background:var(--sw)!important;border:0}
 #sheet .edcols .btn.sw.on{box-shadow:inset 0 0 0 3px var(--bg),0 0 0 2px var(--ink)!important}
 html[data-px] #sheet .card .edcols{gap:calc(3*var(--u))!important} html[data-px] #sheet .card .edcols .btn.au{height:var(--tapA)!important} html[data-px] body #sheet .card .edcols .btn.sw.sw{height:var(--tapA)!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important;background:var(--sw)!important}
 html[data-px] body #sheet .card .edcols .btn.sw.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
-/* Workstation draws its menus through a monochrome LCD filter: the pad colour menu filters each part but the swatches, so they show their colours */
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols){filter:none!important;background:#B4BABA!important}
-/* Workstation: a pad's tools menu keeps its colour swatches in colour (the screen's tint would turn them grey), everything else on the screen as usual */
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols){filter:none!important;background:#B4BABA!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody>:not(.pcols){}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.pcols) .shBody{background:none!important;filter:none!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button{background:#C3C8C8!important;border:var(--u) solid #6E7474!important;box-shadow:none!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button.on{border-color:#16181A!important;box-shadow:inset 0 0 0 var(--u) #16181A!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card .pcols>button span{box-shadow:none!important;height:calc(4*var(--u))!important}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) .edit>:not(.edcols),html[data-skin="mpc"][data-px] #sheet#sheet .card .edcols>.au{}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.edcols) :is(.shBody,.edit){background:none!important;filter:none!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw{background:var(--sw)!important;border:0!important;border-radius:var(--pxr,0)!important;box-shadow:inset 0 0 0 var(--g) rgba(0,0,0,.35)!important}
 html[data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{background:var(--sw)!important;box-shadow:inset 0 0 0 calc(2*var(--g)) var(--px-tx),inset 0 0 0 calc(3*var(--g)) var(--px-bg)!important}
-html[data-skin="mpc"][data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{box-shadow:inset 0 0 0 calc(2*var(--g)) #16181A,inset 0 0 0 calc(3*var(--g)) #B4BABA!important}
-html[data-skin="desk"][data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{box-shadow:inset 0 0 0 calc(2*var(--g)) #000,inset 0 0 0 calc(3*var(--g)) #fff!important}
+html[data-skin="desk"][data-px] #sheet#sheet#sheet .card .edcols .btn.sw.on{box-shadow:inset 0 0 0 calc(2*var(--g)) var(--w-dk),inset 0 0 0 calc(3*var(--g)) var(--w-hi)!important}
 html[data-skin="desk"][data-px] #sheet#sheet .card .btn:is(.on,.sel) :is(i,span,b,small):not(:empty){color:#fff!important;opacity:1!important}   /* Desktop: a picked row is navy, so all its words are white */
 html[data-skin="desk"][data-px] #sheet#sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
 /* messages (pixel look): in the top display, where the scene's name sits, then the name comes back. Problems that need you: a small panel that stays until closed */
 html[data-px] #app #note.intop,html[data-px] #note.intop{position:fixed!important;bottom:auto!important;transform:none!important;margin:0!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 calc(3*var(--u))!important;gap:calc(4*var(--u))!important;z-index:60;text-shadow:none!important;transition:opacity .08s steps(2)!important;font:400 var(--px-t1)/1 var(--font-ui)!important;box-sizing:border-box}
 html[data-px] #note.intop::before{width:calc(2*var(--u))!important;height:calc(2*var(--u))!important;border-radius:0!important;box-shadow:none!important;background:var(--accent)!important}
-html[data-skin="mpc"][data-px] #note.intop::before{background:currentColor!important}
 .alertn{position:fixed;left:50%;transform:translateX(-50%);top:60px;z-index:61;width:min(92vw,360px);box-sizing:border-box;padding:10px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.5);font:500 13px/1.35 var(--font-ui)}
 .alertn p{margin:0 0 9px} .alertn .arow{display:flex;justify-content:flex-end;gap:8px} .alertn .btn{min-width:72px}
 html[data-px] .alertn{width:min(92vw,calc(176*var(--u)));padding:calc(5*var(--u)) calc(6*var(--u));background:var(--px-bg);color:var(--px-tx);border:0;border-radius:0;box-shadow:inset 0 0 0 var(--g) var(--px-tx),calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.45);font:400 var(--px-t1)/1.35 var(--font-ui)}
 html[data-px] .alertn p{margin:0 0 calc(5*var(--u));border-left:calc(2*var(--u)) solid var(--accent);padding-left:calc(4*var(--u))}
 html[data-px] #alertn#alertn .btn{height:var(--tapC,32px);min-width:calc(40*var(--u));font:400 var(--px-t1)/1 var(--font-ui)!important;border-radius:0!important}
-html[data-skin="desk"][data-px] .alertn{background:#D4D0C8;color:#000;box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #DFDFDF,2px 2px 0 rgba(0,0,0,.35)}
+html[data-skin="desk"][data-px] .alertn{background:var(--w-face2);color:var(--w-tx);box-shadow:inset -1px -1px 0 var(--w-dk),inset 1px 1px 0 var(--w-hi),inset -2px -2px 0 var(--w-sh),inset 2px 2px 0 var(--w-lt),2px 2px 0 rgba(0,0,0,.35)}
 html[data-skin="desk"][data-px] .alertn p{border-left-color:#000080}
 html[data-px] #alertn#alertn .btn{background:transparent!important;color:var(--px-tx)!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;border:0!important}
 html[data-px] #alertn#alertn .btn.fix{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
-html[data-skin="desk"][data-px] #alertn#alertn .btn{background:#C0C0C0!important;color:#000!important;box-shadow:inset -1px -1px 0 #0A0A0A,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #DFDFDF!important}
-html[data-skin="desk"][data-px] #alertn#alertn .btn.fix{outline:1px solid #000;outline-offset:-1px}
-html[data-skin="mpc"][data-px] #alertn#alertn .btn{color:#16181A!important;box-shadow:inset 0 0 0 var(--g) #5E6464!important}
-html[data-skin="mpc"][data-px] #alertn#alertn .btn.fix{box-shadow:inset 0 0 0 var(--g) #16181A!important}
-html[data-skin="mpc"][data-px] .alertn{background:#B4BABA;color:#16181A;box-shadow:inset 0 0 0 var(--g) #16181A,calc(2*var(--u)) calc(2*var(--u)) 0 rgba(0,0,0,.35)}
-/* the timeline in the pixel look: a playing note gets a solid bright edge, no blur; the row's lamp and the playhead are flat (Desktop and Workstation draw the timeline through an inverting filter, so these colours flip there by themselves) */
+html[data-skin="desk"][data-px] #alertn#alertn .btn{background:var(--w-face)!important;color:var(--w-tx)!important;box-shadow:inset -1px -1px 0 var(--w-dk),inset 1px 1px 0 var(--w-hi),inset -2px -2px 0 var(--w-sh),inset 2px 2px 0 var(--w-lt)!important}
+html[data-skin="desk"][data-px] #alertn#alertn .btn.fix{outline:1px solid var(--w-tx);outline-offset:-1px}
+/* the timeline in the pixel look: a playing note gets a solid bright edge, no blur; the row's lamp and the playhead are flat (Desktop and Classic recolour the timeline, so these colours flip there by themselves) */
 html[data-px] .litn{border-radius:0!important;background:rgba(255,255,255,.3)!important;box-shadow:inset 0 0 0 max(var(--u),2px) #fff!important}
 html[data-px] .litr i{box-shadow:none!important;border-radius:0!important}
 html[data-px] .tlhead{width:max(var(--u),2px)!important;background:var(--accent)!important;box-shadow:none!important}
@@ -2378,53 +2331,39 @@ html[data-px] #app #view .padsView .grid .pad:not(.kp) .nm{-webkit-line-clamp:va
 html[data-rd][data-px] #app #view .padsView .grid.tight .pad.sel:not(.kp) .nm{padding-top:calc(2*var(--u))!important;padding-bottom:0!important}
 html[data-px] #app #panel:not([hidden]){display:flex!important;flex-direction:column}   /* the d-pad's keys fill the panel's height: on a 2x small phone they were left short, with a blank band under them */
 html[data-px] #app #panel .pbody{flex:1 1 auto;min-height:0;margin-top:calc(8*var(--u))}
-#sheet .ttlogo{display:flex;justify-content:center;padding:10px 0 4px;background:#1B1B19} #sheet .ttlogo img{width:300px;max-width:100%;image-rendering:pixelated}
-html[data-skin="desk"] #sheet .ttlogo{background:linear-gradient(160deg,#5d2f86,#1a1a5e 70%)}
-html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo){filter:none!important;background:#B4BABA!important} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo)>.shTitle,html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) .stack>:not(.ttlogo){} html[data-skin="mpc"][data-px] #sheet#sheet .card:has(.ttlogo) :is(.shBody,.stack){background:none!important;filter:none!important} #sheet .ttlogo img.lcd{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo img.lcd{display:block} html[data-skin="mpc"][data-px] #sheet .ttlogo img.col{display:none} html[data-skin="mpc"][data-px] #sheet .ttlogo{background:#8FA457;box-shadow:inset 0 0 0 calc(2*var(--u)) #2b2f2f}
+
 /* the menus' own knobs (a pad's tools and the like): rows as tall as their text, and the value and name lines as tall as the pixel font, so neither is cut */
 html[data-px] #sheet .kgrid:not(.ikg){grid-auto-rows:auto!important;row-gap:calc(6*var(--u))!important} html[data-px] #sheet :is(.knob:not(.ik),.kgrid>.selr){--kvh:calc(1.2*var(--px-t1));--klh:calc(1.2*var(--px-t1))}
 /* Desktop: the page keys sit on a taskbar, not in a dark well */
-html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 #DFDFDF,inset 0 2px 0 #fff,0 -1px 0 #808080!important}
-#boot{position:fixed;inset:0;z-index:9999;background:#1B1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;animation:bootOut .2s 8s forwards;font:400 16px "PxText",monospace;-webkit-font-smoothing:none} @keyframes bootOut{to{opacity:0;visibility:hidden}}
-/* the splash: one for each finish, picked before anything loads from the finish remembered on this device (Charcoal the first time) */
-#boot>div{display:none;flex-direction:column;align-items:center} html:not([data-boot="desk"]):not([data-boot="mpc"]) #boot .bc,html[data-boot="desk"] #boot .bd,html[data-boot="mpc"] #boot .bm{display:flex}
-html[data-boot="desk"] #boot{background:#008080} html[data-boot="mpc"] #boot{background:linear-gradient(180deg,#B9BFBF,#9AA0A0)}
-#boot .wm{width:300px;height:72px;image-rendering:pixelated;display:block}
-#boot .bars{display:grid;gap:4px} #boot .bars b{animation:bootOn .01s both}
-@keyframes bootOn{from{visibility:hidden}to{visibility:visible}}
-#boot .bc{gap:26px} #boot .bc .bars{grid-template-columns:repeat(12,14px);position:relative} #boot .bc .bars i{height:10px;background:#2E2E2B;box-shadow:inset 2px 2px 0 #484743,inset -2px -2px 0 #0E0E0D}
-#boot .bc .bars b{position:absolute;top:0;height:10px;width:14px;background:#F2B33D;box-shadow:inset 2px 2px 0 #FFD98A,inset -2px -2px 0 #A8741C}
-#boot .bc small{font:inherit;color:#7d7a70}
-#boot .bd .win{width:330px;background:#C0C0C0;box-shadow:inset -1px -1px 0 #0a0a0a,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #dfdfdf;padding:3px;box-sizing:border-box}
-#boot .bd .tt{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-size:14px}
-#boot .bd .ban{margin:8px 6px;background:linear-gradient(160deg,#5d2f86,#1a1a5e 70%);padding:14px 0;display:flex;justify-content:center;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff}
-#boot .bd p{margin:4px 10px 6px;color:#000;font-size:14px}
-#boot .bd .pb{margin:0 10px 8px;height:18px;background:#fff;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff,inset 2px 2px 0 #0a0a0a;padding:3px;box-sizing:border-box;position:relative}
-#boot .bd .pb b{position:absolute;top:3px;bottom:3px;width:9px;background:#000080}
-#boot .bd .btns{display:flex;justify-content:flex-end;margin:0 10px 8px} #boot .bd .btns span{padding:4px 14px;font-size:14px;color:#808080;text-shadow:1px 1px 0 #fff;box-shadow:inset -1px -1px 0 #0a0a0a,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #dfdfdf}
-#boot .bm .lcd{width:326px;box-sizing:border-box;padding:18px 12px 14px;background:#8FA457;box-shadow:inset 0 0 0 3px #2b2f2f,inset 0 0 0 6px #4a5050;display:flex;flex-direction:column;align-items:center;gap:10px}
-#boot .bm p{margin:0;color:#1E2A1A;font-size:14px;letter-spacing:1px;align-self:flex-start;padding-left:8px}
-#boot .bm .lb{align-self:stretch;margin:0 8px;height:10px;position:relative;background:repeating-linear-gradient(90deg,rgba(30,42,26,.18) 0 12px,transparent 12px 14px)}
-#boot .bm .lb b{position:absolute;top:0;bottom:0;width:12px;background:#1E2A1A}
-#boot .bm .brand{margin-top:16px;font-size:13px;color:#3c4242;letter-spacing:3px} #boot .bm .leds{display:flex;gap:10px;margin-top:10px} #boot .bm .leds b{width:8px;height:8px;background:#3a3f3f} #boot .bm .leds b.on{background:#FF3B2A}
+html[data-skin="desk"][data-px] #app #tabs::after{inset:-5px -4px -9px!important;border-radius:0!important;background:var(--w-face)!important;box-shadow:inset 0 1px 0 var(--w-lt),inset 0 2px 0 var(--w-hi),0 -1px 0 var(--w-sh)!important}
+:root{--tt-logo:url("data:image/png;base64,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")}
+#boot{--p:1px;position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#008080;pointer-events:none;animation:bootOut .2s 8s forwards;font:400 16px "PxText",monospace;-webkit-font-smoothing:none} @keyframes bootOut{to{opacity:0;visibility:hidden}}
+@media (min-resolution:1.5dppx){#boot{--p:1.5px}} @media (min-resolution:2.5dppx){#boot{--p:calc(4px/3)}}
+/* the splash: one for each system, picked before anything loads from the finish remembered on this device (Desktop dark the first time). Its bar slides on the compositor, so it runs while the page is still being read. */
+#boot .bw{width:330px;padding:3px;box-sizing:border-box;background:#C0C0C0;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #DFDFDF,inset -2px -2px 0 #808080,inset 2px 2px 0 #FFF}
+#boot .tt{height:calc(18*var(--p));line-height:calc(18*var(--p));padding:0 calc(4*var(--p));background:linear-gradient(90deg,#000080,#1084D0);color:#FFF;text-shadow:1px 0 0 currentColor}
+#boot .ban{margin:9px 8px 0;height:100px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#5D2F86,#1A1A5E 70%);box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #FFF}
+#boot .ban i{width:300px;height:72px;background:var(--tt-logo) 0 0/100% 100%;image-rendering:pixelated}
+#boot p{margin:11px 10px 8px;color:#000;line-height:1}
+#boot .pb{margin:0 10px 10px;height:20px;box-sizing:border-box;position:relative;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #FFF}
+#boot .pb i{position:absolute;inset:3px;overflow:hidden} #boot .pb i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:297px;background:repeating-linear-gradient(90deg,#000080 0 9px,transparent 9px 11px);transform:translateX(-297px);animation:bootBar 2.2s steps(27) forwards} @keyframes bootBar{to{transform:none}}
+#boot .btns{display:flex;justify-content:flex-end;margin:0 10px 9px} #boot .btns span{min-width:76px;height:30px;line-height:30px;text-align:center;color:#808080;text-shadow:1px 1px 0 #FFF;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #FFF,inset -2px -2px 0 #808080,inset 2px 2px 0 #DFDFDF}
+html[data-boot="desk"][data-dk] #boot{background:#1C2A2A} html[data-boot="desk"][data-dk] #boot .bw{background:#3A3A3A;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #4E4E4E,inset -2px -2px 0 #222,inset 2px 2px 0 #6A6A6A}
+html[data-boot="desk"][data-dk] #boot p{color:#E6E6E6} html[data-boot="desk"][data-dk] #boot .pb{box-shadow:inset 1px 1px 0 #222,inset -1px -1px 0 #6A6A6A} html[data-boot="desk"][data-dk] #boot .pb i::after{background:repeating-linear-gradient(90deg,#6F9CFF 0 9px,transparent 9px 11px)}
+html[data-boot="desk"][data-dk] #boot .btns span{color:#8A8A8A;text-shadow:1px 1px 0 #1E1E1E;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #6A6A6A,inset -2px -2px 0 #222,inset 2px 2px 0 #4E4E4E}
+/* Classic: a panel with a black line and a bevel, the words "Starting up…" and a bar that fills */
+html[data-boot="mac"] #boot{background:#9999CC} html[data-boot="mac"] #boot :is(.tt,.btns){display:none}
+html[data-boot="mac"] #boot .bw{padding:calc(12*var(--p));background:#DDD;box-shadow:inset 0 0 0 var(--p) #000,inset calc(2*var(--p)) calc(2*var(--p)) 0 #FFF,inset calc(-2*var(--p)) calc(-2*var(--p)) 0 #888,var(--p) var(--p) 0 #000}
+html[data-boot="mac"] #boot .ban{margin:0;height:110px;background:linear-gradient(180deg,#333399,#6666CC);box-shadow:0 0 0 var(--p) #000,calc(-1*var(--p)) calc(-1*var(--p)) 0 var(--p) #888,var(--p) var(--p) 0 var(--p) #FFF}
+html[data-boot="mac"] #boot .ban i{width:275px;height:66px}
+html[data-boot="mac"] #boot p{margin:calc(12*var(--p)) auto calc(8*var(--p));width:calc(84*var(--p));height:calc(11*var(--p));font-size:0;background:#000;-webkit-mask:var(--a-t-start) 0 0/100% 100%;mask:var(--a-t-start) 0 0/100% 100%}
+html[data-boot="mac"] #boot .pb{margin:0 auto calc(2*var(--p));width:calc(150*var(--p));height:calc(12*var(--p));background:linear-gradient(180deg,#555 10%,#777 10% 20%,#AAA 20% 30%,#BBB 30% 40%,#FFF 40% 50%,#DDD 50% 60%,#BBB 60% 70%,#999 70% 80%,#777 80%) var(--p) var(--p)/calc(100% - 2*var(--p)) calc(100% - 2*var(--p)) no-repeat,#000;box-shadow:calc(-1*var(--p)) calc(-1*var(--p)) 0 #AAA,var(--p) var(--p) 0 #FFF}
+html[data-boot="mac"] #boot .pb i{inset:var(--p)} html[data-boot="mac"] #boot .pb i::after{width:100%;background:linear-gradient(180deg,#333399 0 12.5%,#6666CC 12.5% 25%,#9999FF 25% 37.5%,#CCCCFF 37.5% 50%,#9999FF 50% 62.5%,#6666CC 62.5% 75%,#333399 75% 87.5%,#000055 87.5%);transform:translateX(-100%);animation-timing-function:linear}
 
 /* 2026-12-23: the sound gate. Until sound is running, one tap anywhere starts it and does nothing else, so a first tap can't land on a control by accident */
-#gate{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,5,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);touch-action:none;cursor:pointer;opacity:1;transition:opacity .18s}
+#gate{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer;opacity:1;transition:opacity .18s}
 #gate.out{opacity:0;pointer-events:none}
-#gate .gc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 26px 18px;min-width:220px;background:#171715;border:2px solid #46443E;box-shadow:0 0 0 2px #0A0A09,0 12px 40px rgba(0,0,0,.6)}
-#gate .glogo{width:200px;height:48px;background:center/contain no-repeat;image-rendering:pixelated}
-#gate .gt{font:400 16px/1 "PxText",var(--font-ui);color:#E9E6DC;padding:9px 14px;border:2px solid currentColor;animation:gateBlink 1.4s steps(1) infinite}
-#gate .gs{font:400 11px/1 "PxSmall",var(--font-ui);color:#A6A296}
-@keyframes gateBlink{50%{color:var(--accent,#E8A23A)}}
-html[data-skin="desk"] #gate .gc{background:#C0C0C0;border:0;padding:0 0 14px;box-shadow:inset 1px 1px 0 #DFDFDF,inset -1px -1px 0 #000,inset 2px 2px 0 #fff,inset -2px -2px 0 #808080,0 12px 40px rgba(0,0,0,.5)}
-html[data-skin="desk"] #gate .glogo{width:100%;height:64px;margin:3px 3px 0;width:calc(100% - 6px);background-color:#2A1C6E;background-image:var(--gl-img),linear-gradient(90deg,#000080,#7A2CA8)!important;background-size:200px 48px,100% 100%!important}
-html[data-skin="desk"] #gate .gt{color:#000;border:0;padding:6px 16px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080;animation:none}
-html[data-skin="desk"] #gate .gs{color:#3A3A3A}
-html[data-skin="mpc"] #gate .gc{background:#8FA457;border:3px solid #1E2023;box-shadow:inset 0 0 0 2px #6E8040,0 12px 40px rgba(0,0,0,.6)}
-html[data-skin="mpc"] #gate .gt{color:#16181A} html[data-skin="mpc"] #gate .gs{color:#2E3A1A}
-@keyframes gateBlinkM{50%{color:#8FA457;background:#16181A}}
-html[data-skin="mpc"] #gate .gt{animation-name:gateBlinkM}
-@media (prefers-reduced-motion:reduce){#gate .gt{animation:none}#gate{transition:none}}
+@media (prefers-reduced-motion:reduce){#gate{transition:none}}
 
 /* 2026-12-23: CPU and an analyzer key back at the right end of the level line (the line itself still opens the analyzer) */
 html[data-px] #app #meter{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;padding:0!important;gap:calc(4*var(--u))!important;margin-top:0!important;height:calc(var(--px-t0) + 5*var(--u))!important}
@@ -2437,23 +2376,99 @@ html[data-px] #app #meter .cpu.busy::after{content:none}
 html[data-px] #app #meter #bMon{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;position:relative;z-index:6;flex:none;height:calc(var(--px-t0) + 4*var(--u));padding:0 calc(3*var(--u));border:var(--u) solid currentColor!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:400 var(--px-t0)/1 "PxSmall"!important;color:var(--px-dm)!important;letter-spacing:0!important}
 html[data-px] #app #meter #bMon::after{content:"";position:absolute;inset:calc(-6*var(--u)) calc(-4*var(--u))}
 html[data-px] #app #meter #bMon.on{background:var(--px-dm)!important;color:var(--px-bg)!important}
-html[data-skin="desk"][data-px] #app #meter :is(.cpu,#bMon){color:#000!important}
-html[data-skin="desk"][data-px] #app #meter #bMon.on{background:#000!important;color:#C0C0C0!important}
-html[data-skin="mpc"][data-px] #app #meter :is(.cpu,#bMon){color:#C3C8C8!important}
-html[data-skin="mpc"][data-px] #app #meter #bMon.on{background:#C3C8C8!important;color:#16181A!important}
+html[data-skin="desk"][data-px] #app #meter :is(.cpu,#bMon){color:var(--w-tx)!important}
+html[data-skin="desk"][data-px] #app #meter #bMon.on{background:var(--w-tx)!important;color:var(--w-face)!important}
+
+/* 2026-12-24: the Desktop mixer is part of the window, not a screen: window grey, etched dividers between channels, a sunken 3D
+   groove with the level inside it, raised fader caps, and Mute / Solo as check boxes. In both Desktop modes. */
+html[data-skin="desk"][data-px] #app #view .mxp .mxs{background:none!important;box-shadow:none!important;padding:0!important;gap:0!important;
+  --px-bg:var(--w-face);--px-pn:var(--w-face);--px-pn2:var(--w-face2);--px-ln:var(--w-sh);--px-tx:var(--w-tx);--px-dm:var(--w-tx2);--px-hi:var(--w-tx);--px-mid:var(--w-tx2);--px-lo:var(--w-tx3);--ink:var(--w-tx);--mute:var(--w-tx2);--dim:var(--w-tx3);--line:var(--w-sh);--accent:var(--w-acc);color:var(--w-tx)}
+html[data-skin="desk"][data-px] #app #view .mxp .mxs>.strip{background:none!important;box-shadow:none!important}
+html[data-skin="desk"][data-px] #app #view .mxp .mxs>.strip+.strip{box-shadow:inset 1px 0 0 var(--w-sh),inset 2px 0 0 var(--w-hi)!important}
+html[data-skin="desk"][data-px] #app #view .mxp .mxs>.strip.sel{outline:1px dotted var(--w-tx);outline-offset:-4px}
+html[data-skin="desk"][data-px] #app #view .mxp .fader .ftrack{position:relative;gap:var(--u)!important;
+  background:repeating-linear-gradient(180deg,var(--w-tx) 0 var(--u),transparent var(--u) 10%) calc(50% - 9*var(--u)) calc(4*var(--u))/calc(3*var(--u)) calc(100% - 8*var(--u)) no-repeat,
+    repeating-linear-gradient(180deg,var(--w-tx) 0 var(--u),transparent var(--u) 10%) calc(50% + 9*var(--u)) calc(4*var(--u))/calc(3*var(--u)) calc(100% - 8*var(--u)) no-repeat!important}
+html[data-skin="desk"][data-px] #app #view .mxp .fader .ftrack::before{content:"";position:absolute;left:50%;top:calc(4*var(--u) - 2px);bottom:calc(4*var(--u) - 2px);width:calc(5*var(--u) + 4px);transform:translateX(-50%);
+  background:#000;box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi),inset 2px 2px 0 var(--w-dk),inset -2px -2px 0 var(--w-lt)}
+html[data-skin="desk"][data-px] #app #view .mxp .fader .fmeter{position:relative;width:calc(2*var(--u))!important;height:calc(100% - 8*var(--u))!important;align-self:center}
+html[data-skin="desk"][data-px] #app #view .mxp .fader .fcap{width:calc(20*var(--u))!important;margin-left:calc(-10*var(--u))!important;background:var(--w-face)!important;box-shadow:var(--w-up)!important;z-index:1}
+html[data-skin="desk"][data-px] #app #view .mxp .fader.drag .fcap{background:var(--w-face2)!important}
+html[data-skin="desk"][data-px] #app #view .mxp :is(.sfx,.sfx.has){background:var(--w-face)!important;box-shadow:var(--w-up)!important;color:var(--w-tx)!important}
+html[data-skin="desk"][data-px] #app #view .mxp .strip.sel .sfx{box-shadow:var(--w-up)!important}
+html[data-skin="desk"][data-px] #app #view .mxp .sroute{color:var(--w-tx2)!important}
+html[data-skin="desk"][data-px] #app #view .mxp .sname{width:calc(100% - 6px)!important;box-shadow:inset 1px 1px 0 var(--w-sh),inset -1px -1px 0 var(--w-hi)!important}
+html[data-skin="desk"][data-px] #app #view .mxp .sname b{color:#000!important}
+html[data-skin="desk"][data-dk][data-px] #sheet#sheet .card :is(.btn,.li).warn,html[data-skin="desk"][data-dk][data-px] #sheet#sheet .card :is(.btn,.li).warn *{color:#FF7A6A!important}
+html[data-skin="desk"][data-dk][data-px] #sheet .st.ok{color:#6FD86F!important} html[data-skin="desk"][data-dk][data-px] #sheet .st.fail{color:#FF7A6A!important}
+html[data-skin="desk"][data-px] #app #view .mxp .mxr .tk.on{background:var(--w-sel)!important;color:#fff!important}
+
+/* ===== Classic finish (2026-12-24): the Desktop layout dressed as the other late-90s system, measured from its frames: #DDDDDD
+   face, black outlines, keys with rounded corners (white inner edge, #AAAAAA and #777777 below), a light menu bar, pinstriped
+   title bars, lavender for what is picked, the screens as white document wells. */
+html[data-skin="desk"][data-mac]{--mp:var(--gl);--w-face:#DDDDDD;--w-face2:#CCCCCC;--w-hi:#FFFFFF;--w-lt:#EEEEEE;--w-sh:#888888;--w-dk:#000;--w-sel:#7A7A7A;--w-desk:#9999CC;
+  --w-tx:#000;--w-tx2:#444;--w-tx3:#888;--w-field:#fff;--w-acc:#6666CC;--w-kv:#000;--w-kt:#AAAAAA;
+  --w-title:repeating-linear-gradient(180deg,#fff 0 var(--mp),#777 var(--mp) calc(2*var(--mp))) 0 50%/100% calc(12*var(--mp)) no-repeat,#CCCCCC;
+  --w-up:inset 0 0 0 var(--mp) #000,inset calc(2*var(--mp)) calc(2*var(--mp)) 0 #DDDDDD,inset calc(3*var(--mp)) calc(3*var(--mp)) 0 #fff,inset calc(-2*var(--mp)) calc(-2*var(--mp)) 0 #777,inset calc(-3*var(--mp)) calc(-3*var(--mp)) 0 #AAAAAA;
+  --w-down:inset 0 0 0 var(--mp) #000,inset calc(2*var(--mp)) calc(2*var(--mp)) 0 #444,inset calc(3*var(--mp)) calc(3*var(--mp)) 0 #555,inset calc(-2*var(--mp)) calc(-2*var(--mp)) 0 #AAAAAA,inset calc(-3*var(--mp)) calc(-3*var(--mp)) 0 #999;
+  --w-well:inset var(--mp) var(--mp) 0 #888,inset calc(-1*var(--mp)) calc(-1*var(--mp)) 0 #fff,inset calc(2*var(--mp)) calc(2*var(--mp)) 0 #000,inset calc(-2*var(--mp)) calc(-2*var(--mp)) 0 #DDDDDD}
+html[data-skin="desk"][data-mac][data-rd][data-px] :is(#app,#sheet) :is(.tk,.key,.btn,#tabs button,.pxkey,.chip,.pad,#top .tb,#bMenu):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.fxvis,.lnch .mini,.bkmini) *){border-radius:calc(2.5*var(--mp))!important}
+html[data-skin="desk"][data-mac][data-rd][data-px] #sheet :is(.list,.sblist)>:is(.li,.btn,button){border-radius:0!important}
+/* the menu bar */
+html[data-skin="desk"][data-mac][data-px] #app #top{background:repeating-linear-gradient(180deg,#fff 0 var(--mp),#777 var(--mp) calc(2*var(--mp))) 0 50%/100% calc(100% - 10*var(--mp)) no-repeat,#CCCCCC!important;box-shadow:inset 0 0 0 var(--mp) #000,inset calc(2*var(--mp)) calc(2*var(--mp)) 0 #fff,inset calc(-2*var(--mp)) calc(-2*var(--mp)) 0 #888!important}
+html[data-skin="desk"][data-mac][data-px] #app #top :is(#dScene,#bTempo){background:#CCCCCC!important}
+html[data-skin="desk"][data-mac][data-px] #app #top :is(#dScene,#bTempo b,.tb){color:#000!important} html[data-skin="desk"][data-mac][data-px] #app #top :is(#dBar,#bTempo small){color:#444!important}
+html[data-skin="desk"][data-mac][data-rd][data-px] :is(#app,#sheet) :is(.tk,.key,.btn,#tabs button,.chip,#top .tb,#bPlay,#bPanel,#bEdit):is(.on,.sel):not(:is(#dpad,.pdk,#scenes,.pxdev,.tlwrap,.fxvis,.lnch .mini,.bkmini,.list,.sblist) *){background:linear-gradient(135deg,#666,#999)!important;color:#fff!important;box-shadow:var(--w-down)!important}
+html[data-skin="desk"][data-mac][data-rd][data-px] #app .pad.sel .nm{background:#CCCCFF!important;color:#000!important}
+html[data-skin="desk"][data-mac][data-rd][data-px] #sheet#sheet :is(.list,.sblist)>:is(.li,.btn,button):is(.on,.sel){background:#CCCCFF!important;box-shadow:none!important}
+html[data-skin="desk"][data-mac][data-px] #sheet#sheet#sheet :is(.list,.sblist)>:is(.li,.btn,button):is(.on,.sel),html[data-skin="desk"][data-mac][data-px] #sheet#sheet#sheet :is(.list,.sblist)>:is(.li,.btn,button):is(.on,.sel) *{color:#000!important}
+/* window title bars: pinstripes, the title on a plain plate in the middle */
+html[data-skin="desk"][data-mac][data-px] #sheet .shTitle{box-shadow:inset 0 -1px 0 #888}
+html[data-skin="desk"][data-mac][data-px] #sheet .shTitle :is(b,span,i,div),html[data-skin="desk"][data-mac][data-px] #sheet .shTitle{color:#000!important}
+html[data-skin="desk"][data-mac][data-px] #sheet .shTitle .shtt{flex:1;display:flex;flex-direction:column;align-items:center} html[data-skin="desk"][data-mac][data-px] #sheet .shTitle .shtt>:is(span,small,b){background:#CCCCCC;padding:0 6px}
+html[data-skin="desk"][data-mac][data-px] #sheet .shTitle small{color:#444!important}
+html[data-skin="desk"][data-mac][data-px] #sheet .card{box-shadow:inset 0 0 0 1px #000,inset 2px 2px 0 #fff,inset -2px -2px 0 #888,2px 2px 0 rgba(0,0,0,.35)!important}
+html[data-skin="desk"][data-mac][data-px] #shade,html[data-skin="desk"][data-mac][data-px] #sheet{background-color:rgba(60,60,110,.45)!important}
+/* the mixer: a rounded black track, lavender grips on the caps, square check boxes */
+html[data-skin="desk"][data-mac][data-px] #app #view .mxp .fader .ftrack::before{border-radius:3px;box-shadow:inset 0 0 0 1px #000}
+html[data-skin="desk"][data-mac][data-px] #app #view .mxp .fader .fcap{border-radius:3px!important;background:repeating-linear-gradient(180deg,#6666CC 0 1px,#CCCCFF 1px 2px) 50% 50%/40% 5px no-repeat,#DDDDDD!important}
+html[data-skin="desk"][data-mac][data-px] #app #view .mxp .mxs>.strip.sel{outline:0;box-shadow:inset 0 0 0 2px var(--w-sel)!important}
+
+/* 2026-12-24: tab strips (mixer Faders / EQ / Comp / Sends, timeline Notes / Keys / Auto) as the system's tabs: raised, rounded at
+   the top, the picked one taller and joined to the page under it, the rest sitting on the page's white top edge */
+html[data-skin="desk"][data-rd][data-px] #app #view .sdtabs:not(.pxdev *){flex:1 1 auto!important;align-items:flex-end!important;gap:0!important;box-shadow:inset 0 -1px 0 var(--w-hi)!important;padding:0 2px!important}
+html[data-skin="desk"][data-rd][data-px] #app #view .sdtabs:not(.pxdev *)>*{position:relative;height:calc(14*var(--u))!important;padding:0 calc(5*var(--u))!important;margin:0!important;background:var(--w-face)!important;color:var(--w-tx)!important;border-radius:3px 3px 0 0!important;
+  box-shadow:inset 1px 1px 0 var(--w-hi),inset -1px 0 0 var(--w-dk),inset -2px 0 0 var(--w-sh),inset 0 -1px 0 var(--w-hi)!important}
+html[data-skin="desk"][data-rd][data-px] #app #view .sdtabs:not(.pxdev *)>.on{height:calc(16*var(--u))!important;margin:0 -2px!important;z-index:1;
+  box-shadow:inset 1px 1px 0 var(--w-hi),inset -1px 0 0 var(--w-dk),inset -2px 0 0 var(--w-sh)!important}
+html[data-skin="desk"][data-rd][data-px] #app #view .sdtabs:not(.pxdev *)>.on:first-child{margin-left:0!important}
+
+/* 2026-12-24: a sheet's Close is the system's own close button: Desktop, a small box with a pixel cross at the right of the
+   title bar; Classic, a small square at its left. Both keep a finger-sized target around them. */
+html[data-skin="desk"][data-rd][data-px] #sheet#sheet .shTitle .btn.shx{position:relative;flex:none;width:calc(16*var(--gl))!important;min-width:0!important;height:calc(14*var(--gl))!important;min-height:0!important;padding:0!important;margin:0 var(--gl)!important;font-size:0!important;color:transparent!important;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges' fill='%23000'><rect x='0' y='0' width='1' height='1'/><rect x='1' y='0' width='1' height='1'/><rect x='6' y='0' width='1' height='1'/><rect x='7' y='0' width='1' height='1'/><rect x='1' y='1' width='1' height='1'/><rect x='2' y='1' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='2' y='2' width='1' height='1'/><rect x='3' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='3' y='3' width='1' height='1'/><rect x='4' y='3' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='5' y='4' width='1' height='1'/><rect x='1' y='5' width='1' height='1'/><rect x='2' y='5' width='1' height='1'/><rect x='5' y='5' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='0' y='6' width='1' height='1'/><rect x='1' y='6' width='1' height='1'/><rect x='6' y='6' width='1' height='1'/><rect x='7' y='6' width='1' height='1'/></svg>") 50% 50%/calc(8*var(--gl)) calc(7*var(--gl)) no-repeat,var(--w-face)!important;box-shadow:var(--w-up)!important;border-radius:0!important}
+html[data-skin="desk"][data-dk][data-rd][data-px] #sheet .shTitle .btn.shx{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges' fill='%23E6E6E6'><rect x='0' y='0' width='1' height='1'/><rect x='1' y='0' width='1' height='1'/><rect x='6' y='0' width='1' height='1'/><rect x='7' y='0' width='1' height='1'/><rect x='1' y='1' width='1' height='1'/><rect x='2' y='1' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='2' y='2' width='1' height='1'/><rect x='3' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='3' y='3' width='1' height='1'/><rect x='4' y='3' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='5' y='4' width='1' height='1'/><rect x='1' y='5' width='1' height='1'/><rect x='2' y='5' width='1' height='1'/><rect x='5' y='5' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='0' y='6' width='1' height='1'/><rect x='1' y='6' width='1' height='1'/><rect x='6' y='6' width='1' height='1'/><rect x='7' y='6' width='1' height='1'/></svg>") 50% 50%/calc(8*var(--gl)) calc(7*var(--gl)) no-repeat,var(--w-face)!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .shTitle .btn.shx:active{box-shadow:var(--w-down)!important;background-position:calc(50% + var(--gl)) calc(50% + var(--gl)),0 0!important}
+html[data-skin="desk"][data-rd][data-px] #sheet .shTitle .btn.shx::after{content:"";position:absolute;inset:-12px -10px}
+html[data-skin="desk"][data-mac][data-rd][data-px] #sheet#sheet#sheet .shTitle .btn.shx{order:-1;width:calc(11*var(--mp))!important;height:calc(11*var(--mp))!important;margin:0 calc(4*var(--mp)) 0 calc(2*var(--mp))!important;border-radius:0!important;
+  background:linear-gradient(135deg,#999,#EEEEEE)!important;box-shadow:0 0 0 var(--mp) #222,var(--mp) var(--mp) 0 var(--mp) #fff!important}
+html[data-skin="desk"][data-mac][data-rd][data-px] #sheet .shTitle .btn.shx:active{background:linear-gradient(135deg,#444,#999)!important}
+
+/* Classic: the small face (Clio Text '84 9) sits at one drawn pixel per design pixel, canvases draw with it too, and the tempo's plate
+   stays inside the title bar's frame so the stripes stop at a plain gap, as on a real title. */
+html[data-skin="desk"][data-mac]{--px-t0:calc(9*var(--mp));--font-lcd:"PxSmall",monospace}
+html[data-skin="desk"][data-mac][data-px] #app #top #bTempo{background:linear-gradient(#CCCCCC 0 0) 50% 50%/100% calc(100% - 16px) no-repeat!important}
+html[data-skin="desk"][data-mac][data-px] #app #view .mx2 :is(.sname,.fval,.ms2 *):not(svg){font-size:9px!important}   /* the strips are narrow: their legends sit at three device pixels a font pixel */
+/*@OSCSS@*/
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="capG" cx="50%" cy="28%" r="78%"><stop offset="0" style="stop-color:var(--i-cap1)"/><stop offset=".6" style="stop-color:var(--i-cap2)"/><stop offset="1" style="stop-color:var(--i-cap3)"/></radialGradient>
   <radialGradient id="knobFace" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5a61"/><stop offset=".55" stop-color="#34343a"/><stop offset="1" stop-color="#1f1f23"/></radialGradient>
 </defs></svg>
-<script>try { var k = localStorage.getItem('tt-skin'); if (k === 'desk' || k === 'mpc') document.documentElement.dataset.boot = k; } catch (e) {}</script>
-<div id="boot" aria-hidden="true">
-<div class="bc"><img class="wm" alt="" src="data:image/png;base64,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"><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="left:0px;animation-delay:0.00s"></b><b style="left:18px;animation-delay:0.12s"></b><b style="left:36px;animation-delay:0.24s"></b><b style="left:54px;animation-delay:0.36s"></b><b style="left:72px;animation-delay:0.48s"></b><b style="left:90px;animation-delay:0.60s"></b><b style="left:108px;animation-delay:0.72s"></b><b style="left:126px;animation-delay:0.84s"></b><b style="left:144px;animation-delay:0.96s"></b><b style="left:162px;animation-delay:1.08s"></b><b style="left:180px;animation-delay:1.20s"></b><b style="left:198px;animation-delay:1.32s"></b></div><small>Loading sounds…</small></div>
-<div class="bd"><div class="win"><div class="tt">TurboTrack 2000 Setup</div><div class="ban"><img class="wm" alt="" src="data:image/png;base64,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"></div><p>Loading TurboTrack 2000…</p><div class="pb"><b style="left:3px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.08s"></b><b style="left:25px;animation-delay:0.16s"></b><b style="left:36px;animation-delay:0.24s"></b><b style="left:47px;animation-delay:0.32s"></b><b style="left:58px;animation-delay:0.40s"></b><b style="left:69px;animation-delay:0.48s"></b><b style="left:80px;animation-delay:0.56s"></b><b style="left:91px;animation-delay:0.64s"></b><b style="left:102px;animation-delay:0.72s"></b><b style="left:113px;animation-delay:0.80s"></b><b style="left:124px;animation-delay:0.88s"></b><b style="left:135px;animation-delay:0.96s"></b><b style="left:146px;animation-delay:1.04s"></b><b style="left:157px;animation-delay:1.12s"></b><b style="left:168px;animation-delay:1.20s"></b><b style="left:179px;animation-delay:1.28s"></b><b style="left:190px;animation-delay:1.36s"></b><b style="left:201px;animation-delay:1.44s"></b><b style="left:212px;animation-delay:1.52s"></b><b style="left:223px;animation-delay:1.60s"></b><b style="left:234px;animation-delay:1.68s"></b><b style="left:245px;animation-delay:1.76s"></b><b style="left:256px;animation-delay:1.84s"></b><b style="left:267px;animation-delay:1.92s"></b><b style="left:278px;animation-delay:2.00s"></b><b style="left:289px;animation-delay:2.08s"></b></div><div class="btns"><span>Cancel</span></div></div></div>
-<div class="bm"><div class="lcd"><img class="wm" alt="" src="data:image/png;base64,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"><p>SYSTEM BOOT  V2000</p><div class="lb"><b style="left:0px;animation-delay:0.00s"></b><b style="left:14px;animation-delay:0.07s"></b><b style="left:28px;animation-delay:0.14s"></b><b style="left:42px;animation-delay:0.21s"></b><b style="left:56px;animation-delay:0.28s"></b><b style="left:70px;animation-delay:0.35s"></b><b style="left:84px;animation-delay:0.42s"></b><b style="left:98px;animation-delay:0.49s"></b><b style="left:112px;animation-delay:0.56s"></b><b style="left:126px;animation-delay:0.63s"></b><b style="left:140px;animation-delay:0.70s"></b><b style="left:154px;animation-delay:0.77s"></b><b style="left:168px;animation-delay:0.84s"></b><b style="left:182px;animation-delay:0.91s"></b><b style="left:196px;animation-delay:0.98s"></b><b style="left:210px;animation-delay:1.05s"></b><b style="left:224px;animation-delay:1.12s"></b><b style="left:238px;animation-delay:1.19s"></b><b style="left:252px;animation-delay:1.26s"></b><b style="left:266px;animation-delay:1.33s"></b></div></div><div class="brand">TURBOTRACK 2000</div><div class="leds"><b class="on"></b><b></b><b></b></div></div>
-</div>
-<div id="gate" role="button" aria-label="Start sound" hidden><div class="gc"><div class="glogo"></div><b class="gt">Tap to start sound</b></div></div>
+<script>try { var k = localStorage.getItem('tt-skin'), d = document.documentElement.dataset; d.boot = k === 'mac' || k === 'mpc' ? 'mac' : 'desk'; if (k !== 'desk' && d.boot === 'desk') d.dk = ''; } catch (e) {}</script>
+<div id="boot" aria-hidden="true"><div class="bw"><div class="tt">TurboTrack 2000 Setup</div><div class="ban"><i></i></div><p>Loading TurboTrack 2000…</p><div class="pb"><i></i></div><div class="btns"><span>Cancel</span></div></div></div>
+<div id="gate" role="button" aria-label="Start sound" hidden><div class="gc win"><div class="shTitle"><div class="shtt"><span>TurboTrack 2000</span></div></div><div class="glogo"><i></i></div><b class="gt btn hot">Tap to start sound</b></div></div>
 <div id="app">
   <header id="top">
     <button class="tb ic" id="bPlay" aria-label="Play"></button>
@@ -2623,7 +2638,7 @@ const PXDRAW = (() => { const C = CanvasRenderingContext2D.prototype, N = {}, S 
     this.save(); this.setTransform(1, 0, 0, 1, 0, 0); N.fill.call(this, pa);
     this.restore(); };
   return { gen: 0 }; })();
-const PXK_VARS = ['--dkt', '--dkc', '--dke', '--dkl', '--dbo', '--px-tx', '--accent'];
+const PXK_VARS = ['--o-kn', '--dkt', '--dkc', '--dke', '--dkl', '--dbo', '--dkr', '--px-tx', '--accent', '--w-kv', '--w-kt'];
 const pxkVars = node => { const cs = getComputedStyle(node), o = {}; for (const n of PXK_VARS) o[n] = cs.getPropertyValue(n).trim(); return o; };
 // pre: what pxKnobs measured for every knob before painting any (sizes and colours), so a page of knobs lays out once instead of once per knob
 function pxKnobPaint(el, pre) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !cv || !kw.isConnected) return; const w = pre ? pre.w : kw.clientWidth; if (!w) return;
@@ -2635,15 +2650,15 @@ function pxKnobPaint(el, pre) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !
   const g = cv.getContext('2d'), c = Wd / q / 2, r = Dd / q / 2, a = deg * Math.PI / 180, vars = pre ? pre.vars : pxkVars(dev || document.documentElement), V = n => vars[n];
   g.clearRect(0, 0, cv.width, cv.height);
   if (dev) { const tick = V('--dkt'), own = el.style.getPropertyValue('--cap').trim(), cap = own || V('--dkc') || '#222', edge = V('--dke') || '#000', ln = (own && el.style.getPropertyValue('--capl').trim()) || V('--dkl') || '#fff';   // --cap: a knob with its own colour (the console's bands)
-    if (RD()) { const lit = V('--dbo') || '#E8913A', trk = 'rgba(128,128,128,.35)', ks = el.style, mlo = parseFloat(ks.getPropertyValue('--mlo')), mhi = parseFloat(ks.getPropertyValue('--mhi'));
+    if (RD()) { const lit = V('--dkr') || V('--dbo') || '#E8913A', trk = 'rgba(128,128,128,.35)', ks = el.style, mlo = parseFloat(ks.getPropertyValue('--mlo')), mhi = parseFloat(ks.getPropertyValue('--mhi'));
       pxRing(g, c, c, r + .6 * k, r + 2.6 * k, trk, -135, 135); if (deg > -135) pxRing(g, c, c, r + .6 * k, r + 2.6 * k, lit, -135, deg);
       if (!isNaN(mlo) && !isNaN(mhi)) pxRing(g, c, c, r + .6 * k, r + 2.6 * k, ks.getPropertyValue('--mcol').trim() || '#fff', -135 + mlo * 270, -135 + Math.max(mhi, mlo + .02) * 270); }
     else if (tick && tick !== 'transparent') for (let i = 0; i < 11; i++) { const b = (-135 + i * 27) * Math.PI / 180; g.fillStyle = tick; g.fillRect(Math.round(c + (r + 1.5 * k) * Math.sin(b) - k / 2), Math.round(c - (r + 1.5 * k) * Math.cos(b) - k / 2), k, k); }
     pxDisc(g, c, c, r, edge); const ri = r - k; pxDisc(g, c, c, ri, cap); pxRing(g, c, c, ri - 2 * k, ri, 'rgba(255,255,255,.22)', -80, -10);
     { const pw = Math.max(1, Math.round((RD() ? 2 : 1) * k)), x0 = c - .5 + ri * .25 * Math.sin(a), y0 = c - .5 - ri * .25 * Math.cos(a), x1 = c - .5 + (ri - k) * Math.sin(a), y1 = c - .5 - (ri - k) * Math.cos(a), ox = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? 1 : 0;   // the pointer: a pixel line, as wide as before
       for (let q = 0; q < pw; q++) pxLine(g, x0 + q * ox - (pw - 1) * ox / 2, y0 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, x1 + q * ox - (pw - 1) * ox / 2, y1 + q * (1 - ox) - (pw - 1) * (1 - ox) / 2, ln); } }
-  else { const on = el.closest('.mxp') && !el.closest('.sdrv') ? V('--px-tx') : V('--accent'), th = Math.max(2, Math.round(D / 7)) * k;
-    pxRing(g, c, c, r - th, r, '#403E39', -135, 135); if (deg > -135) pxRing(g, c, c, r - th, r, on, -135, deg); } }
+  else { const mx = el.closest('.mxp') && !el.closest('.sdrv'), on = mx ? V('--w-kv') || V('--px-tx') : V('--o-kn') || V('--accent'), th = Math.max(2, Math.round(D / 7)) * k;   // Desktop's mixer is window grey: its knobs take the window's ink
+    pxRing(g, c, c, r - th, r, mx && V('--w-kt') || '#403E39', -135, 135); if (deg > -135) pxRing(g, c, c, r - th, r, on, -135, deg); } }
 function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(); } catch (_) {}
   const todo = [];
   for (const el of document.querySelectorAll('#view .knob.ik, #view .idet, #sheet .knob.ik, #sheet .idet')) { if (el.closest('.synDev,.dev,.cwin')) continue; const kw = el.querySelector(':scope > .kw'); if (!kw) continue;
@@ -2654,7 +2669,7 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { dBarFit(); pxIcons(
   const scr = [...document.querySelectorAll('#view .pxscr')]; scr.forEach(d => d.classList.remove('gone')); const hs = scr.map(d => d.clientHeight);   // measured shown: a hidden screen has no height, so it would never come back
   todo.forEach((el, i) => pxKnobPaint(el, pre[i])); let again = false;
   // a screen squeezed on a short phone: first the faceplate's name row steps aside to give it room, and only a screen still too small to read is hidden
-  scr.forEach((d, i) => d.classList.toggle('lo', hs[i] < 100));   // a low screen: its parts pack closer, so their keys stay inside
+  scr.forEach((d, i) => d.classList.toggle('lo', hs[i] < 122));   // a low screen: its parts pack closer, so their keys stay inside
   scr.forEach((d, i) => { const pl = d.closest('.pxdev'); if (hs[i] < 44 && pl && !pl.classList.contains('tight')) { pl.classList.add('tight'); again = true; } else d.classList.toggle('gone', hs[i] < 24); });
   document.querySelectorAll('#view .sndpads').forEach(sp => { const t = sp.querySelector('.slp'); sp.classList.toggle('short', !!t && t.offsetHeight < 40); });
   if (again) pxKnobsSoon(); }   // a screen squeezed to a sliver (a short phone with the d-pad open) steps aside instead of showing a strip
@@ -2690,13 +2705,25 @@ addEventListener('DOMContentLoaded', () => { if (document.fonts) document.fonts.
 function pxThemeApply() { const px = isPx(), t = PX_THEMES.find(x => x.id === UI.pxTheme) || PX_THEMES[0], st = document.documentElement.style;
   const cols = px ? PX_PADS : PAD_COLORS0;   // 2026-12-21: eight clear hues again, in every theme; the four families made pads hard to tell apart cols.forEach((c, i) => PAD_COLORS[i] = c);
   if (px) { st.setProperty('--accent', t.ac); st.setProperty('--accent-ink', '#0A0A09'); } else { st.removeProperty('--accent'); st.removeProperty('--accent-ink'); }
-  document.body.dataset.pxpads = UI.pxPads === 'solid' ? 'solid' : 'outline';
-  // the finish (2026-12-21): Charcoal (the default: a soft dark ground, light faceplates in a dark finish), Desktop (a late-90s desktop), Workstation (a hardware sampler)
-  const root = document.documentElement, sk = px ? (PX_SKINS.some(x => x[0] === UI.pxSkin) ? UI.pxSkin : 'charcoal') : null;
-  if (sk === 'charcoal') { root.dataset.surf = 'soft'; delete root.dataset.skin; } else if (sk) { delete root.dataset.surf; root.dataset.skin = sk; } else { delete root.dataset.surf; delete root.dataset.skin; }
-  if (sk && sk !== 'desk') root.dataset.night = ''; else delete root.dataset.night;
-  if (typeof MINI !== 'undefined') MINI.clear(); if (typeof fmBuild === 'function') fmBuild(); }
-const PX_SKINS = [['charcoal', 'Charcoal'], ['desk', 'Desktop'], ['mpc', 'Workstation']];
+  // the finish: Desktop (a late-90s desktop), Desktop dark (the default: the same windows in dark grey, the screens as drawn), Classic (the other late-90s look)
+  const root = document.documentElement, sk = px ? pxSkinOf(UI.pxSkin) : null; delete root.dataset.surf;
+  if (sk) root.dataset.skin = sk === 'deskdark' || sk === 'mac' ? 'desk' : sk; else delete root.dataset.skin;
+  if (sk) root.dataset.os = sk === 'mac' ? 'mac' : 'win'; else delete root.dataset.os;
+  if (sk === 'mac') root.dataset.mac = ''; else delete root.dataset.mac;   // Classic: the Desktop layout in a late-90s Mac's clothes
+  pxMacFont(sk === 'mac');
+  if (sk === 'deskdark') root.dataset.dk = ''; else delete root.dataset.dk;
+  if (sk && sk !== 'desk' && sk !== 'mac') root.dataset.night = ''; else delete root.dataset.night;
+  if (typeof MINI !== 'undefined') MINI.clear(); if (typeof fmBuild === 'function') fmBuild(); if (px && $('#app')) osBar(); }
+// Classic's text face: while that finish is on, the pixel text face is swapped for a late-90s system face (fonts/MIT-clio-sans-97.txt)
+const MACFONT = { ff: null, on: false };
+// Classic swaps the pixel faces: PxText for Clio Sans '97 and PxSmall for Clio Text '84 9, then redraws the canvases once they load.
+function pxMacFont(on) { if (on === MACFONT.on) return; MACFONT.on = on;
+  try { if (!MACFONT.ff) { const face = (name, s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new FontFace(name, u.buffer); };
+      MACFONT.ff = [face('PxText', "@MACFONT_B64@"), face('PxSmall', "@MACSMALL_B64@")]; MACFONT.ready = Promise.all(MACFONT.ff.map(f => f.load())); }
+    for (const f of MACFONT.ff) on ? document.fonts.add(f) : document.fonts.delete(f);
+    MACFONT.ready.then(() => { readColors(); if (typeof renderAll === 'function') renderAll(); }).catch(() => {}); } catch (e) {} }
+const PX_SKINS = [['desk', 'Desktop'], ['deskdark', 'Desktop dark'], ['mac', 'Classic']];   // 2026-12-24: Charcoal became Desktop dark, and Classic took Workstation's place
+const pxSkinOf = v => v === 'mpc' ? 'mac' : PX_SKINS.some(x => x[0] === v) ? v : 'deskdark';
 // the grid: straight, triplet and dotted values (in ticks, 96 to a beat); 0 is off
 const SNAPS = [{ t: 96, l: '1/4', g: 'Straight' }, { t: 48, l: '1/8', g: 'Straight' }, { t: 24, l: '1/16', g: 'Straight' }, { t: 12, l: '1/32', g: 'Straight' }, { t: 6, l: '1/64', g: 'Straight' },
   { t: 64, l: '1/4T', g: 'Triplet' }, { t: 32, l: '1/8T', g: 'Triplet' }, { t: 16, l: '1/16T', g: 'Triplet' }, { t: 8, l: '1/32T', g: 'Triplet' },
@@ -2707,9 +2734,8 @@ const snapName = t => (SNAPS.find(s => s.t === t) || SNAPS[2]).l;
 function gridQ(t, s, how = 'round') { if (!s) return fixT(t); const b = Math.floor(t / BAR + 1e-9) * BAR, r = t - b;
   if (how === 'floor') return fixT(b + Math.min(Math.floor(r / s + 1e-9) * s, Math.floor((BAR - 1e-6) / s) * s));
   const q = b + Math.min(Math.round(r / s) * s, Math.floor((BAR - 1e-6) / s) * s); return fixT(Math.abs(b + BAR - t) < Math.abs(t - q) ? b + BAR : q); }
-function openSnap() { const tl = UI.tl; openSheet('Grid', card => { const st = h('div', 'stack'); card.append(st);
-  for (const grp of ['Straight', 'Triplet', 'Dotted', '']) { st.append(h('div', 'sec', grp || 'No grid')); const g = h('div', 'g5 hrow');   // keys, like the Edit sheet's
-    for (const s of SNAPS.filter(x => x.g === grp)) g.append(btn(s.t ? s.l : 'Off', () => { tl.snap = s.t; savePrefs(); closeSheet(); }, 'btn' + (tl.snap === s.t ? ' on' : ''))); st.append(g); } }); }
+function openSnap() { const tl = UI.tl; openSheet('Grid', card => { const g = h('div', 'lb c3 grd'), add = s => g.append(s ? osItem(s.t ? s.l : 'Off', tl.snap === s.t, () => { tl.snap = s.t; savePrefs(); closeSheet(); }) : h('i', ''));   // straight, triplet, dotted; Off under the straight ones
+  for (const [grp, blank] of [['Straight', 0], ['', 0], ['Triplet', 2], ['Dotted', 0]]) { SNAPS.filter(x => x.g === grp).forEach(add); for (let k = 0; k < blank; k++) add(null); } card.append(g); }); }
 const KEY_HI = 67, KEY_LO = -60, KEY_ROWS = KEY_HI - KEY_LO + 1,   /* the whole MIDI range: C-2 to G8 (p is semitones from C3, MIDI note 60) */ KEY_H = 24, RULER_H = 20, STRIP_H = 28; let LABEL_W = 50;
 // a chopped pad's notes carry a slice number; in Keys mode its rows (and the 16 pads) become its slices
 const hasSound = p => !!(p && (p.src === 'synth' ? p.syn : p.sample));   // a pad makes sound: a sample, or a synth patch
@@ -2731,7 +2757,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text that doesn't fit its box: a little smaller (down to 85%), else the narrow face at its size (shrunk again if it must, never below 9 px);
 // then a shorter form if it has one (data-alt), or two lines for a name in a mixer strip; past that, the ellipsis
-const FIT_SEL = '.mx2 .sname b, .lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .chip, .pls > b, .ctape';
+const FIT_SEL = '.mx2 .sname b, .lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, #sheet .btn, .li.one, .chip, .pls > b, .ctape';
 function fitFonts(root) { if (!root) return; const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)], fz = el => parseFloat(getComputedStyle(el).fontSize);
   for (const el of els) if (el.style.fontSize || el.classList.contains('nar') || el.classList.contains('two')) { el.style.fontSize = ''; el.classList.remove('two', 'nar'); }
   const RG = document.createRange(), over = list => list.filter(el => { const w = el.clientWidth; if (!w || el.scrollWidth < w) return false;   // all reads, then all writes: one layout per round
@@ -2742,7 +2768,7 @@ function fitFonts(root) { if (!root) return; const els = [...(root.matches && ro
     for (const [el, q, f, want] of plan) {
       if (!q.locked && want >= q.f0 * .85) { el.style.fontSize = want + 'px'; q.tried = true; }   // 1: a little smaller (never another typeface)
       else if (el.dataset.alt) { el.textContent = el.dataset.alt; el.style.fontSize = ''; if (el.dataset.alt2) { el.dataset.alt = el.dataset.alt2; delete el.dataset.alt2; } else delete el.dataset.alt; }   // 2: its short form
-      else if (q.locked) q.step = 2; else if (q.step === 0) { q.step = 1; q.tried = true; el.style.fontSize = Math.max(8.5, Math.round(q.f0 * .85 * 4) / 4) + 'px'; } else { el.style.fontSize = Math.max(8.5, Math.round(q.f0 * .75 * 4) / 4) + 'px'; q.step = 2; } }   // 3: down to three quarters; past that, the ellipsis
+      else if (q.locked) { if (isPx() && !el.classList.contains('nar') && !el.closest('.pxdev')) { el.classList.add('nar'); q.step = 0; } else q.step = 2; } else if (q.step === 0) { q.step = 1; q.tried = true; el.style.fontSize = Math.max(8.5, Math.round(q.f0 * .85 * 4) / 4) + 'px'; } else { el.style.fontSize = Math.max(8.5, Math.round(q.f0 * .75 * 4) / 4) + 'px'; q.step = 2; } }   // 3: down to three quarters; past that, the ellipsis
     todo = over(todo.filter(el => st.get(el).step < 2)); } }
 function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 const noteName = p => NOTE_NAMES[((p % 12) + 12) % 12] + (3 + Math.floor(p / 12));
@@ -2804,15 +2830,16 @@ let PXU = 0, PXG = 0, PXL = 0;   // the CSS size of one layout unit, of one scre
 { const fd = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
   Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', { configurable: true, get() { return fd.get.call(this); }, set(v) {
     if (PXG) { const m = /(\d+(?:\.\d+)?)px/.exec(v); if (m) { const z = +m[1], d = realDpr() || 1, dpu = this.canvas._dpu || d;   // device pixels per drawing unit: canvases draw in CSS pixels, a few say otherwise
-      v = z < 12.5 ? (d >= 2.5 ? `400 ${32 / dpu}px PxText` : `400 ${8 * Math.max(1, Math.round(PXL * d)) / dpu}px Silkscreen`) : `400 ${16 * Math.max(1, Math.round(PXG * d)) / dpu}px PxText`; } }   // each font pixel lands on whole device pixels, so pixel type stays sharp
+      v = MACFONT.on ? (z < 12.5 ? `400 ${(d >= 2.5 ? 36 : 9 * Math.max(Math.round(d), Math.round(PXG * d))) / dpu}px PxSmall` : `400 ${12 * Math.max(1, Math.round(PXG * d)) / dpu}px PxText`)   // Classic's faces: 9 and 12 pixel ems
+        : z < 12.5 ? (d >= 2.5 ? `400 ${32 / dpu}px PxText` : `400 ${8 * Math.max(1, Math.round(PXL * d)) / dpu}px PxSmall`) : `400 ${16 * Math.max(1, Math.round(PXG * d)) / dpu}px PxText`; } }   // each font pixel lands on whole device pixels, so pixel type stays sharp
     fd.set.call(this, v); } }); }
 { const ft = CanvasRenderingContext2D.prototype.fillText;   // pixel type: its left edge and baseline land on whole pixels of the canvas, so the glyphs' pixels do too
-  CanvasRenderingContext2D.prototype.fillText = function (txt, x, y, mw) { if (PXG && /PxText|Silkscreen/.test(this.font)) { const t = this.getTransform(); if (t.a > 0 && t.d > 0 && !t.b && !t.c) {
+  CanvasRenderingContext2D.prototype.fillText = function (txt, x, y, mw) { if (PXG && /PxText|PxSmall|Silkscreen/.test(this.font)) { const t = this.getTransform(); if (t.a > 0 && t.d > 0 && !t.b && !t.c) {
     const al = this.textAlign, w = al === 'left' || al === 'start' ? 0 : this.measureText(txt).width, off = al === 'center' ? w / 2 : al === 'right' || al === 'end' ? w : 0, L = Math.round(t.a * (x - off) + t.e);
     x = (L - t.e) / t.a + off; y = (Math.round(t.d * y + t.f) - t.f) / t.d; } }
     return mw === undefined ? ft.call(this, txt, x, y) : ft.call(this, txt, x, y, mw); }; }
 // the pixel look's unit: one virtual pixel is a whole number of device pixels, about 1/258 of the screen's width
-function pxUnit() { const d = realDpr() || 1, w = Math.min(innerWidth, 780), n = Math.max(1, Math.floor(d * w / 258 + .05)), gd = Math.max(1, Math.round(d * w / 430)), ld = Math.max(1, Math.round(gd * 4 / 3)); PXU = n / d; PXG = gd / d; PXL = ld / d;
+function pxUnit() { const d = realDpr() || 1, w = Math.min(innerWidth, 780), n = Math.max(1, Math.floor(d * w / 258 + .05)), gd = Math.max(1, Math.round(d * w / 430)), ld = Math.max(Math.round(d), Math.round(gd * 4 / 3)); PXU = n / d; PXG = gd / d; PXL = ld / d;
   const st = document.documentElement.style; st.setProperty('--u', PXU + 'px'); st.setProperty('--g', PXG + 'px'); st.setProperty('--gl', PXL + 'px'); }   // u: the layout's unit; g: the screen's own pixel, finer, for type, lines and drawings (2026-12-20)
 addEventListener('resize', () => { if ('px' in document.documentElement.dataset) pxUnit(); });
 // the pixel look's one top line: play, record, where you are, undo, edit, d-pad, menu, tempo; the level meter becomes a thin line under it
@@ -2824,11 +2851,11 @@ function applyTheme() {   // one body in two finishes (the old colour themes are
   if (UI.look !== 'classic') { root.dataset.px = ''; root.dataset.rd = ''; pxUnit(); pxLayout(); } else { delete root.dataset.px; delete root.dataset.rd; }
   { const m = document.getElementById('bMon'); if (m) { m.hidden = UI.look === 'classic'; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Master analyzer'); } }
   pxThemeApply();
-  const boot = document.getElementById('boot'); if (boot) { const w = boot.querySelector('.bc .wm'), wl = boot.querySelector('.bm .wm'); if (w) TT_LOGO = w.src; if (wl) TT_LOGO_LCD = wl.src; requestAnimationFrame(() => requestAnimationFrame(() => boot.remove())); }   // the logo is kept for About   // the loading screen stays until the page has its look
+  const boot = document.getElementById('boot'); if (boot) requestAnimationFrame(() => requestAnimationFrame(() => boot.remove()));   // the loading screen stays until the page has its look
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
     const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), mix = (a, pct, b) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v * pct + B[i] * (1 - pct))).join(',') + ')'; }, a = '#E5552F';
     [['accent-hi', .62, '#ffffff'], ['accent-lo', .72, '#000000'], ['accent-deep', .34, '#000000'], ['accent-ring', .52, '#111111']].forEach(([k, p, b]) => root.style.setProperty('--' + k, mix(a, p, b))); root.style.setProperty('--accent-glow', 'rgba(229,85,47,.55)'); }
-  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); }; document.fonts.load('500 12px "Instrument Sans"').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
+  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); headFit(); }; document.fonts.load('500 12px "Instrument Sans"').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
   document.body.dataset.pads = UI.padStyle === 'dark' ? 'dark' : 'tint'; readColors();
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = silver ? '#CBC8C1' : '#282725';
 }
@@ -2845,17 +2872,15 @@ function toast(msg) { msg = String(msg); INFO.last = msg; clearTimeout(INFO.t); 
   if (over > 0) { const sec = over / 40; run.style.transition = `transform ${sec.toFixed(2)}s linear .8s`; requestAnimationFrame(() => requestAnimationFrame(() => { run.style.transform = `translateX(${-over}px)`; })); ms = Math.max(ms, 800 + sec * 1000 + 1500); }
   if (wait) ms = Math.max(ms, 20000);   // (each step of the work says so again; a quiet 20 s means it ended without a word)
   INFO.until = Date.now() + ms; INFO.t = setTimeout(noteDone, ms); }
-// with the pixel look, a message takes the place of the scene's name in the top display, in the display's own colours
-function noteSeat(el) { const d = isPx() && $('#top .dpos'), r = d && d.getBoundingClientRect();
+// with the pixel look, a message takes the place of the level line, as on a program's status bar
+function noteSeat(el) { const d = isPx() && $('#meter'), r = d && d.getBoundingClientRect();
   if (!r || !r.width) { el.classList.remove('intop'); el.style.cssText = ''; return; }
   let bg = '', x = d; while (x && x !== document.body) { const c = getComputedStyle(x); if (c.backgroundImage !== 'none' || (c.backgroundColor && !/rgba\(.*, 0\)|transparent/.test(c.backgroundColor))) { bg = c.backgroundImage !== 'none' ? c.backgroundImage : c.backgroundColor; if (c.backgroundImage !== 'none') { const t = x.getBoundingClientRect(); el.style.backgroundSize = t.width + 'px ' + t.height + 'px'; el.style.backgroundPosition = (t.left - r.left) + 'px ' + (t.top - r.top) + 'px'; } break; } x = x.parentElement; }
   el.classList.add('intop'); Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', background: bg || '', color: getComputedStyle($('#dScene')).color }); if (bg && bg.includes('gradient')) { el.style.backgroundImage = bg; } }
 // a problem that needs you: a small panel under the top display that stays until it's closed, with the fix as a button when there is one
 function alertNote(msg, fix) { msg = String(msg); INFO.last = msg; let a = $('#alertn'); if (a) a.remove();
-  a = h('div', 'alertn'); a.id = 'alertn'; a.setAttribute('role', 'alert'); a.append(h('p', '', msg)); const row = h('div', 'arow');
-  if (fix) row.append(btn(fix[0], () => { a.remove(); fix[1](); }, 'btn sm fix'));
-  row.append(btn('Close', () => a.remove(), 'btn sm')); a.append(row); document.body.append(a);
-  const d = $('#top'), r = d && d.getBoundingClientRect(); if (r && r.height) a.style.top = (r.bottom + 6) + 'px'; }
+  a = h('div', 'alertn win'); a.id = 'alertn'; a.setAttribute('role', 'alertdialog'); a.append(osCaption('TurboTrack 2000', () => a.remove(), true)); const bd = h('div', 'abody'), row = h('div', 'arow'); bd.append(h('i', 'aico'), h('p', '', esc(msg)));
+  row.append(btn('Close', () => a.remove(), 'btn')); if (fix) row.append(btn(fix[0], () => { a.remove(); fix[1](); }, 'btn hot')); a.append(bd, row); document.body.append(a); }
 // a state the control already shows (a lamp, a value, the screen): said only in the d-pad's window, where you aren't looking at the control
 function hint(msg) { if (UI.panel) toast(msg); }
 function noteDone() { clearTimeout(INFO.t); const el = INFO.el; INFO.el = null; if (!el) return; if (el.id === 'pinfo') { INFO.msg = ''; el.classList.remove('msg'); updatePanel(); } else el.classList.remove('show'); }
@@ -2941,20 +2966,19 @@ async function projCleanSamples() { const used = new Set(), add = p => { if (!p)
   add(P); for (const id of usedSampleIds()) used.add(id); let n = 0;
   for (const [id, sm] of SAMPLES) if (!sm.builtin && !sm.ins && !id.startsWith('b:') && !id.startsWith('d:') && !id.startsWith('w:') && !id.startsWith('i:') && !used.has(id) && !sm.drum) { SAMPLES.delete(id); DB.del('samples', id); n++; } return n; }
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : s < 604800 ? Math.round(s / 86400) + ' d ago' : new Date(t).toLocaleDateString(); };
-const projSub = m => [m.bpm ? Math.round(m.bpm) + ' BPM' : '', m.key && typeof keyName === 'function' ? keyName(m.key) : '', m.scenes ? m.scenes + (m.scenes === 1 ? ' scene' : ' scenes') : 'empty', ago(m.modified)].filter(Boolean).join(' · ');
+const projSub = m => [m.modified > 0 ? ago(m.modified) : '', m.bpm ? Math.round(m.bpm) + ' BPM' : '', m.key && m.key.scale >= 0 && typeof keyName === 'function' ? keyName(m.key) : '', m.scenes ? m.scenes + (m.scenes === 1 ? ' scene' : ' scenes') : 'empty'].filter(Boolean).join(' · ');
 function projRow(m, onTap, cur) { const li = h('div', 'li projli' + (cur ? ' on' : '')); const dots = (m.cols || []).map(c => `<i style="background:${PAD_COLORS[c] || '#888'}"></i>`).join('');
   li.innerHTML = `<div class="lt"><b>${esc(m.name)}</b><span>${esc(projSub(m))}</span></div><div class="pdots">${dots}</div>`; li.onclick = onTap; return li; }
 function textSheet(title, value, onOk, okLabel = 'Save') { openSheet(title, card => { const inp = h('input', 'textin'); inp.value = value || ''; inp.maxLength = 30; const row = h('div', 'saveRow');
-  const go = () => { const v = tfName(inp.value, 30).trim(); if (!v) return; closeSheet(); onOk(v); }; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; row.append(inp, btn(okLabel, go, 'btn on')); card.append(row); setTimeout(() => inp.focus(), 50); }); }
+  const go = () => { const v = tfName(inp.value, 30).trim(); if (!v) return; closeSheet(); onOk(v); }; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; row.append(inp, btn(okLabel, go, 'btn hot')); card.append(row); setTimeout(() => inp.focus(), 50); }); }
 async function openProjects() {
   await projSave(); const list = await projList(), tpl = await projList('template'); let est = null; try { est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) {}
   openSheet('Projects', card => { const st = h('div', 'stack'); card.append(st);
     const g = h('div', 'g2'); g.append(btn('New project', () => { closeSheet(); openNewFrom(tpl); }, 'btn hot'), btn('Save as template', () => textSheet('Template name', P.name, async n => { await projCreate(Object.assign(JSON.parse(JSON.stringify(P)), { name: n }), 'template'); toast('Template saved: ' + n); }))); st.append(g);
     st.append(h('div', 'sec', 'Your projects')); const l = h('div', 'list');
     for (const m of list) l.append(projRow(m, () => m.id === PROJ.id ? (closeSheet(), projActions(m)) : (closeSheet(), projOpen(m.id)), m.id === PROJ.id)); st.append(l);
-    st.append(h('div', 'sec', 'Backup')); const b = h('div', 'g2'); b.append(btn('Back up everything', backupAll), btn('Restore a backup', () => $('#fileProj').click())); st.append(b);
-    const abl = { off: 'Auto backup: off', day: 'Auto backup: daily', week: 'Auto backup: weekly' }, ab = h('div', 'g2');
-    ab.append(btn(abl[AB.every], () => { AB.every = AB.every === 'off' ? 'day' : AB.every === 'day' ? 'week' : 'off'; abStore(); closeSheet(); openProjects(); }, 'btn' + (AB.every !== 'off' ? ' on' : '')));
+    st.append(h('div', 'sec', 'Backup')); const b = h('div', 'g2'); b.append(btn('Back up now', backupAll), btn('Restore…', () => $('#fileProj').click())); st.append(b);
+    st.append(h('div', 'sec', 'Automatic backup')); const ab = h('div', 'g3'); for (const [v, l] of [['off', 'Off'], ['day', 'Daily'], ['week', 'Weekly']]) ab.append(osRadio(l, AB.every === v, () => { AB.every = v; abStore(); closeSheet(); openProjects(); }));
     st.append(ab, h('p', 'note', (AB.last ? 'Last backup ' + ago(AB.last) : 'No backup yet')));
     if (est && est.usage != null) st.append(h('p', 'note', `Using ${(est.usage / 1048576).toFixed(est.usage > 1e8 ? 0 : 1)} MB of storage on this device.`)); }); }
 function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div', 'stack'); card.append(st); const l = h('div', 'list');
@@ -2964,7 +2988,7 @@ function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div
     st.append(h('div', 'sec', 'Start from')); st.append(l);
     if (tpl.length) { st.append(h('div', 'sec', 'Your templates')); const t = h('div', 'list');
       for (const m of tpl) { const li = projRow(m, async () => { closeSheet(); const r = await DB.get('projects', m.id); if (r) projNew(migrate(r.data), m.name + ' ' + new Date().toLocaleDateString()); }); t.append(li); } st.append(t);
-      const d = h('div', 'g2'); d.append(btn('Delete a template…', () => { closeSheet(); openTplDelete(tpl); })); st.append(d); } }); }
+      const d = h('div', 'g2'); d.append(btn('Delete…', () => { closeSheet(); openTplDelete(tpl); })); st.append(d); } }); }
 function openTplDelete(tpl) { openSheet('Delete a template', card => { const l = h('div', 'list'); for (const m of tpl) { const li = projRow(m, () => {}); const x = confirmBtn('Delete', 'Tap again', async () => { await DB.del('projects', m.id); await DB.del('pmeta', m.id); await projCleanSamples(); closeSheet(); hint('Template deleted'); }); x.classList.add('sm'); li.append(x); l.append(li); } card.append(l); }); }
 function projActions(m) { openSheet(m.name, card => { const st = h('div', 'stack'); card.append(st);
   const g = h('div', 'g2'); g.append(btn('Rename', () => textSheet('Rename project', P.name, n => { pushUndo('song'); P.name = n; markDirty(); renderAll(); })), btn('Duplicate', async () => { closeSheet(); await projSave(); await projNew(JSON.parse(JSON.stringify(P)), (P.name || 'Project') + ' copy'); }),
@@ -2985,8 +3009,8 @@ function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
 function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
   if (P) { projSave(); abTouched(); } }
-function savePrefs() { try { localStorage.setItem('tt-skin', UI.look === 'classic' ? 'charcoal' : UI.pxSkin || 'charcoal'); } catch (e) {}   // the splash is chosen before anything else loads
-  DB.put('kv', 'ui', { look: UI.look, pxTheme: UI.pxTheme, pxSkin: UI.pxSkin, pxPads: UI.pxPads, follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
+function savePrefs() { try { localStorage.setItem('tt-skin', pxSkinOf(UI.pxSkin)); } catch (e) {}   // the splash is chosen before anything else loads
+  DB.put('kv', 'ui', { look: UI.look, pxTheme: UI.pxTheme, pxSkin: UI.pxSkin, deskMode: UI.deskMode, follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
 
 /* ================= undo (scoped: only the part that changed is stored) ================= */
 const UNDO = [], REDO = []; let ugKey = null, ugTime = 0;
@@ -3410,7 +3434,7 @@ const ROLE_RX = [[0, /kick|808|\bbd\b|boom|thump/], [1, /snare|clap|rim|snap|\bs
 function roleSlot(p) { const n = ((p.name || '') + ' ' + (p.drum ? p.drum.mod + ' ' + p.drum.type : '')).toLowerCase(); for (const [s, rx] of ROLE_RX) if (rx.test(n)) return s;
   if (p.src === 'drum') return 2; if (p.src === 'synth') { const e = p.syn && p.syn.eng; return e === 'sub' ? 3 : e === 'sfx' ? 6 : 4; } return null; }
 function pxRoles() { if (!isPx()) return; for (const p of P.pads) { if (p.cman || !padUsed(p)) continue; const s = roleSlot(p); if (s != null && p.color !== s) p.color = s; } }
-function renderAll() { pxRoles(); renderScenes(); renderView(); updateTransport(); updatePanel(); }
+function renderAll() { pxRoles(); osTitle(); renderScenes(); renderView(); updateTransport(); updatePanel(); }
 function setView(v) { if (UI.entry) UI.entry.close(); if (typeof SB !== 'undefined' && SB.on) sbClose(); if (UI.sheet && v !== UI.view) closeSheet();   // a menu belongs to the page it was opened on: changing page closes it
   if (v !== UI.view) UI.map = null;   // Map mode belongs to the synth page: leaving it ends it, so knobs never stay stuck picking
   const from = UI.view; navReset(); UI.view = v; renderView(); savePrefs(); if (from !== v) pageMove(from, v); }
@@ -3429,7 +3453,7 @@ function renderView() {
   $('#deck').classList.toggle('min', UI.view === 'sound' && !isPx()); $('#deck').classList.toggle('pads', UI.view === 'pads'); deckFit(); if (UI.view !== 'pads') $('#dpad').innerHTML = '';
   ({ pads: renderPads, seq: renderSeq, sound: renderSound, mix: renderMix, fx: renderFx })[UI.view](V);
   const ss = !isPx() && (UI.view === 'sound' || UI.view === 'mix') && V.querySelector('.sdsong'); if (ss) ss.append(dh); $('#deck').classList.toggle('gone', !!ss); dBarFitSoon();   // the Sound page: one display, its first line the song's
-  updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top'));
+  updatePanel(); updateSoundChip(); scopeWant(); fitFonts(V); fitFonts($('#top')); headFit();
 }
 function updateTransport() {
   $('#bPlay').innerHTML = T.playing ? '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7.5 5.2 19 12 7.5 18.8z"/></svg>';
@@ -3451,8 +3475,8 @@ const WAKE = { hold: false, fails: 0, off: false };
 // the sound gate (see #gate): shown while sound is off; it fades out a moment after sound runs, so the tap that started it can't land on what's under it
 const GATE = { el: null, t: 0 };
 function gateShow(on) { const g = GATE.el || (GATE.el = $('#gate')); if (!g) return; clearTimeout(GATE.t);
-  if (on) { g.querySelector('.gt').textContent = ENG.slept ? 'Tap to wake sound' : 'Tap to start sound'; 
-    const lg = g.querySelector('.glogo'), img = document.documentElement.dataset.skin === 'mpc' ? TT_LOGO_LCD : TT_LOGO; if (img && lg.dataset.src !== img) { lg.dataset.src = img; lg.style.backgroundImage = `url(${img})`; lg.style.setProperty('--gl-img', `url(${img})`); }
+  $('#app').classList.toggle('off', on || !!(UI.sheet && UI.sheetCur && !UI.sheetCur.menu));
+  if (on) { g.querySelector('.gt').textContent = ENG.slept ? 'Tap to wake sound' : 'Tap to start sound';
     g.hidden = false; g.classList.remove('out'); return; }
   if (g.hidden || g.classList.contains('out')) return; GATE.t = setTimeout(() => { g.classList.add('out'); GATE.t = setTimeout(() => { g.hidden = true; }, 200); }, 250); }
 { const g = $('#gate'); const go = e => { e.preventDefault(); e.stopPropagation(); ensureAudio(); };
@@ -3557,16 +3581,21 @@ function playChord(pi, c) {
   const all = addBass(notes, c, kx.bass); KEYS.flip[pi] = !KEYS.flip[pi];
   return humanize(all, { strum: kx.strum, dir: kx.dir, feel: kx.feel, bassFirst: kx.bass !== 'off' }, Math.random, KEYS.flip[pi]);
 }
-// a name whose longest word is wider than its pad gets a size smaller, rather than breaking mid-word (checked once per change, a frame later)
+// a name whose longest word is wider than its pad gets a size smaller (or two), rather than breaking mid-word (checked once per change, a frame later)
 const NMFIT = new Set(); let nmRaf = 0;
-function nmFitRun() { nmRaf = 0; for (const pd of NMFIT) { const n = pd.querySelector('.nm'); if (!n || !pd.isConnected) continue; n.classList.remove('fit'); const w = n.clientWidth, words = n.textContent.split(/\s+/), g = nmFitRun.g || (nmFitRun.g = document.createElement('canvas').getContext('2d')); g.font = getComputedStyle(n).font; if (words.some(x => g.measureText(x).width > w) || n.scrollHeight > n.clientHeight + 2) n.classList.add('fit'); } NMFIT.clear(); }
+function nmFitRun() { nmRaf = 0; const g = nmFitRun.g || (nmFitRun.g = document.createElement('canvas').getContext('2d'));
+  for (const pd of NMFIT) { const n = pd.querySelector('.nm'); if (!n || !pd.isConnected) continue; const sel = pd.classList.contains('sel'); if (sel) pd.classList.remove('sel');   // measured as it is when not picked, so picking a pad never changes the size of its name
+    n.classList.remove('fit', 'fit2'); const words = n.textContent.split(/\s+/), wide = () => { const cs = getComputedStyle(n); g.font = cs.font; const w = n.clientWidth * parseFloat(g.font) / parseFloat(cs.fontSize); return words.some(x => g.measureText(x).width > w); };   // (the pixel faces get a size of their own on a canvas)
+   
+    if (wide() || n.scrollHeight > n.clientHeight + 2) { n.classList.add('fit'); if (isPx() && wide()) n.classList.add('fit2'); } if (sel) pd.classList.add('sel'); }
+  NMFIT.clear(); }
 function padArtFit() { const g = document.querySelector('.padsView .grid'), p = g && g.querySelector('.pad:not(.kp)'); if (!p) return; g.classList.toggle('noart', p.offsetHeight < 60);
   // as many lines of name as fit above the pad's number (two, or one on a short pad), whole lines only, so a name never runs into the number
   const nm = p.querySelector('.nm'), pn = p.querySelector('.pn'); if (!nm || !pn || !isPx()) { g.style.removeProperty('--nml'); return; }
   const cs = getComputedStyle(nm), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.1, room = pn.getBoundingClientRect().top - nm.getBoundingClientRect().top - (parseFloat(cs.paddingTop) || 0) - 1;
   g.style.setProperty('--nml', String(room >= 2 * lh ? 2 : 1)); g.classList.toggle('tight', room >= 2 * lh && room < 2 * lh + 3 * PXU); }   // tight: two lines just fit, so the selected name's highlight drops its extra padding
 function refreshPadDots() {
-  const grid = document.querySelector('.grid'); if (!grid) return; grid.classList.toggle('swapping', UI.swapFrom != null && !UI.keys); const sc = P.scenes[UI.scene], chop = padChop(), kb = document.querySelector('.kbtn'); if (kb) kb.textContent = chopOf(UI.pad) ? 'Chop' : 'Keys'; const km = UI.keys && document.querySelector('.padsView .kmode'); if (km) { const ml = keysModeLabel(UI.pad), [lg, sh] = km.children; if (lg && lg.textContent !== ml + ' ▾') { lg.textContent = ml + ' ▾'; sh.textContent = (ml === '16 Levels' ? 'Levels' : ml) + ' ▾'; } }   // the mode key follows the Keys sheet as it changes
+  const grid = document.querySelector('.grid'); if (!grid) return; grid.classList.toggle('swapping', UI.swapFrom != null && !UI.keys); const sc = P.scenes[UI.scene], chop = padChop(), kb = document.querySelector('.kbtn'); if (kb) kb.textContent = chopOf(UI.pad) ? 'Chop' : 'Keys'; const km = UI.keys && document.querySelector('.padsView .kmode'); if (km) { const ml = keysModeLabel(UI.pad), b = km.querySelector('b'); if (b.textContent !== ml) b.textContent = ml; }   // the mode key follows the Keys sheet as it changes
   [...grid.children].forEach(pd => { const cell = +pd.dataset.cell; let pi, name;
     let pn = null, kc = null;
     if (UI.keys) { pi = UI.pad; if (chop) name = cell < chop.pts.length ? sliceName(UI.pad, cell) : '—'; else { kc = keyCell(cell); name = kc.name; pn = kc.pn; }
@@ -3610,17 +3639,19 @@ let tagSeq = 1;
    remembered by its pointer id and released by a window-wide listener, wherever it lifts. */
 /* Taps: on iOS, a touch WebKit never saw lift (easy with several fingers on the pads) stops it turning taps into clicks: buttons
    still light up but do nothing. So for touch, a button acts when the finger lifts on it (it barely moved), and the click
-   WebKit may send afterwards is dropped, so nothing ever runs twice. Mouse and the d-pad are unchanged. */
-const TAP = { el: null, id: -1, x: 0, y: 0, done: null, at: 0 }, TAPSEL = 'button, .li, .lrow';
-document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const el = e.target.closest && e.target.closest(TAPSEL);
+   WebKit may send afterwards is dropped, so nothing ever runs twice. Mouse and the d-pad are unchanged.
+   Chrome sends that click to whatever is under the finger by then. When the button opened a dialog, that is the dialog's backdrop,
+   which would shut it again: so the first click after a tap, where the tap was, is dropped too, whatever it lands on. */
+const TAP = { el: null, id: -1, x: 0, y: 0, done: null, at: 0, own: false }, TAPSEL = 'button, .li, .lrow';
+document.addEventListener('pointerdown', e => { TAP.own = false; if (e.pointerType !== 'touch') return; const el = e.target.closest && e.target.closest(TAPSEL);
   TAP.el = el && !el.disabled ? el : null; TAP.id = e.pointerId; TAP.x = e.clientX; TAP.y = e.clientY; }, true);
 document.addEventListener('pointermove', e => { if (TAP.el && e.pointerId === TAP.id && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) > 12) TAP.el = null; }, true);
 document.addEventListener('pointercancel', e => { if (e.pointerId === TAP.id) TAP.el = null; }, true);
 document.addEventListener('pointerup', e => { const el = TAP.el; if (!el || e.pointerId !== TAP.id) return; TAP.el = null; if (!el.isConnected || el.disabled) return;
   const hit = document.elementFromPoint(e.clientX, e.clientY); if (!hit || (hit !== el && !el.contains(hit))) return;
-  TAP.done = el; TAP.at = performance.now(); el.click(); }, true);
+  TAP.done = el; TAP.at = performance.now(); TAP.own = true; el.click(); }, true);
 document.addEventListener('click', e => { if (!e.isTrusted || !TAP.done || performance.now() - TAP.at > 900) return;
-  if (TAP.done === e.target || TAP.done.contains(e.target) || !TAP.done.isConnected) { e.stopImmediatePropagation(); e.preventDefault(); TAP.done = null; } }, true);
+  if (TAP.done === e.target || TAP.done.contains(e.target) || !TAP.done.isConnected || (TAP.own && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 24)) { e.stopImmediatePropagation(); e.preventDefault(); TAP.done = null; TAP.own = false; } }, true);
 const PADPTR = new Map();
 function padPress(e, down, up) { e.preventDefault(); const old = PADPTR.get(e.pointerId); if (old) { PADPTR.delete(e.pointerId); old(); } PADPTR.set(e.pointerId, up); down(); }
 function padRelease(e) { const f = PADPTR.get(e.pointerId); if (f) { PADPTR.delete(e.pointerId); f(); }
@@ -3768,7 +3799,7 @@ function zoomV(f) { const tl = UI.tl, viewH = noteH() - RULER_H, mid = (vOff() +
   if (tl.mode === 'bank') tl.rv = clamp(Math.round((tl.rv || 16) / f * 100) / 100, 4, 16); else tl.kh = clamp((tl.kh || KEY_H) * f, 14, 56);
   const v = mid * rowH() - viewH / 2; if (tl.mode === 'bank') tl.by = v; else tl.sy = v; drawTL(); }
 function zoomTL(f) { const tl = UI.tl, mid = x2t(LABEL_W + (TL.W - LABEL_W) / 2); tl.zoom = clamp(tl.zoom * f, (TL.W - LABEL_W) / (tlLen() * 1.02), 3); tl.sx = mid - (TL.W - LABEL_W) / 2 / tl.zoom; drawTL(); }
-function sizeTL() { if (!TL.cv) return; LABEL_W = isPx() ? Math.round(34 * PXU) : 50; const r = innerBox(TL.cv.parentNode); TL.dpr = PXG ? Math.min(3, realDpr() || 1) : Math.min(3, window.devicePixelRatio || 1);   /* at the phone's own pixels, so the lane names stay sharp: the drawing itself still snaps to whole points */ TL.W = r.width; TL.H = r.height;
+function sizeTL() { if (!TL.cv) return; LABEL_W = isPx() ? Math.max(40, Math.round(34 * PXU)) : 50; const r = innerBox(TL.cv.parentNode); TL.dpr = PXG ? Math.min(3, realDpr() || 1) : Math.min(3, window.devicePixelRatio || 1);   /* at the phone's own pixels, so the lane names stay sharp: the drawing itself still snaps to whole points */ TL.W = r.width; TL.H = r.height;
   TL.cv.width = Math.round(r.width * TL.dpr); TL.cv.height = Math.round(r.height * TL.dpr); drawTL(); }
 // a colour at an alpha, whatever form the theme gives it in (hex, rgb, a name): read back through a canvas, which always answers #rrggbb or rgba()
 const TLA = { g: null, m: new Map() };
@@ -3888,7 +3919,7 @@ const OVER_FLIP = 56;   // how far past the end a vertical swipe pulls before it
 const velNotes = () => (P.scenes[UI.scene].notes[UI.pad] || []).map(n => ({ pi: UI.pad, n }));
 const velY = v => { const top = noteH() + 7, bot = TL.H - 4; return bot - (bot - top) * v; }, velV = y => { const top = noteH() + 7, bot = TL.H - 4; return clamp(Math.round((bot - y) / (bot - top) * 100) / 100, .01, 1); };
 function drawVelLane(g) { const tl = UI.tl, W = TL.W, y0 = noteH(), H = TL.H, open = tl.velOpen !== false;
-  g.fillStyle = COL.bg; g.fillRect(0, y0, W, H - y0); g.fillStyle = COL.line; g.fillRect(0, y0, W, 1); g.fillRect(LABEL_W - 1, y0, 1, H - y0); g.font = '400 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute; g.fillText(open ? 'Vel ▾' : 'Vel ▸', 6, open ? y0 + 12 : (y0 + H) / 2);
+  g.fillStyle = COL.bg; g.fillRect(0, y0, W, H - y0); g.fillStyle = COL.line; g.fillRect(0, y0, W, 1); g.fillRect(LABEL_W - 1, y0, 1, H - y0); g.font = '400 10.5px ' + FONT_LCD; g.textBaseline = 'middle'; g.fillStyle = COL.mute; { const y = open ? y0 + 12 : Math.round((y0 + H) / 2); osFoldMark(g, 5, y, open, COL.mute); g.fillText('Vel', 5 + Math.round(12 * PXL), y); }
   if (!open) return; const SEL = new Set(selItems().map(x => x.n)), col = PAD_COLORS[P.pads[UI.pad].color], d = TL.drag;
   g.save(); g.beginPath(); g.rect(LABEL_W, y0 + 1, W - LABEL_W, H - y0 - 1); g.clip(); g.fillStyle = COL.ink; g.globalAlpha = .05; g.fillRect(LABEL_W, Math.round(velY(.5)), W, 1); g.globalAlpha = 1;
   for (const { n } of velNotes()) { const x = Math.round(t2x(n.t)) + 1; if (x < LABEL_W - 4 || x > W + 4) continue; const y = velY(n.v), on = SEL.has(n);
@@ -4116,8 +4147,8 @@ function openShapes() {
     ['Swell', () => [{ t: 0, v: lo, c: .5 }, { t: len / 2, v: base, c: -.5 }, { t: len, v: lo, c: 0 }]],
     ['Pump (every beat)', () => { const a = []; for (let t = 0; t < len; t += BEAT) { a.push({ t, v: s === -1 && i === 0 ? base * .25 : lo, c: -.6 }); a.push({ t: t + BEAT * .85, v: base, c: 0 }); } return a; }],
     ['Pan sweep', () => { const a = []; for (let t = 0; t <= len; t += BAR) a.push({ t, v: (t / BAR) % 2 ? .85 : .15, c: 0 }); return a; }], ['Clear lane', () => []]];
-  openSheet(keyMeta(key).label + ' shapes', card => { const g = h('div', 'g2');
-    for (const [l, fn] of shapes) g.append(btn(l, () => { pushUndo('scene:' + UI.scene); const pts = lanePts(true); pts.length = 0; pts.push(...fn()); if (!pts.length) cleanLane(); UI.tl.selPt = -1; syncScene(UI.scene); markDirty(); closeSheet(); }, 'btn' + (l === 'Clear lane' ? ' warn' : '')));
+  openSheet(keyMeta(key).label + ' shapes', card => { const g = h('div', 'lb c2');
+    for (const [l, fn] of shapes) g.append(osItem(l, false, () => { pushUndo('scene:' + UI.scene); const pts = lanePts(true); pts.length = 0; pts.push(...fn()); if (!pts.length) cleanLane(); UI.tl.selPt = -1; syncScene(UI.scene); markDirty(); closeSheet(); }));
     card.append(g); });
 }
 
@@ -4178,7 +4209,7 @@ async function importFiles(files, firstPad) {
 }
 function openLibrary() {
   openSheet('Sound library', card => {
-    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search sounds'; q.style.flex = '1'; top.append(q, btn('Import', () => { closeSheet(); pickAudio(UI.pad); }, 'btn on')); card.append(top);
+    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search sounds'; q.style.flex = '1'; top.append(q, btn('Import…', () => { closeSheet(); pickAudio(UI.pad); })); card.append(top);
     const box = h('div', 'stack'); box.style.marginTop = '10px'; card.append(box);
     const used = usedSampleIds();
     const draw = () => { box.innerHTML = ''; const f = q.value.trim().toLowerCase(), all = [...SAMPLES.values()].filter(s => !s.frz && !s.wt && !s.drum && !s.x && !s.ins && !s.aud && (!f || s.name.toLowerCase().includes(f)));
@@ -4190,7 +4221,7 @@ function openLibrary() {
           li.innerHTML = `<div class="lt"><b>${esc(s.name)}</b><span>${b ? (b.frames / b.sr).toFixed(2) + ' s' : 'Built-in'}${s.kit && s.kit[3] === 'loop' ? ' · loops' : ''}${used.has(s.id) ? ' · in use' : ''}</span></div>`;
           const pv = btn('▶', e => { e.stopPropagation(); if (s.kit) buildBuiltin(s.kit[0]); previewSample(s.id); }, 'btn xs'); pv.setAttribute('aria-label', 'Preview ' + s.name); li.append(pv);
           li.append(btn('Use', e => { e.stopPropagation(); pushUndo('pad:' + UI.pad); touchPad(UI.pad); const kit2 = s.kit; if (kit2) buildBuiltin(kit2[0]);
-            Object.assign(P.pads[UI.pad], { sample: s.id, name: s.name.slice(0, 12), start: 0, end: 1 }, kit2 ? Object.assign({ mode: kit2[3], rel: kit2[4] }, JUNGLE_PAD[kit2[0]] || {}) : {}); syncPad(UI.pad); markDirty(); audition(UI.pad); draw(); }, 'btn xs on'));
+            Object.assign(P.pads[UI.pad], { sample: s.id, name: s.name.slice(0, 12), start: 0, end: 1 }, kit2 ? Object.assign({ mode: kit2[3], rel: kit2[4] }, JUNGLE_PAD[kit2[0]] || {}) : {}); syncPad(UI.pad); markDirty(); audition(UI.pad); draw(); }, 'btn xs'));
           if (!s.builtin && !used.has(s.id)) li.append(confirmBtn('✕', 'Delete?', () => { deleteSample(s.id); draw(); }, 'btn xs warn'));
           list.append(li); }
         box.append(list); }
@@ -4212,35 +4243,35 @@ function placeSheet() { const S = $('#sheet'); if (S.hidden) return; const app =
   let top = v.top, sl = v.left, sr = v.right;
   if (ss) { const r = R(ss), sd = R(ss.closest('.sd')); if (r.height) { top = r.bottom - 1; sl = sd.left; sr = sd.right; } }   // the Sound page: its own display's song line
   else { const d = R(dk), rl = R($('#drule')), m = R($('#bMenu')); if (d.height && m.height) { top = rl && rl.height ? rl.bottom - 1 : Math.round((m.bottom + R($('#scenes')).top) / 2); sl = d.left; sr = d.right; } }
-  if (isPx()) { const card = S.querySelector('.card'), tp = $('#top'); if (card && tp) { card.style.removeProperty('max-height'); const lim = tp.getBoundingClientRect().top, cb = card.getBoundingClientRect().bottom, mx = parseFloat(getComputedStyle(card).maxHeight) || 1e4; if (cb - lim < mx && cb > lim + 100) card.style.setProperty('max-height', Math.round(cb - lim) + 'px', 'important'); } return; }   // the pixel look's menus rise from the bottom no higher than the top bar, which already sits clear of a phone's status bar
+  if (isPx()) { const card = S.querySelector('.card'); if (card && card.classList.contains('mnu')) return osDrop(card); const tp = $('#app').classList.contains('fold') ? $('#top') : $('#meter'); if (card && tp) { card.style.removeProperty('max-height'); const lim = tp.getBoundingClientRect().bottom + 3, cb = card.getBoundingClientRect().bottom, mx = parseFloat(getComputedStyle(card).maxHeight) || 1e4; if (cb - lim < mx && cb > lim + 100) card.style.setProperty('max-height', Math.round(cb - lim) + 'px', 'important'); } return; }   // the pixel look's menus rise from the bottom no higher than the top bar, which already sits clear of a phone's status bar
   sl = Math.max(0, sl); sr = Math.min(document.documentElement.clientWidth, sr); Object.assign(S.style, { left: sl + 'px', top: top + 'px', width: (sr - sl) + 'px', height: (v.bottom - top) + 'px' }); }
 /* Menus opened from another menu get a Back key to it (the d-pad's Back does the same); the one they came from is rebuilt fresh. */
-// the pixel look: a menu's title bar holds still and only the list under it scrolls (anything added to the menu later joins the list)
-function sheetWrap(card) { const bd = h('div', 'shBody'), mv = () => { for (const e of [...card.children]) if (e !== bd && !e.classList.contains('shTitle')) bd.append(e); };
-  mv(); card.append(bd); if (card._mo) card._mo.disconnect(); card._mo = new MutationObserver(() => { if (bd.isConnected) mv(); }); card._mo.observe(card, { childList: true }); }
-const sheetScroller = card => (card && card.querySelector(':scope > .shBody')) || card;
-function openSheet(title, build, onClose) { const from = UI.justClosed && UI.justClosed.title !== title ? UI.justClosed : null; UI.justClosed = null;
+// a dialog: its title bar and its row of keys hold still, and only what is between them scrolls (anything added later joins it), beside the system's scroll bar
+function sheetWrap(card) { const bd = h('div', 'shBody'), mv = () => { for (const e of [...card.children]) if (!e.matches('.shTitle,.osw,.shBtns')) bd.append(e); osGroups(bd); };
+  mv(); const sw = osScroll(bd), bt = card.querySelector(':scope > .shBtns'); card.append(sw); if (bt) card.append(bt); if (card._mo) card._mo.disconnect(); card._mo = new MutationObserver(() => { if (bd.isConnected) mv(); }); card._mo.observe(card, { childList: true }); }
+const sheetScroller = card => (card && card.querySelector('.shBody')) || card;
+function openSheet(title, build, onClose) { const from = UI.justClosed && UI.justClosed.title !== title ? UI.justClosed : null, at = UI.sheet ? null : UI.dropAt; UI.justClosed = null; UI.dropAt = null;
   if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } UI.sheetClose = onClose || null; navReset(); const S = $('#sheet'), card = S.querySelector('.card'); card.innerHTML = ''; const hd = h('div', 'shTitle');
   UI.sheetCur = { title, build, onClose, back: from }; UI.sheetBack = from ? () => { const b = from; closeSheet(); UI.justClosed = b.back; openSheet(b.title, b.build, b.onClose); } : null;
-  if (from) { const bk = btn('‹ Back', UI.sheetBack, 'btn sm shBack'); bk.setAttribute('aria-label', 'Back to ' + from.title); hd.append(bk); }
-  const cut = title.indexOf(' · '), tt = h('div', 'shtt'); tt.append(h('span', '', esc(cut > 0 ? title.slice(0, cut) : title))); if (cut > 0) tt.append(h('small', '', esc(title.slice(cut + 3))));   // "Keys · Hoover": the name, and what it's for underneath, like the sound browser
-  hd.append(tt, btn('Close', closeSheet, 'btn sm')); card.append(hd); build(card); if (isPx()) sheetWrap(card); S.hidden = false; UI.sheet = true; placeSheet(); fitFonts(card); card.scrollTop = 0; sheetScroller(card).scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
-function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; renderScenes(); renderView(); }
+  card.className = 'card'; card.removeAttribute('style'); card._at = null; osDialog(card, hd, title, from); build(card); if (at && at.isConnected && [...card.children].every(e => e.matches('.shTitle,.shBtns,.list,.lb'))) { card.classList.add('mnu', 'drop'); card._at = at; }
+  if (isPx()) sheetWrap(card); const mn = card.classList.contains('mnu'); UI.sheetCur.menu = mn; S.classList.toggle('pop', mn); S.hidden = false; UI.sheet = true; $('#app').classList.toggle('off', !mn); $('#bMenu').classList.toggle('on', mn && !card._at); placeSheet(); fitFonts(card); osRgFit(card); card.scrollTop = 0; sheetScroller(card).scrollTop = 0; if (UI.panel) requestAnimationFrame(updatePanel); }
+function closeSheet() { if (UI.sheet && UI.sheetCur) { const jc = UI.justClosed = UI.sheetCur; setTimeout(() => { if (UI.justClosed === jc) UI.justClosed = null; }, 400); } UI.sheetCur = null; if (UI.sheetClose) { const f = UI.sheetClose; UI.sheetClose = null; f(); } navReset(); $('#sheet').hidden = true; UI.sheet = false; $('#app').classList.remove('off'); $('#bMenu').classList.remove('on'); renderScenes(); renderView(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('click', e => { const c = !UI.sheet && e.target.closest ? e.target.closest('.cb') : null; UI.dropAt = c && !c.closest('#sheet') ? c : null; }, true);   // a drop-down's list opens under it
 function confirmBtn(label, again, fn, cls = 'btn warn') { const b = btn(label, e => { if (e) e.stopPropagation(); if (b._armed) { fn(); return; } b._armed = true; b.textContent = again; setTimeout(() => { b._armed = false; b.textContent = label; }, 3000); }, cls); return b; }
 function openSceneSheet(i) {
   const sc = P.scenes[i];
   openSheet('Scene ' + (i + 1), card => {
-    const names = ['Intro', 'Verse', 'Pre', 'Chorus', 'Hook', 'Drop', 'Break', 'Bridge', 'Outro'], chips = h('div', 'chips'); chips.style.flexWrap = 'wrap';
-    const inp = h('input', 'textin'); inp.value = sc.name; inp.placeholder = 'Or type a label'; inp.maxLength = 14; inp.onfocus = () => pushUndo('scene:' + i); inp.oninput = () => { sc.name = tfName(inp.value, 14); markDirty(); };
-    for (const n of names) { const c = h('button', 'chip' + (sc.name === n ? ' on' : ''), n); c.onclick = () => { pushUndo('scene:' + i); sc.name = sc.name === n ? '' : n; inp.value = sc.name; [...chips.children].forEach(x => x.classList.toggle('on', x.textContent === sc.name)); markDirty(); }; chips.append(c); }
-    const st = h('div', 'stack'); st.append(chips, inp);
+    const names = ['Intro', 'Verse', 'Pre', 'Chorus', 'Hook', 'Drop', 'Break', 'Bridge', 'Outro'], chips = h('div', 'lb c3');
+    const inp = h('input', 'textin'); inp.value = sc.name; inp.placeholder = 'Label'; inp.setAttribute('aria-label', 'Label'); inp.maxLength = 14; inp.onfocus = () => pushUndo('scene:' + i); inp.oninput = () => { sc.name = tfName(inp.value, 14); markDirty(); };
+    for (const n of names) { const c = h('button', 'li one' + (sc.name === n ? ' on' : ''), n); c.onclick = () => { pushUndo('scene:' + i); sc.name = sc.name === n ? '' : n; inp.value = sc.name; [...chips.children].forEach(x => x.classList.toggle('on', x.textContent === sc.name)); markDirty(); }; chips.append(c); }
+    const st = h('div', 'stack'); st.append(inp, chips);
     const g = h('div', 'g2');
     g.append(paramEl({ label: 'Length', min: 1, max: 16, step: 1, coarse: 1, big: 4, get: () => sc.bars, set: v => { sc.bars = v; UI.tl.zoom = null; syncScene(i); markDirty(); }, onStart: () => pushUndo('scene:' + i), def: 4, fmt: v => v + (v > 1 ? ' bars' : ' bar'), noFocus: true }),
       paramEl({ label: 'Repeats in song', min: 1, max: 8, step: 1, coarse: 1, big: 1, get: () => sc.repeat, set: v => { sc.repeat = v; syncScene(i); markDirty(); }, onStart: () => pushUndo('scene:' + i), def: 1, fmt: v => '×' + v, noFocus: true }));
     st.append(g);
     const a = h('div', 'g2');
-    a.append(btn('Copy, paste, move…', () => { closeSheet(); if (UI.scene !== i) selectScene(i); openEdit(); }));
+    a.append(btn('Copy or move…', () => { closeSheet(); if (UI.scene !== i) selectScene(i); openEdit(); }));
     a.append(confirmBtn('Clear scene', 'Tap again to clear', () => { pushUndo('scene:' + i); P.scenes[i] = Object.assign(emptyScene(), { bars: sc.bars }); syncScene(i); markDirty(); closeSheet(); }));
     const b2 = h('div', 'g2'); b2.append(btn('Add a scene after', () => { closeSheet(); insertScene(i, false); }, 'btn' + (P.scenes.length >= MAX_SCENES ? ' dis' : '')), confirmBtn('Remove scene', 'Tap again to remove', () => { closeSheet(); deleteScene(i); }));
     st.append(a, b2); card.append(st);
@@ -4248,85 +4279,57 @@ function openSceneSheet(i) {
 }
 let taps = [];
 function openTempo() {
-  openSheet('Tempo & click', card => { const g = h('div', 'g2');
+  openSheet('Tempo & click', card => {
     const tp = paramEl({ label: 'Tempo', min: 40, max: 220, step: .1, coarse: 1, big: 10, dragStep: 1, entry: ENTRY.bpm, get: () => P.bpm, set: v => { P.bpm = v; syncSong(); markDirty(); }, onStart: () => pushUndo('song'), def: 96, fmt: v => (+v.toFixed(1)) + ' BPM', noFocus: true });
-    g.append(tp, paramEl({ label: 'Swing', min: 0, max: 1, step: .04, coarse: .2, entry: ENTRY.swing, get: () => P.swing, set: v => { P.swing = v; syncSong(); markDirty(); }, onStart: () => pushUndo('song'), def: 0, fmt: v => Math.round(50 + v * 25) + '%', noFocus: true }));
-    const tap = btn('Tap tempo', () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) { const iv = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); P.bpm = clamp(Math.round(60000 / iv), 40, 220); tp._upd(); syncSong(); markDirty(); } });
+    const swEl = paramEl({ label: 'Swing', min: 0, max: 1, step: .04, coarse: .2, entry: ENTRY.swing, get: () => P.swing, set: v => { P.swing = v; syncSong(); markDirty(); }, onStart: () => pushUndo('song'), def: 0, fmt: v => Math.round(50 + v * 25) + '%', noFocus: true });
+    const tap = btn('Tap tempo', () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500); taps.push(n); if (taps.length >= 3) { const iv = (taps[taps.length - 1] - taps[0]) / (taps.length - 1); P.bpm = clamp(Math.round(60000 / iv), 40, 220); tp._upd(); syncSong(); markDirty(); } }, 'btn tapk');
     // the swing grid: which steps get pushed late (1/16 for hats and breaks, 1/8 for a shuffle, 1/32 for fast rolls)
-    const swRow = (cur, set) => { const w = h('div', ''), row = h('div', 'g3 hrow'); [[48, '1/8'], [24, '1/16'], [12, '1/32']].forEach(([v, l]) => row.append(btn(l, () => set(v), 'btn' + (cur === v ? ' on' : '')))); w.append(h('div', 'sec', 'Swing on'), row); return w; };
-    tap.style.height = '56px'; tap.style.width = '100%'; tap.style.justifyContent = 'center';
-    const g1 = h('div', 'g2'), swEl = g.lastChild; g1.append(swEl); card.append(g, tap, g1, swRow(P.swq || 24, v => { if ((P.swq || 24) === v) return; pushUndo('song'); P.swq = v; syncSong(); markDirty(); closeSheet(); openTempo(); }));
+    const swRow = (cur, set) => { const row = h('div', 'g3 hrow'); [[48, '1/8'], [24, '1/16'], [12, '1/32']].forEach(([v, l]) => row.append(osRadio(l, cur === v, () => set(v)))); return row; };
+    card.append(tp, tap, h('div', 'sec', 'Song swing'), swEl, swRow(P.swq || 24, v => { if ((P.swq || 24) === v) return; pushUndo('song'); P.swq = v; syncSong(); markDirty(); closeSheet(); openTempo(); }));
     // this pad's groove: the song's swing or its own, and a timing offset (hats a touch late, a snare a touch early)
     { const pi = UI.pad, pad = P.pads[pi], own = pad.swg != null, set = (k, v) => { pad[k] = v; touchPad(pi); syncPad(pi); markDirty(); };
       card.append(h('div', 'sec', 'This pad · ' + esc(padLabel(pi) + ' ' + (pad.name || ''))));
-      const row = h('div', 'g2'); row.append(btn('Song swing · ' + Math.round(50 + P.swing * 25) + '% · 1/' + 384 / (P.swq || 24), () => { pushUndo('pad:' + pi); set('swq', null); set('swg', null); closeSheet(); openTempo(); }, 'btn' + (own ? '' : ' on')), btn('Own swing', () => { if (own) return; pushUndo('pad:' + pi); set('swq', P.swq || 24); set('swg', P.swing); closeSheet(); openTempo(); }, 'btn' + (own ? ' on' : ''))); card.append(row);
-      const g2 = h('div', 'g2'); g2.style.marginTop = '8px';
-      if (own) g2.append(paramEl({ label: 'Swing', min: 0, max: 1, step: .04, coarse: .2, entry: ENTRY.swing, get: () => pad.swg, set: v => set('swg', v), onStart: () => pushUndo('pad:' + pi), def: P.swing, fmt: v => Math.round(50 + v * 25) + '%', noFocus: true }));
+      const row = h('div', 'g1'); row.append(osRadio('Song swing · ' + Math.round(50 + P.swing * 25) + '% · 1/' + 384 / (P.swq || 24), !own, () => { pushUndo('pad:' + pi); set('swq', null); set('swg', null); closeSheet(); openTempo(); }), osRadio('Own swing', own, () => { if (own) return; pushUndo('pad:' + pi); set('swq', P.swq || 24); set('swg', P.swing); closeSheet(); openTempo(); })); card.append(row);
+      const g2 = h('div', 'g2');
+      if (own) g2.append(paramEl({ label: 'Swing', min: 0, max: 1, step: .04, coarse: .2, entry: ENTRY.swing, get: () => pad.swg, set: v => set('swg', v), onStart: () => pushUndo('pad:' + pi), def: P.swing, fmt: v => Math.round(50 + v * 25) + '%', noFocus: true }), Object.assign(swRow(pad.swq || P.swq || 24, v => { pushUndo('pad:' + pi); set('swq', v); closeSheet(); openTempo(); }), { className: 'g3 hrow wide' }));
       g2.append(paramEl({ label: 'Timing', min: -40, max: 40, step: .5, coarse: 2, big: 10, entry: ENTRY.ms, get: () => pad.tim || 0, set: v => set('tim', v), onStart: () => pushUndo('pad:' + pi), def: 0, bipolar: true, fmt: v => !v ? 'On time' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' ms ' + (v > 0 ? 'late' : 'early'), noFocus: true }));
-      if (!own) g2.style.gridTemplateColumns = '1fr'; card.append(g2);
-      if (own) card.append(swRow(pad.swq || P.swq || 24, v => { pushUndo('pad:' + pi); set('swq', v); closeSheet(); openTempo(); })); }
-    const ck = h('div', 'g2'), pick = (title, opts, cur, set) => { card.append(h('div', 'sec', title)); const row = h('div', 'g3 hrow');
-      opts.forEach(([v, l]) => row.append(btn(l, () => { set(v); savePrefs(); sendClick(); closeSheet(); openTempo(); }, 'btn' + (cur === v ? ' on' : '')))); card.append(row); };
+      card.append(g2); }
+    const pick = (title, opts, cur, set) => { card.append(h('div', 'sec', title)); const row = h('div', 'g3 hrow');
+      opts.forEach(([v, l]) => row.append(osRadio(l, cur === v, () => { set(v); savePrefs(); sendClick(); closeSheet(); openTempo(); }))); card.append(row); };
     pick('Click', [['off', 'Off'], ['rec', 'Recording'], ['always', 'Always']], UI.click, v => UI.click = v);
-    pick('Count-in when recording', [[0, 'Off'], [1, '1 bar'], [2, '2 bars']], UI.countIn, v => UI.countIn = v);
-    const cv = paramEl({ label: 'Click volume', min: 0, max: 1, step: .05, coarse: .1, get: () => UI.clickVol, set: v => { UI.clickVol = v; sendClick(); savePrefs(); }, def: .5, fmt: v => Math.round(v * 100) + '%', noFocus: true }); cv.style.marginTop = '14px';
-    card.append(cv, h('p', 'note', 'Not included in exports.')); });
+    const cv = paramEl({ label: 'Click volume', min: 0, max: 1, step: .05, coarse: .1, get: () => UI.clickVol, set: v => { UI.clickVol = v; sendClick(); savePrefs(); }, def: .5, fmt: v => Math.round(v * 100) + '%', noFocus: true });
+    card.append(cv, h('p', 'note', 'Not included in exports.'));
+    pick('Count-in when recording', [[0, 'Off'], [1, '1 bar'], [2, '2 bars']], UI.countIn, v => UI.countIn = v); });
 }
 // monitoring (crossfeed, headphone correction) has gone: the engine is told it's off, in case a saved state ever asked for it
 function sendMonitor() { send({ t: 'monitor', mode: 0, phones: '' }); }
 /* The main menu: grouped the way most music apps order theirs (the project and its files, editing, sound, settings, help); anything with
    more than a couple of choices opens its own page (›), so this one stays short. */
 function openMenu() {
-  openSheet('Menu', card => { const st = h('div', 'stack'), row = (label, sub, fn, cls = '') => st.append(btn(`${label}${sub ? ` <span class="lsub">${sub}</span>` : ''}`, fn, 'btn ' + cls)), sec = t => st.append(h('div', 'sec', t));
-    const inp = h('input', 'textin'); inp.value = P.name; inp.maxLength = 30; inp.setAttribute('aria-label', 'Project name'); inp.placeholder = 'Project name'; inp.onfocus = () => pushUndo('song'); inp.oninput = () => { P.name = inp.value; markDirty(); };
-    st.append(inp); if (!DB.ok) st.append(h('p', 'note', 'This browser isn\'t keeping your work: save a backup from Projects.'));
-    sec('Project');
-    row('Projects…', 'open, new, templates, backups', () => { closeSheet(); openProjects(); });
-    row('Export…', 'mix, stems or MIDI', () => { closeSheet(); openExport(); });
-    row('Console…', conOn() ? conName() : 'none', () => { closeSheet(); openConsolePicker(); });
-    row('Tempo & click…', `${+P.bpm.toFixed(1)} BPM · swing ${Math.round(50 + P.swing * 25)}%`, () => { closeSheet(); openTempo(); });
-    sec('Edit');
-    row('Redo', REDO.length ? '' : 'nothing to redo', () => { closeSheet(); redo(); });
-    sec('Sound');
-    row('Engine check…', 'sound, timing, power', () => { closeSheet(); openDiag(); });
-    row('Panic', '', () => { closeSheet(); panic(); }, 'warn');
-    sec('Settings');
-    const th = THEMES.find(x => x.id === UI.theme) || THEMES[0];
-    row('Appearance…', `${UI.finish === 'silver' ? 'Silver' : 'Graphite'} · ${UI.padStyle === 'dark' ? 'lamp only' : 'tinted'} pads`, () => { closeSheet(); openAppearance(); });
-    row('D-pad side', UI.mirror ? 'right' : 'left', () => { UI.mirror = !UI.mirror; $('#panel').classList.toggle('mirror', UI.mirror); savePrefs(); closeSheet(); openMenu(); });
-    row('What’s new…', `updated ${fmtDay(CHANGES[0][0])}` + (UI.seenLog !== CHANGES[0][0] ? ' · <b class="newTag">new</b>' : ''), () => { closeSheet(); openChanges(); });
-    row('Page motion', PAGE_MOTION[UI.motion].n.toLowerCase(), () => { const o = Object.keys(PAGE_MOTION); UI.motion = o[(o.indexOf(UI.motion) + 1) % o.length]; savePrefs(); closeSheet(); openMenu(); hint('Page motion: ' + PAGE_MOTION[UI.motion].n.toLowerCase()); });
-    row('Haptics', UI.haptics ? 'on' : 'off', () => { UI.haptics = !UI.haptics; savePrefs(); haptic(); closeSheet(); openMenu(); hint(UI.haptics ? 'Haptics on (iPhone needs iOS 18)' : 'Haptics off'); });
-    sec('Help');
-    row('About…', 'licences, your data', () => { closeSheet(); openAbout(); });
-    card.append(st); });
+  openSheet('Menu', card => { card.classList.add('mnu'); const l = h('div', 'mnl'), again = () => { closeSheet(); openMenu(); };
+    const row = (label, val, fn, o = {}) => { const b = btn(`<i class="mk"></i><b>${label}</b>${val ? `<span>${val}</span>` : ''}`, fn, 'mi' + (o.on ? ' on' : '')); if (o.dis) b.disabled = true; if (o.on != null) { b.setAttribute('role', 'menuitemcheckbox'); b.setAttribute('aria-checked', String(o.on)); } l.append(b); }, go = f => () => { closeSheet(); f(); }, sep = () => l.append(h('i', 'sep'));
+    row('Rename…', '', go(() => textSheet('Rename project', P.name, n => { pushUndo('song'); P.name = n; markDirty(); renderAll(); })));
+    row('Projects…', DB.ok ? '' : 'not being saved', go(openProjects)); row('Export…', '', go(openExport)); sep();
+    row('Tempo &amp; click…', `${+P.bpm.toFixed(1)} bpm`, go(openTempo)); row('Console…', conOn() ? conName() : 'None', go(openConsolePicker)); row('Redo', '', go(redo), { dis: !REDO.length }); sep();
+    row('Engine check…', '', go(openDiag)); row('Panic', '', go(panic)); sep();
+    row('Appearance…', PX_SKINS.find(x => x[0] === pxSkinOf(UI.pxSkin))[1], go(openAppearance));
+    row('Page motion', PAGE_MOTION[UI.motion].n, () => { const o = Object.keys(PAGE_MOTION); UI.motion = o[(o.indexOf(UI.motion) + 1) % o.length]; savePrefs(); again(); hint('Page motion: ' + PAGE_MOTION[UI.motion].n.toLowerCase()); });
+    row('D-pad on the right', '', () => { UI.mirror = !UI.mirror; $('#panel').classList.toggle('mirror', UI.mirror); savePrefs(); again(); }, { on: !!UI.mirror });
+    row('Haptics', '', () => { UI.haptics = !UI.haptics; savePrefs(); haptic(); again(); hint(UI.haptics ? 'Haptics on (iPhone needs iOS 18)' : 'Haptics off'); }, { on: !!UI.haptics }); sep();
+    row('What’s new…', UI.seenLog !== CHANGES[0][0] ? '<b class="newTag">new</b>' : '', go(openChanges)); row('About…', '', go(openAbout));
+    card.append(l); });
 }
 // Appearance: the colour theme and how the pads look (its own page, so the main menu stays short)
 function openAppearance() {
-  if (isPx()) return openSheet('Appearance', card => { const st = h('div', 'stack'), again = () => { applyTheme(); savePrefs(); renderAll(); closeSheet(); openAppearance(); };
-    st.append(h('div', 'sec', 'Finish')); const fg = h('div', 'g3');
-    for (const [v, l] of PX_SKINS) fg.append(btn(l, () => { UI.pxSkin = v; again(); }, 'btn' + ((UI.pxSkin || 'charcoal') === v ? ' on' : '')));
-    st.append(fg, h('div', 'sec', 'Theme')); const tg = h('div', 'stack pxthemes');
-    for (const t of PX_THEMES) { const b = btn(`<span>${t.name}</span><i class="sw">${[t.d[0], t.d[2], t.bass, t.keys, t.lead, t.fx, t.ac].map(c => `<b style="background:${c}"></b>`).join('')}</i>`, () => { UI.pxTheme = t.id; again(); }, 'btn' + ((UI.pxTheme || 'paper') === t.id ? ' on' : '')); tg.append(b); }
-    st.append(tg, h('div', 'sec', 'Pads')); const pg = h('div', 'g2');
-    for (const [v, l] of [['outline', 'Outline'], ['solid', 'Solid']]) pg.append(btn(l, () => { UI.pxPads = v; again(); }, 'btn' + ((UI.pxPads || 'outline') === v ? ' on' : '')));
-    st.append(pg, h('div', 'sec', 'Look')); const lg = h('div', 'g2');
-    for (const [v, l] of [['pixel', 'Pixel'], ['classic', 'Classic']]) lg.append(btn(l, () => { if (v === UI.look) return; UI.look = v; savePrefs(); location.reload(); }, 'btn' + ((UI.look || 'pixel') === v ? ' on' : '')));
-    st.append(lg); card.append(st); }, () => {});
-  openSheet('Appearance', card => { const st = h('div', 'stack'), again = () => { applyTheme(); savePrefs(); closeSheet(); openAppearance(); };
-    st.append(h('div', 'sec', 'Look')); const lk = h('div', 'g2');
-    for (const [v, l] of [['pixel', 'Pixel'], ['classic', 'Classic']]) lk.append(btn(l, () => { if (v === UI.look) return; UI.look = v; savePrefs(); location.reload(); }, 'btn' + ((UI.look || 'pixel') === v ? ' on' : '')));
-    st.append(lk, h('div', 'sec', 'Finish')); const fg = h('div', 'g2');
-    for (const [v, l] of [['graphite', 'Graphite'], ['silver', 'Silver']]) fg.append(btn(l, () => { UI.finish = v; again(); }, 'btn' + ((UI.finish || 'graphite') === v ? ' on' : '')));
-    st.append(fg, h('div', 'sec', 'Screen colour')); const sw = h('div', 'scrsw');
-    for (const [v, l, c] of SCR_INKS) { const b = btn('', () => { UI.scrInk = v; again(); }, 'scrc' + (UI.scrInk === v || (!UI.scrInk && v === 'white') ? ' on' : '')); b.style.setProperty('--c', c); b.setAttribute('aria-label', l); b.title = l; sw.append(b); }
-    const own = /^#/.test(UI.scrInk || ''), cb = h('label', 'scrc own' + (own ? ' on' : '')), inp = h('input'); inp.type = 'color'; inp.value = own ? UI.scrInk : '#ffd27a'; cb.style.setProperty('--c', own ? UI.scrInk : 'conic-gradient(#ffb85c,#9eefa6,#6fe3d3,#a8d4ff,#ff9a8a,#ffb85c)'); cb.setAttribute('aria-label', 'Your own colour'); cb.title = 'Your own colour';
-    inp.oninput = () => { UI.scrInk = inp.value; applyTheme(); cb.style.setProperty('--c', inp.value); }; inp.onchange = () => { UI.scrInk = inp.value; again(); }; cb.append(inp); sw.append(cb);
-    st.append(sw, h('div', 'sec', 'Pad colour')); const g = h('div', 'g2');
-    for (const [v, l] of [['dark', 'Lamp only'], ['tint', 'Tinted']]) g.append(btn(l, () => { UI.padStyle = v; again(); }, 'btn' + ((UI.padStyle === 'dark' ? 'dark' : 'tint') === v ? ' on' : '')));
-    st.append(g, h('div', 'sec', 'Pad drawings')); const dg = h('div', 'g2');
-    for (const [v, l] of [[true, 'On'], [false, 'Off']]) dg.append(btn(l, () => { UI.padArt = v; savePrefs(); if (UI.view === 'pads') renderView(); closeSheet(); openAppearance(); }, 'btn' + ((UI.padArt === true) === v ? ' on' : '')));
-    st.append(dg); card.append(st); }, () => {});
+  openSheet('Appearance', card => { const st = h('div', 'stack'), again = () => { applyTheme(); savePrefs(); renderAll(); closeSheet(); openAppearance(); };
+    const cur = pxSkinOf(UI.pxSkin), ws = cur === 'mac';
+    st.append(h('div', 'sec', 'Finish')); const fg = h('div', 'g2');
+    for (const [v, l] of [['desk', 'Desktop'], ['mac', 'Classic']]) fg.append(osRadio(l, (v === 'mac') === ws, () => { if (v === 'mac') UI.pxSkin = 'mac'; else if (ws) UI.pxSkin = UI.deskMode === 'light' ? 'desk' : 'deskdark'; again(); }));
+    st.append(fg);
+    if (!ws) { st.append(h('div', 'sec', 'Mode')); const mg = h('div', 'g2');
+      for (const [v, l] of [['desk', 'Light'], ['deskdark', 'Dark']]) mg.append(osRadio(l, cur === v, () => { UI.pxSkin = v; UI.deskMode = v === 'desk' ? 'light' : 'dark'; again(); }));
+      st.append(mg); }
+    card.append(st); }, () => {});
 }
 function afterLoad() { UI.tl.loop = UI.tl.start = null; sendRange(); setTimeout(() => { stretchAllSoon(0); audStretchSoon(); }, 400); ensureBuiltinsFor(P); UI.scene = 0; UI.pad = 0; UI.bank = 0; UI.tl.sel = null; UI.tl.selPt = -1; UI.tl.zoom = null; UI.tl.sx = 0; UI.tl.target = null; UI.tl.lane = 'notes'; if (UI.view === 'fx') UI.view = 'mix'; syncProject(); markDirty(); renderAll(); }
 
@@ -4387,6 +4390,16 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
   ['2026-12-24', [
+    'Desktop is redrawn as real desktop software: windows, menus, tabs, lists, scroll bars and dialogs. Desktop dark replaces Charcoal.',
+    'New finish: Classic. It replaces Workstation.',
+    'Synths and effects have a light and a dark version that follow the finish.',
+    'Mixer: Mute and Solo are check boxes, and faders run in sunken grooves.',
+    'A synth’s Mix page lists its effects from top to bottom.',
+    'Edit’s keys line up in full rows.',
+    'Appearance only lists what applies: finish, and light or dark.',
+    'Fixed: memory kept growing while the app was open.',
+    'Fixed: on some phones a menu closed as it opened.',
+    'Fixed: the vintage Phaser’s screen was black.',
     'Fixed: backing up could close the app when you have a lot of recordings. A backup is now a zip with your sounds as ordinary WAVs, written piece by piece. A big one is saved in parts.',
     'Restore a backup takes several files at once. Older backup files still open.',
   ]],
@@ -4530,22 +4543,21 @@ function openChanges(since) {
     if (since) { const g = h('div', 'g2'); g.append(btn('Everything before', () => { closeSheet(); openChanges(); }, 'btn'), btn('Got it', closeSheet, 'btn hot')); st.append(g); } }); }
 // after an update: what changed since the last visit, once (a first visit just remembers where it starts)
 function showUpdates() { const top = CHANGES[0][0]; if (!UI.seenLog) { UI.seenLog = top; savePrefs(); return; } if (UI.seenLog < top && !UI.sheet) openChanges(UI.seenLog); }
-var TT_LOGO = '', TT_LOGO_LCD = '';   // var: set while starting up, possibly before this line has run
 function openAbout() { openSheet('About', card => { const st = h('div', 'stack'); card.append(st);
-  if (TT_LOGO) { const lg = h('div', 'ttlogo'), im = new Image(), il = new Image(); im.src = TT_LOGO; im.alt = 'TurboTrack 2000'; im.className = 'col'; il.src = TT_LOGO_LCD; il.alt = 'TurboTrack 2000'; il.className = 'lcd'; lg.append(im, il); st.append(lg); }   // the Workstation's screen shows the one-colour logo
+  { const lg = h('div', 'ttlogo', '<i></i>'); lg.setAttribute('role', 'img'); lg.setAttribute('aria-label', 'TurboTrack 2000'); st.append(lg); }
   st.append(h('div', 'sec', 'Your work'), h('p', 'note', 'Everything stays on this device. TurboTrack 2000 never sends your work or anything about you anywhere: no accounts, no tracking, no ads. Back up from Projects.'));
   st.append(h('div', 'sec', 'Made with AI, no AI inside'), h('p', 'note', 'TurboTrack 2000 was written with the help of an AI coding assistant. The app itself has no AI in it: no AI models, no generated music or sounds, and nothing sent online. Every sound comes from its synths, samples and effects, the way any instrument makes them, and every note is yours.'));
-  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · Fonts: Instrument Sans, Nunito and Barlow Semi Condensed; on the mixer consoles, Archivo, Archivo Narrow and Work Sans (all SIL Open Font License) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licences: github.com/sshaylerr/trackfill')); }); }
+  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · Fonts: Instrument Sans, Nunito and Barlow Semi Condensed; on the mixer consoles, Archivo, Archivo Narrow and Work Sans (all SIL Open Font License); in the Classic finish, Clio Sans 97 and Clio Text 84, and some of its buttons and marks, from clio.css (MIT) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licences: github.com/sshaylerr/trackfill')); }); }
 function openDiag() {
   openSheet('Engine check', async card => { const box = h('div', 'diag'); box.append(h('p', 'note', 'Checking this device…')); card.append(box);
-    const draw = async () => { const rows = await runChecks(); box.innerHTML = ''; const sym = { ok: '✓', warn: '!', fail: '×' };
-      for (const r of rows) { const d = h('div', 'drow'); d.innerHTML = `<span class="st ${r.st}">${sym[r.st]}</span><div><b>${esc(r.name)}</b><p>${esc(r.detail)}</p><span>${esc(r.tech)}</span></div>`; box.append(d); }
+    const draw = async () => { const rows = await runChecks(); box.innerHTML = ''; const lb = h('div', 'lb'); box.append(lb); const sym = { ok: '✓', warn: '!', fail: '×' };
+      for (const r of rows) { const d = h('div', 'drow'); d.innerHTML = `<span class="st ${r.st}">${sym[r.st]}</span><div><b>${esc(r.name)}</b><p>${esc(r.detail)}</p><span>${esc(r.tech)}</span></div>`; lb.append(d); }
       const text = rows.map(r => `${sym[r.st]} ${r.name}: ${r.detail}${r.tech ? ' [' + r.tech + ']' : ''}`).join('\n') + (TRAIL.log.length ? '\n\nLast actions:\n' + TRAIL.log.join('\n') : ''), ta = h('textarea', 'textin'); ta.value = text; ta.readOnly = true; ta.style.height = '90px'; ta.style.paddingBlock = '8px'; ta.style.fontSize = '11px';
-      const tst = btn(DEVTEST.running ? 'Testing…' : DEVTEST.res ? 'Test this device again' : 'Test this device', async () => { if (DEVTEST.running) return; if (T.playing) stop(); tst.textContent = 'Testing… (a few seconds)'; tst.disabled = true; await deviceTest(); if (box.isConnected) draw(); }, 'btn on'); tst.style.width = '100%';
-      const cp = btn('Copy results', () => { const f = () => { ta.select(); toast('Selected. Use Copy from the menu.'); }; try { navigator.clipboard.writeText(text).then(() => toast('Copied'), f); } catch (e) { f(); } }, 'btn'); cp.style.width = '100%';
-      const rs = btn('Restart audio', () => { closeSheet(); restartAudio(true); }, 'btn'); rs.style.width = '100%';
-      const tg = h('div', 'g2'); tg.append(btn('Stress test 2 (song)', () => newStress(true)), btn('Stress test (maximum)', () => newStress(false)));
-      box.append(tst, rs, cp, ta, h('div', 'sec', 'Testing'), tg, h('p', 'note', 'Each opens as a new project; your work stays in Projects.')); };
+      const tst = btn(DEVTEST.running ? 'Testing…' : DEVTEST.res ? 'Test this device again' : 'Test this device', async () => { if (DEVTEST.running) return; if (T.playing) stop(); tst.textContent = 'Testing… (a few seconds)'; tst.disabled = true; await deviceTest(); if (box.isConnected) draw(); });
+      const cp = btn('Copy results', () => { const f = () => { ta.select(); toast('Selected. Use Copy from the menu.'); }; try { navigator.clipboard.writeText(text).then(() => toast('Copied'), f); } catch (e) { f(); } });
+      const rs = btn('Restart audio', () => { closeSheet(); restartAudio(true); });
+      const ks = h('div', 'g2'), tg = h('div', 'g2'); ks.append(rs, cp); tg.append(btn('A busy song', () => newStress(true)), btn('Everything', () => newStress(false)));
+      box.append(tst, ks, ta, h('div', 'sec', 'Stress test'), tg, h('p', 'note', 'Opens as a new project; your work stays in Projects.')); osGroups(box); };
     await draw(); });
 }
 
@@ -4590,7 +4602,7 @@ const slug = s => (s || 'turbotrack').toLowerCase().replace(/[^a-z0-9]+/g, '-').
 /* ---------- export: the mix or its stems, as WAV (24-bit, or 16-bit with TPDF dither) or MP3 320, at 48 or 44.1 kHz ----------
    Stems are every source that feeds the master (each group, each channel not in a group, each return), rendered with the master's
    fader but without its effects, so together they add up to the mix before the master chain. */
-const EXF = { wav24: ['WAV 24-bit', '.wav'], wav16: ['WAV 16-bit', '.wav'], mp3: ['MP3 320', '.mp3'] };
+const EXF = { wav24: ['WAV 24', '.wav'], wav16: ['WAV 16', '.wav'], mp3: ['MP3 320', '.mp3'] };
 const exPrefs = () => UI.ex || (UI.ex = { fmt: 'wav24', sr: 48000, stems: false });
 function wavFile(L, R, sr, bits) { const n = L.length, by = bits / 8, buf = new ArrayBuffer(44 + n * 2 * by), v = new DataView(buf), u = new Uint8Array(buf), ws = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
   ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2 * by, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2 * by, true); v.setUint16(32, 2 * by, true); v.setUint16(34, bits, true); ws(36, 'data'); v.setUint32(40, n * 2 * by, true);
@@ -4611,18 +4623,17 @@ function stemSources(order) { const scenes = new Set(order.map(o => o.scene)), l
   return [...live].filter(c => tfDest(P, c) === MASTER).sort((a, b) => a - b); }
 function openExport() { const ex = exPrefs();
   openSheet('Export', card => { const st = h('div', 'stack'); card.append(st); const set = (k, v) => { ex[k] = v; savePrefs(); closeSheet(); openExport(); };
-    const row = (title, opts, cur, k) => { st.append(h('div', 'sec', title)); const g = h('div', 'g' + opts.length + ' hrow'); for (const [v, l] of opts) g.append(btn(l, () => set(k, v), 'btn' + (cur === v ? ' on' : ''))); st.append(g); };
+    const row = (title, opts, cur, k) => { st.append(h('div', 'sec', title)); const g = h('div', 'g' + opts.length + ' hrow'); for (const [v, l] of opts) g.append(osRadio(l, cur === v, () => set(k, v))); st.append(g); };
     { st.append(h('div', 'sec', 'What')); const g = h('div', 'g3 hrow'), cur = ex.midi ? 'midi' : ex.stems ? 'stems' : 'mix';   // MIDI: the notes, for another DAW
-      for (const [v, l] of [['mix', 'Mix'], ['stems', 'Stems'], ['midi', 'MIDI']]) g.append(btn(l, () => { ex.midi = v === 'midi'; ex.stems = v === 'stems'; savePrefs(); closeSheet(); openExport(); }, 'btn' + (cur === v ? ' on' : ''))); st.append(g); }
+      for (const [v, l] of [['mix', 'Mix'], ['stems', 'Stems'], ['midi', 'MIDI']]) g.append(osRadio(l, cur === v, () => { ex.midi = v === 'midi'; ex.stems = v === 'stems'; savePrefs(); closeSheet(); openExport(); })); st.append(g); }
     if (!ex.midi) { row('Format', Object.entries(EXF).map(([k, v]) => [k, v[0]]), ex.fmt, 'fmt'); row('Sample rate', [[48000, '48 kHz'], [44100, '44.1 kHz']], ex.sr, 'sr'); }
     { const n = P.scenes.length; st.append(h('div', 'sec', 'Song scenes')); const g = h('div', 'g2');   // which of the song's scenes the song export covers
       g.append(paramEl({ label: 'From', min: 1, max: n, step: 1, coarse: 1, big: 2, get: () => clamp(EXR.a, 0, n - 1) + 1, set: v => { EXR.a = v - 1; if (EXR.b != null && EXR.b < EXR.a) EXR.b = EXR.a; refreshSong(); }, def: 1, fmt: v => 'Scene ' + v, noFocus: true }),
         paramEl({ label: 'To', min: 1, max: n, step: 1, coarse: 1, big: 2, get: () => (EXR.b == null ? n - 1 : clamp(EXR.b, 0, n - 1)) + 1, set: v => { EXR.b = v - 1; if (EXR.b < EXR.a) EXR.a = EXR.b; refreshSong(); }, def: n, fmt: v => 'Scene ' + v, noFocus: true }));
       st.append(g); }
-    if (!ex.midi) { row('Fade in', [[0, 'Off'], [1, '1 bar'], [2, '2 bars'], [4, '4 bars']], ex.fi || 0, 'fi'); row('Fade out', [[0, 'Off'], [1, '1 bar'], [2, '2 bars'], [4, '4 bars'], [8, '8 bars']], ex.fo || 0, 'fo'); }
-    const what = ex.midi ? 'MIDI' : ex.stems ? 'stems' : 'mix', act = h('div', 'g2'), songSub = () => exRanged() ? `${what}, scenes ${clamp(EXR.a, 0, P.scenes.length - 1) + 1}–${(EXR.b == null ? P.scenes.length - 1 : EXR.b) + 1} in order` : `${what}, every scene in order`, sb = btn(`Export the song <span class="lsub">${songSub()}</span>`, () => exportAudio('song'), 'btn hot');
-    function refreshSong() { const l = sb.querySelector('.lsub'); if (l) l.textContent = songSub(); } act.append(sb, btn(`Export scene ${UI.scene + 1} <span class="lsub">${what}, this scene once</span>`, () => exportAudio('scene'), 'btn hot'));
-    st.append(h('div', 'sec', 'Export'), act);
+    if (!ex.midi) { row('Fade in, bars', [[0, 'Off'], [1, '1'], [2, '2'], [4, '4']], ex.fi || 0, 'fi'); row('Fade out, bars', [[0, 'Off'], [1, '1'], [2, '2'], [4, '4'], [8, '8']], ex.fo || 0, 'fo'); }
+    const act = h('div', 'g2 acts'), name = () => { const n = P.scenes.length, a = clamp(EXR.a, 0, n - 1) + 1, b = (EXR.b == null ? n - 1 : clamp(EXR.b, 0, n - 1)) + 1; return !exRanged() ? 'Export song' : a === b ? 'Export song scene ' + a : `Export scenes ${a}–${b}`; }, sb = btn(name(), () => exportAudio('song'), 'btn hot');
+    function refreshSong() { sb.textContent = name(); } act.append(sb, btn(`Export scene ${UI.scene + 1}`, () => exportAudio('scene'))); st.append(act);
     st.append(h('p', 'note', ex.midi ? 'A track per pad, as it plays, with the tempo.' : ex.stems ? 'One file per group, channel and return feeding the master, without the master\'s effects: together they add up to the mix.' : ex.fmt === 'wav24' ? '24-bit WAV: the best copy to send on or master.' : ex.fmt === 'wav16' ? '16-bit WAV with dither, for CD-style copies.' : 'MP3 at 320 kbps with dither: small, for sharing.')); }); }
 async function exportAudio(which) { if (exPrefs().midi) { closeSheet(); return exportMidi(which); } if (busy) return; busy = true; closeSheet(); const ex = exPrefs(), [, ext] = EXF[ex.fmt]; toast('Rendering…');
   try { const order = which === 'song' ? exOrder() : [{ scene: UI.scene, reps: 1 }], base = slug(P.name) + (which === 'song' ? (exRanged() ? `-scenes-${order[0].scene + 1}-${order[order.length - 1].scene + 1}` : '') : '-scene-' + (UI.scene + 1)), files = [], fade = r => applyFades(r, ex.fi || 0, ex.fo || 0, 2);
@@ -4649,11 +4660,13 @@ const tlCtl = () => UI.tl.lane === 'notes' ? noteCtl : autoCtl;
 // the d-pad drives one canvas per screen: the timeline, or the slice editor on the Sound view's Chop page
 const canvasCtl = () => (NAV.el && NAV.el._ctl) || (UI.view === 'seq' ? tlCtl() : chopCtl), canvasDraw = () => NAV.el && NAV.el._draw ? NAV.el._draw() : UI.view === 'seq' ? drawTL() : drawChop();
 function navRoot() { return UI.sheet ? $('#sheet .card') : $('#app'); }
-function navItems() { return [...navRoot().querySelectorAll(NAV_SEL)].filter(el => { if (el.closest('#panel')) return false;
+function navItems() { return [...navRoot().querySelectorAll(NAV_SEL)].filter(el => { if (el.closest('#panel,.gone')) return false;   // (nor what a screen with no room for it has put away)
   const box = el.parentElement && el.parentElement.closest('.knob,.fader,.selr,.param,.pad'); if (box) return false; const r = navBox(el).getBoundingClientRect(); return r.width > 0 && r.height > 0; }); }
 // a knob whose row is hidden (the Pads page with the d-pad open) is reached through its value on the screen, which shows the cursor
 function navBox(el) { const mc = el._mc; return mc && mc.isConnected && !el.getClientRects().length ? mc : el; }
-function navCenter(el) { const r = navBox(el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
+function navCenter(el) { let r = navBox(el).getBoundingClientRect(); const scr = el.tagName === 'CANVAS' && el.closest('.pxscr');   // a drawing taller than a device's low screen counts only where it shows
+  if (scr) { const q = scr.getBoundingClientRect(), t = Math.max(r.top, q.top), b = Math.min(r.bottom, q.bottom); if (b > t) r = { left: r.left, right: r.right, width: r.width, top: t, bottom: b, height: b - t }; }
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
 function navDefault() {
   if (UI.sheet) return navItems()[1] || navItems()[0]; const v = $('#view');
   return (UI.view === 'pads' ? v.querySelector(`.pad[data-cell="${UI.keys ? UI.keyCell : UI.pad % 16}"]`) : UI.view === 'seq' ? v.querySelector('canvas.navc') : UI.view === 'mix' ? v.querySelector('.strip.sel .fader') : v.querySelector('.knob:not(.blank), .selr, .fader')) || navItems()[0];
@@ -4783,7 +4796,7 @@ function buildStrip() {
   const rel = () => { if (!bd) return; clearTimeout(bd.lp); bd = null; setB(.5); send({ t: 'live', key: UI.pad + '.-2.2', on: false }); UI.autoRec = null; markDirty(); };
   bw.addEventListener('pointerup', rel); bw.addEventListener('pointercancel', rel); s.append(bw); refreshStrip();
 }
-function openBendRange(pi) { openSheet('Pitch bend range', card => { const g = h('div', 'g4'); for (const r of BEND_RANGES) g.append(btn('±' + r + ' st', () => { pushUndo('pad:' + pi); P.pads[pi].bendR = r; syncPad(pi); markDirty(); closeSheet(); }, 'btn' + ((P.pads[pi].bendR || 2) === r ? ' on' : ''))); card.append(g); }); }
+function openBendRange(pi) { openSheet('Pitch bend range', card => { const g = h('div', 'g4'); for (const r of BEND_RANGES) g.append(osRadio('±' + r + ' st', (P.pads[pi].bendR || 2) === r, () => { pushUndo('pad:' + pi); P.pads[pi].bendR = r; syncPad(pi); markDirty(); closeSheet(); })); card.append(g); }); }
 function withKeys(fn) { const k = UI.keys; UI.keys = true; try { return fn(); } finally { UI.keys = k; } }
 function stripDown(cell) { ensureAudio(); const k = withKeys(() => padDown(cell, 's' + cell)); if (UI.view === 'pads') { refreshPadDots(); if (!UI.keys && Math.floor(UI.pad / 16) === UI.bank) flashCell(UI.pad % 16); } return k; }
 function refreshStrip() {
@@ -4951,7 +4964,7 @@ $('#bTempo').onclick = openTempo; $('#bUndo').onclick = undo; $('#bEdit').onclic
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b._held) { b._held = false; return; } if (b.dataset.v === 'mix' && UI.view === 'mix' && UI.mixMode && UI.mixMode !== 'faders') UI.mixMode = 'faders'; setView(b.dataset.v); });   // Mixer again, from a console's EQ or Comp: back to the faders
 document.addEventListener('pointerdown', ensureAudio, true);
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .fxPanel, .sblist, .mstrip')) e.preventDefault(); }, { passive: false });   // the sound browser's list and Map's line of sources scroll under the finger too
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#sheet .card, #scenes, .osw, .mstrip')) e.preventDefault(); }, { passive: false });   // the sound browser's list and Map's line of sources scroll under the finger too
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 document.addEventListener('touchend', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveNow(); if (T.playing) stop(); if (mediaTag) mediaTag.pause(); } });
@@ -5005,7 +5018,7 @@ async function boot() {
   P = await projBoot(); await warmBuiltins(P); ensureBuiltinsFor(P);
   const pr = await DB.get('kv', 'ui');
   if (pr) { UI.view = pr.view || 'pads'; UI.bank = pr.bank || 0; UI.pad = pr.pad || 0; UI.scene = pr.scene || 0; UI.mirror = !!pr.mirror; UI.haptics = pr.haptics !== false; if (PAGE_MOTION[pr.motion]) UI.motion = pr.motion; UI.panel = !!pr.panel; T.loop = pr.loop || 'scene'; if (SNAPS.some(x => x.t === pr.snap)) UI.tl.snap = pr.snap; UI.tl.velOpen = pr.velOpen !== false;
-    UI.look = pr.look === 'classic' ? 'classic' : 'pixel'; UI.pxTheme = PX_THEMES.some(t => t.id === pr.pxTheme) ? pr.pxTheme : 'paper'; UI.pxSkin = PX_SKINS.some(x => x[0] === pr.pxSkin) ? pr.pxSkin : 'charcoal'; UI.pxPads = pr.pxPads === 'solid' ? 'solid' : 'outline';
+    UI.look = 'pixel'; UI.pxTheme = 'paper'; /* 2026-12-24: the classic look and the colour themes are gone */ UI.pxSkin = pxSkinOf(pr.pxSkin); UI.deskMode = pr.deskMode === 'light' || (!pr.deskMode && UI.pxSkin === 'desk') ? 'light' : 'dark'; UI.pxPads = pr.pxPads === 'solid' ? 'solid' : 'outline';
     UI.strip = !!pr.strip; UI.theme = pr.theme || 'amber'; UI.finish = pr.finish === 'silver' ? 'silver' : 'graphite'; UI.scrInk = scrInkOk(pr.scrInk) ? pr.scrInk : 'white'; UI.padArt = pr.padArt2 === true;   /* pad drawings: off unless chosen (the Pads display shows the picked pad's sound) */ UI.padStyle = ['dark', 'tint', 'bright'].includes(pr.padStyle) ? pr.padStyle : 'dark'; UI.font = pr.font2 === 'narrow' ? 'narrow' : 'rounded';
     UI.follow = pr.follow !== false; UI.seenLog = typeof pr.seenLog === 'string' ? pr.seenLog : null; UI.rptR = [96, 48, 32, 24, 16, 12].includes(pr.rptR) ? pr.rptR : 24;
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }

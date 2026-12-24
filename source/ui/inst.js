@@ -70,33 +70,37 @@ function ikMap(g, map) {
   g.classList.add('ikg');
 }
 
+// a full row: the preset's list keeps only its arrow when the name field beside it already says the preset's name
+function headFit() { const nav = document.querySelector('#view .pnav'), t = nav && nav.querySelector('.pn>span'); if (!t) return; nav.classList.remove('tight');
+  if (t.scrollWidth > t.clientWidth + 1 && (nav.classList.contains('same') || t.clientWidth < 2.2 * parseFloat(getComputedStyle(t).fontSize))) nav.classList.add('tight'); }
 /* the display's head: the pad's name, where its sound comes from, and (a synth) its presets */
 function sndHeadInst(pi, kind) {
   const pad = P.pads[pi], hd = h('div', 'sdh'), L = h('div', 'sdl'), R = h('div', 'sdr');
   const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Name this pad'; nm.setAttribute('aria-label', 'Pad name');
-  nm.onfocus = () => pushUndo('pad:' + pi); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); }; nm.onblur = () => renderScenes();
+  nm.onfocus = () => pushUndo('pad:' + pi); nm.onblur = () => renderScenes();
+  const wide = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder).length)); nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); wide(); };   // the field is as wide as its name
   const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
   // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
-  const sub = h('div', 'sds'), pv = btn('‹', () => go(-1), 'sdk ar'), nx = btn('›', () => go(1), 'sdk ar'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
+  const sub = h('div', 'sds'), pv = btn('', () => go(-1), 'tk ar lf'), nx = btn('', () => go(1), 'tk ar rt'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
   const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
-  const eb = btn(dot + esc(ec[0]) + ' <span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en'); eb.setAttribute('aria-label', 'Engine or sound source');
-  if (kind === 'empty') { nm.placeholder = 'Empty pad'; sub.append(pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx); }
+  const eb = btn(dot + '<b>' + esc(ec[0]) + '</b><span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en cb'); eb.setAttribute('aria-label', 'Engine or sound source');
+  if (kind === 'empty') { nm.placeholder = 'Empty pad'; const nav = h('div', 'pnav'), pl = btn(`<span>${padLabel(pi)}</span><i class="car">▾</i>`, () => openPadStrip(), 'tk pl cb'); pl.setAttribute('aria-label', 'Pad: ' + padLabel(pi)); nav.append(pv, pl, nx); R.append(nav); }
   else sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
   if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
-  L.append(nm, sub); hd.append(L, R);
+  L.append(nm, sub); hd.append(L, R); wide();
   const keys = h('div', 'sdks');
-  if (kind === 'synth') { const S = synOf(pi), changed = S.sig != null && patchSig(S) !== S.sig;
+  if (kind === 'synth') { const S = synOf(pi);
     keys.append(btn('Save', () => textSheet('Save this sound as a preset', S.name && S.name !== 'Init' ? S.name : '', v => { if (savePresetAs(pi, v)) renderView(); }), 'tk'),
       btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'tk' + (UI.map ? ' on' : '')), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     if ((SKINS[engOf(pi)] || {}).play) { const pb = btn('Play', () => audition(pi), 'tk'); pb.setAttribute('aria-label', 'Play the sound'); keys.append(pb); }
-    const L2 = presetList(pi), at = L2.findIndex(x => x.n === S.name), nav = h('div', 'pnav');
-    nav.append(btn('‹', () => stepPreset(pi, -1), 'tk ar'), btn(`<span>${esc(S.name || 'Init')}</span>${changed ? '<i>edited</i>' : at >= 0 ? `<i>${at + 1} of ${L2.length}</i>` : ''}`, () => openSoundBrowser(pi), 'tk pn'), btn('›', () => stepPreset(pi, 1), 'tk ar'));
-    nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
+    const nav = h('div', 'pnav');
+    nav.append(btn('', () => stepPreset(pi, -1), 'tk ar lf'), btn(`<span>${esc(S.name || 'Init')}</span><i class="car">▾</i>`, () => openSoundBrowser(pi), 'tk pn cb'), btn('', () => stepPreset(pi, 1), 'tk ar rt'));
+    nav.classList.toggle('same', pad.name === (S.name || 'Init').slice(0, 12)); nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
     if (UI.map) { R.append(keys); sub.remove(); hd.classList.add('maph'); hd.append(mapStrip(pi)); } else R.append(keys, nav); }
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
     keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
-    const sub2 = [machOf(d) !== 'Modern' ? DRUM_MACH_N[machOf(d)] : '', d.kit ? 'kit' : ''].filter(Boolean).join(' · '), nav = h('div', 'pnav');
-    nav.append(btn('‹', () => step(-1), 'tk ar'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span>${sub2 ? '<i>' + esc(sub2) + '</i>' : ''}`, () => openDrumTypes(pi), 'tk pn'), btn('›', () => step(1), 'tk ar'));
+    const nav = h('div', 'pnav');
+    nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
     R.append(keys, nav); }
   else if (kind !== 'empty') { keys.append(pad.src === 'audio' ? btn('Import', () => audImport(pi), 'tk') : btn('Browse', () => openSoundBrowser(pi), 'tk')); R.append(keys); }
   return hd;
@@ -132,8 +136,8 @@ const PX_DEV = {
   sample: { t: 'Sampler', s: 'midi production', tf: 's', pl: '#B9B5AC', lg: '#1E1D1B', bb: '#7E7A72', bi: '#F1EEE6', bo: '#C9372C', boi: '#fff', sb: '#9DB26A', si: '#1E2810', sm: '#879A58', sf: '#2C2B28', kc: '#262524', kl: '#F1EEE6', ke: '#111', kt: '#1E1D1B', lt: 1 } };
 function pxDevice(w, pi, o, sd, id) {
   const d = typeof id === 'object' ? id : PX_DEV[id] || PX_DEV.sample, plate = h('div', 'pxdev' + (d.lt ? ' lt' : '') + (d.ch ? ' ch' : '') + (d.rail ? ' rail' + d.rail : '')), hd = sd.querySelector('.sdh');
-  plate.dataset.dev = typeof id === 'object' ? 'fx' : PX_DEV[id] ? id : 'sample'; w.classList.add('pxw');
-  for (const k of ['pl', 'ch', 'lg', 'bb', 'bi', 'bo', 'boi', 'sb', 'si', 'sm', 'sf', 'kc', 'kl', 'ke', 'kt']) if (d[k]) plate.style.setProperty('--d' + k, d[k]);
+  plate.dataset.dev = typeof id === 'object' ? 'fx' : PX_DEV[id] ? id : 'sample'; if (d.con) plate.dataset.con = d.con; w.classList.add('pxw');
+  for (const k of ['pl', 'ch', 'lg', 'bb', 'bi', 'bo', 'boi', 'sb', 'si', 'sm', 'sf', 'kc', 'kl', 'ke', 'kt', 'kd', 'ao']) if (d[k]) plate.style.setProperty('--d' + k, d[k]);
   const ttl = h('div', 'pxttl' + (d.tf === 'vt' ? ' vt' : ''), `<b>${esc(d.t)}</b><span>${esc(d.s)}</span>`), tabs = sd.querySelector(':scope > .sdtabs');
   if (tabs) { const SH = { Instrument: 'Play', Wavetable: 'Osc', Analog: 'Osc', Granular: 'Grain', Sub: 'Tone', FX: 'Sweep' }; for (const b of tabs.querySelectorAll('button')) { const t = b.textContent.trim(); if (SH[t]) { b.setAttribute('aria-label', t); b.textContent = SH[t]; } } }
   plate.append(ttl); if (d.st) plate.append(h('div', 'pxstripe', '<i></i><i></i><i></i>')); if (tabs) plate.append(tabs);
@@ -162,7 +166,6 @@ function pxDevice(w, pi, o, sd, id) {
   if (d.st8) plate.append(h('div', 'pxst8', Array.from({ length: 16 }, (_, i) => `<i class="c${i >> 2}${[0, 4, 8, 10, 12].includes(i) ? ' on' : ''}"></i>`).join('')));
   const pn = hd.querySelector('.pnav'); if (pn) { const bk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'Browse'); if (bk) bk.remove(); }   // the preset's name opens the browser
   const mk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'More like this'); if (mk) mk.textContent = 'More';
-  const nm = hd.querySelector('.sdn'); if (nm) { const fit = () => nm.style.setProperty('--nl', Math.max(3, (nm.value || nm.placeholder || '').length + 1)); fit(); nm.addEventListener('input', fit); }
   w.append(hd, plate);
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
@@ -173,12 +176,12 @@ function sndEngine(pi, kind) { const p = P.pads[pi]; return kind === 'synth' || 
 /* the pad strip: hold the Pads key (or tap the pad's number in the display) to pick another pad without leaving the page */
 function openPadStrip() {
   let bank = UI.bank;
-  openSheet('Pick a pad', card => { const top = h('div', 'row'), grid = h('div', 'tgrid'); grid.style.marginTop = '10px';
-    const draw = () => { top.innerHTML = ''; top.append(seg(['A', 'B', 'C', 'D'], bank, i => { bank = i; draw(); })); grid.innerHTML = '';
+  openSheet('Pick a pad', card => { const top = h('div', 'ptabs'), grid = h('div', 'tgrid');
+    const draw = () => { top.innerHTML = ''; top.append(osTabs([...BANKS].map(b => 'Bank ' + b), bank, i => { bank = i; draw(); })); grid.innerHTML = '';
       for (const i of padOrder(16)) { const q = bank * 16 + i, p = P.pads[q], b = btn(esc(p.name || padLabel(q)), () => { closeSheet(); UI.pad = q; UI.bank = bank; UI.tl.target = null; renderView(); }, q === UI.pad ? 'on' : '');
-        b.style.setProperty('--pc', PAD_COLORS[p.color] || ''); if (!hasSound(p)) b.classList.add('empty'); grid.append(b); }
+        osCell(b, p); grid.append(b); }
       if (grid.isConnected) fitFonts(grid); };
-    draw(); card.append(top, grid); });
+    draw(); card.append(top, osPane(grid)); });
 }
 
 /* ---------- Map mode: the page stays as it is; one line of sources takes the place of the line under the name ----------
@@ -230,16 +233,13 @@ function openQkSheet(pi, slot) {
   const p = P.pads[pi], cur = qkList(pi)[slot];
   openSheet(`Knob ${slot + 1} · ${padLabel(pi)} ${p.name || ''}`.trim(), card => {
     const pick = k => { pushUndo('pad:' + pi); const q = qkList(pi); q[slot] = k; const d = qkDefaults(pi); p.qk = q.every((x, i) => x === d[i]) ? null : q; markDirty(); closeSheet(); renderView(); };
-    const list = (title, items) => { items = items.filter(([k]) => qkValid(pi, k)); if (!items.length) return; card.append(h('div', 'sec', title)); const l = h('div', 'list');
-      for (const [k, sub] of items) { const li = h('div', 'li' + (k === cur ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${esc(qkName(pi, k))}</b><span>${esc(sub)}</span></div>`; li.onclick = () => pick(k); l.append(li); }
-      card.append(l); };
-    const top = h('div', 'list'), ty = h('div', 'li'); ty.innerHTML = `<div class="lt"><b>Type a value</b><span>${esc(qkName(pi, cur))}</span></div>`;
-    ty.onclick = () => { const el = document.querySelector(`.pdsp .mc[data-slot="${slot}"]`), knob = el && el._knob; closeSheet(); if (knob && knob._reg && knob._reg.type) knob._reg.type(); }; top.append(ty); card.append(top);
-    list('Sound', Object.keys(QK_PAD).map(n => ['p:' + n, 'this pad']));
-    list('Filter', [['.-2.0', 'pad filter'], ['.-2.1', 'pad filter'], ['.-2.2', 'this pad']]);
-    list('Channel', [0, 1, 2, 3, 4].map(i => ['.-1.' + i, i === 4 ? 'console' : 'mixer']));
-    if (p.src === 'synth' && p.syn) list('Synth', synAutoIds(pi).map(id => ['.-3.' + TFSYN_ID[id].i, id[0] === 'm' ? 'macro' : 'synth']));
-    P.chans[pi].fx.forEach((f, s) => list(`Insert ${s + 1} · ${FX_DEFS[f.type].name}`, [['.' + s + '.-1', 'on / off']].concat(fxParams(f).map((_, i) => ['.' + s + '.' + i, FX_DEFS[f.type].name]))));
+    const gs = [], list = (title, keys) => { keys = keys.filter(k => qkValid(pi, k)); if (keys.length) gs.push([title, keys.map(k => osItem(esc(k.endsWith('.-1') && k[1] !== '-' ? 'On / off' : qkName(pi, k)), k === cur, () => pick(k)))]); };
+    list('Sound', Object.keys(QK_PAD).map(n => 'p:' + n));
+    list('Filter', ['.-2.0', '.-2.1', '.-2.2']);
+    list('Channel', [0, 1, 2, 3, 4].map(i => '.-1.' + i));
+    if (p.src === 'synth' && p.syn) list('Synth', synAutoIds(pi).map(id => '.-3.' + TFSYN_ID[id].i));
+    P.chans[pi].fx.forEach((f, s) => list(`Insert ${s + 1} · ${FX_DEFS[f.type].name}`, ['.' + s + '.-1'].concat(fxParams(f).map((_, i) => '.' + s + '.' + i))));
+    card.append(btn('Type a value…', () => { const el = document.querySelector(`.pdsp .mc[data-slot="${slot}"]`), knob = el && el._knob; closeSheet(); if (knob && knob._reg && knob._reg.type) knob._reg.type(); }), osTree(gs, 'qk', 2));
     const d = qkDefaults(pi)[slot]; if (cur !== d) { const l = h('div', 'list'), li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>Back to ${esc(qkName(pi, d))}</b><span>this knob's default</span></div>`; li.onclick = () => pick(d); l.append(li); card.append(h('div', 'sec', 'Default'), l); }
   });
 }
@@ -345,8 +345,8 @@ function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + 
   b.setAttribute('aria-label', 'Note repeat (hold: rate)');
   b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); openRptSheet(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(t));
   return b; }
-function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 'list');
-  for (const [r, n] of RPT_RATES) { const li = h('div', 'li' + ((UI.rpt || UI.rptR || 24) === r ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${n}</b><span>${r === 24 ? 'the usual' : r % 3 ? 'triplets' : ''}</span></div>`; li.onclick = () => { UI.rptR = r; UI.rpt = r; savePrefs(); closeSheet(); renderView(); }; l.append(li); }
+function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 'g3');
+  for (const [r, n] of RPT_RATES) l.append(osRadio(n, (UI.rpt || UI.rptR || 24) === r, () => { UI.rptR = r; UI.rpt = r; savePrefs(); closeSheet(); renderView(); }));
   card.append(h('div', 'sec', 'A held pad plays again every'), l); }); }
 
 // the playhead on the pad's waveform: where the sound is, from when it started and how fast it plays (pitch, stretch); a line moved by

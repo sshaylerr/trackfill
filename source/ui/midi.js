@@ -65,13 +65,13 @@ function midiPads(groups) { const bank = Array.from({ length: 16 }, (_, k) => UI
   return out; }
 function openMidiImport(m, fname) { const into = { v: UI.tl.mode === 'keys' ? 'pad' : 'bank', tempo: false }, n = m.tracks.reduce((a, tr) => a + tr.notes.length, 0), bars = Math.ceil(m.end / BAR - 1e-6);
   const draw = () => openSheet('Import MIDI', card => { const st = h('div', 'stack'); card.append(st);
-    st.append(h('div', 'lcdbox', esc(`${fname} · ${n} notes · ${m.tracks.length} track${m.tracks.length > 1 ? 's' : ''} · ${bars} bar${bars > 1 ? 's' : ''}${m.tempo ? ' · ' + +m.tempo.toFixed(1) + ' BPM' : ''}`)));
-    const row = (title, opts, cur, set) => { st.append(h('div', 'sec', title)); const g = h('div', 'g' + opts.length); for (const [v, l] of opts) g.append(btn(esc(l), () => { set(v); draw(); }, 'btn' + (cur === v ? ' on' : ''))); st.append(g); };
+    st.append(h('div', 'lcdbox', esc([fname, n + (n === 1 ? '\u00a0note' : '\u00a0notes'), m.tracks.length + (m.tracks.length === 1 ? '\u00a0track' : '\u00a0tracks'), bars + (bars === 1 ? '\u00a0bar' : '\u00a0bars')].concat(m.tempo ? +m.tempo.toFixed(1) + '\u00a0BPM' : []).join(' · '))));
+    const row = (title, opts, cur, set) => { st.append(h('div', 'sec', title)); const g = h('div', 'g' + opts.length); for (const [v, l] of opts) g.append(osRadio(esc(l), cur === v, () => { set(v); draw(); })); st.append(g); };
     const groups = midiGroups(m);
-    row('Into', [['pad', 'This pad · ' + padLabel(UI.pad)], ['bank', `Bank ${BANKS[UI.bank]} · ${Math.min(16, groups.length)} pads`]], into.v, v => into.v = v);
+    row('Into', [['pad', 'This pad · ' + padLabel(UI.pad)], ['bank', `Bank ${BANKS[UI.bank]} · ${Math.min(16, groups.length)} pad${groups.length === 1 ? '' : 's'}`]], into.v, v => into.v = v);
     if (m.tempo && Math.abs(m.tempo - P.bpm) > .05) row('Tempo', [[false, 'Keep ' + +P.bpm.toFixed(1)], [true, 'Use ' + +m.tempo.toFixed(1)]], into.tempo, v => into.tempo = v);
     st.append(btn('Import into scene ' + (UI.scene + 1), () => { closeSheet(); midiImport(m, into); }, 'btn hot'));
-    st.append(h('p', 'note', 'Replaces ' + (into.v === 'pad' ? 'this pad\'s' : 'those pads\'') + ' notes in this scene.')); });
+    st.append(h('p', 'note', 'Replaces ' + (into.v === 'pad' || groups.length === 1 ? 'that pad\'s' : 'those pads\'') + ' notes in this scene.')); });
   draw(); }
 function midiImport(m, into) { const sc = P.scenes[UI.scene], groups = midiGroups(m); pushUndo('all');
   const L = Math.min(16, Math.max(sc.bars, Math.ceil(m.end / BAR - 1e-6))) * BAR; let lost = 0, placed = 0;

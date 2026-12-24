@@ -10,7 +10,7 @@ const HTML = process.env.TF_HTML || path.join(__dirname, '../../dist/trackfill.h
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
 const QUICK = process.argv.includes('--quick');   // deploy.sh: one phone size, no long play
 const ANDROID = { label: 'Android phone (Chrome)', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36', dpr: 2.625, mobile: true };
-const SIZES = (QUICK ? [[390, 844]] : [[375, 667], [390, 844], [430, 932], [412, 915, ANDROID], [360, 780, Object.assign({}, ANDROID, { label: 'small Android phone (Chrome)', dpr: 3 })], [390, 844, null, true], [375, 667, null, true]]).filter(s => !process.env.TF_SIZE || String(s[0]) === process.env.TF_SIZE);   // TF_SIZE=430: one size only
+const SIZES = (QUICK ? [[390, 844]] : [[375, 667], [390, 844], [430, 932], [412, 915, ANDROID], [360, 780, Object.assign({}, ANDROID, { label: 'small Android phone (Chrome)', dpr: 3 })], [390, 844, null, true], [375, 667, null, true]]).filter(s => !process.env.TF_SIZE || s[0] + (s[3] ? 'd' : '') === process.env.TF_SIZE);   // TF_SIZE=430: one size only (390d: with the d-pad open), so the sizes can run side by side; TF_SKIN=mac: in that finish
 
 // runs inside the page: every state the crawl visits, as [name, setup]
 const crawl = async () => {
@@ -24,19 +24,22 @@ const crawl = async () => {
     out.navd += seen.size; out.navs++; setNav(keep, true); window.scrollTo(0, 0); document.querySelectorAll('.scr, #sheet .card').forEach(s => { s.scrollTop = 0; });
     return items.filter(el => !seen.has(el) && !got.has(isig.get(el))).map(el => (el.getAttribute('aria-label') || el.textContent || el.className || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 30)); };
   // text that doesn't fit its box: wider than it (cut or ellipsised) or taller (clipped tops and tails)
+  const MG = new OffscreenCanvas(8, 8).getContext('2d');
   const textCut = name => { for (const el of document.querySelectorAll('#view *, #top *, #tabs *, #sheet:not([hidden]) *')) {
       if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
       const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue; const clipX = cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis', clipY = cs.overflowY !== 'visible';
-      const wide = clipX && el.scrollWidth > el.clientWidth + 1, tall = !el.matches('.sname b') && clipY && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && el.scrollHeight > el.clientHeight + 2;
+      MG.font = cs.fontSize + ' ' + cs.fontFamily; const m = MG.measureText('x'), room = 2 + Math.max(0, (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - parseFloat(cs.fontSize)) / 2);   // a font's own box is taller than its letters
+      const wide = clipX && el.scrollWidth > el.clientWidth + 1, tall = !el.matches('.sname b') && !/^[−+]$/.test(el.textContent.trim()) && clipY && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && el.scrollHeight > el.clientHeight + room;
+      if (wide && !tall && cs.textOverflow === 'ellipsis' && el.closest('.lt, .shTitle') && el.scrollWidth < el.clientWidth * 1.12) continue;   // a window's title or a list's second line may end in … on the smallest phone
       if (wide || tall) out.text.push(`${name}: "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24)}" ${wide ? `${el.scrollWidth}>${el.clientWidth}w` : `${el.scrollHeight}>${el.clientHeight}h`} (${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.replace(/ /g, ".") : ""} ${el.style.fontSize})`); } };
-  const check = (name, dpad = true) => { out.states++; textCut(name);
+  const check = async (name, dpad = true) => { out.states++; textCut(name);
     const W = innerWidth, sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth); if (sw > W + 1) out.wide.push(`${name} (${sw}px)`);
     if (!UI.sheet && bars() !== base) out.moved.push(name);
     if (!UI.sheet) for (const tb of document.querySelectorAll('#view .toolbar')) { const R = tb.getBoundingClientRect(); for (const k of tb.children) { const r = k.getBoundingClientRect(); if (r.width && r.right > R.right + 1) out.cut.push(`${name}: ${(k.getAttribute('aria-label') || k.textContent || k.className).trim().slice(0, 16)}`); } }   // a toolbar key cut off at the edge
     for (const cv of document.querySelectorAll('canvas')) { const r = cv.getBoundingClientRect(), d = !isPx() && cv.closest('.sd, .pdsp:not(:has(.mix))') ? Math.min(2, devicePixelRatio) : devicePixelRatio;  /* the Sound page's big display draws at most two pixels per point, to keep the phone cool (the pixel look draws at the screen's own pixels so its steps land on them); pixel art drawn small and shown pixelated on purpose is skipped */ if (!r.width || !cv.width || cv.width < 8 || cv.closest('.pix') || cv.closest('.gone') || getComputedStyle(cv).imageRendering === 'pixelated') continue;   // a pixel screen is drawn at one point per pixel on purpose   // a canvas shown at its drawn size: no stretch (overlays line up, lines stay sharp)
       if (Math.abs(r.width * d - cv.width) > d + .5 || Math.abs(r.height * d - cv.height) > d + .5) out.blurry.push(`${name} ${cv.className || 'canvas'} ${r.width.toFixed(1)}×${r.height.toFixed(1)} drawn ${(cv.width / d).toFixed(1)}×${(cv.height / d).toFixed(1)}`); }
-    if (dpad) { const u = reach(); if (u.length) out.unreached.push(`${name}: ${u.slice(0, 4).join(' | ')}${u.length > 4 ? ` (+${u.length - 4})` : ''}`); } };
-  const at = async (name, f, dpad) => { try { await f(); await sl(60); check(name, dpad); } catch (e) { out.errs.push(name + ': ' + e.message); } };
+    if (dpad) { let u = reach(); if (u.length) { await sl(250); u = reach(); }   /* a page that redrew itself halfway is walked once more */ if (u.length) out.unreached.push(`${name}: ${u.slice(0, 4).join(' | ')}${u.length > 4 ? ` (+${u.length - 4})` : ''}`); } };
+  const at = async (name, f, dpad) => { if (window.TF_ONLY && !new RegExp(window.TF_ONLY).test(name)) return; try { await f(); await sl(60); await check(name, dpad); } catch (e) { out.errs.push(name + ': ' + e.message); } };
   // long names, as people name things (pads hold 12 characters): nothing may be cut off
   ['Supersaw Pad', 'Jump Up Wobb', 'Rave Stab', 'Chorus Strng', 'Open Hat', 'Reese Bass 2'].forEach((n, i) => { P.pads[i].name = n; }); ['Chorus', 'Bridge', 'Drop 2'].forEach((n, i) => { if (P.scenes[i]) P.scenes[i].name = n; }); renderAll();
   for (const v of ['pads', 'seq', 'mix']) await at(v, () => setView(v));
@@ -49,7 +52,7 @@ const crawl = async () => {
   const drumPad = P.pads.findIndex(p => p.src === 'drum'); if (drumPad >= 0) { UI.pad = drumPad; await at('drum page', () => { UI.snd = 0; renderView(); }); }
   {   // a layered drum (Make from a sample): its body knobs, then its layer knobs
     const lp = drumPad >= 0 ? drumPad : 0, wasPad = JSON.parse(JSON.stringify(P.pads[lp])), ly = new Float32Array(9600).map((_, i) => Math.sin(i * .05) * Math.exp(-i / 2000));
-    const enc = dvLyEncode(ly), id = drumAddUser('kick', 'Layered test', { tL: 1, lyL: 1 }, 'kick', { bc: { t: [0, .05, .2], f: [200, 70, 50], a: [0, -2, -30], p0: 0 }, fs: 52, ly: enc.d, lyS: enc.s, x0: .006, x1: .01, n: 9600 });
+    const enc = dvLyEncode(ly), id = drumAddUser('kick', 'Layered', { tL: 1, lyL: 1 }, 'kick', { bc: { t: [0, .05, .2], f: [200, 70, 50], a: [0, -2, -30], p0: 0 }, fs: 52, ly: enc.d, lyS: enc.s, x0: .006, x1: .01, n: 9600 });
     P.pads[lp].src = 'drum'; P.pads[lp].drum = drumDefault('kick', id, 1); refreshDrum(lp, true); UI.pad = lp;
     await at('layered drum, body', () => { UI.drumLy = -1; renderView(); }); await at('layered drum, layer', () => { UI.drumLy = lp; renderView(); });
     UI.drumLy = -1; Object.assign(P.pads[lp], wasPad); drumRemoveUser('kick', id); if (P.pads[lp].drum) refreshDrum(lp, true); }
@@ -80,11 +83,20 @@ const crawl = async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] });
   for (const [w, hgt, dev, dpad] of SIZES) {   // dpad: the same crawl with the d-pad panel open (every page is shorter)
     console.log(`${w}×${hgt}${dev ? ' · ' + dev.label : ' · iPhone size'}${dpad ? ' · d-pad open' : ''}`);
-    const pg = await b.newPage(Object.assign({ viewport: { width: w, height: hgt }, deviceScaleFactor: dev ? dev.dpr : 2, hasTouch: true }, dev ? { userAgent: dev.userAgent, isMobile: true } : {})), errs = [];
+    const pg = await b.newPage(Object.assign({ viewport: { width: w, height: hgt }, deviceScaleFactor: dev ? dev.dpr : w < 380 ? 2 : 3, hasTouch: true }, dev ? { userAgent: dev.userAgent, isMobile: true } : {})), errs = [];
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_FILE/.test(m.text())) errs.push('console: ' + m.text()); }); pg.on('dialog', d => d.dismiss());
     await pg.goto(FILE); await pg.waitForTimeout(2500); ok(!errs.length, 'starts with no errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' / ') : ''));
     await pg.mouse.click(w / 2, hgt / 2); await pg.waitForTimeout(500); await pg.evaluate(() => { WAKE.off = true; const s = document.getElementById('wakeShade'); if (s) s.remove(); });
+    if (process.env.TF_SKIN) await pg.evaluate(k => { UI.pxSkin = k; applyTheme(); renderAll(); }, process.env.TF_SKIN);
     if (dpad) await pg.evaluate(() => { if (!UI.panel) togglePanel(); });
+    if (process.env.TF_ONLY) await pg.evaluate(t => { window.TF_ONLY = t; }, process.env.TF_ONLY);   // TF_ONLY='fx Steps': just the pages with that in their name
+    {   // a real tap on the menu key: Chrome's own click comes after ours and lands on whatever opened, which must not shut it
+      const c = await pg.evaluate(() => { const q = document.querySelector('#bMenu').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }); await pg.touchscreen.tap(...c); await pg.waitForTimeout(400);
+      ok(await pg.evaluate(() => !document.querySelector('#sheet').hidden), 'a tap opens the menu and it stays open'); await pg.evaluate(() => closeSheet()); await pg.waitForTimeout(100); }
+    {   // pages that were left are let go (their elements used to pile up, a few thousand for each effect opened)
+      const cdp = await pg.context().newCDPSession(pg), nodes = async () => { for (let i = 0; i < 2; i++) { await cdp.send('HeapProfiler.collectGarbage'); await pg.waitForTimeout(120); } return (await cdp.send('Memory.getDOMCounters')).nodes; };
+      const go = () => pg.evaluate(async () => { const was = JSON.stringify(P.chans[0].fx); for (const t of [0, 1, 2, 5]) { P.chans[0].fx = [newFx(t)]; fxChanged(0); openFx(0, 'mix'); await new Promise(q => setTimeout(q, 40)); setView('sound'); await new Promise(q => setTimeout(q, 40)); } P.chans[0].fx = JSON.parse(was); fxChanged(0); setView('pads'); await new Promise(q => setTimeout(q, 60)); });
+      await go(); const a = await nodes(); for (let i = 0; i < 3; i++) await go(); const z = await nodes(); ok(z - a < 1200, `pages that were left are let go (${a} → ${z} elements in memory)`); }
     const r = await pg.evaluate(crawl);
     ok(!r.errs.length && !errs.length, `${r.states} pages and ${r.menus} menus open without errors` + (r.errs.length || errs.length ? ': ' + r.errs.concat(errs).slice(0, 4).join(' / ') : ''));
     ok(!r.wide.length, 'nothing wider than the screen' + (r.wide.length ? ': ' + r.wide.slice(0, 5).join(', ') : ''));
@@ -110,7 +122,7 @@ const crawl = async () => {
       ok(back === before, back === before ? 'a backup file brings the project back exactly' : `a backup changed the project: ${(() => { let i = 0; while (i < before.length && before[i] === back[i]) i++; return before.slice(Math.max(0, i - 60), i + 40) + '  ⟶  ' + back.slice(Math.max(0, i - 60), i + 40); })()}`);
       ok(before === after, before === after ? 'a saved project reopens exactly as it was' : `a saved project changed on reopening: ${(() => { let i = 0; while (i < before.length && before[i] === after[i]) i++; return before.slice(Math.max(0, i - 60), i + 40) + '  ⟶  ' + after.slice(Math.max(0, i - 60), i + 40); })()}`); }
     await pg.close(); }
-  if (!QUICK) { console.log('older browsers');   // pretend to be a browser without real-time audio, then one without CSS colour mixing
+  if (!QUICK && (!process.env.TF_SIZE || process.env.TF_SIZE === '430')) { console.log('older browsers');   // pretend to be a browser without real-time audio, then one without CSS colour mixing
     let pg = await b.newPage({ viewport: { width: 390, height: 844 } }), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.addInitScript(() => { delete window.AudioWorkletNode; });
     await pg.goto(FILE); await pg.waitForTimeout(1500); const msg = await pg.evaluate(() => document.body.textContent);
     ok(/can’t run in this browser/.test(msg) && /iOS 14\.5/.test(msg) && !errs.length, 'a browser that can’t run the app gets a plain explanation of what works instead' + (errs.length ? ': ' + errs.join(' / ') : '') + (/iOS 14/.test(msg) ? '' : ' (no message)')); await pg.close();

@@ -76,39 +76,37 @@ function sbLoadSel() { const x = SB.sel; if (!x) { toast('Pick a sound first'); 
 
 function renderSoundBrowser(V) {
   if (SB.pi !== UI.pad) { sbRestore(); SB.pi = UI.pad; SB.sel = null; }   // another pad picked from the strip: the browser follows it
-  const pi = SB.pi, w = h('div', 'soundView inst sbpg'), sd = h('div', 'sd'), all = sbItems();
-  w.style.setProperty('--ec', '#B9B3A6');
-  // the way back sits where Browse was tapped, so the same spot opens and closes it; the sound on the pad is left as it was
-  const hd = h('div', 'sbh'), ht = h('div', 'sbht'), done = btn('Close', () => { sbClose(); renderView(); }, 'tk sbx'); done.setAttribute('aria-label', 'Close the sound browser');
-  ht.append(h('div', 'sbt', 'Sounds'), h('div', 'sbs', `loading into ${padLabel(pi)}`)); hd.append(ht, done);
-  const sr = h('div', 'sbq'), q = h('input', 'sbin'); q.type = 'search'; q.placeholder = `Search ${all.length} sounds` + (V.clientWidth > 380 ? ' and your samples' : ''); q.value = SB.q; q.setAttribute('aria-label', 'Search sounds');
-  const imp = btn('Import', () => { sbClose(); pickAudio(pi); }, 'tk'); sr.append(q, imp);
-  const fl = h('div', 'sbf'), list = h('div', 'sblist');
-  for (const c of SB_CATS) { const b = btn(c, () => { SB.cat = c; SB.top = 0; fl.querySelectorAll('button').forEach(k => k.classList.toggle('on', k === b)); fill(); }, c === SB.cat ? 'on' : ''); fl.append(b); }
+  const pi = SB.pi, w = h('div', 'soundView sbpg'), win = h('div', 'win'), bd = h('div', 'sbbd'), all = sbItems();
+  // a window of its own over the page: closing it leaves the sound on the pad as it was
+  const hd = osCaption(`Sounds - ${padLabel(pi)} ${P.pads[pi].name || ''}`.trim(), () => { sbClose(); renderView(); }); hd.querySelector('.shx').setAttribute('aria-label', 'Close the sound browser');
+  const sr = h('div', 'sbq'), q = h('input', 'textin'); q.type = 'search'; q.placeholder = `Search ${all.length} sounds`; q.value = SB.q; q.setAttribute('aria-label', 'Search sounds');
+  sr.append(q, btn('Import…', () => { sbClose(); pickAudio(pi); }));
+  const list = h('div', 'lb tree sblist'), tabs = osTabs(SB_CATS, SB_CATS.indexOf(SB.cat), k => { SB.cat = SB_CATS[k]; SB.top = 0; [...tabs.children].forEach((b, m) => { b.classList.toggle('on', m === k); b.setAttribute('aria-pressed', String(m === k)); }); fill(); });
+  const shut = sec => !SB.q.trim() && OS_SHUT.has('snd:' + sec);   // a style folded away stays folded, except while you search
+  const head = sec => { const b = h('button', 'tg' + (shut(sec) ? ' shut' : ''), `<i></i><span>${esc(sec)}</span>`), id = 'snd:' + sec; b.setAttribute('aria-expanded', String(!shut(sec))); b.onclick = () => { OS_SHUT.has(id) ? OS_SHUT.delete(id) : OS_SHUT.add(id); SB.top = list.scrollTop; fill(); }; return b; };
   // the rows a screen shows go in at once, the rest just after, a batch a frame, so the page opens without a wait
   let gen = 0; const fill = () => { list.innerHTML = ''; const xs = sbFilter(all), my = ++gen; let sec = null, i = 0;
-    const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(h('div', 'sbsec', esc(sec))); } f.append(sbRow(x)); } list.append(f); };
+    const put = n => { const f = document.createDocumentFragment(); for (const e = Math.min(xs.length, i + n); i < e; i++) { const x = xs[i]; if (x.sec !== sec) { sec = x.sec; f.append(head(sec)); } if (!shut(sec)) f.append(sbRow(x)); } list.append(f); };
     const more = () => { if (my !== gen || !list.isConnected) return; put(40); if (i < xs.length) requestAnimationFrame(more); else if (SB.top) list.scrollTop = SB.top; };
     put(Math.max(14, SB.top ? xs.length : 14)); if (i < xs.length) requestAnimationFrame(more);
     if (!xs.length) list.append(h('div', 'sbnone', SB.cat === 'Favorites' && !SB.q ? 'No favorites' : 'No sounds match.'));
     list.scrollTop = SB.top; let j = 0; for (const x of xs) { if (j++ > 2) break; wtReady(sbTables(x)); } };   // the first sounds' wavetables get ready too
   q.oninput = () => { SB.q = q.value; SB.top = 0; fill(); };
   list.addEventListener('scroll', () => { SB.top = list.scrollTop; }, { passive: true });
-  sd.append(h('div', 'sdsong'), hd, sr, fl, list); fill();
-  // the keys under the display, as drawn: Preview (lamp), Favorite, and Load into
-  const kr = h('div', 'sbkeys'), hear = btn('Preview', () => { SB.hear = !SB.hear; hear.classList.toggle('on', SB.hear); if (!SB.hear) sbRestore(); }, 'key lamp' + (SB.hear ? ' on' : ''));
-  const fav = btn('Favorite', () => { const x = SB.sel; if (!x) { toast('Pick a sound first'); return; } sbFav(x); }, 'key lamp sbfavk' + (SB.sel && SB.fav.has(SB.sel.key) ? ' on' : ''));
-  const ld = btn(`Load into ${padLabel(pi)}`, sbLoadSel, 'key sbld');
-  kr.append(hear, fav, h('i', 'sbsep'), ld); w.append(sd, kr); V.append(w);
+  // along the foot: hear each sound as it's picked, keep it as a favorite, and put it on the pad
+  const kr = h('div', 'sbft'), hear = osCheck('Preview', SB.hear, () => { SB.hear = !SB.hear; hear.classList.toggle('on', SB.hear); hear.setAttribute('aria-checked', String(SB.hear)); if (!SB.hear) sbRestore(); });
+  const fav = osCheck('Favorite', !!SB.sel && SB.fav.has(SB.sel.key), () => { const x = SB.sel; if (!x) { toast('Pick a sound first'); return; } sbFav(x); }); fav.classList.add('sbfavk');
+  kr.append(hear, fav, btn('Load', sbLoadSel, 'btn hot'));
+  bd.append(sr, tabs, osPane(osScroll(list, 'fr')), kr); win.append(hd, bd); w.append(win); V.append(w); fill();
   requestAnimationFrame(() => { list.scrollTop = SB.top; const s = list.querySelector('.sbli.sel'); if (s && !SB.top) s.scrollIntoView({ block: 'nearest' }); });
 }
 function sbFav(x) { if (SB.fav.has(x.key)) SB.fav.delete(x.key); else SB.fav.add(x.key); sbSaveFav();
   document.querySelectorAll('.sbli').forEach(r => { if (r._x === x) r.querySelector('.st').classList.toggle('on', SB.fav.has(x.key)), r.querySelector('.st').textContent = SB.fav.has(x.key) ? '★' : '☆'; });
-  const k = document.querySelector('.sbfavk'); if (k) k.classList.toggle('on', !!SB.sel && SB.fav.has(SB.sel.key)); }
-function sbRow(x) { const r = h('div', 'sbli' + (SB.sel && SB.sel.key === x.key ? ' sel' : '')); r._x = x; r.style.setProperty('--rc', sbCol(x));
+  const k = document.querySelector('.sbfavk'), on = !!SB.sel && SB.fav.has(SB.sel.key); if (k) { k.classList.toggle('on', on); k.setAttribute('aria-checked', String(on)); } }
+function sbRow(x) { const r = h('div', 'li sbli' + (SB.sel && SB.sel.key === x.key ? ' sel' : '')); r._x = x; r.style.setProperty('--rc', sbCol(x));
   const cv = h('canvas', 'sbw'); cv.width = 140; cv.height = 48; cv._x = x;
   const st = btn(SB.fav.has(x.key) ? '★' : '☆', e => { e.stopPropagation(); sbFav(x); }, 'st' + (SB.fav.has(x.key) ? ' on' : '')); st.setAttribute('aria-label', 'Favorite ' + x.name);
-  r.append(h('i', 'dot'), h('div', 'sbtx', `<b>${esc(x.name)}</b><span>${x.tag.map(esc).join('<i class="sdot">·</i>')}</span>`), cv, st, h('i', 'pb'));
+  r.append(h('i', 'dic'), h('div', 'sbtx', `<b>${esc(x.name)}</b><span>${esc(x.tag[0])} ${esc(x.tag.slice(1).join(', '))}</span>`), cv, st, h('i', 'pb'));
   r.onclick = () => { document.querySelectorAll('.sbli.sel').forEach(o => { o.classList.remove('sel'); const pb = o.querySelector('.pb'); pb.style.transition = 'none'; pb.style.width = '0'; }); r.classList.add('sel'); SB.sel = x;
     const k = document.querySelector('.sbfavk'); if (k) k.classList.toggle('on', SB.fav.has(x.key)); haptic(); if (SB.hear) sbHear(x);
     let n = r.nextElementSibling, j = 0; while (n && j < 2) { if (n._x) { wtReady(sbTables(n._x)); j++; } n = n.nextElementSibling; } };   // the next sounds down get their tables ready too

@@ -5,7 +5,7 @@ app = (root / 'app.html').read_text()
 model = (root / 'js/model.js').read_text() + '\n' + (root / 'js/harmony.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/synthpresets.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/instdata.js').read_text() + '\n' + (root / 'js/instruments.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/wavetables.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/drumvoice.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/drumpresets.js').read_text() + '\n' + (root / 'js/drums.js').read_text().replace("'use strict';", '', 1) + '\n' + (root / 'js/stretch.js').read_text().replace("'use strict';", '', 1)
 host = (root / 'js/host.js').read_text()
 controls = (root / 'ui/controls.js').read_text()
-views = 'const TF_DRUMFIT_SRC = ' + json.dumps((root / 'js/drumvoice.js').read_text() + '\n' + (root / 'js/drumfit.js').read_text().replace("'use strict';", '', 1)) + ';   // Make from a sample: the drum voice and its fitter, run in a worker\n' + 'const lamejs = (() => {   // MP3 encoder: lamejs (LGPL-3.0, js/vendor/LAME-LICENSE.txt), kept whole in its own scope\n' + (root / 'js/vendor/lame.min.js').read_text() + '\nreturn lamejs; })();\n' + 'const SignalsmithStretch = (() => { const module = undefined, exports = undefined, define = undefined;\n' + (root / 'js/vendor/signalsmith-stretch.js').read_text() + '\nreturn SignalsmithStretch; })();\n' + (root / 'ui/views.js').read_text() + '\n' + (root / 'ui/chop.js').read_text() + '\n' + (root / 'ui/scope.js').read_text() + '\n' + (root / 'ui/fxvis.js').read_text() + '\n' + (root / 'ui/devices.js').read_text() + '\n' + (root / 'ui/keys.js').read_text() + '\n' + (root / 'ui/edit.js').read_text() + '\n' + (root / 'ui/skins.js').read_text() + '\n' + (root / 'ui/fmap.js').read_text() + '\n' + (root / 'ui/console.js').read_text() + '\n' + (root / 'ui/synth.js').read_text() + '\n' + (root / 'ui/drums.js').read_text() + '\n' + (root / 'ui/stretch.js').read_text() + '\n' + (root / 'ui/midi.js').read_text() + '\n' + (root / 'ui/backup.js').read_text() + '\n' + (root / 'ui/audio.js').read_text() + '\n' + (root / 'ui/browser.js').read_text() + '\n' + (root / 'ui/inst.js').read_text() + '\n' + (root / 'ui/sndpg.js').read_text() + '\n' + (root / 'js/sbwaves.js').read_text() + '\n' + (root / 'ui/sounds.js').read_text()
+views = 'const TF_DRUMFIT_SRC = ' + json.dumps((root / 'js/drumvoice.js').read_text() + '\n' + (root / 'js/drumfit.js').read_text().replace("'use strict';", '', 1)) + ';   // Make from a sample: the drum voice and its fitter, run in a worker\n' + 'const lamejs = (() => {   // MP3 encoder: lamejs (LGPL-3.0, js/vendor/LAME-LICENSE.txt), kept whole in its own scope\n' + (root / 'js/vendor/lame.min.js').read_text() + '\nreturn lamejs; })();\n' + 'const SignalsmithStretch = (() => { const module = undefined, exports = undefined, define = undefined;\n' + (root / 'js/vendor/signalsmith-stretch.js').read_text() + '\nreturn SignalsmithStretch; })();\n' + (root / 'ui/views.js').read_text() + '\n' + (root / 'ui/chop.js').read_text() + '\n' + (root / 'ui/scope.js').read_text() + '\n' + (root / 'ui/fxvis.js').read_text() + '\n' + (root / 'ui/devices.js').read_text() + '\n' + (root / 'ui/keys.js').read_text() + '\n' + (root / 'ui/edit.js').read_text() + '\n' + (root / 'ui/skins.js').read_text() + '\n' + (root / 'ui/fmap.js').read_text() + '\n' + (root / 'ui/console.js').read_text() + '\n' + (root / 'ui/synth.js').read_text() + '\n' + (root / 'ui/drums.js').read_text() + '\n' + (root / 'ui/stretch.js').read_text() + '\n' + (root / 'ui/midi.js').read_text() + '\n' + (root / 'ui/backup.js').read_text() + '\n' + (root / 'ui/os.js').read_text() + '\n' + (root / 'ui/audio.js').read_text() + '\n' + (root / 'ui/browser.js').read_text() + '\n' + (root / 'ui/inst.js').read_text() + '\n' + (root / 'ui/sndpg.js').read_text() + '\n' + (root / 'js/sbwaves.js').read_text() + '\n' + (root / 'ui/sounds.js').read_text()
 wasm = base64.b64encode((root / 'build/engine.wasm').read_bytes()).decode()
 # the UI fonts (Nunito, the rounded default, fonts/OFL-nunito.txt; Barlow Semi Condensed, the narrow choice, fonts/OFL-barlow.txt; both SIL OFL 1.1) are built in, so the app asks no other site for anything.
 # Both are told to sit in a line the way the app's line heights were set (ascent 95%, descent 25%), so switching never moves anything.
@@ -19,7 +19,48 @@ fonts += ''.join("@font-face{font-family:'%s';font-style:normal;font-display:blo
 face1 = lambda fam, file, w: "@font-face{font-family:'%s';font-style:normal;font-display:block;font-weight:%d;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (fam, w, base64.b64encode((root / ('fonts/faces/%s-latin-%d-normal.woff2' % (file, w))).read_bytes()).decode())
 for fam, file, w in [('Archivo Narrow', 'archivo-narrow', 700), ('Archivo', 'archivo', 700), ('Archivo', 'archivo', 800), ('Work Sans', 'work-sans', 600), ('Work Sans', 'work-sans', 700)]:   # the synth faceplates' faces went with them (2026-11-28); these label the consoles
     fonts += face1(fam, file, w)
-for marker, value in [('/*@FONTS@*/', fonts), ('/*@MODEL@*/', model), ('/*@HOST@*/', host), ('"@HOST_SRC@"', json.dumps(host)), ('"@WT_SRC@"', json.dumps((root / 'js/wavetables.js').read_text().replace("'use strict';", '', 1))), ('@WASM_B64@', wasm), ('/*@CONTROLS@*/', controls), ('/*@VIEWS@*/', views)]:
+macfont = base64.b64encode((root / 'fonts/clio-sans-97.woff2').read_bytes()).decode()   # the Classic finish's text face (fonts/MIT-clio-sans-97.txt, MIT)
+def oscss(src):
+    """css/os.css → plain CSS in its own layer. In the source a rule inside @win{…}, @mac{…}, @dark{…}, @light{…} or @day{…} is for that system only (dark and light: Desktop's two; day: every light one),
+    ':root' is the page itself, $name; is a text snippet, and every declaration is made !important: in a layer that outranks the older rules in app.html."""
+    import re
+    src = re.sub(r'/\*.*?\*/', '', src, flags=re.S); macros = {}
+    def keep(m): macros[m[1]] = m[2].strip(); return ''
+    src = re.sub(r'^\$([\w-]+)\s*:\s*(.+?);;[ \t]*$', keep, src, flags=re.M)
+    for _ in range(3): src = re.sub(r'\$([\w-]+)', lambda m: macros[m[1]], src)
+    def split(t, sep):   # at this level only: not inside brackets or quotes
+        out, d, q, a = [], 0, '', 0
+        for i, c in enumerate(t):
+            if q: q = '' if c == q else q
+            elif c in '"\'': q = c
+            elif c in '([': d += 1
+            elif c in ')]': d -= 1
+            elif c == sep and not d: out.append(t[a:i]); a = i + 1
+        return [x.strip() for x in out + [t[a:]] if x.strip()]
+    def blocks(t):
+        i = 0
+        while i < len(t):
+            b = t.find('{', i)
+            if b < 0: assert not t[i:].strip(), 'os.css: stray text ' + t[i:i + 60]; return
+            d, e = 1, b + 1
+            while d: d += {'{': 1, '}': -1}.get(t[e], 0); e += 1
+            yield t[i:b].strip(), t[b + 1:e - 1]; i = e
+    PRE = {'@win': 'html[data-os="win"]', '@mac': 'html[data-os="mac"]', '@dark': 'html[data-os="win"][data-dk]', '@light': 'html[data-os="win"]:not([data-dk])', '@day': 'html[data-os]:not([data-dk])'}
+    def walk(t, pre):
+        out = []
+        for head, body in blocks(t):
+            if head in PRE: out.append(walk(body, PRE[head]))
+            elif head.startswith('@keyframes'): out.append(head + '{' + re.sub(r'\s+', ' ', body) + '}')
+            elif head.startswith('@'): out.append(head + '{' + walk(body, pre) + '}')
+            else:
+                sel = ','.join(pre + re.sub(r'^:root', '', x) if x.startswith(':root') else pre + ' ' + x for x in split(re.sub(r'\s+', ' ', head), ','))
+                dec = ';'.join(re.sub(r'\s+', ' ', x) + ('' if '!important' in x else '!important') for x in split(body, ';'))
+                out.append(sel + '{' + dec + '}')
+        return '\n'.join(out)
+    return '@layer os{\n' + walk(src, 'html[data-os]') + '\n}\n'
+oscode = (root / 'css/os-art.css').read_text() + oscss((root / 'css/os.css').read_text())
+macsmall = base64.b64encode((root / 'fonts/clio-text-84-9.woff2').read_bytes()).decode()   # its small text face, same licence
+for marker, value in [('"@MACFONT_B64@"', json.dumps(macfont)), ('"@MACSMALL_B64@"', json.dumps(macsmall)), ('/*@FONTS@*/', fonts), ('/*@OSCSS@*/', oscode), ('/*@MODEL@*/', model), ('/*@HOST@*/', host), ('"@HOST_SRC@"', json.dumps(host)), ('"@WT_SRC@"', json.dumps((root / 'js/wavetables.js').read_text().replace("'use strict';", '', 1))), ('@WASM_B64@', wasm), ('/*@CONTROLS@*/', controls), ('/*@VIEWS@*/', views)]:
     assert app.count(marker) == 1, marker
     app = app.replace(marker, value)
 assert '</script' not in host and '</script' not in model

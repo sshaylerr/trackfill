@@ -6,7 +6,7 @@ function openKeysSheet(pi = UI.pad) {
   openSheet('Keys · ' + (pad.name || padLabel(pi)), card => {
     const body = h('div', 'stack'); card.append(body);
     const sec = t => body.append(h('div', 'sec', t));
-    const opts = (list, cur, fn, cls = 'g3') => { const g = h('div', cls); for (const [v, l] of list) g.append(btn(l, () => fn(v), 'btn' + (cur === v ? ' on' : ''))); body.append(g); return g; };
+    const opts = (list, cur, fn, cls = 'g3') => { const g = h('div', cls); for (const [v, l] of list) g.append(osRadio(l, cur === v, () => fn(v))); body.append(g); return g; };
     const change = (ch, scope = 'pad:' + pi) => { pushUndo(scope); setKx(pi, ch); draw(); refreshPadDots(); };
     function draw() {
       const top = sheetScroller(card).scrollTop; body.innerHTML = ''; const kx = kxOf(pi), pk = padKey(pi), fl = useFlats(pk.root, scaleOf(pk.scale)[1]);
@@ -19,13 +19,13 @@ function openKeysSheet(pi = UI.pad) {
       sec('Project key');
       const roots = h('div', 'g6'); for (let r = 0; r < 12; r++) roots.append(btn(spell(r, useFlats(r, scaleOf(P.key.scale)[1])), () => { pushUndo('song'); P.key = Object.assign({}, P.key, { root: r }); KEYS.prev = {}; drumsFollowKey(); markDirty(); draw(); refreshPadDots(); }, 'btn sm' + (P.key.root === r ? ' on' : '')));
       body.append(roots);
-      const sg = h('div', 'g2'); sg.append(btn('Scale: ' + scaleOf(P.key.scale)[0], () => openScalePicker(pi, true)), btn(kx.scale >= 0 ? 'This pad: ' + scaleOf(kx.scale)[0] : 'This pad: same as project', () => openScalePicker(pi, false), 'btn' + (kx.scale >= 0 ? ' on' : '')));
+      const sg = h('div', 'cbs'); sg.append(osCombo('Scale', scaleOf(P.key.scale)[0], () => openScalePicker(pi, true)), osCombo('This pad', kx.scale >= 0 ? scaleOf(kx.scale)[0] : 'Project scale', () => openScalePicker(pi, false)));
       body.append(sg);
       sec('Pitch bend range'); opts(BEND_RANGES.map(r => [r, '±' + r]), pad.bendR || 2, v => { pushUndo('pad:' + pi); pad.bendR = v; syncPad(pi); markDirty(); draw(); }, 'g4');
       if (kx.mode === 'levels') { sec('16 Levels'); opts([['vel', 'Velocity'], ['tune', 'Tune']], kx.lv || 'vel', v => change({ lv: v }), 'g2'); }
       if (kx.mode === 'chords') {
         sec('Progression');
-        const pr = kx.prog ? PROGS[kx.prog - 1] : null, pb = btn(pr ? `${pr.n} · ${pr.g}` : 'None: every chord in the key', () => openProgPicker(pi), 'btn wide' + (pr ? ' on' : '')); body.append(pb);
+        const pr = kx.prog ? PROGS[kx.prog - 1] : null, pb = osCombo('', pr ? `${pr.n} · ${pr.g}` : 'None: every chord in the key', () => openProgPicker(pi), 'btn wide'); body.append(pb);
         sec('Voicing'); opts(VOICINGS.map(v => [v[0], v[1]]), kx.voicing, v => change({ voicing: v }));
         body.append('');
         sec('Chord colour'); opts(COLOURS, kx.colour, v => change({ colour: v }));
@@ -45,7 +45,7 @@ function openKeysSheet(pi = UI.pad) {
         sec('Rate'); opts(ARP_RATES, kx.arate, v => change({ arate: v }));
         sec('Octaves'); opts([[1, '1'], [2, '2'], [3, '3']], kx.aoct, v => change({ aoct: v }));
         const ag = h('div', 'g2'); ag.append(paramEl({ label: 'Note length', min: .05, max: 1, step: .01, coarse: .05, get: () => kxOf(pi).agate, set: v => { setKx(pi, { agate: v }); }, onStart: () => pushUndo('pad:' + pi), def: .6, fmt: v => Math.round(v * 100) + '%', noFocus: true }));
-        const lb = btn(kx.latch ? 'Latch: on' : 'Latch: off', () => { if (kx.latch) stopLatch(); change({ latch: !kx.latch }); }, 'btn' + (kx.latch ? ' on' : '')); ag.append(lb); body.append(ag);
+        const lb = osCheck('Latch', kx.latch, () => { if (kx.latch) stopLatch(); change({ latch: !kx.latch }); }); ag.append(lb); body.append(ag);
         body.append('');
       }
       sheetScroller(card).scrollTop = top;
@@ -57,22 +57,21 @@ function openScalePicker(pi, project) {
   openSheet(project ? 'Project scale' : 'Scale for this pad', card => {
     const st = h('div', 'stack'), cur = project ? P.key.scale : kxOf(pi).scale;
     const pick = i => { if (project) { pushUndo('song'); P.key = Object.assign({}, P.key, { scale: i }); KEYS.prev = {}; markDirty(); } else { pushUndo('pad:' + pi); setKx(pi, { scale: i }); } openKeysSheet(pi); };
-    if (!project) { const g = h('div', 'g2'); g.append(btn('Same as project', () => pick(-1), 'btn' + (cur < 0 ? ' on' : ''))); st.append(g); }
-    let grp = null, g = null;
-    SCALES.forEach(([name, , group], i) => { if (group !== grp) { grp = group; st.append(h('div', 'sec', group)); g = h('div', 'g2'); st.append(g); } g.append(btn(name, () => pick(i), 'btn' + (cur === i ? ' on' : ''))); });
-    card.append(st);
+    if (!project) st.append(osCheck('Use project scale', cur < 0, () => pick(cur < 0 ? P.key.scale : -1)));
+    let grp = null; const gs = [];
+    SCALES.forEach(([name, , group], i) => { if (group !== grp) { grp = group; gs.push([group, []]); } gs[gs.length - 1][1].push(osItem(name, cur === i, () => pick(i))); });
+    st.append(osTree(gs, 'scale', 2)); card.append(st);
   }, null);
 }
 function openProgPicker(pi) {
   openSheet('Progressions', card => {
     const st = h('div', 'stack'), kx = kxOf(pi), list = progsFor(P.key, kx);
     const pick = i => { pushUndo('pad:' + pi); const ch = { prog: i }; if (i) ch.voicing = PROGS[i - 1].v; /* the chord colour stays as chosen */ setKx(pi, ch); openKeysSheet(pi); if (i) hint(`${PROGS[i - 1].n} · ${VOICINGS.find(v => v[0] === PROGS[i - 1].v)[1].toLowerCase()}`); };
-    const row = (i, title, sub, chords) => { const b = btn('', () => pick(i), 'btn prow' + (kx.prog === i ? ' on' : '')); b.append(h('b', '', esc(title)), h('span', '', esc(sub))); if (chords) b.append(h('i', '', esc(chords))); return b; };
-    st.append(row(0, 'None', "The key's seven chords, up the octaves"));
+    const l = h('div', 'list'), row = (i, title, sub) => osRow(esc(title), esc(sub), kx.prog === i, () => pick(i));
+    l.append(row(0, 'None', "The key's seven chords, up the octaves"));
     const tonal = tonality(scaleOf(padKey(pi).scale)[1]);
     st.append(h('div', 'sec', tonal === 'maj' ? 'For major keys' : 'For minor keys'));
-    for (const [i, p] of list) { const pads = chordPads(P.key, Object.assign({}, kx, { prog: i, colour: 'rich' })); st.append(row(i, p.n, p.g, pads.slice(0, p.ch.length).map(c => c.name).join(' · '))); }
-    st.append('');
-    card.append(st);
+    for (const [i, p] of list) { const pads = chordPads(P.key, Object.assign({}, kx, { prog: i, colour: 'rich' })); l.append(row(i, p.n + ' · ' + p.g, pads.slice(0, p.ch.length).map(c => c.name).join(', '))); }
+    st.append(l); card.append(st);
   });
 }

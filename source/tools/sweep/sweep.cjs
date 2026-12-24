@@ -1,7 +1,9 @@
-const {chromium}=require('playwright');(async()=>{const sk=process.argv[2]||'charcoal',tag=sk;const b=await chromium.launch();
+// Every page, dialog and menu in one finish (desk, deskdark or mac) at 390x844@3, from the build served on port 8765: a picture of each in /tmp/sw,
+// and a line for anything that clips, scrolls, runs off the page, uses the wrong font or reads faintly.
+// node tools/sweep/sweep.cjs <finish> [shard] [shards] [names]; tools/sweep/sweep.sh runs four shards side by side. Add every new page or mode to the list.
+const {chromium}=require('playwright');(async()=>{const [sk='deskdark',K=0,N=1,onlyA]=process.argv.slice(2);const tag=sk;require('fs').mkdirSync('/tmp/sw',{recursive:true});const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
-await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);await p.evaluate(sk=>{WAKE.off=true;UI.pxSkin=sk;pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};
-window.TXT=[];const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y){const c=this.canvas;if(c.getBoundingClientRect){const w=c.getBoundingClientRect().width;if(w&&c.width/w<1.9)TXT.push((c.className||c.parentElement&&c.parentElement.className||'?')+' lowres '+String(t).slice(0,10))}return ft.apply(this,arguments)}},sk);
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{WAKE.off=true;UI.pxSkin=sk;UI.deskMode=sk==='desk'?'light':'dark';pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
 const S=[
 ['pads','closeSheet();UI.keys=false;setView("pads")'],
 ['keys','UI.keys=true;setView("pads")'],
@@ -140,9 +142,42 @@ const S=[
 ['fx32','closeSheet();P.chans[0].fx=[newFx(32)];UI.fxSlot=0;openFx(0,"mix")'],
 ['fx33','closeSheet();P.chans[0].fx=[newFx(33)];UI.fxSlot=0;openFx(0,"mix")'],
 ['fx34','closeSheet();P.chans[0].fx=[newFx(34,{7:.4})];UI.fxSlot=0;openFx(0,"mix")'],
+
+['panel-pads','closeSheet();UI.map=null;UI.bank=0;UI.pad=0;UI.keys=false;setView("pads");UI.panel=true;renderAll()'],
+['panel-sound','setEngine(0,"analog");UI.snd=0;setView("sound");renderAll()'],
+['panel-seq','UI.tl.mode="bank";setView("seq");renderAll()'],
+['panel-mix','setConsole("none");UI.mixMode="faders";setView("mix");renderAll()'],
+['alert','UI.panel=false;setView("pads");renderAll();alertNote("Sound stopped. Tap Restart to bring it back.",["Restart",()=>{}])'],
+['toast','{const a=document.querySelector("#alertn");if(a)a.remove()}toast("Copied 4 notes")'],
+['entry','{const a=document.querySelector("#toast");if(a)a.hidden=true}openEntry({label:"Tempo",entry:ENTRY.bpm,get:()=>P.bpm,fmt:v=>v+" BPM",min:40,max:220},()=>{})'],
+['quick','{if(UI.entry&&UI.entry.close)UI.entry.close()}closeSheet();openQkSheet(0,0)'],
+['keypick','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.DUCK)];UI.fxSlot=0;openKeyPicker(0,0)'],
+['triggers','closeSheet();openTriggers(0,0)'],
+['newfrom','closeSheet();openNewFrom([{id:"a",name:"House start",bpm:124,key:"A minor",scenes:4,cols:[0,1,2],mod:Date.now()-864e5}])'],
+['tpldel','closeSheet();openTplDelete([{id:"a",name:"House start",bpm:124,key:"A minor",scenes:4,cols:[0,1,2],mod:Date.now()-864e5}])'],
+['shapes','closeSheet();openShapes()'],
+['fxshapes','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.LFOT)];openFxShapes(0,0)'],
+['steppat','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.STEP)];openStepPatterns(0,0)'],
+['fltlfo','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.FILTER)];openFilterLfo(0,0)'],
+['mbdpre','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.MBD)];openMbdPresets(0,0)'],
+['modepick','closeSheet();{const t=FX_DEFS.findIndex(d=>d&&d.modes&&d.modes.length>3);P.chans[0].fx=[newFx(t)];openModePicker(0,0)}'],
+['refpick','closeSheet();openRefPicker(0)'],
+['synsrc','closeSheet();applySynthPreset(0,SYN_INIT);setEngine(0,"analog");UI.pad=0;UI.snd=0;setView("sound");openSynthSource(0)'],
+['tablefrom','closeSheet();openTableFromSound(0,"o1")'],
+['tablepick','closeSheet();BR.folder=null;openTablePicker(0,"a")'],['tablefold','closeSheet();BR.folder="Factory";openTablePicker(0,"a")'],
+['grsrc','closeSheet();setEngine(0,"gr");openGrainSource(0)'],
+['lfoshapes','closeSheet();setEngine(0,"analog");openLfoShapes(0,0)'],
+['fxtargets','closeSheet();P.chans[0].fx=[newFx(FX_TYPES.COMP),newFx(FX_TYPES.EQ)];openFxTargets(0)'],
+['srcpick','closeSheet();openSourcePicker(0,"o1o",null)'],
+['conn','closeSheet();synOf(0).mods=[{s:0,d:"o1o",a:.5},{s:3,d:"o1o",a:-.25}];openConn(0,"o1o")'],
+['via','closeSheet();openVia(0,"o1o",synOf(0).mods[0])'],
+['fitkind','closeSheet();makeDrumPad(0,"kick","DnB Punch");openFitKind(0,new Float32Array(100),"Kick 3")'],
+['midiimp','closeSheet();openMidiImport({tracks:[{name:"Drums",notes:[{key:36,t:0,len:24,v:100}]}],end:384,tempo:120},"beat.mid")'],
+['gate','closeSheet();setView("pads");renderAll();{const g=document.querySelector("#gate");g.hidden=false;g.classList.remove("out")}'],
 ];
-const only=process.argv[3]?process.argv[3].split(','):null;
-for(const [n,code] of S){if(only&&!only.includes(n))continue;await p.evaluate(()=>{TXT.length=0});try{await p.evaluate(`(()=>{${code};try{renderScenes()}catch(e){}})()`);}catch(e){errs.push(n+': '+e.message.split('\n')[0].slice(0,120));}await p.waitForTimeout(450);await p.screenshot({path:`/tmp/sw/${tag}-${n}.png`});
+const only=onlyA?onlyA.split(','):null;const k=+K,nn=+N;const list=only?S.map((s,i)=>i).filter(i=>only.includes(S[i][0])):S.map((s,i)=>i);const mine=new Set(list.filter((x,ix)=>Math.floor(ix*nn/list.length)===k));const last=Math.max(...mine);
+for(let i=0;i<=last;i++){const [n,code]=S[i];await p.evaluate(()=>{TXT.length=0});try{await p.evaluate(`(()=>{${code};try{renderScenes()}catch(e){}})()`);}catch(e){if(mine.has(i))errs.push(n+': '+e.message.split('\n')[0].slice(0,120));}
+ if(!mine.has(i))continue;await p.waitForTimeout(380);await p.screenshot({path:`/tmp/sw/${tag}-${n}.png`});
  const r=await p.evaluate(()=>{const r=[];const vw=innerWidth;const OK=/^(PxText|PxSmall|Silkscreen|VT323|"PxText"|"PxSmall")/;
  for(const e of document.querySelectorAll('#app, #app *,#sheet *')){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(e.closest('#sheet[hidden]'))continue;
   const nm=(e.className&&e.className.baseVal===undefined?e.className:e.tagName).toString().slice(0,28);
@@ -160,4 +195,5 @@ for(const [n,code] of S){if(only&&!only.includes(n))continue;await p.evaluate(()
  {const vb=document.querySelector('#view');if(vb){const VB=vb.getBoundingClientRect();for(const e of vb.querySelectorAll('*')){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||e.children.length)continue;const b=e.getBoundingClientRect();if(!b.height||b.top>=VB.bottom-1||b.bottom<=VB.bottom+2)continue;let sc=false;for(let x=e.parentElement;x&&x!==document.body;x=x.parentElement){const xs=getComputedStyle(x);if(/auto|scroll/.test(xs.overflowY)&&x.scrollHeight>x.clientHeight){sc=true;break}}if(!sc&&!e.closest('canvas,#scenes,.tlwrap'))r.push('CUTOFF '+(e.className||e.tagName).toString().slice(0,20)+' «'+e.textContent.trim().slice(0,12)+'»')}}}
  const a=document.querySelector('#app').getBoundingClientRect();if(a.bottom>innerHeight+1)r.push('APP '+Math.round(a.bottom));return [...new Set(r.concat(TXT))].slice(0,20)});
  if(r.length)console.log(n+'  '+r.join(' | '));}
+
 console.log('errs',JSON.stringify(errs));await b.close();})();
