@@ -97,7 +97,7 @@ const TFSYN = (() => {
     ['xst', 'Time', 'exp', .02, 30, 2, 'xs'], ['xpo', 'Position', 'lin', 0, 1, 0, 'xs'], ['xdi', 'Path', 'opt', ['One way', 'Return'], 0, 'One way', 'xs'], ['xsc', 'Curve', 'bip', -1, 1, 0, 'xs'],
     ['xlv', 'Fade', 'bip', -1, 1, 0, 'xs'], ['xpl', 'Play', 'opt', ['Held', 'One-shot'], 0, 'Held', 'xs'], ['xtt', 'Tail', 'exp', .005, 15, .3, 'xs'],
     ['xnl', 'Level', 'lin', 0, 1, .8, 'xn'], ['xnf', 'Filter', 'opt', ['Band', 'Low', 'High'], 0, 'Band', 'xn'], ['xbf', 'From', 'exp', 30, 18000, 250, 'xn'], ['xbt', 'To', 'exp', 30, 18000, 8000, 'xn'],
-    ['xbq', 'Width', 'lin', 0, 1, .5, 'xn'], ['xnc', 'Colour', 'bip', -1, 1, 0, 'xn'],
+    ['xbq', 'Width', 'lin', 0, 1, .5, 'xn'], ['xnc', 'Color', 'bip', -1, 1, 0, 'xn'],
     ['xol', 'Level', 'lin', 0, 1, 0, 'xo'], ['xwv', 'Wave', 'opt', TF_WAVES, 0, 'Saw', 'xo'], ['xpf', 'From', 'lin', -48, 48, 0, 'xo'], ['xpt', 'To', 'lin', -48, 48, 24, 'xo'],
     ['xmo', 'Motion', 'opt', ['Sustain', 'Laser', 'Wobble', 'Siren', 'Stutter', 'Woop'], 0, 'Sustain', 'xo'], ['xmr', 'Rate', 'opt', TF_LFO_DIVS.map(d => d[0]), 0, '1/8', 'xo'], ['xma', 'Amount', 'lin', 0, 1, .5, 'xo'],
     ['xru', 'Speed up', 'bip', -1, 1, 0, 'xo'],
@@ -364,6 +364,7 @@ class TFHeap {
   }
 }
 
+const TF_WAVED = new Set([1, 9, 13, 16]);   // the effects whose screens scroll their last seconds: Compressor, Clipper, Limiter, Gate (the Ducker has its own)
 class TFHost {
   constructor(ex, sr, post) {
     this.ex = ex; this.sr = sr; this.post = post || null; ex.tf_init(sr); if (ex.tf_warm) ex.tf_warm();
@@ -450,8 +451,8 @@ class TFHost {
     ex.tf_ch_set(c, 12, C.par ? C.par[0] : -1); ex.tf_ch_set(c, 13, C.par ? C.par[1] : -1);   // the parallel section (slots, first to last)
     ex.tf_ch_set(c, 7, C.eq && C.eq.post ? 1 : 0); ex.tf_ch_set(c, 10, ({ punchy: 1, warm: 2 })[this.P.console] || 0);   // the console's character
     for (let s = 0; s < TF.NSLOT + 2; s++) {
-      const f = tfSlotFx(this.P, C, s), bus = f && s === TF.NSLOT + 1, t = !f ? -1 : bus && f.type === 1 ? 41 : f.type, mode = f && !bus ? (f.mode | 0) : 0, id = t < 0 ? -1 : t * 16 + mode;   // an effect slot is identified by type and mode; the console's compressor is its own design (41) with the VCA's controls
-      if (id !== this.fxT[c][s]) { let ok = ex.tf_fx_type(c, s, t); if (ok && t >= 0 && mode) ok = ex.tf_fx_mode(c, s, mode);
+      const f = tfSlotFx(this.P, C, s), bus = f && s === TF.NSLOT + 1, t = !f ? -1 : bus && f.type === 1 ? 41 : f.type, mode = f && !bus ? (f.mode | 0) : 0, gen = f && !bus ? (f.v | 0) & 15 : 0, id = t < 0 ? -1 : (gen << 12) + t * 16 + mode;   // an effect slot is identified by type and mode; the console's compressor is its own design (41) with the VCA's controls
+      if (id !== this.fxT[c][s]) { let ok = ex.tf_fx_type(c, s, t < 0 ? t : t | gen << 8); if (ok && t >= 0 && mode) ok = ex.tf_fx_mode(c, s, mode);
         this.fxT[c][s] = ok ? id : -1; if (!ok && t >= 0 && this.post) this.post({ t: 'oom' }); }
       if (f && ex.tf_fx_tab && f.type === 25) this.resoKey(c, s);   // the Resonator plays in the song's key
       if (f && ex.tf_fx_tab && f.type === 2) { const ptr = ex.tf_fx_tab(c, s); if (ptr) { const T = new Float32Array(ex.memory.buffer, ptr, 256); if (f.lfo && f.lfo.length) { const t = tfLfoTable(f.lfo); for (let i = 0; i < 256; i++) T[i] = (t[i] + 1) * .5; } else T.fill(0); } }   // a filter's drawn LFO (empty: a sine)
@@ -538,7 +539,7 @@ class TFHost {
     mods.forEach((r, k) => ex.tf_syn_route(pi, k, r.s, TFSYN_ID[r.d].i, r.a || 0, r.c || 0, r.v == null ? -1 : r.v));
     this.syncFxRoutes(pi);
     ex.tf_syn_voice(pi, ['poly', 'mono', 'legato'].indexOf(pad.voice || 'poly'), pad.poly || 8, pad.glide || 0);
-    ex.tf_syn_on(pi, 1);
+    ex.tf_syn_on(pi, 1 | ((S.v | 0) & 15) << 8);
   }
   // routes from a synth pad's sources onto its own insert effects: d = 'fx:<slot>:<param>'; one that points at nothing (a removed effect) is skipped
   syncFxRoutes(pi) { const ex = this.ex, pad = this.P && this.P.pads[pi]; if (!ex.tf_syn_fxroutes || !pad || pad.src !== 'synth' || !pad.syn) return;
@@ -612,9 +613,13 @@ class TFHost {
   /* the ducker's scrolling waveforms: per block, the peak of its channel (after the duck), the peak of its key (the trigger pads,
      or the source channel in Audio mode) and the duck gain. About 375 columns a second, sent with each report. */
   waveFeed(m) {
-    const v = this.visFx, C = v && this.P && this.P.chans[v[0]], f = C && C.fx[v[1]]; if (!f || f.type !== 6) { this.wv = null; return; }
+    const v = this.visFx, C = v && this.P && this.P.chans[v[0]], f = C && C.fx[v[1]]; if (!f || !(f.type === 6 || TF_WAVED.has(f.type))) { this.wv = null; return; }
     const ex = this.ex, mem = ex.memory.buffer; let w = this.wv;
-    if (!w || w.c !== v[0] || w.s !== v[1] || w.mem !== mem) w = this.wv = { c: v[0], s: v[1], mem, ch: new Map(), cols: [], n: 0, a: 0, b: 0, g: 0 };
+    if (!w || w.c !== v[0] || w.s !== v[1] || w.mem !== mem || w.t !== f.type) w = this.wv = { c: v[0], s: v[1], t: f.type, mem, ch: new Map(), cols: [], n: 0, a: 0, b: 0, g: 0, pk: [0, 0, 0, 0], io: null };
+    if (f.type !== 6) { // a compressor, limiter, gate or clipper: what came out and what went in (the meters' own peaks, read as they come and kept for the report), and its gain
+      const io = w.io || (w.io = ex.tf_fxio ? new Float32Array(mem, ex.tf_fxio() + v[1] * 16, 4) : new Float32Array(4)), k = w.pk; for (let i = 0; i < 4; i++) if (io[i] > k[i]) k[i] = io[i];
+      w.b = Math.max(w.b, io[0], io[1]); w.a = Math.max(w.a, io[2], io[3]); io.fill(0); w.g = Math.min(w.g, ex.tf_fx_vis(w.c, w.s, 0)); w.n += m;
+      if (w.n >= 256) { if (w.cols.length < 3 * 1024) w.cols.push(w.a, w.b, w.g); w.n = 0; w.a = w.b = w.g = 0; } return; }
     const pk = c => { let a = w.ch.get(c); if (!a) { a = [new Float32Array(mem, ex.tf_key_l(c), 128), new Float32Array(mem, ex.tf_key_r(c), 128)]; w.ch.set(c, a); }
       const [L, R] = a; let p = 0; for (let i = 0; i < m; i++) { const l = L[i] < 0 ? -L[i] : L[i], r = R[i] < 0 ? -R[i] : R[i]; if (l > p) p = l; if (r > p) p = r; } return p; };
     const keys = Math.round(f.p[0]) === 1 ? (f.key != null && f.key >= 0 ? [f.key] : []) : (f.trig || []);
@@ -625,7 +630,7 @@ class TFHost {
   scopeReport() {
     const s = this.scope, v = this.visFx, r = { ch: s ? s.ch : -1, vis: v ? this.ex.tf_fx_vis(v[0], v[1], 0) : 0, vis3: v ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => this.ex.tf_fx_vis(v[0], v[1], i)) : null };
     if (this.an && this.anMask && s) r.an = this.an.report(this.anMask);
-    if (v && this.ex.tf_fxio) { const a = new Float32Array(this.ex.memory.buffer, this.ex.tf_fxio(), 32), o = v[1] * 4; r.io = [a[o], a[o + 1], a[o + 2], a[o + 3]]; a.fill(0); }   // the device's in/out peaks since the last report
+    if (v && this.ex.tf_fxio) { const a = new Float32Array(this.ex.memory.buffer, this.ex.tf_fxio(), 32), o = v[1] * 4; r.io = [a[o], a[o + 1], a[o + 2], a[o + 3]]; a.fill(0); if (this.wv && this.wv.pk) for (let i = 0; i < 4; i++) { r.io[i] = Math.max(r.io[i], this.wv.pk[i]); this.wv.pk[i] = 0; } }   // the device's in/out peaks since the last report
     const w = this.wv; if (w && v && w.c === v[0] && w.s === v[1]) { if (w.cols.length) { r.wv = w.cols; for (let i = 2; i < w.cols.length; i += 3) r.vis = Math.min(r.vis, w.cols[i]); } w.cols = []; }   // the meter shows the deepest dip, however short
     if (s) { const loud = s.pkL > 1e-5 || s.pkR > 1e-5, n = Math.max(1, s.n);
       r.b = loud && !s.lite ? Array.from(this.spec.run(s.buf, s.w)) : null;

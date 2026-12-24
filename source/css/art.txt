@@ -1,5 +1,5 @@
 # One character is one pixel, '_' is clear. A line "= name colours" starts a drawing: its colours are written k#RRGGBB, or
-# @mark (one colour: used as a mask, so it takes the text's colour), @win (drawn twice, for the light and the dark desktop) or @ico (16 colours).
+# @mark (one colour: used as a mask, so it takes the text's colour), @win (drawn twice, for the light and the dark desktop), @ico (16 colours) or @key (the d-pad panel's plastics, art.py).
 # css/art.py turns each into an SVG of plain squares, --a-<name>. Shapes and shades are measured from screenshots of the real systems:
 # from captures in the documentation of open-source projects (MIT) and from clio.css's measured drawings (MIT).
 
@@ -426,33 +426,33 @@ _1644477661_
 __12666601__
 ____0110____
 
-= m-radio-on 0#222222 1#000000 2#444444 3#555555 4#777777 5#888888 6#999999 7#BBBBBB 8#DDDDDD 9#FFFFFF
+= m-radio-on 0#222222 1#000000 2#444444 3#555555 4#777777 5#888888 6#999999 7#BBBBBB 8#DDDDDD 9#FFFFFF T#000000
 ____0110____
 __01233321__
 _0234445561_
-_1341111662_
-024111111672
-134111111771
-134111111781
-035111111892
-_0561111892_
+_134TTTT662_
+024TTTTTT672
+134TTTTTT771
+134TTTTTT781
+035TTTTTT892
+_056TTTT892_
 _0666778991_
 __02778921__
 ____2112____
 
-= m-radio-dn 0#222222 1#000000 2#444444 3#555555 4#666666 5#777777 6#888888 7#999999 8#FFFFFF 9#BBBBBB
+= m-radio-dn 0#222222 1#000000 2#444444 3#555555 4#666666 5#777777 6#888888 7#999999 9#BBBBBB
 ____0110____
 __01222221__
 _0223344451_
 _1233445552_
 023344555672
-123448856671
-124458186771
-024558118792
-_0455811183_
-_2556811118_
-__0278111118
-____28111111
+123444555671
+124455566771
+024555667792
+_0455667793_
+_2556677992_
+__02779921__
+____2112____
 
 = m-thumb 0#000000 1#EEEEEE 2#CCCCFF 3#9999FF 4#6666CC 5#333399
 _0000000000000_
@@ -708,16 +708,16 @@ _222222222222
 023333333330__
 000000000000__
 
-= m-check-on 0#000000 1#FFFFFF 2#DDDDDD 3#777777 4#AAAAAA 5#555555 6#888888
+= m-check-on 0#000000 1#FFFFFF 2#DDDDDD 3#777777 4#AAAAAA 5#555555 6#888888 T#000000
 000000000000__
-0111111111200_
-01222222220034
-0122222220004_
-012222220050__
-010022200330__
-012002003460__
-012400034260__
-012240342260__
+01111111112TT_
+0122222222TT34
+012222222TT04_
+01222222TT50__
+01TT222TT330__
+012TT2TT3460__
+0124TTT34260__
+01224T342260__
 012223422260__
 026666666660__
 000000000000__
@@ -972,13 +972,13 @@ hhhhhhhh
 02333330_
 00000000_
 
-= m-chks-on 0#000000 1#FFFFFF 2#DDDDDD 3#888888
+= m-chks-on 0#000000 1#FFFFFF 2#DDDDDD 3#888888 T#000000
 00000000_
-011111200
-01222200_
-01022000_
-01000030_
-01200230_
+0111112TT
+012222TT_
+01T22TT0_
+01TTTT30_
+012TT230_
 02333330_
 00000000_
 
@@ -991,3 +991,66 @@ ttttttt
 __ttt__
 _t_t_t_
 ___t___
+# the d-pad panel's keys, drawn in every finish's own plastic (css/art.py, KEYS): each stands in a slot, so a pressed one drops and its front goes with it.
+# h lit edge, f face, s shaded edge, w its front, x the front's foot, k line. key: a key; pdk: a pad, lower; slot: the hole they stand in (a its dark edge, b its lit one)
+= key @key
+__kkkkkkkkk__
+_khhhhhhhhfk_
+khfffffffffsk
+khfffffffffsk
+khfffffffffsk
+khfffffffffsk
+khfffffffffsk
+khfffffffffsk
+kfsssssssssxk
+kwwwwwwwwwwwk
+kwwwwwwwwwwwk
+kwwwwwwwwwwwk
+kxxxxxxxxxxxk
+_kkkkkkkkkkk_
+= pdk @key
+_kkkkkkkkk_
+khhhhhhhhhk
+khfffffffsk
+khfffffffsk
+khfffffffsk
+khfffffffsk
+kfssssssssk
+kwwwwwwwwwk
+kxxxxxxxxxk
+_kkkkkkkkk_
+= slot @key1
+_aaaaaaa_
+akkkkkkkb
+akkkkkkkb
+akkkkkkkb
+akkkkkkkb
+akkkkkkkb
+_bbbbbbb_
+# the d-pad panel's marks: eight pads, a cross, an arrow
+= dpads @mark
+ttt_ttt_ttt_ttt
+ttt_ttt_ttt_ttt
+ttt_ttt_ttt_ttt
+_______________
+ttt_ttt_ttt_ttt
+ttt_ttt_ttt_ttt
+ttt_ttt_ttt_ttt
+= dcross @mark
+___ttttt___
+___t___t___
+___t_t_t___
+tttt___tttt
+t_________t
+t_t_____t_t
+t_________t
+tttt___tttt
+___t_t_t___
+___t___t___
+___ttttt___
+= dup @mark
+____t____
+___ttt___
+__ttttt__
+_ttttttt_
+ttttttttt

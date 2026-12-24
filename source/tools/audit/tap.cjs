@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); (async () => { const [, , skin, W = 
   // ---- tabs
   for (const [t, v] of [['Sound', 'sound'], ['Timeline', 'seq'], ['Mixer', 'mix'], ['Pads', 'pads']]) { await tap('#tabs button', t); ok(await ev(`UI.view`) === v, 'tab ' + t, await ev(`UI.view`)); }
   // ---- menu, appearance
-  await tap('#bMenu'); ok(await ev(`!!UI.sheet || !document.querySelector('#sheet').hidden`), 'menu opens'); const other = skin === 'mac' ? 'Desktop' : 'Classic';
+  await tap('#bMenu'); ok(await ev(`!!UI.sheet || !document.querySelector('#sheet').hidden`), 'menu opens'); const other = skin.startsWith('mac') ? 'Desktop' : 'Classic';
   await tap('#sheet button', 'Appearance'); await wait(200); const names = await ev(`[...document.querySelectorAll('#sheet .card button, #sheet .card [role=radio]')].map(e=>e.textContent.trim()).filter(Boolean).join(' / ')`); await tap('#sheet [role=radio], #sheet button, #sheet label', '\\|?' + other); ok((await ev(`UI.pxSkin`)) !== skin, 'Appearance: ' + other, names); await wait(300);
   await ev(`UI.pxSkin = '${skin}'; applyTheme(); renderAll(); if (UI.sheet || !document.querySelector('#sheet').hidden) closeSheet();`); await wait(400);
   // ---- close box

@@ -86,7 +86,7 @@ const crawl = async () => {
     const pg = await b.newPage(Object.assign({ viewport: { width: w, height: hgt }, deviceScaleFactor: dev ? dev.dpr : w < 380 ? 2 : 3, hasTouch: true }, dev ? { userAgent: dev.userAgent, isMobile: true } : {})), errs = [];
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_FILE/.test(m.text())) errs.push('console: ' + m.text()); }); pg.on('dialog', d => d.dismiss());
     await pg.goto(FILE); await pg.waitForTimeout(2500); ok(!errs.length, 'starts with no errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' / ') : ''));
-    await pg.mouse.click(w / 2, hgt / 2); await pg.waitForTimeout(500); await pg.evaluate(() => { WAKE.off = true; const s = document.getElementById('wakeShade'); if (s) s.remove(); });
+    await pg.mouse.click(w / 2, hgt / 2); await pg.waitForFunction(() => { const g = document.querySelector('#gate'); return !g || !g.getClientRects().length; }, null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(500); await pg.evaluate(() => { WAKE.off = true; const s = document.getElementById('wakeShade'); if (s) s.remove(); });
     if (process.env.TF_SKIN) await pg.evaluate(k => { UI.pxSkin = k; applyTheme(); renderAll(); }, process.env.TF_SKIN);
     if (dpad) await pg.evaluate(() => { if (!UI.panel) togglePanel(); });
     if (process.env.TF_ONLY) await pg.evaluate(t => { window.TF_ONLY = t; }, process.env.TF_ONLY);   // TF_ONLY='fx Steps': just the pages with that in their name

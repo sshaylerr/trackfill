@@ -55,7 +55,7 @@ function fmBuild() { const ds = document.documentElement.dataset, px = 'px' in d
   FM.sel = FM_REG[key].map(s => pre + s).join(',');
   const out = [], vars = new Set();
   const rule = (r, wrapOpen, wrapClose) => { const ds = fmDecls(r.style.cssText).filter(([p]) => FM_PROP.test(p)); if (!ds.length) return;
-    const body = ds.map(([p, v]) => { const im = /!\s*important\s*$/i.test(v); let val = im ? v.replace(/!\s*important\s*$/i, '').trim() : v; for (const m of val.matchAll(/var\(\s*(--[\w-]+)/g)) vars.add(m[1]); val = p.startsWith('--') && FM_TRI.test(val) ? fmTri(val) : fmVal(val); return `${p}:${val}${im ? '!important' : ''}`; }).join(';');
+    const body = ds.map(([p, v]) => { const im = /!\s*important\s*$/i.test(v); let val = im ? v.replace(/!\s*important\s*$/i, '').trim() : v; for (const m of val.matchAll(/var\(\s*(--(?![on]-)[\w-]+)/g)) vars.add(m[1]);   /* --o- and --n-: the systems' own colours, right as they are */ val = p.startsWith('--') && FM_TRI.test(val) ? fmTri(val) : fmVal(val); return `${p}:${val}${im ? '!important' : ''}`; }).join(';');
     const sels = fmSplit(r.selectorText).map(s => s.trim()).filter(Boolean); if (!sels.length) return;
     // in the area, or the area itself; pseudo-elements stay at the end of the selector
     const one = s => { const m = s.match(/(::?(?:before|after|placeholder|selection|-webkit-[\w-]+))+$/); const base = m ? s.slice(0, -m[0].length) : s, ps = m ? m[0] : ''; const b = base || '*'; return `${inside}:is(${b})${ps},${self}:is(${b})${ps}`; };
@@ -157,8 +157,9 @@ function lcdInk(ink, glass, k, ch) { const cache = new Map(), seeC = new Map();
 function lcdScan(add) { if (!('px' in document.documentElement.dataset)) return; for (const n of add) { if (!n.isConnected) continue;
     for (const l of n.matches('.pxdev .pxlcd') ? [n] : n.querySelectorAll('.pxlcd')) if (l.closest('.pxdev')) lcdOf(l); } }
 // every custom property the page's styles define, once (the LCD recolours the colour ones where it starts)
-let FM_ALLV = null; const fmAllVars = () => { if (FM_ALLV) return FM_ALLV; const v = new Set(); const walk = rs => { for (const r of rs) { try { if (r.style) for (let i = 0; i < r.style.length; i++) if (r.style[i].startsWith('--')) v.add(r.style[i]); if (r.cssRules) walk(r.cssRules); } catch (e) {} } };
-  for (const sh of document.styleSheets) { if (sh.ownerNode && sh.ownerNode.id === 'fmcss') continue; try { walk(sh.cssRules); } catch (e) {} } for (let i = 0; i < document.documentElement.style.length; i++) { const k = document.documentElement.style[i]; if (k.startsWith('--')) v.add(k); } return FM_ALLV = [...v]; };
+let FM_ALLV = null; const fmAllVars = () => { if (FM_ALLV) return FM_ALLV; const v = new Set();   // read from the text of the styles: walking their rules takes longer, and Safari 15.4 quits on a container rule inside a layer
+  for (const e of document.querySelectorAll('style')) if (e.id !== 'fmcss') for (const m of e.textContent.matchAll(/(--[\w-]+)\s*:/g)) v.add(m[1]);
+  for (let i = 0; i < document.documentElement.style.length; i++) { const k = document.documentElement.style[i]; if (k.startsWith('--')) v.add(k); } return FM_ALLV = [...v]; };
 // the LCD's own parts (titles, boxes, an effect screen's meters) take their colours from variables: those are recoloured where the LCD starts
 function lcdApply(l, set) { if (l._lcdV) for (const k of l._lcdV) l.style.removeProperty(k); l._lcdV = null; if (!set) return; for (const [k, v] of set) FM_SD.sp.call(l.style, k, v); l._lcdV = set.map(x => x[0]); }
 function lcdVars(l, L) { const cs = getComputedStyle(l), set = [['color', L.col(cs.color)]];

@@ -33,66 +33,12 @@ function synEngPages(pi) { const e = engOf(pi), osc = isXPad(pi) ? SYN_X_PAGE : 
   if (SYN_PAGES.length !== want.length || SYN_PAGES.some((x, i) => x !== want[i])) { const was = SYN_PAGES[SYN_ST.pg], same = was && SYN_PAGES.length === want.length && SYN_PAGES.slice(2).every((x, i) => x === want[i + 2]);
     SYN_PAGES.splice(0, SYN_PAGES.length, ...want); if (!same) { SYN_ST.pg = Math.min(SYN_ST.pg, SYN_PAGES.length - 1); SYN_ST.tab = {}; } } }
 const OPMODE_COL = { FM: '#4fd1c5', Ring: '#f2b544', Filter: '#7aa8ff', 'Filter FM': '#c58bff', Fold: '#ff7a7a' };
-function synCells(tab) {   // (the controls of a tab, in reading order: see SYN_LAY for where they sit)
-  if (/^f\d$/.test(tab)) { const f = tab; return SYN_ST.opv ? [f + 'a', f + 'd', f + 's', f + 'r', f + 'x', f + 'z', f + 'l', '#vel:' + f + 'l'] : [f + 'c', f + 'f', '#ph:' + f, f + 'l', f + 'w', f + 'm', f + 't', f + 'q']; }
-  return SYN_CELLS[tab] || []; }
-const SYN_CELLS = {
-  o1: ['o1o', 'o1s', 'o1f', 'o1l', 'o1w', 'o1p', '#ph:o1', 'dri'], ph: ['o1h', 'o2h', 'o3h', 'rph'], wp: ['wa9', 'wb9', 'rph'], fp: ['f1h', 'f2h', 'f3h', 'f4h', 'rph'], o2: ['o2o', 'o2s', 'o2f', 'o2l', 'o2w', 'o2p', '#ph:o2', 'o2m'], o3: ['o3o', 'o3s', 'o3f', 'o3l', 'o3w', 'o3p', '#ph:o3', 'o3r'],
-  vo: ['uni', 'det', 'spr', 'pit', 'vel', 'gan', '#glide', '#voices'], sb: ['sbo', 'sbw', 'spl', 'sbl', 'spn', 'sbf', 'nzf', 'nzl'], nz: ['nzo', 'nzt', 'nzh', 'nzl', 'nzn', 'nzb', 'nzd', 'nzk'],
-  fl: ['flt', 'cut', 'res', 'drv', 'fen', 'key', 'shp', 'fbk'], ea: ['aa', 'ad', 'as', 'ar', 'ac', 'ak', 'ay@', 'am'], e2: ['2a', '2d', '2s', '2r', '2c', '2k', '2y@', '2m'], e3: ['3a', '3d', '3s', '3r', '3c', '3k', '3y@', '3m'],
-  mc: ['m1', 'm2', 'm3', 'm4'],
-  xs: ['xsm', 'xs@', 'xdi', 'xsc', 'xlv', 'xpl', 'xtt'], xn: ['xnl', 'xnf', 'xbf', 'xbt', 'xbq', 'xnc'], xo: ['xol', 'xwv', 'xpf', 'xpt', 'xmo', 'xmr', 'xma', 'xru'], xh: ['xhl', 'xht', 'xhn', 'xhd', 'xhw'], xz: ['xsz', 'xsp', 'xdr', 'xgr', 'pit', 'gan', 'vel', '#poly'],
-  in: ['ioc', 'ise', 'ifi', 'ist', 'ivt', 'iwd', 'ilo', 'ar'], su: ['suo', 'sus', 'sup', 'sul', 'sdr', 'sto', 'sxo', 'sdm'], sh: ['sh2', 'sh3', 'sh4', 'sh5', 'shm', 'sho', 'sht', 'shw'],
-  oa: ['o1s', 'o2s', 'o3s', 'o1l', 'o2l', 'o3l', 'o1p', 'o2p', 'o3p', 'uni', 'det', 'spr', 'dri'], op: ['f1c', 'f2c', 'f3c', 'f4c', 'f1l', 'f2l', 'f3l', 'f4l', 'f1d', 'f2d', 'f3d', 'f4d'],
-  gc: ['gpo', 'gsp', 'gsz', 'gde', 'gps', 'gst', 'gsh', 'gsc'], sc: ['suo', 'sto', 'sdr', 'sxo', 'sh2', 'sh3', 'sh4', 'sh5', 'spa', 'spt', 'ckl', 'ckt'],
-  ab: ['wap', 'wax', 'wbp', 'wbx', 'wal', 'was', 'wbl', 'wbs', 'uni', 'det', 'spr', 'rph'],
-  s8: ['spa', 'spt', 'spc', '#vel:spa', 'ckl', 'ckt', '#glide', '#bendr'], sv: ['pit', 'gan', 'vel', '#voices', '#glide', '#bendr', '#follow', 'sup'], gr: ['#grsrc', 'gpo', 'gsc', 'gsz', 'gde', 'gsp', 'gps', 'gst'], g2: ['gmo', 'gsh', 'grv', 'gtl', 'gkt'], wa: ['wao', 'was', 'waf', 'wal', 'wap', 'waw', 'wax', '#ph:wa'], wb: ['wbo', 'wbs', 'wbf', 'wbl', 'wbp', 'wbw', 'wbx', '#ph:wb'], fa: ['alg', 'fmd', 'ffb', '#vel:fmd', 'f1l', 'f2l', 'f3l', 'f4l'] };
-for (let k = 1; k <= 4; k++) SYN_CELLS['l' + k] = ['l' + k + '@', 'l' + k + 'y', 'l' + k + 'm', '#ldep:' + k, 'l' + k + 'p', 'l' + k + 'o', '#shape', '#snap'];
 // colours for modulation sources: envelopes green, LFOs pink, performance sources gold, macros the theme accent
 const SRC_COL = i => i <= 2 ? '#7fd49a' : i <= 6 ? '#ff7ac8' : i <= 11 || i === 16 ? '#e6c162' : 'var(--accent)';
 const SYN_ST = { pg: 0, tab: {}, snap: 0, opv: 0 };
-/* how each tab's controls sit in the 4 × 2 grid. Knobs make a block on the left; selectors, switches and buttons a column (or two) on the right.
-   k: the knob rows (a shorter row is centred under the longer one); s: the right-hand columns, top to bottom (a lone control sits centred between the rows).
-   rows: a hand-made 4 × 2 where that reads better (a full grid, or a row that belongs together, like Attack Decay Sustain Release). */
-const SYN_LAY = {
-  o1: { rows: [['o1o', 'o1s', 'o1f', 'o1l'], ['o1w', 'o1p', '#ph:o1', 'dri']] }, o2: { rows: [['o2o', 'o2s', 'o2f', 'o2l'], ['o2w', 'o2p', '#ph:o2', 'o2m']] }, o3: { rows: [['o3o', 'o3s', 'o3f', 'o3l'], ['o3w', 'o3p', '#ph:o3', 'o3r']] },
-  ph: { k: [['o1h', 'o2h', 'o3h', 'rph']] }, wp: { k: [['wa9', 'wb9', 'rph']] }, fp: { k: [['f1h', 'f2h', 'f3h', 'f4h'], ['rph']] },
-  vo: { rows: [['uni', 'det', 'spr', 'pit'], ['vel', 'gan', '#glide', '#voices']] },
-  sb: { rows: [['sbo', 'sbw', 'spl', 'sbl'], ['spn', 'sbf', 'nzf', 'nzl']] }, nz: { rows: [['nzo', 'nzt', 'nzh', 'nzl'], ['nzn', 'nzb', 'nzd', 'nzk']] },
-  fl: { rows: [['cut', 'res', 'drv', 'flt'], ['fen', 'key', 'shp', 'fbk']] },
-  ea: { rows: [['aa', 'ad', 'as', 'ar'], ['ac', 'ak', 'ay@', 'am']] }, e2: { rows: [['2a', '2d', '2s', '2r'], ['2c', '2k', '2y@', '2m']] }, e3: { rows: [['3a', '3d', '3s', '3r'], ['3c', '3k', '3y@', '3m']] },
-  mc: { k: [['m1', 'm2', 'm3', 'm4']] },
-  xs: { k: [['xs@', 'xsc'], ['xlv', 'xtt']], s: [['xsm'], ['xdi', 'xpl']] }, xn: { k: [['xnl', 'xbf', 'xbt'], ['xbq', 'xnc']], s: [['xnf']] },
-  xo: { rows: [['xol', 'xpf', 'xpt', 'xwv'], ['xma', 'xru', 'xmr', 'xmo']] }, xh: { k: [['xhl'], ['xhn', 'xhd']], s: [['xht', 'xhw']] },
-  xz: { rows: [['xsz', 'xsp', 'xdr', 'xgr'], ['pit', 'gan', 'vel', '#poly']] },
-  in: { rows: [['ioc', 'ise', 'ifi', 'ist'], ['ivt', 'iwd', 'ilo', 'ar']] }, su: { rows: [['suo', 'sus', 'sup', 'sul'], ['sdr', 'sto', 'sxo', 'sdm']] },
-  sh: { rows: [['sh2', 'sh3', 'sh4', 'shm'], ['sh5', 'sho', 'sht', 'shw']] }, s8: { rows: [['spa', 'spt', 'spc', '#vel:spa'], ['ckl', 'ckt', '#glide', '#bendr']] },
-  sv: { rows: [['pit', 'gan', 'vel', '#voices'], ['#glide', '#bendr', '#follow', 'sup']] },
-  gr: { rows: [['gpo', 'gsc', 'gsz', '#grsrc'], ['gde', 'gsp', 'gps', 'gst']] }, g2: { k: [['gsh'], ['grv']], s: [['gmo', 'gtl'], ['gkt']] },
-  oa: { rows: [['o1s', 'o2s', 'o3s'], ['o1l', 'o2l', 'o3l'], ['o1p', 'o2p', 'o3p'], ['uni', 'det', 'spr', 'dri']] },
-  op: { rows: [['f1c', 'f2c', 'f3c', 'f4c'], ['f1l', 'f2l', 'f3l', 'f4l'], ['f1d', 'f2d', 'f3d', 'f4d']] }, ope: { rows: [['f1a', 'f2a', 'f3a', 'f4a'], ['f1d', 'f2d', 'f3d', 'f4d'], ['f1r', 'f2r', 'f3r', 'f4r']] },
-  gc: { rows: [['gpo', 'gsp', 'gsz', 'gde'], ['gps', 'gst', 'gsh', 'gsc']] },
-  sc: { rows: [['suo', 'sto', 'sdr', 'sxo'], ['sh2', 'sh3', 'sh4', 'sh5'], ['spa', 'spt', 'ckl', 'ckt']] },
-  ab: { rows: [['wap', 'wax', 'wbp', 'wbx'], ['wal', 'was', 'wbl', 'wbs'], ['uni', 'det', 'spr', 'rph']] },
-  wa: { rows: [['wao', 'was', 'waf', 'wal'], ['wap', 'waw', 'wax', '#ph:wa']] }, wb: { rows: [['wbo', 'wbs', 'wbf', 'wbl'], ['wbp', 'wbw', 'wbx', '#ph:wb']] },
-  fa: { rows: [['alg', 'fmd', 'ffb', '#vel:fmd'], ['f1l', 'f2l', 'f3l', 'f4l']] } };
-// the Main page: the engine's picture over its 8 most-used controls, as drawn. Two of the engine's own, then the shared six (FX has no filter or envelope pages, so it keeps its own 8)
-const SYN_MAIN = { analog: ['o2s', 'det'], wt: ['wap', 'wax'], fm: ['fmd', 'ffb'], gr: ['gpo', 'gsz'], ins: ['ist', 'ivt'], sub: ['sdr', 'sto'] };
+// (never shown now: every engine has its own first page)
 const SYN_MAIN_PIC = { analog: 'vo', wt: 'wa', fm: 'fa', gr: 'gr', ins: 'in', sub: 'su', sfx: 'xs' };
-for (const [e, two] of Object.entries(SYN_MAIN)) { SYN_LAY['m_' + e] = { rows: [[...two, 'cut', 'res'], ['fen', 'drv', 'aa', 'ar']] }; SYN_CELLS['m_' + e] = [...SYN_LAY['m_' + e].rows[0], ...SYN_LAY['m_' + e].rows[1]]; }
-SYN_LAY.m_sfx = { rows: [['xs@', 'xbf', 'xbt', 'xbq'], ['xsz', 'xsp', 'xdr', 'gan']] }; SYN_CELLS.m_sfx = [...SYN_LAY.m_sfx.rows[0], ...SYN_LAY.m_sfx.rows[1]];
 const SYN_MAIN_PAGES = {}; for (const e of Object.keys(SYN_MAIN_PIC)) SYN_MAIN_PAGES[e] = { n: 'Main', tabs: [['m_' + e, 'Main']] };
-function synLay(tab) { const l = /^l(\d)$/.exec(tab); if (l) { const k = 'l' + l[1]; return { rows: [[k + '@', k + 'y', k + 'm', '#ldep:' + l[1]], [k + 'p', k + 'o', '#shape', '#snap']] }; }
-  if (/^f\d$/.test(tab)) { const f = tab; return SYN_ST.opv ? { rows: [[f + 'a', f + 'd', f + 's', f + 'r'], [f + 'x', f + 'z', f + 'l', '#vel:' + f + 'l']] } : { rows: [[f + 'c', f + 'f', '#ph:' + f, f + 'l'], [f + 'w', f + 'm', f + 't', f + 'q']] }; }
-  if (tab === 'op' && SYN_ST.opv) return SYN_LAY.ope;
-  return SYN_LAY[tab] || { rows: [] }; }
-// where each control goes on the 8-column grid (every control spans two columns, so a short row can sit half a control in): [id, column, row, rows spanned]
-function synPlace(tab) { const L = synLay(tab), out = [];
-  if (L.rows) { L.rows.forEach((r, ri) => { const n = r.length, c0 = 1 + (4 - n); r.forEach((id, k) => { if (id) out.push([id, c0 + 2 * k, ri + 1, 1]); }); }); return out; }
-  const cs = (L.s || []).length, ka = 4 - cs;
-  (L.k || []).forEach((r, ri) => { const c0 = 1 + (ka - r.length); r.forEach((id, k) => out.push([id, c0 + 2 * k, ri + 1, 1])); });
-  (L.s || []).forEach((col, j) => { const c = (ka + j) * 2 + 1; if (col.length === 1) out.push([col[0], c, 1, 2]); else col.forEach((id, ri) => out.push([id, c, ri + 1, 1])); });
-  return out; }
 // synth controls offered as automation lanes (the timeline): macros first, then the ones most often moved in a track
 const SYN_AUTO = ['m1', 'm2', 'm3', 'm4', 'cut', 'res', 'drv', 'fen', 'pit', 'o1l', 'o2l', 'o2m', 'det', 'sbl', 'nzl', 'gan'];
 const SYN_AUTO_FM = ['m1', 'm2', 'm3', 'm4', 'fmd', 'ffb', 'f1l', 'f2l', 'f3l', 'f4l', 'f1t', 'f2t', 'cut', 'res', 'pit', 'gan'];
@@ -265,13 +211,8 @@ function renderSynthSound(w, pi, head) {
   if (/^l\d$/.test(tab)) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'LFO shape'); cv._ctl = lfoCtl; cv._draw = drawSynDisp; bindLfo(cv, lfoSynSrc(pi)); }
   if (isWtPad(pi) && (tab === 'wa' || tab === 'wb' || tab === 'm_wt')) { cv.setAttribute('aria-label', 'Wavetable position'); cv.style.touchAction = 'none'; bindWtScan(cv, pi, tab === 'wb' ? 'b' : 'a'); }
   if (isGrPad(pi) && (tab === 'gr' || tab === 'g2' || tab === 'm_gr')) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); }
-  const g = h('div', 'kgrid synGrid'); CTL_SKIN = sk ? sk.knob : null; try {
-  if (tab === 'mx') { const C = P.chans[pi], redraw = { after: () => {} };
-    for (let i = 0; i < 4; i++) { const el = keyParam(pi + '.-1.' + i, Object.assign({ label: STRIP[i].label }, redraw)); el.dataset.col = i; g.append(el); }
-    g.append(cellBtn('Output', destName(pi), () => openOutputPicker(pi)), cellBtn('Effects', C.fx.length ? C.fx.map(f => FX_DEFS[f.type].short).join(' ') : 'None', () => openFx(pi, 'sound')),
-      cellBtn('Freeze', pad.frz ? 'Frozen' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cellBtn('Preset', synOf(pi).name || 'Init', () => openSynthSource(pi)));
-  } else { g.classList.add('k8'); const place = synPlace(tab); g.style.gridTemplateRows = `repeat(${Math.max(2, (synLay(tab).rows || []).length)}, var(--synrow))`;   // always two rows, so every page is the same height
-    place.sort((x, y) => x[2] - y[2] || x[1] - y[1]).forEach(([id, c, r, span]) => { const el = synCtl(pi, id); el.style.gridColumn = c + ' / span 2'; el.style.gridRow = r + ' / span ' + span; if (span > 1) el.classList.add('span2'); el.dataset.col = (c - 1) >> 1; g.append(el); }); }
+  const g = h('div', 'kgrid synGrid'); let keys = []; CTL_SKIN = sk ? sk.knob : null; try {
+    keys = pnlGrid(g, pnlSyn(tab), id => synCtl(pi, id));
   } finally { CTL_SKIN = null; }
   let abk = null; const parts = !!synParts(pi, tab); if (SYN_OSCV[tab] && !parts) { w.classList.add('abpg', 'ov-' + tab); abk = oscKeys(pi, tab); }
   if (parts) w.classList.add('partpg'); if (tab === 'ab' && !parts) { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
@@ -279,7 +220,7 @@ function renderSynthSound(w, pi, head) {
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, keys, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'lb c2'); opts.filter(m => m !== 'Off').forEach(m => g.append(osItem(m, cur === m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }))); card.append(g); }); }
@@ -369,7 +310,8 @@ function drawSynDisp1(cv, sc) {
   if (sc && sc.bg2) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sc.bg); gr.addColorStop(1, sc.bg2); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   if (sc && sc.glow) { g.shadowColor = sc.glowCol; g.shadowBlur = sc.glow; }
   const main = synMainTab(synTab()), fs = sc ? sc.fs : 1, v = id => S.p[id] ?? TFSYN_ID[id].d, tab = main ? SYN_MAIN_PIC[engOf(pi)] || 'vo' : synTab(), col = sc ? sc.trace : (ENG_COL[engOf(pi)] || [0, PAD_COLORS[P.pads[pi].color]])[1];
-  const txt = (t, x, y, c = COL.mute, al = 'left') => { g.fillStyle = c; let sz = 10.5 * fs; g.font = `${sc ? 400 : 500} ${sz.toFixed(1)}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle';
+  // (words never go as faint as lines may)
+  const txt = (t, x, y, c = COL.mute, al = 'left') => { g.fillStyle = c === COL.dim ? COL.mute : c; let sz = 10.5 * fs; g.font = `${sc ? 400 : 500} ${sz.toFixed(1)}px ${FONT_LCD}`; g.textAlign = al; g.textBaseline = 'middle';
     const room = al === 'left' ? W - x - 4 : al === 'right' ? x - 4 : W - 8, tw = g.measureText(t).width; if (tw > room && room > 20) { sz = Math.max(6, sz * room / tw); g.font = `${sc ? 400 : 500} ${sz.toFixed(1)}px ${FONT_LCD}`; }   // a long line gets smaller rather than running off the screen
     const sb = g.shadowBlur; if (sb > 1.5) g.shadowBlur = 1.5; if (y < Math.min(H / 2, 30) && SYN_CAP) { const st = { f: g.font, c: g.fillStyle }; SYN_CAP.push(() => { g.font = st.f; g.fillStyle = st.c; g.textAlign = al; g.textBaseline = 'middle'; const w2 = g.measureText(t).width, x0 = al === 'left' ? x : al === 'right' ? x - w2 : x - w2 / 2; g.shadowBlur = 0; g.globalAlpha = .85; g.fillStyle = COL.bg; g.fillRect(x0 - 3, y - sz * .62, w2 + 6, sz * 1.24); g.globalAlpha = 1; g.fillStyle = st.c; g.fillText(t, x, y); g.textAlign = 'left'; }); g.shadowBlur = sb; g.textAlign = 'left'; return; }
     g.fillText(t, x, y); g.shadowBlur = sb; g.textAlign = 'left'; };   // text keeps only a faint glow, so it stays crisp
@@ -461,23 +403,23 @@ function drawSynDisp1(cv, sc) {
     const path = E => { const p = [[X(0), Y(0)]]; for (let i = 1; i <= 40; i++) p.push([X(E.a * i / 40), Y(tfCurve(i / 40, E.c1))]); for (let i = 1; i <= 40; i++) p.push([X(E.a + E.d * i / 40), Y(1 + (E.su - 1) * tfCurve(i / 40, E.c2))]);
       p.push([X(E.a + E.d + E.hd), Y(E.su)]); for (let i = 1; i <= 40; i++) p.push([X(E.a + E.d + E.hd + E.r * i / 40), Y(E.su * (1 - tfCurve(i / 40, E.c2)))]); return p; };
     g.fillStyle = COL.line; g.fillRect(12, Math.round(bot), W - 24, 1);
-    others.forEach((q, k) => { const E = env(q), p = path(E); sLine(g, p, COL.ink, 1, .35); const at = p[Math.min(p.length - 1, k ? 95 : 50)]; vText(g, q === 'a' ? 'Amp' : 'Env ' + q, Math.min(W - 40, at[0] + 6), Math.max(12, at[1] - 8), COL.mute, 'left', 10, 400); });
+    others.forEach(q => { const p = path(env(q)); sLine(g, p, COL.ink, 1, .35); });
     const me = path({ a: A, d: D, su: Sus, r: R, c1: ca, c2: ck, hd: hold }); sLine(g, me, col, 2); [[A, 1], [A + D, Sus], [A + D + hold, Sus]].forEach(([t, y]) => sDot(g, X(t), Y(y)));
     const ts = x => { if (v(e + 'y') === 'Sync') { const k = tfEnvDiv(x); if (k >= 0) return TF_ENV_DIVS[k][0]; } return secStr(x); };
     sndCap(g, W, H, [`${tab === 'ea' ? 'Amp' : 'Env ' + e} · A ${ts(A)} · D ${ts(D)} · S ${Math.round(Sus * 100)}% · R ${ts(R)}`, ...(v(e + 'm') !== 'Normal' ? [v(e + 'm')] : [])]); return;
   }
-  if (tab === 'mc') { grid(); const routes = (S.mods || []).filter(m => m.s >= 12);
-    [1, 2, 3, 4].forEach((k, i) => { const y = 18 + i * (H - 24) / 4, val = v('m' + k), mine = routes.filter(m => m.s === 11 + k);
-      g.fillStyle = COL.raised2; g.fillRect(8, y - 5, W * .3, 10); g.fillStyle = COL.accent; g.fillRect(8, y - 5, W * .3 * val, 10);
-      txt(`Macro ${k}` + (mine.length ? ' → ' + mine.map(m => (mapTgt(pi, m.d) || { l: m.d }).l + ' ' + (m.a > 0 ? '+' : '') + Math.round(m.a * 100) + '%').join(', ') : ' · not mapped (use Map)'), W * .3 + 16, y, mine.length ? COL.ink : COL.dim); });
+  if (tab === 'mc') { const routes = (S.mods || []).filter(m => m.s >= 12), rh = (H - 12) / 4;   // four rows: its name, what it moves, how far it is turned up
+    [1, 2, 3, 4].forEach((k, i) => { const y = 6 + rh * (i + .5), mine = routes.filter(m => m.s === 11 + k), to = mine.map(m => (mapTgt(pi, m.d) || { l: m.d }).l + ' ' + (m.a > 0 ? '+' : '−') + Math.abs(Math.round(m.a * 100)) + '%').join(', ') || 'not mapped';
+      txt('Macro ' + k, 10, y - 6, COL.ink); txt(fitText(g, '→ ' + to, W - 84), W - 10, y - 6, COL.mute, 'right');
+      g.fillStyle = COL.line; g.fillRect(10, Math.round(y + 4), W - 20, 5); g.fillStyle = COL.accent; g.fillRect(10, Math.round(y + 4), Math.round((W - 20) * v('m' + k)), 5); });
     return; }
   if (/^l\d$/.test(tab)) {   // the drawn LFO: points, curves, and the grid when snapping
-    const k = +tab[1] - 1, pts = S.lfo[k], T = tfLfoTable(pts), X = x => 8 + (W - 16) * x, Y = y => 24 + (H - 34) * (1 - y);
+    const k = +tab[1] - 1, pts = S.lfo[k], T = tfLfoTable(pts), X = x => 8 + (W - 16) * x, Y = y => 28 + (H - 38) * (1 - y);
     g.fillStyle = COL.line; const sn = [0, 4, 8, 16][SYN_ST.snap]; if (sn) for (let i = 1; i < sn; i++) g.fillRect(Math.round(X(i / sn)), 0, 1, H); g.fillRect(0, Math.round(Y(.5)), W, 1);
-    [0, 1, 2, 3].filter(j => j !== k && S.lfo[j] && JSON.stringify(S.lfo[j]) !== JSON.stringify(pts)).forEach(j => { const T2 = tfLfoTable(S.lfo[j]), p = []; for (let i = 0; i <= 128; i++) p.push([X(i / 128), Y((T2[(i * 2) & 255] + 1) / 2)]); sLine(g, p, COL.ink, 1, .28); const lx = .2 + .25 * j; vText(g, 'LFO ' + (j + 1), X(lx) + 4, Y((T2[Math.round(lx * 255)] + 1) / 2) - 8, COL.mute, 'left', 10, 400); });   // the other three, faint behind
+    [0, 1, 2, 3].filter(j => j !== k && S.lfo[j] && JSON.stringify(S.lfo[j]) !== JSON.stringify(pts)).forEach(j => { const T2 = tfLfoTable(S.lfo[j]), p = []; for (let i = 0; i <= 128; i++) p.push([X(i / 128), Y((T2[(i * 2) & 255] + 1) / 2)]); sLine(g, p, COL.ink, 1, .28); });   // the other three, faint behind
     g.beginPath(); for (let i = 0; i <= 256; i++) { const y = (T[i & 255] + 1) / 2; i ? g.lineTo(X(i / 256), Y(y)) : g.moveTo(X(0), Y(y)); } g.strokeStyle = col; g.lineWidth = 2; g.stroke();
     pts.forEach((q, i) => { g.beginPath(); g.arc(X(q.x), Y(q.y), i === LFOED.sel ? 6.5 : 4.5, 0, 7); g.fillStyle = i === LFOED.sel ? COL.accent : COL.ink; g.fill(); });
-    const uses = (S.mods || []).filter(m => m.s === 3 + k); txt(`LFO ${k + 1} · ${(S.p['l' + (k + 1) + 'y'] ?? 'Sync') === 'Sync' ? (S.p['l' + (k + 1) + 'd'] ?? '1/4') : hzStr(S.p['l' + (k + 1) + 'r'] ?? 2)} · ` + (uses.length ? '→ ' + uses.map(m => (mapTgt(pi, m.d) || { l: m.d }).l).join(', ') : 'not mapped yet (use Map)'), 8, 11, uses.length ? COL.mute : COL.dim);
+    const uses = (S.mods || []).filter(m => m.s === 3 + k); txt(`LFO ${k + 1} · ${(S.p['l' + (k + 1) + 'y'] ?? 'Sync') === 'Sync' ? (S.p['l' + (k + 1) + 'd'] ?? '1/4') : hzStr(S.p['l' + (k + 1) + 'r'] ?? 2)} · ` + (uses.length ? '→ ' + uses.map(m => (mapTgt(pi, m.d) || { l: m.d }).l).join(', ') : 'not mapped'), 8, 11, uses.length ? COL.ink : COL.mute);
     if (NAV.mode === 'canvas' && NAV.el === cv) { g.strokeStyle = COL.accent; g.setLineDash([4, 3]); g.strokeRect(1.5, 1.5, W - 3, H - 3); g.setLineDash([]); }
     return;
   }
@@ -638,7 +580,7 @@ function drawWtDisp(g, W, H, v, tab, txt, grid, col, S) {
   const o = tab[1], key = S.wt && S.wt[o], t = tableFor(key), pos = v('w' + o + 'p'), lv = v('w' + o + 'l');
   if (!t) { txt('No table', 8, 12, COL.dim); return; }
   // as drawn: the table's frames stacked back (top) to front (bottom), each one hiding what's behind it, and the frame playing now in colour
-  const len = wtLen(3), rows = Math.min(t.F, 26), A = t.lv[3], X0 = 16, XW = W - 32, top = H * .14, span = H * .66, amp = Math.min(H * .19, 70), cap = H - 10;
+  const len = wtLen(6), rows = Math.min(t.F, 26), A = t.lv[6], X0 = 16, XW = W - 32, top = H * .14, span = H * .66, amp = Math.min(H * .19, 70), cap = H - 10;
   const pts = fi => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), out = [];
     for (let i = 0; i <= 140; i++) { const x = i / 140, k = Math.floor(x * (len - 1)), yv = A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr; out.push([X0 + x * XW, yv * (.5 + .5 * Math.sin(Math.PI * x))]); } return out; };
   const draw = (fi, oy, c, a, lw) => { const P2 = pts(fi); g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.lineTo(X0 + XW, H); g.lineTo(X0, H); g.closePath(); g.fillStyle = COL.bg; g.fill();
@@ -744,7 +686,7 @@ function phaseCtl(pi, k) { const S = synOf(pi), hid = k === 'wa' || k === 'wb' ?
     onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); } }, 'knob');
   el.dataset.ph = k; return el; }
 /* ----- the parts in the display: each one a panel (name, its tuning big, one cycle drawn filled, a line under it, a switch as a tap); tap a panel to pick it ----- */
-const hexA = (c, a) => { if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; } return c; };
+const hexA = (c, a) => { if (typeof c !== 'string') return c; if (/^#[0-9a-f]{6}$/i.test(c)) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; } const m = /^rgba?\(([\d.]+), *([\d.]+), *([\d.]+)(?:, *([\d.]+))?\)$/.exec(c); return m ? `rgba(${m[1]},${m[2]},${m[3]},${a * (m[4] === undefined ? 1 : +m[4])})` : c; };
 const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
 function tuneBig(oct, semi) { semi = Math.round(semi); return !semi ? sgn(oct) + ' oct' : sgn(oct * 12 + semi) + ' st'; }
 const pctStr = x => Math.round(x * 100) + '%';
@@ -758,18 +700,19 @@ function drawFilled(g, W, H, fn, col, lit, on, mark, mini) {
   if (mark != null) { const x = Math.round(mark * W) + .5; g.strokeStyle = c; g.globalAlpha = .7; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x, mid - A - 6); g.lineTo(x, mid + A + 6); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.fillStyle = c; g.beginPath(); g.arc(x, mid - A - 8, 2.5, 0, 7); g.fill(); }
   g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = c; g.lineWidth = mini ? (lit ? 1.3 : 1) : lit && on ? 2 : 1.3; g.lineJoin = 'round'; g.stroke(); }
 const phStart = (pi, k) => { const S = synOf(pi); return (S.p[k + 'j'] ?? 'Off') === 'On' || (S.p.rph ?? 0) > 0 ? 0 : (S.p[k === 'wa' || k === 'wb' ? k + '9' : k + 'h'] ?? 0) / 360; };
+const WAVE_ABBR = { Triangle: 'Tri', Square: 'Sqr', Pulse: 'Pls' };
 function anaPart(pi, k, tab) { const o = 'o' + k, v = id => synV(pi, id), lv = v(o + 'l'), lfo = k === 3 && v('o3x') === 'LFO', on = lv > .0005 || lfo, w = v(o + 'w'), pw = v(o + 'p'), fine = Math.round(v(o + 'f')), ph = phStart(pi, o);
   const tog = (id, a, b) => () => { pushUndo('pad:' + pi); synSet(pi, id, v(id) === b ? a : b); syncPad(pi); };
-  return { tab: o, lit: tab === o, on, title: 'Osc ' + k, right: w, big: tuneBig(v(o + 'o'), v(o + 's')), sub: fine ? sgn(fine) + ' ct' : '',
-    foot: lfo ? 'LFO ' + hzStr(v('o3r')) : on ? 'level ' + pctStr(lv) : 'off',
+  return { tab: o, lit: tab === o, on, title: 'Osc ' + k, right: w, right2: WAVE_ABBR[w], longR: 'Triangle', big: tuneBig(v(o + 'o'), v(o + 's')), sub: fine ? sgn(fine) + ' ct' : '',
+    foot: lfo ? 'LFO ' + hzStr(v('o3r')) : on ? 'level ' + pctStr(lv) : 'off', foot2: lfo ? hzStr(v('o3r')) : on ? pctStr(lv) : 'off', most: k === 3 ? 'LFO 20.0 Hz' : 'level 100%',
     chip: k === 2 ? { l: 'Sync', on: v('o2y') === 'On', act: tog('o2y', 'Off', 'On') } : k === 3 ? { l: 'LFO', on: lfo, act: tog('o3x', 'Audio', 'LFO') } : null,
     draw: (g, W, H, col, lit) => drawFilled(g, W, H, x => anaWave(w, x + ph, pw), col, lit, on, w === 'Pulse' ? ((pw - ph) % 1 + 1) % 1 : null) }; }
 function subPart(pi, tab) { const v = id => synV(pi, id), lv = v('sbl'), on = lv > .0005, w = v('sbw'), tog = id => () => { pushUndo('pad:' + pi); synSet(pi, id, v(id) === 'On' ? 'Off' : 'On'); syncPad(pi); };
-  return { tab: 'sb', lit: tab === 'sb', on, title: 'Sub', right: w, big: v('sbo').replace('0 oct', '0 oct'), sub: v('spl') > .001 ? 'split' : '', foot: on ? 'level ' + pctStr(lv) : 'off', chip: { l: 'Filter', on: v('sbf') === 'On', act: tog('sbf') },
+  return { tab: 'sb', lit: tab === 'sb', on, title: 'Sub', right: w, big: v('sbo').replace('0 oct', '0 oct'), sub: v('spl') > .001 ? 'split' : '', foot: on ? 'level ' + pctStr(lv) : 'off', foot2: on ? pctStr(lv) : 'off', most: 'level 100%', chip: { l: 'Filter', on: v('sbf') === 'On', act: tog('sbf') },
     draw: (g, W, H, col, lit) => drawFilled(g, W, H, x => anaWave(w, x, .5), col, lit, on) }; }
 function noisePart(pi, tab) { const v = id => synV(pi, id), lv = v('nzl'), on = lv > .0005, n = v('nzn'), b = v('nzb'), d = v('nzd'), tog = id => () => { pushUndo('pad:' + pi); synSet(pi, id, v(id) === 'On' ? 'Off' : 'On'); syncPad(pi); };
   const bo = v('nzo'), mul = bo === '−2 oct' ? .25 : bo === '−1 oct' ? .5 : 1;
-  return { tab: 'nz', lit: tab === 'nz', on, title: 'Noise', right: v('nzk') === 'On' ? 'tracked' : '', big: pctStr(n), sub: 'crunch', foot: on ? 'level ' + pctStr(lv) : 'off', chip: { l: 'Filter', on: v('nzf') === 'On', act: tog('nzf') },
+  return { tab: 'nz', lit: tab === 'nz', on, title: 'Noise', right: v('nzk') === 'On' ? 'tracked' : '', big: pctStr(n), sub: 'crunch', foot: on ? 'level ' + pctStr(lv) : 'off', foot2: on ? pctStr(lv) : 'off', most: 'level 100%', chip: { l: 'Filter', on: v('nzf') === 'On', act: tog('nzf') },
     draw: (g, W, H, col, lit) => { let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647 * 2 - 1, N = 90, R = Array.from({ length: N + 1 }, rnd);
       drawFilled(g, W, H, x => Math.tanh((R[Math.round(x * N)] * n * .8 + Math.sin(x * 4 * mul * Math.PI) * b) * (1 + d * d * 8) * .9), col, lit, on); } }; }
 // FM: the algorithm (who feeds whom; tap an operator to pick it) beside one operator, its tone or its envelope
@@ -785,13 +728,14 @@ function drawFmAlg(g, W, H, col, pi, lit) { const L = fmAlgLayout(pi, W, H), cur
     if ((L.car >> k) & 1) { g.beginPath(); g.moveTo(b.x + b.w / 2, b.y + b.h); g.lineTo(b.x + b.w / 2, L.out); g.stroke(); } }
   g.fillStyle = hexA(ink, .3); g.fillRect(4, L.out, W - 8, 1);
   if (synV(pi, 'ffb') > .001) { const b = L.box[3]; g.beginPath(); g.arc(b.x + b.w, b.y + b.h / 2, Math.min(7, b.h * .3), -Math.PI / 2, Math.PI / 2); g.strokeStyle = hexA(ink, .3 + .5 * synV(pi, 'ffb')); g.stroke(); }
+  g.font = `400 10px ${FONT_UI}`; const rt = [1, 2, 3, 4].map(k => fmRatio(pi, 'f' + k)), rw = Math.ceil(Math.max(...rt.map(s => g.measureText(s).width)));
   const ys = [...new Set(L.box.map(b => b.y))].sort((a, b) => a - b), row = new Map(ys.map((y, i) => [y, i])), pitch = ys.length > 1 ? ys[1] - ys[0] : 99;
   for (let k = 0; k < 4; k++) { const b = L.box[k], f = 'f' + (k + 1), on = k === cur, lv = synV(pi, f + 'l'), heard = lv > .0005, c = on ? col : heard ? hexA(ink, .6) : COL.dim;
     if (b.h >= 10) { g.beginPath(); g.roundRect ? g.roundRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1, 3) : g.rect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); if (on) { g.fillStyle = hexA(col, .1); g.fill(); } g.strokeStyle = on ? col : hexA(ink, .22); g.lineWidth = 1; g.stroke(); }
-    const low = pitch < 12, ty = low ? b.y + b.h / 2 : b.y + 10, tx = low && row.get(b.y) % 2 ? 10 : 0;   // rows closer than a line of type: every other number steps to the side, and the ratios wait for more room
+    const low = pitch < 12, ty = b.y + b.h / 2, tx = low && row.get(b.y) % 2 ? 10 : 0;   // rows closer than a line of type: every other number steps to the side, and the ratios wait for more room
     g.font = `400 10px ${FONT_UI}`; g.textBaseline = 'middle'; g.fillStyle = on ? ink : COL.mute; g.textAlign = 'left'; g.fillText(String(k + 1), b.x + 6 + tx, ty);
-    if (b.w > 64 && !low) { g.textAlign = 'right'; g.fillText(fmRatio(pi, f), b.x + b.w - 5, ty); g.textAlign = 'left'; }
-    const wx = b.x + (low ? 26 : b.w > 64 ? 18 : 14), ww = b.x + b.w - (b.w > 64 && !low ? 30 : 4) - wx, wh = low ? b.h : Math.max(6, b.h - 12); if (ww > 8) { g.save(); g.translate(wx, low ? b.y : b.y + 6); drawFilled(g, ww, wh, x => fmWave(synV(pi, f + 'w'), x * 2), col, on, heard, null, true); g.restore(); } } }
+    const rat = b.w > 64 && !low; if (rat) { g.textAlign = 'right'; g.fillText(rt[k], b.x + b.w - 6, ty); g.textAlign = 'left'; }
+    const wx = b.x + (low ? 26 : b.w > 64 ? 18 : 14), ww = b.x + b.w - (rat ? rw + 11 : 4) - wx, wh = low ? b.h : Math.max(6, b.h - 12), cyc = ww > 20 ? 2 : 1; if (ww > 8) { g.save(); g.translate(wx, low ? b.y : b.y + 6); drawFilled(g, ww, wh, x => fmWave(synV(pi, f + 'w'), x * cyc), col, on, heard, null, true); g.restore(); } } }
 // one operator's output over one of its cycles, with what feeds it (approximate, for the picture)
 function fmOpOut(pi, k, x, depth = 0) { const f = 'f' + (k + 1), v = id => synV(pi, id), al = TF_ALGS.find(a => a[0] === v('alg')) || TF_ALGS[0], tg = [0, al[1], al[2], al[3]], md = v(f + 'm'), rk = Math.max(.5, v(f + 'c')) * (1 + v(f + 'f'));
   let m = 0; if (depth < 3) for (let j = 0; j < 4; j++) if ((tg[j] >> k) & 1) { const rj = Math.max(.5, v('f' + (j + 1) + 'c')) * (1 + v('f' + (j + 1) + 'f')); m += v('f' + (j + 1) + 'l') * fmOpOut(pi, j, x * rj / rk, depth + 1); }
@@ -813,19 +757,19 @@ function fmParts(pi, tab) { const v = id => synV(pi, id), opTab = /^f\d$/.test(t
       draw: (g, W, H, col, lit) => { const c = !on ? COL.dim : lit ? col : COL.ink; if (SYN_ST.opv) drawEnvFilled(g, W, H, c, v(f + 'a'), v(f + 'd'), v(f + 's'), v(f + 'r')); else drawFilled(g, W, H, x => fmOpOut(pi, k - 1, x), col, lit, on); } }]; }
 // Wavetable: each oscillator's table as its frames stacked back to front, the frame playing now in colour; drag the lit one up and down to scan
 function drawWtFall(g, W, H, col, lit, pi, o) { const S = synOf(pi), t = tableFor(S.wt && S.wt[o]); if (!t) { g.fillStyle = COL.dim; g.font = `400 10.5px ${FONT_UI}`; g.fillText('no table', 4, H / 2); return; }
-  const pos = synV(pi, 'w' + o + 'p'), off = synV(pi, 'w' + o + 'l') < .001, len = wtLen(3), A = t.lv[3], rows = Math.min(t.F, 24), sh = W * .16, XW = W - 6 - sh, top = H * .2, span = H * .64, amp = Math.min(H * .17, 40), bg = COL.bg;
+  const pos = synV(pi, 'w' + o + 'p'), off = synV(pi, 'w' + o + 'l') < .001, len = wtLen(6), A = t.lv[6], rows = Math.min(t.F, 24), sh = W * .16, XW = W - 6 - sh, top = H * .2, span = H * .64, amp = Math.min(H * .17, 40), bg = COL.bg;
   const pts = (fi, x0) => { const f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1), out = []; for (let i = 0; i <= 90; i++) { const x = i / 90, k = Math.floor(x * (len - 1)); out.push([x0 + x * XW, (A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr) * (.5 + .5 * Math.sin(Math.PI * x))]); } return out; };
   const draw = (fi, r, c, lw, now) => { const q = r / Math.max(1, rows - 1), oy = top + q * span, x0 = 3 + sh * (1 - q), P2 = pts(fi, x0);
     g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.lineTo(x0 + XW, H); g.lineTo(x0, H); g.closePath(); g.fillStyle = bg; g.fill();
-    if (now) { const gr = g.createLinearGradient(0, oy - amp, 0, oy + amp * .4); gr.addColorStop(0, hexA(c, .4)); gr.addColorStop(1, hexA(c, 0)); g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.lineTo(x0 + XW, oy + amp * .4); g.lineTo(x0, oy + amp * .4); g.closePath(); g.fillStyle = gr; g.fill(); }
+    if (now) { const gr = g.createLinearGradient(0, oy - amp, 0, oy + amp * .4); gr.addColorStop(0, hexA(base, lit ? .4 : .28)); gr.addColorStop(1, hexA(base, 0)); g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.lineTo(x0 + XW, oy + amp * .4); g.lineTo(x0, oy + amp * .4); g.closePath(); g.fillStyle = gr; g.fill(); }
     g.beginPath(); P2.forEach(([x, y], i) => i ? g.lineTo(x, oy - y * amp) : g.moveTo(x, oy - y * amp)); g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); };
-  const cur = pos * (rows - 1), hot = off ? COL.dim : lit ? col : hexA(COL.ink, .85); let done = false;
+  const cur = pos * (rows - 1), base = off ? COL.dim : lit ? col : COL.ink, hot = off || lit ? base : hexA(base, .85); let done = false;
   for (let r = 0; r < rows; r++) { if (!done && r > cur) { draw(pos * (t.F - 1), cur, hot, lit ? 1.8 : 1.3, true); done = true; } draw(r / Math.max(1, rows - 1) * (t.F - 1), r, hexA(COL.ink, lit ? .36 : .24), .75); }
   if (!done) draw(pos * (t.F - 1), cur, hot, lit ? 1.8 : 1.3, true); }
 function wtPart(pi, o, tab) { const S = synOf(pi), w = 'w' + o, v = id => synV(pi, id), lv = v(w + 'l'), on = lv > .0005, key = S.wt && S.wt[o], t = tableFor(key), fi = t ? 1 + Math.round(v(w + 'p') * (t.F - 1)) : 0;
   return { tab: w, lit: tab === w, on, title: 'Osc ' + o.toUpperCase(), right: (tableName(key) || 'Basic Shapes') + ' ›', rightAct: () => openTablePicker(pi, o), flexBig: 1,
     big: tuneBig(v(w + 'o'), v(w + 's')), sub: Math.round(v(w + 'f')) ? sgn(Math.round(v(w + 'f'))) + ' ct' : '',
-    foot: !on ? 'off' : t ? `frame ${fi}/${t.F}` : 'no table', chip: { l: 'No fund', on: v(w + 'h') === 'Remove', act: () => { pushUndo('pad:' + pi); synSet(pi, w + 'h', v(w + 'h') === 'Remove' ? 'Keep' : 'Remove'); syncPad(pi); } },
+    foot: !on ? 'off' : t ? `frame ${fi}/${t.F}` : 'no table', foot2: !on ? 'off' : t ? `${fi}/${t.F}` : 'no table', most: t ? `frame ${t.F}/${t.F}` : '', chip: { l: 'No fund', on: v(w + 'h') === 'Remove', act: () => { pushUndo('pad:' + pi); synSet(pi, w + 'h', v(w + 'h') === 'Remove' ? 'Keep' : 'Remove'); syncPad(pi); } },
     scan: f => synSet(pi, w + 'p', clamp((f - .2) / .64, 0, 1)), draw: (g, W, H, col, lit) => drawWtFall(g, W, H, col, lit, pi, o) }; }
 // Sub: three scopes hatched with fine vertical lines (the air the sub pushes): the sub itself, its harmonics as stacked bars, the 808 drop
 function drawHatch(g, W, H, fn, col, lit, on, step = 3) { const c = !on ? COL.dim : lit ? col : hexA(COL.ink, .55), mid = Math.round(H / 2) + .5, A = H * .36;
@@ -872,10 +816,10 @@ function synParts(pi, tab) { const e = engOf(pi);
   if (e === 'wt' && (tab === 'wa' || tab === 'wb')) return ['a', 'b'].map(o => wtPart(pi, o, tab));
   if (e === 'analog' && /^o[123]$/.test(tab)) return [1, 2, 3].map(k => anaPart(pi, k, tab));
   if (e === 'fm' && (tab === 'fa' || /^f\d$/.test(tab))) return fmParts(pi, tab);
-  if (e !== 'sfx' && (tab === 'sb' || tab === 'nz')) { const sp = subPart(pi, tab); if (e === 'sub') sp.title = 'Sub osc'; return [sp, noisePart(pi, tab)]; }
+  if (e !== 'sfx' && (tab === 'sb' || tab === 'nz')) { const sp = subPart(pi, tab), np = noisePart(pi, tab); if (e === 'sub') sp.title = 'Sub osc'; sp.flex = '3 1 0'; np.flex = '2 1 0'; return [sp, np]; }   // as wide as their knobs are under them (three columns and two)
   return null; }
-function partsView(pi, tab) { const box = h('div', 'parts');
-  synParts(pi, tab).forEach(p => { const pn = h('div', 'pn'), t = h('div', 'pt'), big = h('div', 'pbig'), cvw = h('div', 'pcv'), cv = h('canvas'), ft = h('div', 'pft'), cap = h('span');
+function partsView(pi, tab) { const Q = synParts(pi, tab), box = h('div', 'parts' + (Q.some(p => p.chip) ? ' chp' : ''));
+  Q.forEach(p => { const pn = h('div', 'pn'), t = h('div', 'pt'), big = h('div', 'pbig'), cvw = h('div', 'pcv'), cv = h('canvas'), ft = h('div', 'pft'), cap = h('span');
     if (p.flex) pn.style.flex = p.flex; if (p.bind) p.bind(cv); if (p.chips) { big.className = 'pchips'; pn._chips = p.chips.map((q, i) => { const c = h('button', 'pchip'); c.type = 'button'; c.textContent = q.l; c.addEventListener('click', e => { e.stopPropagation(); const now = (synParts(UI.pad, synTab()) || []).find(x => x.chips && x.tab === pn.dataset.tab) || p; now.chips[i].act(); }); big.append(c); return c; }); }
     cvw.append(cv); ft.append(cap); if (p.chip) { const c = h('button', 'pchip'); c.type = 'button'; c.addEventListener('click', e => { e.stopPropagation(); const q = (synParts(UI.pad, synTab()) || []).find(x => x.tab === p.tab); if (q && q.chip) q.chip.act(); }); ft.append(c); pn._chip = c; }
     if (p.chipsAt === 'foot') pn.append(t, cvw, ft, big); else pn.append(t, big, cvw, ft); if (!p.chips && !p.big) big.remove(); Object.assign(pn, { _t: t, _big: big, _cap: cap, _cv: cv }); pn.dataset.tab = p.tab;
@@ -889,12 +833,18 @@ function drawParts() { const pi = UI.pad, L = synParts(pi, synTab()); if (!L) re
   const pns = [...document.querySelectorAll('.parts .pn')], rs = pns.map(pn => pn._cv.parentNode.getBoundingClientRect());   // every size read first, then the writes: one layout, not one per part
   pns.forEach((pn, i) => { const p = L.find(x => x.tab === pn.dataset.tab) || L[i]; if (!p) return;
     pn.classList.toggle('on', p.lit); pn.classList.toggle('off', !p.on);
-    const th = esc(p.title) + '<i>' + esc(p.right || '') + '</i>'; if (pn._t.innerHTML !== th) pn._t.innerHTML = th;
+    const th = esc(p.title) + '<i>' + esc(pn.parentNode._r2 && p.right2 || p.right || '') + '</i>'; if (pn._t.innerHTML !== th) pn._t.innerHTML = th;
     if (pn._chips) pn._chips.forEach((c, i) => { c.classList.toggle('on', !!p.chips[i].on); c.setAttribute('aria-pressed', p.chips[i].on ? 'true' : 'false'); });
     else { const bh = esc(p.big || '') + (p.sub ? '<small>' + esc(p.sub) + '</small>' : ''); if (pn._big.innerHTML !== bh) pn._big.innerHTML = bh; }
-    if (pn._cap.textContent !== p.foot) pn._cap.textContent = p.foot; if (pn._chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
+    if (pn._chip && p.chip) { pn._chip.textContent = p.chip.l; pn._chip.classList.toggle('on', p.chip.on); pn._chip.setAttribute('aria-pressed', p.chip.on ? 'true' : 'false'); }
     const cv = pn._cv, r = rs[i], dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (H < 12) return;
-    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); }); }
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); p.draw(g, W, H, col, p.lit, cv); });
+  // the captions: in full where every window of the row has the room, else all of them short
+  const box = pns[0] && pns[0].parentNode, P2 = pns.map((pn, i) => L.find(x => x.tab === pn.dataset.tab) || L[i]), k = rs.length ? Math.round(rs[0].width) : 0;
+  if (box && box._capW !== k) { box._capW = k; const w = osTextW(pns[0]._cap), wt = osTextW(pns[0]._t), wi = osTextW(pns[0]._t.querySelector('i'));
+    box._r2 = pns.some((pn, i) => P2[i] && P2[i].longR && wt(P2[i].title) + 4 + wi(P2[i].longR) > pn._t.clientWidth); if (box._r2) pns.forEach((pn, i) => { const p = P2[i]; if (p && p.right2) pn._t.querySelector('i').textContent = p.right2; });
+    box._cap2 = pns.some((pn, i) => P2[i] && P2[i].most && w(P2[i].most) > pn._cap.parentNode.clientWidth - (pn._chip ? pn._chip.offsetWidth + 2 : 0) - 1); }
+  if (box) box.classList.toggle('tt', !!box._cap2); pns.forEach((pn, i) => { const p = P2[i], s = p && (box._cap2 && p.foot2 || p.foot); if (p && pn._cap.textContent !== s) pn._cap.textContent = s; }); }
 const OSC_MEM = new WeakMap();   // the level an oscillator had before its key turned it off (this session only)
 function wtAB(pi) { const S = synOf(pi), box = h('div', 'oscab');
   for (const o of ['a', 'b']) { const c = h('div', 'abcol'), hd = h('div', 'abhd'), key = S.wt && S.wt[o];
@@ -910,7 +860,7 @@ function drawWtAB() { const pi = UI.pad, S = synOf(pi); if (!S) return; const co
   document.querySelectorAll('.oscab canvas').forEach(cv => { const o = cv.dataset.o, r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
     if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = COL.line; g.fillRect(0, Math.round(H / 2), W, 1);
-    const t = tableFor(S.wt && S.wt[o]); if (!t) return; const v = id => S.p[id] ?? TFSYN_ID[id].d, pos = v('w' + o + 'p'), lv = v('w' + o + 'l'), len = wtLen(3), A = t.lv[3], fi = pos * (t.F - 1), f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1);
+    const t = tableFor(S.wt && S.wt[o]); if (!t) return; const v = id => S.p[id] ?? TFSYN_ID[id].d, pos = v('w' + o + 'p'), lv = v('w' + o + 'l'), len = wtLen(6), A = t.lv[6], fi = pos * (t.F - 1), f0 = Math.floor(fi), fr = fi - f0, f1 = Math.min(t.F - 1, f0 + 1);
     g.beginPath(); for (let i = 0; i <= 120; i++) { const k = Math.floor(i / 120 * (len - 1)), y = A[f0 * len + k] + (A[f1 * len + k] - A[f0 * len + k]) * fr, px = 4 + i / 120 * (W - 8), py = H / 2 - y * H * .4; i ? g.lineTo(px, py) : g.moveTo(px, py); }
     g.strokeStyle = lv < .001 ? COL.dim : o === 'a' ? col : COL.ink; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
     g.fillStyle = COL.dim; g.font = `400 9.5px ${FONT_LCD}`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(lv < .001 ? 'off' : `frame ${1 + Math.round(fi)} of ${t.F}`, W - 2, H - 1); g.textAlign = 'left'; }); }
@@ -1047,7 +997,7 @@ function drawGrDisp(g, W, H, v, tab, txt, grid, col, S, cv) {
   txt(`${soundName(k)} · ${mode}` + (mode === 'Stretch' ? ` · speed ${sc.toFixed(2)}×` : Math.abs(sc) < .005 ? ' · frozen' : ` · scan ${sc.toFixed(2)}×`) + (nav ? ' · ←→ position · ↑↓ spray' : ''), 8, 11);
   if (nav) { g.strokeStyle = COL.accent; g.setLineDash([4, 3]); g.strokeRect(1.5, 1.5, W - 3, H - 3); g.setLineDash([]); }
 }
-const grCtl = { hasSel() { return false; }, info() { return 'Grains · ←→ position · ↑↓ spray · Fine for small steps'; }, heldInfo() { return ''; },
+const grCtl = { hasSel() { return false; }, info() { return 'Grains\n←→ position · ↑↓ spray'; }, heldInfo() { return ''; },
   nudge(id, d) { const pi = UI.pad, p = TFSYN_ID[id], S = synOf(pi), n = clamp(tfSynNorm(p, S.p[id] ?? p.d) + d * (UI.fine ? .002 : .02), 0, 1); synSet(pi, id, tfSynPhys(p, n)); },
   left() { this.nudge('gpo', -1); }, right() { this.nudge('gpo', 1); }, up() { this.nudge('gsp', 1); }, down() { this.nudge('gsp', -1); }, ok() {}, back() { return false; }, del() {} };
 function bindGrain(cv, pi) {
@@ -1071,7 +1021,7 @@ const LFOED = { sel: 0, drag: null, last: { t: 0, i: -1 }, src: null };
 function lfoPts(pi) { const k = +synTab()[1] - 1; return synOf(pi).lfo[k]; }
 function lfoChanged(pi) { syncPad(pi); markDirty(); drawSynDisp(); }
 function snapX(x) { const sn = [0, 4, 8, 16][SYN_ST.snap]; return sn ? Math.round(x * sn) / sn : x; }
-const lfoSynSrc = pi => ({ pts: () => lfoPts(pi), changed: () => lfoChanged(pi), draw: drawSynDisp, undo: () => pushUndo('pad:' + pi), snap: snapX, top: 24, pad: 34 });   // the synth screen keeps its caption line clear of the shape
+const lfoSynSrc = pi => ({ pts: () => lfoPts(pi), changed: () => lfoChanged(pi), draw: drawSynDisp, undo: () => pushUndo('pad:' + pi), snap: snapX, top: 28, pad: 38 });   // the synth screen keeps its caption line clear of the shape
 function bindLfo(cv, srcOrPi) {
   const src = typeof srcOrPi === 'number' ? lfoSynSrc(srcOrPi) : srcOrPi; LFOED.src = src;
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: clamp((e.clientX - r.left - 8) / (r.width - 16), 0, 1), y: clamp(1 - (e.clientY - r.top - (src.top || 10)) / (r.height - (src.pad || 26)), 0, 1), r }; };
@@ -1094,8 +1044,8 @@ function bindLfo(cv, srcOrPi) {
 const lfoCtl = {
   get s() { return LFOED.src || lfoSynSrc(UI.pad); },
   hasSel() { return true; },
-  info() { const pts = this.s.pts(); return `Point ${LFOED.sel + 1}/${pts.length} · ←→ pick · ↑↓ bend · hold OK to move · Del removes`; },
-  heldInfo() { return 'Moving point · arrows move it, Fine for small steps'; },
+  info() { const pts = this.s.pts(); return `Point ${LFOED.sel + 1}/${pts.length}\n←→ pick · ↑↓ bend · hold OK to move`; },
+  heldInfo() { return `Moving point ${LFOED.sel + 1}\nArrows move it`; },
   mv(dx, dy) { const pts = this.s.pts(), i = LFOED.sel, q = pts[i], st = UI.fine ? .01 : .05; if (!q) return;
     if (dx) { const lo = i ? pts[i - 1].x + .005 : 0, hi = i < pts.length - 1 ? pts[i + 1].x - .005 : .999; q.x = i === 0 ? 0 : clamp(q.x + dx * st, lo, hi); }
     if (dy) q.y = clamp(q.y + dy * st, 0, 1); this.s.changed(); },

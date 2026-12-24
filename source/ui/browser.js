@@ -30,9 +30,9 @@ function brSheet(pi, o) {
   const S = synOf(pi), cur = () => (synOf(pi).wt || {})[o];
   openSheet('Table · Osc ' + o.toUpperCase(), card => {
     const st = h('div', 'stack brStack'); card.append(st);
-    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search names, folders, tags'; q.value = BR.q; q.style.flex = '1'; top.append(q, btn('Tools…', () => brMore(pi, o))); st.append(top);
+    const top = h('div', 'row'), q = h('input', 'textin'); q.placeholder = 'Search tables'; q.value = BR.q; q.style.flex = '1'; top.append(q, btn('Tools…', () => brMore(pi, o))); st.append(top);
     const tabs = h('div', 'ptabs'), tags = h('div', 'g3'), body = h('div', 'stack'), KINDS = [['all', 'All'], ['fav', 'Favorites'], ['recent', 'Recent'], ['factory', 'Factory'], ['yours', 'Yours']]; st.append(tabs, osPane(tags, body));
-    const draw = () => { tabs.innerHTML = ''; tags.innerHTML = ''; body.innerHTML = '';
+    const draw = () => { build(); if (st.isConnected) fitFonts(st); }, build = () => { tabs.innerHTML = ''; tags.innerHTML = ''; body.innerHTML = '';
       tabs.append(osTabs(KINDS.map(k => k[1]), KINDS.findIndex(k => k[0] === BR.filt), i => { BR.filt = KINDS[i][0]; BR.folder = null; draw(); }));
       const all = brItems(), scope = brFilter(all), count = {}; for (const x of scope) for (const t of x.tags) count[t] = (count[t] || 0) + 1;
       for (const t of [...BR.tags].concat(Object.keys(count).filter(t => !BR.tags.has(t)).sort((a, b) => count[b] - count[a]).slice(0, 12))) tags.append(osCheck(esc(t), BR.tags.has(t), () => { BR.tags.has(t) ? BR.tags.delete(t) : BR.tags.add(t); draw(); }));
@@ -44,12 +44,12 @@ function brSheet(pi, o) {
         body.append(l); if (!scope.length) body.append(h('p', 'note', 'Nothing matches.')); return; }
       let list = scope; if (!flat && BR.folder != null) { const here = list.filter(x => x.folder === BR.folder || x.folder.startsWith(BR.folder + '/'));
         const subs = {}; for (const x of here) { const rest = x.folder.slice(BR.folder.length + 1); if (x.folder !== BR.folder && rest) { const s0 = rest.split('/')[0]; subs[s0] = (subs[s0] || 0) + 1; } }
-        const crumbs = h('div', 'row'); const up = BR.folder.includes('/') ? BR.folder.slice(0, BR.folder.lastIndexOf('/')) : null; crumbs.append(btn('‹ ' + (up ? up.split('/').pop() : 'All folders'), () => { BR.folder = up; draw(); }, 'btn sm'), h('div', 'note', esc(BR.folder.split('/').join(' › ')))); body.append(crumbs);
+        const crumbs = h('div', 'row'); const up = BR.folder.includes('/') ? BR.folder.slice(0, BR.folder.lastIndexOf('/')) : null; crumbs.append(btn('‹ ' + (up ? up.split('/').pop() : 'All folders'), () => { BR.folder = up; draw(); }, 'btn sm'), h('div', 'note', esc(BR.folder.split('/').join(' › ')))); crumbs.classList.add('brUp'); body.append(crumbs);
         if (Object.keys(subs).length) { const l = h('div', 'list'); for (const s0 of Object.keys(subs).sort()) { const li = h('div', 'li brFolder'); li.innerHTML = `<div class="lt"><b>${esc(s0)}</b><span>${subs[s0]} table${subs[s0] === 1 ? '' : 's'}</span></div><span class="brGo">›</span>`; li.onclick = () => { BR.folder = BR.folder + '/' + s0; draw(); }; l.append(li); } body.append(l); }
         list = here.filter(x => x.folder === BR.folder); }
       if (BR.filt === 'recent') list = BR.recent.map(k => list.find(x => x.key === k)).filter(Boolean);
       const l = h('div', 'list brList'), shown = list;
-      for (const x of shown) { const li = h('div', 'li brItem' + (cur() === x.key ? ' on' : '')); li.append(brPreview(x.key)); const tx = h('div', 'lt'); tx.innerHTML = `<b>${esc(x.name)}</b><span>${esc(x.tags.slice(0, 5).join(' · ') || (flat ? x.folder : ''))}</span>`; li.append(tx);
+      for (const x of shown) { const li = h('div', 'li brItem' + (cur() === x.key ? ' on' : '')); li.append(brPreview(x.key)); const tx = h('div', 'lt'); tx.innerHTML = `<b>${esc(x.name)}</b>${x.tags.length ? osList(x.tags) : `<span>${esc(flat ? x.folder : '')}</span>`}`; li.append(tx);
         const star = h('button', 'brStar' + (BR.fav.has(x.key) ? ' on' : ''), BR.fav.has(x.key) ? '★' : '☆'); star.setAttribute('aria-label', 'Favorite'); star.onclick = e => { e.stopPropagation(); BR.fav.has(x.key) ? BR.fav.delete(x.key) : BR.fav.add(x.key); brSave(); draw(); };
         li.append(star); if (!x.factory) { const more = h('button', 'brStar', '⋯'); more.setAttribute('aria-label', 'Edit table'); more.onclick = e => { e.stopPropagation(); brEdit(x, pi, o); }; li.append(more); }
         li.onclick = () => { setTableQuiet(pi, o, x.key); brUsed(x.key); [...l.children].forEach(c => c.classList.toggle('on', c === li)); };

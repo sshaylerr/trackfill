@@ -115,12 +115,12 @@ function renderChopPage(w, pi, tabs) {
   const tempo = makeCtl({ label: 'Tempo', key: pi + ':tempo', scope: 'pad:' + pi, min: 0, max: 300, step: .1, coarse: 1, big: 10, def: 0, fmt: v => v < 20 ? 'Off' : v.toFixed(1) + ' bpm',
     get: () => pad.tempo, set: v => { touchPad(pi); pad.tempo = v < 20 ? 0 : v; syncPad(pi); markDirty(); drawChop(); }, onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); } }, 'knob');
   // chopped: the slice's own knobs on top, and the slices to play as pads where the second row of knobs would be (Choke, Tempo and Stretch are in Tools)
-  if (c) g.append(c.by === 'e' ? chopAmt(pi, 'div') : cellBtn('Slices', String(c.pts.length), () => openChopTools(pi)),
-    c.by === 't' ? chopAmt(pi, 'sens') : selEl('Choke', ['Off', 'On'], () => c.choke ? 1 : 0, i => { pushUndo('pad:' + pi); c.choke = !!i; syncPad(pi); markDirty(); drawChop(); }), sliceKnob(pi, false), sliceKnob(pi, true));
-  // not chopped: one row like the chopped page's: where in the sound to slice, and its tempo (Tools is on the keys)
-  else g.append(padParam(pi, 'start', { label: 'Start', step: .001, coarse: .01, big: .05, def: 0, fmt: v => (v * 100).toFixed(1) + '%', after: drawChop }),
-    padParam(pi, 'end', { label: 'End', step: .001, coarse: .01, big: .05, def: 1, fmt: v => (v * 100).toFixed(1) + '%', after: drawChop }), tempo, cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)));
-  sndInst(w, pi, { tabs, body: [disp], grid: g });
+  const part = (k, label, def) => () => padParam(pi, k, { label, step: .001, coarse: .01, big: .05, def, fmt: v => (v * 100).toFixed(1) + '%', after: drawChop }), choke = () => selEl('Choke', ['Off', 'On'], () => c.choke ? 1 : 0, i => { pushUndo('pad:' + pi); c.choke = !!i; syncPad(pi); markDirty(); drawChop(); });
+  const E = c ? { amt: () => c.by === 'e' ? chopAmt(pi, 'div') : cellBtn('Slices', String(c.pts.length), () => openChopTools(pi)), sens: () => c.by === 't' ? chopAmt(pi, 'sens') : choke(), a: () => sliceKnob(pi, false), b: () => sliceKnob(pi, true) }
+    // not chopped: one row like the chopped page's: where in the sound to slice, and its tempo (Tools is on the keys)
+    : { start: part('start', 'Start', 0), end: part('end', 'End', 1), tempo: () => tempo, stretch: () => cellBtn('Stretch', stretchLabel(pad), () => openStretch(pi)) };
+  const keys = pnlGrid(g, c ? PNL_SND.chop : PNL_SND.chopNot, id => E[id]());
+  sndInst(w, pi, { tabs, body: [disp], grid: g, keys });
   if (c) {   // the slices as pads, eight at a time (1–4 on the bottom row, like the Pads page), with the two banks' keys beside them
     const n = c.pts.length, bank = n > 8 ? clamp(Math.floor(UI.slice / 8), 0, 1) : 0, box = h('div', 'sndpads'), pads = h('div', 'spads'); box.dataset.bank = bank; box.style.setProperty('--pc', engCol(pi));
     for (const j of [4, 5, 6, 7, 0, 1, 2, 3]) { const k = bank * 8 + j;
@@ -186,8 +186,8 @@ const chopCtl = {
   okOnDown: true,
   hasSel() { return !!this.c(); },
   sec() { const pad = P.pads[UI.pad], s = SAMPLES.get(pad.sample); return ((this.c().pts[UI.slice] - pad.start) * s.frames / s.sr).toFixed(3) + 's'; },
-  info() { const c = this.c(); if (!c) return 'Not chopped · By hits, Even 8 or Even 16 above'; return `Slice ${UI.slice + 1}/${c.pts.length} · ${this.sec()} · ←→ pick · ↑↓ zoom · hold OK to move`; },
-  heldInfo() { return `Moving slice ${UI.slice + 1} · ${this.sec()} · ←→ ${UI.fine === 2 ? '0.1' : UI.fine ? '1' : '5'} ms, Shift 25 ms`; },
+  info() { const c = this.c(); if (!c) return 'Not chopped\nBy hits, Even 8 or Even 16 above'; return `Slice ${UI.slice + 1}/${c.pts.length}\t${this.sec()}\n←→ pick · ↑↓ zoom · hold OK to move`; },
+  heldInfo() { return `Moving slice ${UI.slice + 1}\t${this.sec()}\n←→ ${UI.fine === 2 ? '0.1' : UI.fine ? '1' : '5'} ms · Shift 25 ms`; },
   hz(d, sh) { const c = this.c(); if (!c) return;
     if (NAV.held) { const s = SAMPLES.get(P.pads[UI.pad].sample); moveSlice(UI.slice, d * msFrac(s, UI.fine === 2 ? .1 : UI.fine ? 1 : sh ? 25 : 5)); chopShow(UI.slice); drawChop(); }
     else playSlice(UI.pad, clamp(UI.slice + d, 0, c.pts.length - 1), .25); },

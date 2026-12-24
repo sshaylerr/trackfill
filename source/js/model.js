@@ -280,7 +280,9 @@ const fDb = d => (d > 0.05 ? '+' : '') + d.toFixed(1) + ' dB';
 const fMs = m => m >= 1000 ? (m / 1000).toFixed(2) + ' s' : (m < 10 ? m.toFixed(1) : Math.round(m)) + ' ms';
 const fPct = v => Math.round(v * 100) + '%';
 const fPan = v => { const p = Math.round((v * 2 - 1) * 100); return p === 0 ? 'C' : (p < 0 ? 'L' + (-p) : 'R' + p); };
-const P_ = (n, d, f, opts) => ({ n, d, f, opts });
+// a value as it is written everywhere: a real minus, and no sign on a zero
+const numTxt = s => typeof s === 'string' ? s.replace(/^-(?=[\d.∞])/, '−').replace(/^[+−](0(?:\.0+)?)(?![\d.])/, '$1') : s;
+const P_ = (n, d, f, opts) => ({ n, d, f: f && (v => numTxt(f(v))), opts });
 const fSign = (v, a, b) => { const d = linmap(v, a, b); return (d > 0.05 ? '+' : '') + d.toFixed(1) + ' dB'; };
 const fRatio = v => expmap(v, 1, 20).toFixed(1) + ':1', fHzOff = (a, b) => v => v <= .001 ? 'Off' : fHz(expmap(v, a, b));
 const ROOMF = P_('Mix', .3, fPct), PRE = (mx = 200) => P_('Predelay', .05, v => fMs(linmap(v, 0, mx)));
@@ -313,40 +315,40 @@ const GRIN_P = [P_('Amount', 0, fPct), P_('Auto', 0, null, ['Off', '1 bar', '2 b
 // modes beyond each effect's original (mode 0). Names stay generic: what the circuit does, not whose it was.
 const FX_MODES = {
   0: { mode0: ['Clean', 'Precise digital bands'], more: [
-    ['Passive', 'Tube EQ: boost and cut one low band; silky top', [P_('Low freq', .667, null, ['20', '30', '60', '100']), P_('Low boost', 0, v => '+' + linmap(v, 0, 13.5).toFixed(1) + ' dB'), P_('Low atten', 0, v => '−' + linmap(v, 0, 17.5).toFixed(1) + ' dB'),
+    ['Passive', 'Tube EQ: one low band, silky top', [P_('Low freq', .667, null, ['20', '30', '60', '100']), P_('Low boost', 0, v => '+' + linmap(v, 0, 13.5).toFixed(1) + ' dB'), P_('Low atten', 0, v => '−' + linmap(v, 0, 17.5).toFixed(1) + ' dB'),
       P_('High freq', .667, null, ['3k', '4k', '5k', '8k', '10k', '12k', '16k']), P_('High boost', 0, v => '+' + linmap(v, 0, 16).toFixed(1) + ' dB'), P_('Bandwidth', .5, v => v < .34 ? 'Sharp' : v > .66 ? 'Broad' : 'Medium'),
       P_('Atten freq', .5, null, ['5k', '10k', '20k']), P_('High atten', 0, v => '−' + linmap(v, 0, 16).toFixed(1) + ' dB'), P_('Tube', .3, fPct), P_('Output', .5, v => fSign(v, -12, 12))]],
-    ['Punch', 'Gentle when subtle, focused when pushed', [P_('Low freq', .5, null, ['30', '40', '50', '100', '200', '300', '400']), P_('Low gain', .5, v => fSign(v, -12, 12)),
+    ['Punch', 'Gentle at first, focused when pushed', [P_('Low freq', .5, null, ['30', '40', '50', '100', '200', '300', '400']), P_('Low gain', .5, v => fSign(v, -12, 12)),
       P_('Mid freq', .667, null, ['200', '400', '600', '800', '1.5k', '3k', '5k']), P_('Mid gain', .5, v => fSign(v, -12, 12)), P_('High freq', .5, null, ['2.5k', '5k', '7.5k', '10k', '12.5k', '15k', '20k']), P_('High gain', .5, v => fSign(v, -12, 12)),
-      P_('Low shape', 1, null, ['Bell', 'Shelf']), P_('High shape', 1, null, ['Bell', 'Shelf']), P_('Filter', 0, null, ['Off', 'On']), P_('Output', .5, v => fSign(v, -12, 12)), P_('Colour', .3, fPct)]],
-    ['Console', 'Channel strip: shelves, two mids, high-pass', [P_('HPF', 0, fHzOff(16, 350)), P_('LF gain', .5, v => fSign(v, -15, 15)), P_('LF freq', .5, v => fHz(expmap(v, 30, 450))),
+      P_('Low shape', 1, null, ['Bell', 'Shelf']), P_('High shape', 1, null, ['Bell', 'Shelf']), P_('Filter', 0, null, ['Off', 'On']), P_('Output', .5, v => fSign(v, -12, 12)), P_('Color', .3, fPct)]],
+    ['Console', 'Shelves, two mids and a high-pass', [P_('HPF', 0, fHzOff(16, 350)), P_('LF gain', .5, v => fSign(v, -15, 15)), P_('LF freq', .5, v => fHz(expmap(v, 30, 450))),
       P_('LMF gain', .5, v => fSign(v, -15, 15)), P_('LMF freq', .5, v => fHz(expmap(v, 200, 2500))), P_('LMF Q', .5, v => expmap(v, .5, 2.5).toFixed(2)), P_('HMF gain', .5, v => fSign(v, -15, 15)), P_('HMF freq', .5, v => fHz(expmap(v, 600, 7000))),
       P_('HMF Q', .5, v => expmap(v, .5, 2.5).toFixed(2)), P_('HF gain', .5, v => fSign(v, -15, 15)), P_('HF freq', .5, v => fHz(expmap(v, 1500, 16000))), P_('Output', .5, v => fSign(v, -12, 12))]]] },
-  1: { mode0: ['Digital', 'Clean and exact, with a sidechain high-pass'], more: [
-    ['Opto', 'Smooth optical leveling that follows the music', [P_('Peak reduction', .4, fPct), P_('Makeup', .2, v => '+' + linmap(v, 0, 30).toFixed(1) + ' dB'), P_('Mode', 0, null, ['Compress', 'Limit']), P_('Emphasis', .3, fPct), P_('Mix', 1, fPct), P_('Tube', .3, fPct)]],
-    ['FET', 'Fast and aggressive; colour grows as you push', [P_('Input', .35, v => '+' + linmap(v, 0, 36).toFixed(1) + ' dB'), P_('Output', .667, v => fSign(v, -24, 12)), P_('Attack', .5, v => Math.round(expmap(v, 20, 800)) + ' µs'),
+  1: { mode0: ['Digital', 'Clean and exact, sidechain high-pass'], more: [
+    ['Opto', 'Smooth leveling for voices and bass', [P_('Peak reduction', .4, fPct), P_('Makeup', .2, v => '+' + linmap(v, 0, 30).toFixed(1) + ' dB'), P_('Mode', 0, null, ['Compress', 'Limit']), P_('Emphasis', .3, fPct), P_('Mix', 1, fPct), P_('Tube', .3, fPct)]],
+    ['FET', 'Fast, aggressive, colors when pushed', [P_('Input', .35, v => '+' + linmap(v, 0, 36).toFixed(1) + ' dB'), P_('Output', .667, v => fSign(v, -24, 12)), P_('Attack', .5, v => Math.round(expmap(v, 20, 800)) + ' µs'),
       P_('Release', .4, v => fMs(expmap(v, 50, 1100))), P_('Ratio', 0, null, ['4', '8', '12', '20', 'All']), P_('Mix', 1, fPct)]],
-    ['VCA', 'Bus glue: clean, stepped controls, auto release', [P_('Threshold', .6, v => fDb(linmap(v, -40, 0))), P_('Ratio', .5, null, ['2', '4', '10']), P_('Attack', .6, null, ['0.1', '0.3', '1', '3', '10', '30']),
+    ['VCA', 'Bus glue: stepped controls, auto release', [P_('Threshold', .6, v => fDb(linmap(v, -40, 0))), P_('Ratio', .5, null, ['2', '4', '10']), P_('Attack', .6, null, ['0.1', '0.3', '1', '3', '10', '30']),
       P_('Release', 1, null, ['0.1', '0.3', '0.6', '1.2', 'Auto']), P_('Makeup', 0, v => '+' + linmap(v, 0, 20).toFixed(1) + ' dB'), P_('Mix', 1, fPct), P_('Key HPF', 0, fHzOff(20, 500))]]] },
   2: { mode0: ['Clean', 'Neutral state-variable filter'], more: [
-    ['Ladder', 'Four saturating poles: warm, fat, self-oscillates', [...ANALOG_FILT(P_('Type', 0, null, ['LP24', 'LP12', 'BP', 'HP'])), P_('Bass', 0, fPct)]],
+    ['Ladder', 'Four warm poles that sing on their own', [...ANALOG_FILT(P_('Type', 0, null, ['LP24', 'LP12', 'BP', 'HP'])), P_('Bass', 0, fPct)]],
     ['Diode', 'Squelchy acid filter', ANALOG_FILT(P_('Squelch', .4, v => fHz(expmap(v, 40, 400))))],
-    ['Screamer', 'Aggressive resonance that clips and screams', ANALOG_FILT(P_('Type', 0, null, ['LP', 'HP']))],
-    ['Morph', 'Smooth 12 dB: low-pass through notch to high-pass', ANALOG_FILT(P_('Morph', 0, v => v < .25 ? 'LP' : v > .75 ? 'HP' : v > .4 && v < .6 ? 'Notch' : fPct(v)))],
+    ['Screamer', 'Resonance that clips and screams', ANALOG_FILT(P_('Type', 0, null, ['LP', 'HP']))],
+    ['Morph', 'Low-pass through notch to high-pass', ANALOG_FILT(P_('Morph', 0, v => v < .25 ? 'LP' : v > .75 ? 'HP' : v > .4 && v < .6 ? 'Notch' : fPct(v)))],
     ['Formant', 'Talking vowels', [P_('Vowel', 0, v => 'AEIOU'[Math.min(4, Math.round(v * 4))]), P_('Shift', .5, v => '×' + Math.pow(2, linmap(v, -1, 1)).toFixed(2)), P_('Resonance', .5, fPct), P_('Mix', 1, fPct), P_('Drive', 0, v => fDb(linmap(v, 0, 24))),
       P_('LFO rate', .5, v => expmap(v, .05, 20).toFixed(2) + ' Hz'), P_('LFO depth', 0, fPct), P_('Envelope', .5, v => { const t = Math.round((v * 2 - 1) * 100); return (t > 0 ? '+' : '') + t + '%'; })]],
     ['Comb', 'Tuned metallic resonance', [P_('Frequency', .5, v => fHz(expmap(v, 20, 5000))), P_('Feedback', .85, v => fPct(linmap(v, -.97, .97))), P_('Damping', .3, fPct), P_('Mix', .5, fPct),
       P_('LFO rate', .5, v => expmap(v, .05, 20).toFixed(2) + ' Hz'), P_('LFO depth', 0, v => linmap(v, 0, 3).toFixed(1) + ' oct'), P_('Envelope', .5, v => { const o = linmap(v, -4, 4); return (o > 0.05 ? '+' : '') + o.toFixed(1) + ' oct'; })]]] },
   3: { mode0: ['Classic', 'The original four curves'], more: [
-    ['Tube', 'Warm, even harmonics', SAT_P], ['Tape', 'Round and soft; highs stay clean', SAT_P], ['Transistor', 'Harder edge, odd harmonics', SAT_P], ['Console', 'Gentle desk colour', SAT_P], ['Fuzz', 'Square-wave grind', SAT_P]] },
+    ['Tube', 'Warm, even harmonics', SAT_P], ['Tape', 'Round and soft; highs stay clean', SAT_P], ['Transistor', 'Harder edge, odd harmonics', SAT_P], ['Console', 'Gentle desk color', SAT_P], ['Fuzz', 'Square-wave grind', SAT_P]] },
   4: { mode0: ['Digital', 'Clean repeats'], more: [
-    ['Tape', 'Wow, flutter and saturation in the repeats', [...DELAY_P, P_('Drive', .3, fPct), P_('Wow', .3, fPct), P_('Flutter', .3, fPct), P_('Age', .2, fPct)]],
-    ['Analog', 'Dark, warm repeats that soften as they get longer', [...DELAY_P, P_('Drive', .3, fPct), P_('Wow', .15, fPct), P_('Flutter', .1, fPct), P_('Age', .2, fPct)]]] },
+    ['Tape', 'Repeats with wow, flutter and drive', [...DELAY_P, P_('Drive', .3, fPct), P_('Wow', .3, fPct), P_('Flutter', .3, fPct), P_('Age', .2, fPct)]],
+    ['Analog', 'Dark, warm repeats that soften', [...DELAY_P, P_('Drive', .3, fPct), P_('Wow', .15, fPct), P_('Flutter', .1, fPct), P_('Age', .2, fPct)]]] },
   5: { mode0: ['Classic', 'The original compact reverb'], more: [
-    ['Room', 'Real rooms: early reflections and smooth tails', [ROOMF, PRE(), P_('Decay', .477, v => fMs(expmap(v, .2, 20) * 1000)), P_('High cut', .7, v => fHz(expmap(v, 1000, 20000))), P_('Depth', .7, v => 'Early ' + Math.round((1 - v) * 100) + '%'),
+    ['Room', 'Early reflections and smooth tails', [ROOMF, PRE(), P_('Decay', .477, v => fMs(expmap(v, .2, 20) * 1000)), P_('High cut', .7, v => fHz(expmap(v, 1000, 20000))), P_('Depth', .7, v => 'Early ' + Math.round((1 - v) * 100) + '%'),
       P_('Size', .5, fPct), P_('Early size', .5, fPct), P_('Bass mult', .5, v => expmap(v, .25, 4).toFixed(2) + '×'), P_('Bass xover', .5, v => fHz(expmap(v, 100, 2000))), P_('High mult', .594, v => expmap(v, .1, 1.5).toFixed(2) + '×'),
       P_('High xover', .5, v => fHz(expmap(v, 1000, 16000))), P_('Mod', .3, fPct)]],
-    ['Plate', 'Dense and bright from the first moment', [ROOMF, PRE(), P_('Decay', .45, v => fMs(expmap(v, .2, 20) * 1000)), P_('Damping', .7, v => fHz(expmap(v, 1000, 20000))), P_('Bandwidth', .85, v => fHz(expmap(v, 1000, 20000))),
+    ['Plate', 'Dense and bright from the first moment', [ROOMF, PRE(), P_('Decay', .45, v => fMs(expmap(v, .2, 20) * 1000)), P_('Damping', .7, v => fHz(expmap(v, 1000, 20000))), P_('High cut', .85, v => fHz(expmap(v, 1000, 20000))),
       P_('Size', .5, fPct), P_('Mod', .3, fPct), P_('Low cut', .3, v => fHz(expmap(v, 20, 1000))), P_('Width', 1, fPct)]],
     ['Vintage', 'Grainy, lush early digital reverb', [ROOMF, PRE(), P_('Decay', .55, v => fMs(expmap(v, .2, 20) * 1000)), P_('Size', .5, fPct), P_('Era', .5, null, ['1970s', '1980s', 'Now']), P_('Mod depth', .4, fPct),
       P_('Mod rate', .5, v => expmap(v, .25, 4).toFixed(2) + '×'), P_('High cut', .8, v => fHz(expmap(v, 1000, 20000))), P_('Low cut', .2, v => fHz(expmap(v, 20, 1000))), P_('Bass mult', .5, v => expmap(v, .25, 4).toFixed(2) + '×'), P_('Attack', .6, fPct)]],
@@ -354,21 +356,21 @@ const FX_MODES = {
       P_('Gravity', .5, v => { const g = Math.round((v * 2 - 1) * 100); return (g > 0 ? '+' : '') + g; }), P_('Mod depth', .4, fPct), P_('Mod rate', .5, v => expmap(v, .25, 4).toFixed(2) + '×'), P_('Low cut', .3, v => fHz(expmap(v, 20, 1000))),
       P_('High cut', .7, v => fHz(expmap(v, 1000, 20000))), P_('Freeze', 0, null, ['Off', 'On'])]]] },
   8: { mode0: ['Classic', 'Two modulated delays'], more: [
-    ['Vintage', 'Bucket-brigade synth chorus: modes I, II and both', [P_('Mode', 0, null, ['I', 'II', 'I+II']), P_('Mix', 1, fPct)]],
+    ['Vintage', 'Synth chorus: modes I, II and both', [P_('Mode', 0, null, ['I', 'II', 'I+II']), P_('Mix', 1, fPct)]],
     ['Wide', 'Subtle stereo shimmer, mono-safe', [P_('Mode', .333, null, ['1', '2', '3', '4']), P_('Mix', 1, fPct)]],
     ['Flanger', 'Jet sweeps with feedback', [P_('Rate', .3, v => expmap(v, .02, 5).toFixed(2) + ' Hz'), P_('Depth', .6, fPct), P_('Manual', .4, v => fMs(expmap(v, .1, 10))), P_('Feedback', .7, v => fPct(linmap(v, -.95, .95))), P_('Mix', .7, fPct), P_('Stereo', .5, v => Math.round(v * 180) + '°')]]] },
-  9: { mode0: ['Classic', 'Hard ceiling with adjustable softness'], more: [['Smooth', 'Soft knee into the ceiling, oversampled', CLIP_P], ['Warm', 'Rounded, slightly asymmetric, oversampled', CLIP_P]] },
+  9: { mode0: ['Classic', 'Hard ceiling with adjustable softness'], more: [['Smooth', 'Soft knee into the ceiling, oversampled', CLIP_P], ['Warm', 'Rounded, slightly asymmetric', CLIP_P]] },
   10: { mode0: ['Digital', 'Bits and sample rate'], more: [
-    ['12-bit', 'Gritty 12-bit sampler with its resonant filter', [P_('Drive', 0, v => '+' + linmap(v, 0, 18).toFixed(1) + ' dB'), P_('Filter', .7, v => fHz(expmap(v, 500, 18000))), P_('Resonance', .1, fPct), P_('Mix', 1, fPct)]],
+    ['12-bit', '12-bit sampler grit, resonant filter', [P_('Drive', 0, v => '+' + linmap(v, 0, 18).toFixed(1) + ' dB'), P_('Filter', .7, v => fHz(expmap(v, 500, 18000))), P_('Resonance', .1, fPct), P_('Mix', 1, fPct)]],
     ['Lo-fi', 'Crunchy, squashed, a little noisy', [P_('Amount', .4, fPct), P_('Tone', .6, v => fHz(expmap(v, 800, 16000))), P_('Noise', .2, fPct), P_('Compress', .4, fPct), P_('Mix', 1, fPct)]]] },
   12: { mode0: ['Classic', 'Six stages, adjustable'], more: [['Vintage', 'Four-stage pedal swirl, one knob', [P_('Rate', .4, v => expmap(v, .1, 10).toFixed(2) + ' Hz'), P_('Mix', 1, fPct), P_('Voice', 0, null, ['Feedback', 'Clean'])]]] },
-  13: { mode0: ['Transparent', 'Clean loudness'], more: [['Punchy', 'Keeps the hit of drums', LIM_P], ['Aggressive', 'Loud and forward, with a little clip', LIM_P], ['Safe', 'Slow and careful; never crosses the ceiling', LIM_P]] },
-  14: { mode0: ['Classic', 'Three bands, compress above and lift below'], more: [['Squash', 'Over-the-top upward and downward compression', [...XO.map((p, i) => P_(p.n, i ? .398 : .166, p.f)), P_('Depth', 1, fPct), P_('Time', .5, v => expmap(v, .1, 10).toFixed(2) + '×'), P_('Upward', 1, fPct), P_('Downward', 1, fPct), P_('Input', .5, v => fSign(v, -24, 24)), ...BANDG, P_('Output', .594, v => fSign(v, -24, 24))]]] },   // +4.5 dB: at full depth it sits near unity on a mix
-  22: { mode0: ['Classic', 'Filter up, echo, reverb and a little dirt'], more: [['Wash', 'A wall of reverb that swallows the mix', GRIN_P], ['Dub', 'Echoes that run away into a narrow band', GRIN_P],
-    ['Grit', 'Drive and crush, thinning out as it climbs', GRIN_P], ['Space', 'Swirling phaser, wide and washed', GRIN_P], ['Pump', 'A quarter-note pump that digs in harder', GRIN_P]] },
-  23: { mode0: ['Overdrive', 'Pedal drive: a mid push into a warm clip'], more: [['Distortion', 'Op-amp into diodes: tight and aggressive', DIST_P('Hardness', .6)], ['Amp', 'Two preamp stages into a speaker cabinet', DIST_P('Cabinet', .7)],
-    ['Fold', 'Folds back as it gets louder: growls and metal', DIST_P('Symmetry', 0)], ['Rectify', 'The wave flipped up: octave fuzz', DIST_P('Half–full', .5)], ['Bass', 'A driven top over clean, untouched lows', DIST_P('Split', .45, v => fHz(expmap(v, 60, 400)))]] },
-  26: { mode0: ['Shift', 'Pitch and voice character, each on its own'], more: [['Robot', 'Every note on one pitch', [P_('Note', 0, null, NOTE12), P_('Octave', 1 / 3, null, ['2', '3', '4', '5']), P_('Formant', .5, fSt), P_('Mix', 1, fPct), P_('Output', .8, v => fDb(linmap(v, -24, 6)))]],
+  13: { mode0: ['Transparent', 'Clean loudness'], more: [['Punchy', 'Keeps the hit of drums', LIM_P], ['Aggressive', 'Loud and forward, with a little clip', LIM_P], ['Safe', 'Slow, never crosses the ceiling', LIM_P]] },
+  14: { mode0: ['Classic', 'Three bands, squeezed from both sides'], more: [['Squash', 'Heavy upward and downward squeeze', [...XO.map((p, i) => P_(p.n, i ? .398 : .166, p.f)), P_('Depth', 1, fPct), P_('Time', .5, v => expmap(v, .1, 10).toFixed(2) + '×'), P_('Upward', 1, fPct), P_('Downward', 1, fPct), P_('Input', .5, v => fSign(v, -24, 24)), ...BANDG, P_('Output', .594, v => fSign(v, -24, 24))]]] },   // +4.5 dB: at full depth it sits near unity on a mix
+  22: { mode0: ['Classic', 'Filter up, echo, reverb and a little dirt'], more: [['Wash', 'A wall of reverb that swallows the mix', GRIN_P], ['Dub', 'Echoes running off into a narrow band', GRIN_P],
+    ['Grit', 'Drive and crush, thinner as it climbs', GRIN_P], ['Space', 'Swirling phaser, wide and washed', GRIN_P], ['Pump', 'A quarter-note pump that digs in harder', GRIN_P]] },
+  23: { mode0: ['Overdrive', 'Pedal drive: a mid push into a warm clip'], more: [['Distortion', 'Op-amp into diodes: tight, aggressive', DIST_P('Hardness', .6)], ['Amp', 'Two preamp stages into a speaker', DIST_P('Cabinet', .7)],
+    ['Fold', 'Folds back when loud: growls and metal', DIST_P('Symmetry', 0)], ['Rectify', 'The wave flipped up: octave fuzz', DIST_P('Half–full', .5)], ['Bass', 'A driven top over clean, untouched lows', DIST_P('Split', .45, v => fHz(expmap(v, 60, 400)))]] },
+  26: { mode0: ['Shift', 'Pitch and voice character, apart'], more: [['Robot', 'Every note on one pitch', [P_('Note', 0, null, NOTE12), P_('Octave', 1 / 3, null, ['2', '3', '4', '5']), P_('Formant', .5, fSt), P_('Mix', 1, fPct), P_('Output', .8, v => fDb(linmap(v, -24, 6)))]],
     ['Octaves', 'Layers an octave below and above', [P_('Down', .7, fPct), P_('Up', 0, fPct), P_('Dry', 1, fPct), P_('Formant', .5, fSt), P_('Mix', 1, fPct)]]] },
   15: { mode0: ['Studio', 'Pro reel-to-reel: warm and steady'], more: [['Cassette', 'Darker, wobblier, hissier', TAPE_P], ['Worn', 'Old tape: dull, wobbly, the odd dropout', TAPE_P]] },
 };
@@ -451,7 +453,10 @@ GEN_MIX.forEach(t => FX_DEFS[t].modes.forEach(m => { if (!m.params.some(p => p.n
 FX_DEFS[0].params.push(P_('Low-mid gain', .5, v => fDb(linmap(v, -18, 18))), P_('Low-mid freq', .468, v => fHz(expmap(v, 40, 2000))), P_('Low-mid Q', .366, v => expmap(v, .3, 8).toFixed(2)),
   P_('High-mid gain', .5, v => fDb(linmap(v, -18, 18))), P_('High-mid freq', .49, v => fHz(expmap(v, 600, 16000))), P_('High-mid Q', .366, v => expmap(v, .3, 8).toFixed(2)));
 const fxParams = f => (FX_DEFS[f.type].modes[f.mode | 0] || FX_DEFS[f.type].modes[0]).params;
-function newFx(type, over, mode = 0) { const f = { type, mode, on: true, p: FX_DEFS[type].modes[mode].params.map(p => p.d), key: null, trig: [] }; if (over) for (const k in over) f.p[+k] = over[k];
+// v: which design of the effect this is. An effect saved before 2026-12-24 has none (0) and keeps the sound it was saved with; new ones get the newer design
+// where there is one (FX_NEWER: the Clean EQ, the reverbs, the limiters and the Resonator; see Fx.gen in dsp/engine.cpp).
+const FXV = 2, FX_NEWER = { 0: [0], 5: [0, 1, 2, 3, 4], 13: [0, 1, 2, 3], 25: null }, fxHasNewer = f => f.type in FX_NEWER && (!FX_NEWER[f.type] || FX_NEWER[f.type].includes(f.mode | 0));
+function newFx(type, over, mode = 0) { const f = { type, mode, v: FXV, on: true, p: FX_DEFS[type].modes[mode].params.map(p => p.d), key: null, trig: [] }; if (over) for (const k in over) f.p[+k] = over[k];
   if (type === 19) f.lfo = FX_LFO_SHAPES.Pump.map(q => Object.assign({}, q)); if (type === 21) f.steps = STEP_DEFAULT.slice(); return f; }
 // switch modes: a control with the same name keeps its value (delay time, mix, crossovers); the rest start at the new mode's defaults
 function setFxMode(f, mode) { const old = fxParams(f), neu = FX_DEFS[f.type].modes[mode].params, keep = {}; old.forEach((p, i) => { keep[p.n] = f.p[i]; });
@@ -512,14 +517,14 @@ function ceqDb(S, f) { let d = 0;
 /* Punchy (after the classic American discrete desk and its three-band EQ module): three bands at stepped frequencies, gain in steps
    (±2, 4, 6, 9, 12 dB) that narrows as it's pushed (proportional Q); the outer bands peak or shelf; a band-pass filter (50 Hz–15 kHz) */
 const PEQ_GAINS = [-12, -9, -6, -4, -2, 0, 2, 4, 6, 9, 12], fStep = v => { const g = PEQ_GAINS[Math.round(v * 10)]; return (g > 0 ? '+' : '') + g + ' dB'; };
-const PEQ_P = [P_('HF freq', .5, null, ['5K', '7K', '10K', '12.5K', '15K']), P_('HF gain', .5, fStep), P_('HF shape', 0, null, ['Peak', 'Shelf']),
-  P_('MF freq', .5, null, ['400', '800', '1.5K', '3K', '5K']), P_('MF gain', .5, fStep),
+const PEQ_P = [P_('HF freq', .5, null, ['5k', '7k', '10k', '12.5k', '15k']), P_('HF gain', .5, fStep), P_('HF shape', 0, null, ['Peak', 'Shelf']),
+  P_('MF freq', .5, null, ['400', '800', '1.5k', '3k', '5k']), P_('MF gain', .5, fStep),
   P_('LF freq', .25, null, ['50', '100', '200', '300', '400']), P_('LF gain', .5, fStep), P_('LF shape', 0, null, ['Peak', 'Shelf']), P_('Filter', 0, null, ['Off', 'On'])];
 for (const i of [1, 4, 6]) PEQ_P[i].steps = 11;   // the gains click through their steps
 /* Warm (after the classic British channel module): a high-pass at fixed points (18 dB an octave), a low shelf at 35–220 Hz with its bump,
    a mid bell at fixed points (Hi-Q narrows it), a gentle high shelf at 12 kHz */
-const WEQ_P = [P_('High-pass', 0, null, ['Off', '50', '80', '160', '300']), P_('LF freq', 0, null, ['Off', '35', '60', '110', '220']), P_('LF gain', .5, v => fSign(v, -16, 16)),
-  P_('Mid freq', .6, null, ['360', '700', '1.6K', '3.2K', '4.8K', '7.2K']), P_('Mid gain', .5, v => fSign(v, -18, 18)), P_('Hi-Q', 0, null, ['Off', 'On']), P_('HF gain', .5, v => fSign(v, -16, 16))];
+const WEQ_P = [P_('High-pass', 0, null, ['Off', '50', '80', '160', '300']), P_('LF freq', .5, null, ['Off', '35', '60', '110', '220']), P_('LF gain', .5, v => fSign(v, -16, 16)),
+  P_('Mid freq', .6, null, ['360', '700', '1.6k', '3.2k', '4.8k', '7.2k']), P_('Mid gain', .5, v => fSign(v, -18, 18)), P_('Hi-Q', 0, null, ['Off', 'On']), P_('HF gain', .5, v => fSign(v, -16, 16))];
 const PEQ_HZ = [[5000, 7000, 10000, 12500, 15000], [400, 800, 1500, 3000, 5000], [50, 100, 200, 300, 400]], WEQ_HZ = { hp: [0, 50, 80, 160, 300], lf: [0, 35, 60, 110, 220], mid: [360, 700, 1600, 3200, 4800, 7200] };
 // the two other bus compressors. Punchy: threshold, stepped ratio, attack and release, knee, Thrust (a low cut before the detector, so the
 // low end drives it less), feedback (Old) or feed-forward (New). Warm: ratio 1.5–6, fast or slow attack, recovery including two Autos,
@@ -528,7 +533,7 @@ const PBUS_P = [P_('Threshold', .6, v => fDb(linmap(v, -30, 0))), P_('Ratio', .3
   P_('Release', .4, null, ['.05', '.1', '.2', '.5', '1', '2']), P_('Knee', .5, null, ['Soft', 'Med', 'Hard']), P_('Thrust', 0, null, ['Norm', 'Med', 'Loud']), P_('Type', 0, null, ['Old', 'New']),
   P_('Makeup', 0, v => '+' + linmap(v, 0, 20).toFixed(1) + ' dB'), P_('Mix', 1, fPct)];
 const WBUS_P = [P_('Threshold', .6, v => fDb(linmap(v, -30, 0))), P_('Ratio', .25, null, ['1.5', '2', '3', '4', '6']), P_('Attack', 0, null, ['Fast', 'Slow']),
-  P_('Recovery', .8, null, ['100', '400', '800', '1.5K', 'A1', 'A2']), P_('Gain', 0, v => '+' + linmap(v, 0, 20).toFixed(1) + ' dB'), P_('Limit', 0, null, ['Off', 'On']),
+  P_('Recovery', .8, null, ['100', '400', '800', '1.5k', 'A1', 'A2']), P_('Gain', 0, v => '+' + linmap(v, 0, 20).toFixed(1) + ' dB'), P_('Limit', 0, null, ['Off', 'On']),
   P_('Limit at', .75, v => fDb(linmap(v, -12, 0))), P_('Limit attack', 0, null, ['Fast', 'Slow']), P_('Limit recovery', .8, null, ['50', '100', '200', '800', 'A1', 'A2']), P_('Mix', 1, fPct)];
 // each console's parts: its EQ (engine type) and its bus compressor (the Clean one is the VCA compressor's controls, run as its own design)
 const CON_DEF = { clean: { eq: 40, eqP: CEQ_P, bus: 'vca' }, punchy: { eq: 42, eqP: PEQ_P, bus: 44, busP: PBUS_P }, warm: { eq: 43, eqP: WEQ_P, bus: 45, busP: WBUS_P } };
@@ -638,9 +643,9 @@ function migrate(src) {
     for (let i = 0; i < NPADS; i++) { const o = oldPads[i] || {}, C = n.chans[i];
       if (o.vol != null) C.vol = o.vol; if (o.pan != null) C.pan = o.pan; C.sa = o.dly || 0; C.sb = o.rvb || 0; C.mute = !!o.mute; C.solo = !!o.solo; }
     const divMap = [2, 5, 4, 8, 9, 10];
-    n.chans[R0].fx = [newFx(FX_TYPES.DELAY, { 1: optVal(divMap[old.dlyTime] ?? 4, 11), 3: clamp01(old.dlyFb), 4: 1, 6: .4375, 7: .502 })];
+    n.chans[R0].fx = [Object.assign(newFx(FX_TYPES.DELAY, { 1: optVal(divMap[old.dlyTime] ?? 4, 11), 3: clamp01(old.dlyFb), 4: 1, 6: .4375, 7: .502 }), { v: 0 })];
     const dec = .5 + (old.rvbSize ?? .5) * 3.5;
-    n.chans[R0 + 1].fx = [newFx(FX_TYPES.REVERB, { 0: old.rvbSize ?? .5, 1: Math.log(dec / .2) / Math.log(100), 4: 1 })];
+    n.chans[R0 + 1].fx = [Object.assign(newFx(FX_TYPES.REVERB, { 0: old.rvbSize ?? .5, 1: Math.log(dec / .2) / Math.log(100), 4: 1 }), { v: 0 })];
     n.chans[MASTER].vol = Math.sqrt(((old.vol ?? .8) ** 2 * 1.5) / 2);
     const keyOf = { vol: '.-1.0', pan: '.-1.1', dly: '.-1.2', rvb: '.-1.3', cut: '.-2.0', res: '.-2.1' };
     n.scenes = Array.from({ length: NSCENES }, (_, i) => { const s = Object.assign(emptyScene(), (p.scenes || [])[i] || {}), auto = {};
@@ -693,7 +698,7 @@ function normalize(p) {
   n.chans = Array.from({ length: NCHANS }, (_, c) => { const d = defaultChan(c), s = (p.chans || [])[c]; if (!s) return d;
     const o = Object.assign(d, s); o.name = tfName(o.name, 24); o.fx = (s.fx || []).filter(f => f && FX_DEFS[f.type]).slice(0, NSLOTS).map(f => {
       const mode = Math.max(0, Math.min(FX_DEFS[f.type].modes.length - 1, f.mode | 0)), def = newFx(f.type, null, mode);
-      const o = Object.assign(def, f, { mode, p: def.p.map((v, i) => f.p && f.p[i] != null ? clamp01(f.p[i]) : v), trig: (f.trig || []).filter(x => x >= 0 && x < NPADS) });
+      const o = Object.assign(def, f, { mode, v: (f.v | 0) >= FXV ? FXV : 0, p: def.p.map((v, i) => f.p && f.p[i] != null ? clamp01(f.p[i]) : v), trig: (f.trig || []).filter(x => x >= 0 && x < NPADS) });
       if (o.type === 19) o.lfo = Array.isArray(f.lfo) && f.lfo.length >= 2 ? f.lfo.slice(0, 40).map(q => ({ x: clamp01(+q.x || 0), y: clamp01(+q.y || 0), c: Math.max(-.97, Math.min(.97, +q.c || 0)) })) : def.lfo;
       if (o.type === 21) o.steps = Array.from({ length: 16 }, (_, i) => Math.max(0, Math.min(6, (Array.isArray(f.steps) ? f.steps[i] : 0) | 0)));
       return o; });
@@ -839,4 +844,4 @@ function stress2V2() {
   return p;
 }
 if (typeof module !== 'undefined') module.exports = { conEqP, PEQ_P, WEQ_P, PBUS_P, WBUS_P, PEQ_GAINS, PEQ_HZ, WEQ_HZ, CON_DEF, conOfEq, conBusP, conBands, ceqBands, ceqDb, ceqMidMax, CONSOLES, CEQ_P, CEQ_TYPE, hasBusComp, newCeq, newBusComp, clipsClean, MAX_SCENES, fxFromSpec, tfName, FX_LFO_SHAPES, STEP_ACTS, STEP_DEFAULT, stressProject, stress2Project, JUNGLE, JUNGLE_PAD, PACKS, jungleProject, MAX_SLICES, newChop, chopEqual, chopTransients, rechop, sliceRange, CLASSIC, EXTRA, ALL_BUILTINS, NPADS, NSCENES, NCHANS, G0, B0, R0, MASTER, NSLOTS, MAX_DUCKERS, BAR, BEAT, BANKS, PROJECT_VERSION, KIT, KIT_SR, SOUNDS,
-  buildKitSample, toInt16, nameTags, GEN_MIX, FX_DEFS, FX_TYPES, FX_MODES, fxParams, setFxMode, newFx, optVal, chanKind, chanDefaultName, defaultChan, defaultPad, emptyScene, newProject, migrate, normalize, demoProject, expmap, linmap };
+  buildKitSample, toInt16, nameTags, GEN_MIX, FX_DEFS, FX_TYPES, FX_MODES, fxParams, setFxMode, FXV, fxHasNewer, newFx, optVal, chanKind, chanDefaultName, defaultChan, defaultPad, emptyScene, newProject, migrate, normalize, demoProject, expmap, linmap };

@@ -11,7 +11,7 @@ node tests/run.cjs > /tmp/tf-tests.log || { cat /tmp/tf-tests.log; echo "tests f
 node tools/audit/smoke.cjs --quick > /tmp/tf-smoke.log 2>&1 || { cat /tmp/tf-smoke.log; echo "the app does not start cleanly: not publishing"; exit 1; }
 node tests/fuzz.cjs 15 > /tmp/tf-fuzz.log 2>&1 || { cat /tmp/tf-fuzz.log; echo "the engine stress test failed: not publishing"; exit 1; }
 node tools/audit/session.cjs --quick > /tmp/tf-session.log 2>&1 || { cat /tmp/tf-session.log; echo "the working-session test failed: not publishing"; exit 1; }
-LOGDAY=$(grep -o "^  \['20[0-9-]*'" app.html | head -1 | tr -d " ['")
+LOGDAY=$(grep -o "^  \['20[0-9-]*" app.html | head -1 | tr -d " ['")
 [ "$LOGDAY" = "$(TZ=America/Los_Angeles date +%F)" ] || echo "reminder: What's new was last updated $LOGDAY; add an entry to CHANGES in app.html if this update is one people would notice (one short line each, essentials only, shipped features only)"
 cp dist/web/index.html dist/web/manifest.webmanifest dist/web/sw.js dist/web/icon-*.png "$REPO/"
 mkdir -p "$REPO/source"

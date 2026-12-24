@@ -246,12 +246,12 @@ function openEdit() {
           key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 6 }),
           key('Duplicate + notes', () => duplicatePadAll(pi), padUsed(P.pads[pi]) || P.scenes.some(sc => sc.notes[pi] && sc.notes[pi].length), { w: 6 }),
           key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 6 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 12 }));
-        const cr = h('div', 'edcols'); cr.setAttribute('role', 'group'); cr.setAttribute('aria-label', 'Pad colour');   // the pad's colour: eight swatches, the current one marked
+        const cr = h('div', 'edcols'); cr.setAttribute('role', 'group'); cr.setAttribute('aria-label', 'Pad color');   // the pad's colour: eight swatches, the current one marked
         const man = !!P.pads[pi].cman;   // picked by hand; Auto goes back to the colour of what the pad holds (kick, bass…)
         PAD_COLORS.forEach((c, i) => { const on = man && P.pads[pi].color === i, b = btn('', () => { pushUndo('pad:' + pi); P.pads[pi].color = i; P.pads[pi].cman = true; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sw' + (on ? ' on' : ''));
-          b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); cr.append(b); });
-        const au = osCheck('Colour from what the pad plays', !man, () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); });
-        body.append(h('div', 'sec edsec', 'Colour'), cr, au); }
+          b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Color ' + (i + 1)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); cr.append(b); });
+        const au = osCheck('Color from what the pad plays', !man, () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); });
+        body.append(h('div', 'sec edsec', 'Color'), cr, au); }
       if (tab === 'Channel') { const c = UI.mixSel;
         grid(key('Copy', () => copyChan(c), true, { w: 6 }), key('Paste', () => pasteChan(c), clipIs('chan'), { w: 6 }), key('Copy effects', () => copyChain(c), P.chans[c].fx.length > 0, { w: 6 }), key('Paste effects', () => pasteChain(c), clipIs('chain'), { w: 6 })); }
       if (tab === 'Effect') { const c = UI.fxCh, s = UI.fxSlot, f = P.chans[c].fx[s];

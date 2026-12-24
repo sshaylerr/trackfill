@@ -3,7 +3,7 @@
 // node tools/sweep/sweep.cjs <finish> [shard] [shards] [names]; tools/sweep/sweep.sh runs four shards side by side. Add every new page or mode to the list.
 const {chromium}=require('playwright');(async()=>{const [sk='deskdark',K=0,N=1,onlyA]=process.argv.slice(2);const tag=sk;require('fs').mkdirSync('/tmp/sw',{recursive:true});const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
-await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{WAKE.off=true;UI.pxSkin=sk;UI.deskMode=sk==='desk'?'light':'dark';pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
+await p.goto(process.env.URL||'http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{WAKE.off=true;UI.pxSkin=sk;pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
 const S=[
 ['pads','closeSheet();UI.keys=false;setView("pads")'],
 ['keys','UI.keys=true;setView("pads")'],
@@ -93,14 +93,14 @@ const S=[
 ['follow','closeSheet();openFollow(0)'],
 ['prog','closeSheet();openProgPicker(0)'],
 ['snapshots','closeSheet();openSnapshots(0)'],
-['analog-p2','closeSheet();setEngine(0,"analog");UI.pad=0;UI.snd=2;setView("sound")'],
-['analog-p3','UI.snd=3;renderAll()'],
-['analog-p4','UI.snd=4;renderAll()'],
-['fm-p1','setEngine(0,"fm");UI.snd=1;renderAll()'],
-['fm-p2','UI.snd=2;renderAll()'],
-['wt-p1','setEngine(0,"wt");UI.snd=1;renderAll()'],
-['gr-p1','setEngine(0,"gr");UI.snd=1;renderAll()'],
-['sub-p1','setEngine(0,"sub");UI.snd=1;renderAll()'],
+['analog-p2','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"analog");UI.pad=0;SYN_ST.pg=2;SYN_ST.tab={2:"ea"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=2;renderAll()'],
+['analog-p3','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"analog");UI.pad=0;SYN_ST.pg=3;SYN_ST.tab={3:"l1"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=3;renderAll()'],
+['analog-p4','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"analog");UI.pad=0;SYN_ST.pg=4;SYN_ST.tab={4:"vo"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=4;renderAll()'],
+['fm-p1','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"fm");UI.pad=0;SYN_ST.pg=1;SYN_ST.tab={1:"fl"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=1;renderAll()'],
+['fm-p2','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"fm");UI.pad=0;SYN_ST.pg=0;SYN_ST.tab={0:"f1"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=0;renderAll()'],
+['wt-p1','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"wt");UI.pad=0;SYN_ST.pg=0;SYN_ST.tab={0:"wb"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=0;renderAll()'],
+['gr-p1','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"gr");UI.pad=0;SYN_ST.pg=0;SYN_ST.tab={0:"sb"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=0;renderAll()'],
+['sub-p1','closeSheet();UI.map=null;P.pads[0].src="synth";applySynthPreset(0,SYN_INIT);setEngine(0,"sub");UI.pad=0;SYN_ST.pg=0;SYN_ST.tab={0:"s8"};SYN_ST.opv=0;setView("sound");SYN_ST.pg=0;renderAll()'],
 ['drum-p1','makeDrumPad(0,"kick","DnB Punch");UI.snd=1;renderAll()'],
 ['drum-p2','UI.snd=2;renderAll()'],
 ['drum-p3','UI.snd=3;renderAll()'],
@@ -143,11 +143,15 @@ const S=[
 ['fx33','closeSheet();P.chans[0].fx=[newFx(33)];UI.fxSlot=0;openFx(0,"mix")'],
 ['fx34','closeSheet();P.chans[0].fx=[newFx(34,{7:.4})];UI.fxSlot=0;openFx(0,"mix")'],
 
-['panel-pads','closeSheet();UI.map=null;UI.bank=0;UI.pad=0;UI.keys=false;setView("pads");UI.panel=true;renderAll()'],
-['panel-sound','setEngine(0,"analog");UI.snd=0;setView("sound");renderAll()'],
+['panel-pads','closeSheet();UI.map=null;UI.bank=0;UI.pad=0;UI.keys=false;setView("pads");if(!UI.panel)togglePanel();renderAll()'],
+['panel-strip','if(!UI.strip)toggleStrip()'],
+['panel-chords','setKx(0,{mode:"chords"});renderAll()'],
+['panel-dlg','if(UI.strip)toggleStrip();setKx(0,{mode:"notes"});renderAll();openEdit()'],
+['panel-sound','closeSheet();setEngine(0,"analog");UI.snd=0;setView("sound");renderAll()'],
+['panel-fx','P.chans[0].fx=[newFx(0)];UI.fxSlot=0;openFx(0,"mix")'],
 ['panel-seq','UI.tl.mode="bank";setView("seq");renderAll()'],
 ['panel-mix','setConsole("none");UI.mixMode="faders";setView("mix");renderAll()'],
-['alert','UI.panel=false;setView("pads");renderAll();alertNote("Sound stopped. Tap Restart to bring it back.",["Restart",()=>{}])'],
+['alert','if(UI.panel)togglePanel();setView("pads");renderAll();alertNote("Sound stopped. Tap Restart to bring it back.",["Restart",()=>{}])'],
 ['toast','{const a=document.querySelector("#alertn");if(a)a.remove()}toast("Copied 4 notes")'],
 ['entry','{const a=document.querySelector("#toast");if(a)a.hidden=true}openEntry({label:"Tempo",entry:ENTRY.bpm,get:()=>P.bpm,fmt:v=>v+" BPM",min:40,max:220},()=>{})'],
 ['quick','{if(UI.entry&&UI.entry.close)UI.entry.close()}closeSheet();openQkSheet(0,0)'],
@@ -178,7 +182,7 @@ const S=[
 const only=onlyA?onlyA.split(','):null;const k=+K,nn=+N;const list=only?S.map((s,i)=>i).filter(i=>only.includes(S[i][0])):S.map((s,i)=>i);const mine=new Set(list.filter((x,ix)=>Math.floor(ix*nn/list.length)===k));const last=Math.max(...mine);
 for(let i=0;i<=last;i++){const [n,code]=S[i];await p.evaluate(()=>{TXT.length=0});try{await p.evaluate(`(()=>{${code};try{renderScenes()}catch(e){}})()`);}catch(e){if(mine.has(i))errs.push(n+': '+e.message.split('\n')[0].slice(0,120));}
  if(!mine.has(i))continue;await p.waitForTimeout(380);await p.screenshot({path:`/tmp/sw/${tag}-${n}.png`});
- const r=await p.evaluate(()=>{const r=[];const vw=innerWidth;const OK=/^(PxText|PxSmall|Silkscreen|VT323|"PxText"|"PxSmall")/;
+ const r=await p.evaluate(()=>{const r=[];const vw=innerWidth;const OK=/^(PxText|PxSmall|ClText|ClSmall|Silkscreen|VT323|"PxText"|"PxSmall"|"ClText"|"ClSmall")/;
  for(const e of document.querySelectorAll('#app, #app *,#sheet *')){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(e.closest('#sheet[hidden]'))continue;
   const nm=(e.className&&e.className.baseVal===undefined?e.className:e.tagName).toString().slice(0,28);
   if(b.right>vw+.5||b.left<-.5){if(!e.closest('#scenes,.slide,.tlcv,canvas'))r.push('OFFX '+nm)}

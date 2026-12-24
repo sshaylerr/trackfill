@@ -25,6 +25,7 @@ function psEnd(g) { if (!g || g.mode !== 'scroll') return false; const h = g.his
 function psGlideStop() { if (psGlide) { cancelAnimationFrame(psGlide); psGlide = 0; } }
 
 function makeCtl(o, kind) {
+  if (o.fmt) { const f0 = o.fmt; o = Object.assign({}, o, { fmt: v => numTxt(f0(v)) }); }
   const mn = o.min ?? 0, mx = o.max ?? 1, step = o.step || .002, coarse = o.coarse || .02, big = o.big || coarse * 5;
   const q = v => { v = clamp(v, mn, mx); return Number((Math.round(v / step) * step).toFixed(6)); };
   let el, upd, track;

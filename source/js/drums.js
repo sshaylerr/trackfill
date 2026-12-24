@@ -9,8 +9,8 @@ const DRP = () => typeof DRUM_PRESETS !== 'undefined' ? DRUM_PRESETS : require('
 // machines: Modern (today's packs) and four classic boxes, by sound rather than by name
 const DRUM_MACHINES = ['Modern', 'Boom', 'Punch', 'Digital', 'Mini', 'Yours'];
 const DRUM_MACH_N = { Modern: 'Modern', Boom: 'Analog Boom', Punch: 'Analog Punch', Digital: 'Digital 80s', Mini: 'Analog Mini', Yours: 'Yours' };
-const DRUM_MACH_SUB = { Modern: 'Today\'s drums: DnB, house, garage, dubstep, trap', Boom: 'The deep analogue box: long booms, tuned snares, pure metal cymbals', Punch: 'The punchy analogue box: driven kicks, noisy snares, sampled cymbals',
-  Digital: 'The early sampled box: 8-bit grit, short and bright', Mini: 'The small analogue box: tight, bright, simple', Yours: 'Drums you made from your own samples' };
+const DRUM_MACH_SUB = { Modern: 'DnB, house, garage, dubstep, trap', Boom: 'Long booms, tuned snares, bright metal', Punch: 'Driven kicks, noisy snares',
+  Digital: '8-bit grit, short and bright', Mini: 'Tight, bright, simple', Yours: 'Drums made from your own samples' };
 const DRUM_KNOBS = {
   kick: [['tune', 'Tune'], ['punch', 'Punch'], ['click', 'Click'], ['decay', 'Decay'], ['tone', 'Tone'], ['drive', 'Drive']],
   snare: [['tune', 'Tune'], ['body', 'Body'], ['wires', 'Wires'], ['tone', 'Tone'], ['decay', 'Decay'], ['drive', 'Drive']],

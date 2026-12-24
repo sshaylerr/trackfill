@@ -70,6 +70,17 @@ static inline float sane(float v, float lo, float hi, float dflt) { return (v ==
 // equal-power dry/wet: a delayed or reverberant copy is uncorrelated with the dry signal, so plain crossfading dips 3 dB at 50%
 static inline float epMix(float m) { return 1.f / sqrtf_((1.f - m) * (1.f - m) + m * m); }
 static inline float onepole(float hz) { return 1.f - fexp(-6.28318531f * hz / SR); }   // smoothing coefficient for a cutoff
+static float fatan(float x) { const float a = fabsf_(x), z = a > 1.f ? 1.f / a : a, q = z * z, r = z * (0.99997726f + q * (-0.33262347f + q * (0.19354346f + q * (-0.11643287f + q * (0.05265332f + q * -0.01172120f))))); const float y = a > 1.f ? 1.57079633f - r : r; return x < 0.f ? -y : y; }
+// how many samples late a one-pole low-pass (coefficient a) makes a tone of hz: a tuned loop takes that off its length, or it plays flat
+static float op1Late(float a, float hz) { const float w = 6.28318531f * minf(hz, 0.45f * SR) / SR, p = 1.f - a; return fatan(p * fsin(w) / (1.f - p * fcos(w))) / w; }
+// reads a ring buffer d samples back, between samples. Four points (a cubic through them) keep the highs a straight line would dull;
+// closer than two samples only a straight line will do. mask: the buffer's length - 1. Call it before or after writing b[w], d counted from w.
+static inline float rdBack(const float* b, u32 mask, u32 w, float d) {
+  const i32 k = (i32)d; const float x = d - (float)k, x0 = b[(w - (u32)k) & mask], x1 = b[(w - (u32)k - 1u) & mask]; if (k < 2) return x0 + (x1 - x0) * x;
+  const float xm = b[(w - (u32)k + 1u) & mask], x2 = b[(w - (u32)k - 2u) & mask];
+  return ((((x2 - xm) * 0.16666667f + (x0 - x1) * 0.5f) * x + (xm + x1) * 0.5f - x0) * x + x1 - xm * 0.33333333f - x0 * 0.5f - x2 * 0.16666667f) * x + x0; }
+
+#include "os.inc"
 
 // Automation/ducker curve. Rational quadratic Bézier with the control point in a corner; c in [-0.97, 0.97].
 // Must match curveFrac() in host.js exactly.
@@ -138,7 +149,7 @@ struct Voice {
   float gl;                                // glide coefficient per sample, 0 = no glide
   float vel, relFrom;
   double t, atkN, relStart, relEnd, delay;
-  double lpS, lpE, xfN;                    // loop (frames from 'first'): lpE <= 0 means no loop; xfN: crossfade length
+  double lpS, lpE, xfN; float xr;          // loop (frames from 'first'): lpE <= 0 means no loop; xfN: crossfade length; xr: how alike its two sides are, 0 to 1
   i32 shp; double fiN, foN, sA, sB;        // edits (sample frames): fade in from the region's start, fade out to its end, a silenced stretch [sA, sB]
   u32 age;
 };
@@ -174,6 +185,7 @@ EX i32 tf_voice_frames(i32 ch, i32 sid, i32 delay, float rate, double first, dou
 static i32 voiceStart(i32 ch, i32 sid, i32 delay, float rate, double first, double last, i32 rev, float vel, float atk, float rel, float gate, i32 tag, i32 post) {
   if (!(rate > 0.f) || rate > 64.f) return -1;
   Samp* S = &samp[sid]; const double fr = S->frames;
+  first = (double)(i32)(first + 0.5); if (rev) last = (double)(i32)(last + 0.5);   // starting on a frame, a sound at its own speed plays exactly as recorded
   if (last < first + 1.0) last = first + 1.0;
   if (last > fr - 1.0) last = fr - 1.0;
   if (first >= last) return -1;
@@ -218,6 +230,10 @@ EX void tf_voice_loop(i32 i, float ls, float xf, float gate, float rel) {
   const double len = span - s; if (len < 0.01 * S->sr) return;   // too short to loop
   double x = sane(xf, 0.f, 2.f, 0.05f) * S->sr; x = mind(x, mind(len * 0.5, s)); if (x < 0) x = 0;
   v->lpS = s; v->lpE = span; v->xfN = x;
+  float ab = 0.f, aa = 1e-9f, bb = 1e-9f, j = 0.f; if (x > 1.0) for (i32 k = 0; k < 256; k++) {   // two sides that are alike add up to more than two that are not: 256 spots tell which
+    const double f = v->first + span - x + x * (k + j) / 256.0; j += 0.618034f; if (j >= 1.f) j -= 1.f; const i32 p = (i32)f, q = (i32)(f - len); if (q < 0 || p >= (i32)S->frames) continue;
+    for (i32 c = 0; c < (i32)S->ch; c++) { const float a = S->d[p * S->ch + c], b = S->d[q * S->ch + c]; ab += a * b; aa += a * a; bb += b * b; } }
+  v->xr = clampf(ab / sqrtf_(aa * bb), 0.f, 1.f);
   const double relS = sane(rel, 0.f, 20.f, 0.05f) * SR, g = gate >= 0.f ? gate * SR : 1e12;
   v->relStart = maxd(v->atkN, g); v->relEnd = v->relStart + maxd(0.008 * SR, relS); v->relFrom = envAt(v, v->relStart);
 }
@@ -250,14 +266,14 @@ EX void tf_release_all(float rel) { for (i32 i = 0; i < NVOICE; i++) if (vc[i].o
 EX i32 tf_voices() { i32 n = 0; for (i32 i = 0; i < NVOICE; i++) n += vc[i].on; return n + synVoices(); }
 
 /* ================= channels ================= */
-struct Fx { i32 type, mode, on, key, fresh, ntrig; float p[NPARAM], s[NPARAM], last[NPARAM]; i32 trig[8]; void* st; u32 stBytes; float vis[8]; float tab[256]; float mixS; i32 fresh2; };   // tab: a drawn shape or a step pattern   // vis: live gain changes in dB for the display
+struct Fx { i32 type, mode, gen, on, key, fresh, ntrig; float p[NPARAM], s[NPARAM], last[NPARAM]; i32 trig[8]; void* st; u32 stBytes; float vis[8]; float tab[256]; float mixS; i32 fresh2; };   // tab: a drawn shape or a step pattern   // vis: live gain changes in dB for the display
 struct Chan {
   float vol, pan, sa, sb, mute, cut, res;      // targets
   float cv, cp, ca, cb, cm, ccut, cres;        // smoothed
   float fz1[2], fz2[2];                        // pad filter state
   i32 fmode;                                   // pad filter: 0 lowpass, 1 highpass, 2 bandpass, 3 off
   i32 out; u32 quiet, tail, oq, gap; Fx fx[NSLOTX];
-  i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
+  i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; OvS cos[2]; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws; struct LateS* late; struct WaitS* wait;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
 };
 static Chan chs[NCH];
 static float dirL[MAXN], dirR[MAXN]; static i32 dirMute = 0; static float parL[MAXN], parR[MAXN];   // the parallel section's untouched copy   // channels routed to the speaker; exports leave them out
@@ -283,9 +299,8 @@ static i32 validOut(i32 c, i32 o) {
   return MASTER;
 }
 
-static void hbInit();
 EX void tf_init(float sr) {
-  SR = sr > 8000.f ? sr : 48000.f; hbInit();
+  SR = sr > 8000.f ? sr : 48000.f;
   for (i32 c = 0; c < NCH; c++) {
     Chan* C = &chs[c];
     C->vol = C->cv = 0.98f; C->pan = C->cp = 0; C->sa = C->ca = 0; C->sb = C->cb = 0; C->mute = C->cm = 1;
@@ -381,8 +396,8 @@ static void svf_coef(float fc, float Q, float* a1, float* a2, float* a3, float* 
 
 struct EQSt { BQ q[7]; float og; };
 struct CompSt { float env; SVF hp; };
-struct FiltSt { SVF f[2]; };
-struct SatSt { float lp[2]; };
+struct FiltSt { SVF f[2]; OvS os[2], dry[2]; };
+struct SatSt { float lp[2]; Stp ls[2]; OvS os[2], dry[2]; };
 enum { DLEN = 131072 };   // 2.7 s at 48 kHz: covers 2 s delay time and 1/2 note at 40 BPM
 struct DelaySt { float bL[DLEN], bR[DLEN]; u32 w; float d, hpL, hpR, lpL, lpR; };
 enum { RLEN = 8192, PLEN = 16384 };
@@ -394,7 +409,7 @@ struct CrushSt { float hL, hR, cnt; };
 struct TransSt { float fast, slow; };
 struct PhaserSt { float z[2][6]; float fb[2]; float ph; };
 
-static u32 fxStateBytes(i32 t, i32 m);
+static u32 fxStateBytes(i32 t, i32 m, i32 gen);
 static u32 fxStateBytes0(i32 t) {
   switch (t) {
     case FX_EQ: return sizeof(EQSt); case FX_COMP: return sizeof(CompSt); case FX_FILTER: return sizeof(FiltSt);
@@ -410,12 +425,14 @@ static void chanTail(Chan* C) { u32 t = (u32)(0.3f * SR), g = (u32)(0.1f * SR); 
 static void fxReset(Fx* f) { for (i32 i = 0; i < 8; i++) f->vis[i] = 0.f; if (f->st) zero(f->st, f->stBytes); for (i32 i = 0; i < NPARAM; i++) f->last[i] = -1.f; }
 
 static Fx* fxAt(i32 c, i32 s) { return (c >= 0 && c < NCH && s >= 0 && s < NSLOTX) ? &chs[c].fx[s] : 0; }
+// type: which effect, and in the bits above the lowest eight which version of its sound. A saved effect without a version plays exactly as it
+// always has (0); effects added since 2026-12-24 say 2 and get the newer designs: matched EQ curves, stereo reverbs, evenly ringing strings.
 EX i32 tf_fx_type(i32 c, i32 s, i32 type) {
-  Fx* f = fxAt(c, s); if (!f) return 0;
+  Fx* f = fxAt(c, s); if (!f) return 0; const i32 gen = type < 0 ? 0 : (type >> 8) & 15; if (type >= 0) type &= 255;
   if (type < -1 || (type >= FX_COUNT && (type < FX_CEQ || type > FX_WBUS))) type = -1;
   if (f->st) { tf_free(f->st); f->st = 0; f->stBytes = 0; }
-  f->type = type; f->mode = 0; f->on = 1; f->key = -1; f->fresh = 1; f->fresh2 = 1; f->ntrig = 0;
-  if (type >= 0) { f->stBytes = fxStateBytes(type, 0); f->st = tf_malloc(f->stBytes); if (!f->st) { f->type = -1; return 0; } fxReset(f); }
+  f->type = type; f->mode = 0; f->gen = gen; f->on = 1; f->key = -1; f->fresh = 1; f->fresh2 = 1; f->ntrig = 0;
+  if (type >= 0) { f->stBytes = fxStateBytes(type, 0, gen); f->st = tf_malloc(f->stBytes); if (!f->st) { f->type = -1; return 0; } fxReset(f); }
   chanTail(&chs[c]);
   return 1;
 }
@@ -427,7 +444,7 @@ EX void tf_fx_param(i32 c, i32 s, i32 i, float v) {
 // switch an effect to another mode: new state for that mode (sized for it), smoothing restarts
 EX i32 tf_fx_mode(i32 c, i32 s, i32 mode) {
   Fx* f = fxAt(c, s); if (!f || f->type < 0) return 0; if (mode < 0 || mode > 15) mode = 0; if (mode == f->mode && f->st) return 1;
-  u32 need = fxStateBytes(f->type, mode); void* st = tf_malloc(need); if (!st) return 0;
+  u32 need = fxStateBytes(f->type, mode, f->gen); void* st = tf_malloc(need); if (!st) return 0;
   if (f->st) tf_free(f->st); f->st = st; f->stBytes = need; f->mode = mode; f->fresh = 1; f->fresh2 = 1; fxReset(f); chanTail(&chs[c]); return 1;
 }
 EX float tf_fx_vis(i32 c, i32 s, i32 i) { Fx* f = fxAt(c, s); if (!f || i < 0 || i > 7) return 0.f; float v = f->vis[i]; return v == v ? v : 0.f; }
@@ -438,19 +455,68 @@ EX void tf_duck_trigger(i32 c, i32 s, i32 off) {
   DuckSt* d = (DuckSt*)f->st; if (d->npend < 8) d->pend[d->npend++] = off < 0 ? 0 : off;
 }
 
+// double-precision helpers for the coefficient maths (run only when a control moves)
+static double dexp_(double x) { if (x < -700) return 0; i32 k = (i32)(x * 1.4426950408889634 + (x < 0 ? -0.5 : 0.5)); double r = x - k * 0.6931471805599453, t = 1, sum = 1;
+  for (i32 i = 1; i < 18; i++) { t *= r / i; sum += t; } double p2 = 1; if (k > 0) for (i32 i = 0; i < k; i++) p2 *= 2; else for (i32 i = 0; i < -k; i++) p2 *= 0.5; return sum * p2; }
+static double dcos_(double x) { while (x > 3.141592653589793) x -= 6.283185307179586; while (x < -3.141592653589793) x += 6.283185307179586; double x2 = x * x, t = 1, sum = 1; for (i32 i = 1; i < 14; i++) { t *= -x2 / ((2 * i - 1) * (2 * i)); sum += t; } return sum; }
+static inline double dsqrt_(double x) { return x > 0 ? __builtin_sqrt(x) : 0; }
+static inline double dsin2h_(double w) { const double c = dcos_(w); return 0.5 * (1 - c); }   // sin²(w/2)
+// the analogue curves, |H|² at f (5: the low-pass): 0 bell, 1 high shelf, 2 low shelf (second order, Q), 3 high shelf, 4 low shelf (first order)
+static double anMag2(i32 t, double f, double f0, double Q, double gdb) {
+  const double A = dexp_(gdb * 0.05756462732485115), w = f / f0, w2 = w * w;   // A = 10^(g/40)
+  if (t == 5) { const double nr = 1 - w2, ni = w / Q; return 1 / (nr * nr + ni * ni); }   // 5: low-pass
+  if (t == 0) { const double nr = 1 - w2, ni = w * A / Q, di = w / (A * Q); return (nr * nr + ni * ni) / (nr * nr + di * di); }
+  if (t == 1 || t == 2) { const double sq = dsqrt_(A) / Q * w, nr = t == 1 ? 1 - A * w2 : A - w2, dr = t == 1 ? A - w2 : 1 - A * w2; return A * A * (nr * nr + sq * sq) / (dr * dr + sq * sq); }
+  const double a = A, a2 = a * a; return t == 3 ? a2 * (a2 * w2 + 1) / (w2 + a2) : a2 * (w2 + a2) / (a2 * w2 + 1);
+}
+struct C5 { double b0, b1, b2, a1, a2; };
+template <class Q> static void bqFrom(Q* q, C5 c) { q->b0 = (float)c.b0; q->b1 = (float)c.b1; q->b2 = (float)c.b2; q->a1 = (float)c.a1; q->a2 = (float)c.a2; }
+static C5 c5inv(C5 c) { C5 r; r.b0 = 1 / c.b0; r.b1 = c.a1 / c.b0; r.b2 = c.a2 / c.b0; r.a1 = c.b1 / c.b0; r.a2 = c.b2 / c.b0; return r; }
+// poles by impulse invariance (exact), the zeros chosen so the magnitude matches the analogue curve at DC, at Nyquist and at fm
+static C5 m2fit(double fp, double Qp, i32 t, double f0, double Q, double gdb, double fm) {
+  if (fp > 0.49 * SR) fp = 0.49 * SR; const double w0 = 6.283185307179586 * fp / SR, q = 1 / (2 * Qp); C5 c;
+  if (q <= 1) c.a1 = -2 * dexp_(-q * w0) * dcos_(dsqrt_(1 - q * q) * w0); else { const double y = dsqrt_(q * q - 1) * w0; c.a1 = -dexp_(-q * w0) * (dexp_(y) + dexp_(-y)); }
+  c.a2 = dexp_(-2 * q * w0);
+  if (fm > 0.45 * SR) fm = 0.45 * SR; const double wm = 6.283185307179586 * fm / SR, p1 = dsin2h_(wm), p0 = 1 - p1, p2 = 4 * p0 * p1;
+  const double A0 = (1 + c.a1 + c.a2) * (1 + c.a1 + c.a2), A1 = (1 - c.a1 + c.a2) * (1 - c.a1 + c.a2), A2 = -4 * c.a2;
+  const double B0 = A0 * anMag2(t, 0, f0, Q, gdb), B1 = A1 * anMag2(t, 0.5 * SR, f0, Q, gdb), B2 = (anMag2(t, fm, f0, Q, gdb) * (A0 * p0 + A1 * p1 + A2 * p2) - B0 * p0 - B1 * p1) / p2;
+  const double r0 = dsqrt_(B0), r1 = dsqrt_(B1), W = 0.5 * (r0 + r1); c.b1 = 0.5 * (r0 - r1); c.b0 = 0.5 * (W + dsqrt_(W * W + B2)); c.b2 = W - c.b0; return c;
+}
+static C5 m1fit(double fp, i32 t, double f0, double gdb) {   // first order: the pole matched, the gain at DC and Nyquist matched
+  if (fp > 0.49 * SR) fp = 0.49 * SR; const double d1 = -dexp_(-6.283185307179586 * fp / SR), h0 = dsqrt_(anMag2(t, 0, f0, 1, gdb)) * (1 + d1), hn = dsqrt_(anMag2(t, 0.5 * SR, f0, 1, gdb)) * (1 - d1);
+  C5 c; c.b0 = 0.5 * (h0 + hn); c.b1 = 0.5 * (h0 - hn); c.b2 = 0; c.a1 = d1; c.a2 = 0; return c;
+}
+// a matched bell (after Vicanek's matched second-order filters): the symmetric bell is s² + s·A/Q + 1 over s² + s/(A·Q) + 1
+static C5 mPeak(double f0, double Q, double gdb) {
+  const double A = dexp_(gdb * 0.05756462732485115), G = A * A, w0 = 6.283185307179586 * f0 / SR, q = 1 / (2 * A * Q); C5 c;
+  if (q <= 1) c.a1 = -2 * dexp_(-q * w0) * dcos_(dsqrt_(1 - q * q) * w0); else { const double y = dsqrt_(q * q - 1) * w0; c.a1 = -dexp_(-q * w0) * (dexp_(y) + dexp_(-y)); }
+  c.a2 = dexp_(-2 * q * w0);
+  const double A0 = (1 + c.a1 + c.a2) * (1 + c.a1 + c.a2), A1 = (1 - c.a1 + c.a2) * (1 - c.a1 + c.a2), A2 = -4 * c.a2, p1 = dsin2h_(w0), p0 = 1 - p1, p2 = 4 * p0 * p1;
+  const double R1 = (A0 * p0 + A1 * p1 + A2 * p2) * G * G, R2 = (-A0 + A1 + 4 * (p0 - p1) * A2) * G * G, B0 = A0, B2 = (R1 - R2 * p1 - B0) / (4 * p1 * p1), B1 = R2 + B0 + 4 * (p1 - p0) * B2;
+  const double W = 0.5 * (dsqrt_(B0) + dsqrt_(B1)); c.b0 = 0.5 * (W + dsqrt_(W * W + B2)); c.b1 = 0.5 * (dsqrt_(B0) - dsqrt_(B1)); c.b2 = -B2 / (4 * c.b0); return c;
+}
+// shelves: designed as a cut (its poles sit below the turnover, safely under Nyquist) and turned over for a boost
+static C5 mShelf(i32 hi, i32 order2, double f0, double Q, double gdb) {
+  const double g = gdb < 0 ? gdb : -gdb, A = dexp_(g * 0.05756462732485115); C5 c;
+  if (order2) c = hi ? m2fit(f0 * dsqrt_(A), Q, 1, f0, Q, g, f0) : m2fit(f0 / dsqrt_(A), Q, 2, f0, Q, g, f0);
+  else c = hi ? m1fit(f0 * A, 3, f0, g) : m1fit(f0 / A, 4, f0, g);
+  return gdb < 0 ? c : c5inv(c);
+}
 static void fx_eq(Fx* f, float* L, float* R, i32 n) {
   EQSt* e = (EQSt*)f->st; float* s = f->s; i32 dirty = 0;
   for (i32 i = 0; i < 17; i++) if (i != 10 && s[i] != f->last[i]) { dirty = 1; f->last[i] = s[i]; }   // 10 is the Mix, blended outside
   if (dirty) {
-    e->q[0].on = s[0] > 0.001f; if (e->q[0].on) bq_set(&e->q[0], BQ_HP, expmap(s[0], 20.f, 1000.f), 0.7071f, 0);
-    float lg = linmap(s[1], -18, 18), mg = linmap(s[3], -18, 18), hg = linmap(s[6], -18, 18);
-    e->q[1].on = fabsf_(lg) > 0.05f; if (e->q[1].on) bq_set(&e->q[1], BQ_LS, expmap(s[2], 30.f, 1000.f), 0.7071f, lg);
-    e->q[2].on = fabsf_(mg) > 0.05f; if (e->q[2].on) bq_set(&e->q[2], BQ_PEAK, expmap(s[4], 100.f, 10000.f), expmap(s[5], 0.3f, 8.f), mg);
-    e->q[3].on = fabsf_(hg) > 0.05f; if (e->q[3].on) bq_set(&e->q[3], BQ_HS, expmap(s[7], 1000.f, 16000.f), 0.7071f, hg);
-    e->q[4].on = s[8] < 0.999f; if (e->q[4].on) bq_set(&e->q[4], BQ_LP, expmap(s[8], 1000.f, 20000.f), 0.7071f, 0);
-    float lmg = linmap(s[11], -18, 18), hmg = linmap(s[14], -18, 18);   // the low-mid and high-mid bells (2026-12-20)
-    e->q[5].on = fabsf_(lmg) > 0.05f; if (e->q[5].on) bq_set(&e->q[5], BQ_PEAK, expmap(s[12], 40.f, 2000.f), expmap(s[13], 0.3f, 8.f), lmg);
-    e->q[6].on = fabsf_(hmg) > 0.05f; if (e->q[6].on) bq_set(&e->q[6], BQ_PEAK, expmap(s[15], 600.f, 16000.f), expmap(s[16], 0.3f, 8.f), hmg);
+    const float lg = linmap(s[1], -18, 18), mg = linmap(s[3], -18, 18), hg = linmap(s[6], -18, 18), lmg = linmap(s[11], -18, 18), hmg = linmap(s[14], -18, 18);
+    const float lf = expmap(s[2], 30.f, 1000.f), mf = expmap(s[4], 100.f, 10000.f), mq = expmap(s[5], 0.3f, 8.f), hf = expmap(s[7], 1000.f, 16000.f), lpf = expmap(s[8], 1000.f, 20000.f);
+    const float lmf = expmap(s[12], 40.f, 2000.f), lmq = expmap(s[13], 0.3f, 8.f), hmf = expmap(s[15], 600.f, 16000.f), hmq = expmap(s[16], 0.3f, 8.f);   // the low-mid and high-mid bells (2026-12-20)
+    e->q[0].on = s[0] > 0.001f; e->q[1].on = fabsf_(lg) > 0.05f; e->q[2].on = fabsf_(mg) > 0.05f; e->q[3].on = fabsf_(hg) > 0.05f; e->q[4].on = s[8] < 0.999f; e->q[5].on = fabsf_(lmg) > 0.05f; e->q[6].on = fabsf_(hmg) > 0.05f;
+    if (e->q[0].on) bq_set(&e->q[0], BQ_HP, expmap(s[0], 20.f, 1000.f), 0.7071f, 0);
+    if (f->gen >= 2) {   // matched to the analogue curves all the way up: a bell at 12 kHz is as wide on both sides as one at 1 kHz
+      if (e->q[1].on) bqFrom(&e->q[1], mShelf(0, 1, lf, 0.7071, lg)); if (e->q[2].on) bqFrom(&e->q[2], mPeak(mf, mq, mg)); if (e->q[3].on) bqFrom(&e->q[3], mShelf(1, 1, hf, 0.7071, hg));
+      if (e->q[4].on) bqFrom(&e->q[4], m2fit(lpf, 0.7071, 5, lpf, 0.7071, 0, lpf)); if (e->q[5].on) bqFrom(&e->q[5], mPeak(lmf, lmq, lmg)); if (e->q[6].on) bqFrom(&e->q[6], mPeak(hmf, hmq, hmg));
+    } else {
+      if (e->q[1].on) bq_set(&e->q[1], BQ_LS, lf, 0.7071f, lg); if (e->q[2].on) bq_set(&e->q[2], BQ_PEAK, mf, mq, mg); if (e->q[3].on) bq_set(&e->q[3], BQ_HS, hf, 0.7071f, hg);
+      if (e->q[4].on) bq_set(&e->q[4], BQ_LP, lpf, 0.7071f, 0); if (e->q[5].on) bq_set(&e->q[5], BQ_PEAK, lmf, lmq, lmg); if (e->q[6].on) bq_set(&e->q[6], BQ_PEAK, hmf, hmq, hmg); }
     e->og = db2lin(linmap(s[9], -18, 18));
   }
   for (i32 b = 0; b < 7; b++) bq_run(&e->q[b], L, R, n);
@@ -479,17 +545,18 @@ static void fx_filter(Fx* f, float* L, float* R, i32 n) {
   FiltSt* st = (FiltSt*)f->st; float* s = f->s;
   i32 type = disc(s[0], 4), slope24 = disc(s[3], 2);
   float a1, a2, a3, k; svf_coef(expmap(s[1], 20, 20000), 0.5f + s[2] * s[2] * 19.5f, &a1, &a2, &a3, &k);
-  float drive = linmap(s[4], 0, 24), dg = db2lin(drive), mix = s[5];
+  float drive = linmap(s[4], 0, 24), dg = db2lin(drive), mix = s[5]; const float dw = clampf((drive - 0.05f) * 2.f, 0.f, 1.f);   // the drive's oversampling comes in over its first half dB
   for (i32 c = 0; c < 2; c++) {
     float* x = c ? R : L;
     for (i32 i = 0; i < n; i++) {
-      float dry = x[i], y = drive > 0.05f ? ftanh(dry * dg) : dry;
+      const float in = x[i]; float dry = in, y = in;
+      if (dw > 0.f) { float u[4]; ovUp(&st->os[c], 4, in * dg + 1e-18f, u); for (i32 j = 0; j < 4; j++) u[j] = ftanh(u[j]); y = ovDown(&st->os[c], 4, u); if (dw < 1.f) y = in + (y - in) * dw; if (mix < 0.9995f) dry = ovLate(&st->dry[c], 4, in, dw); }
       for (i32 st2 = 0; st2 <= slope24; st2++) {
         float lp, bp; svf_tick(&st->f[st2], c, y, a1, a2, a3, &lp, &bp);
         float hp = y - k * bp - lp;
         y = type == 0 ? lp : type == 1 ? hp : type == 2 ? bp * k : lp + hp;
       }
-      x[i] = dry + (y - dry) * mix;
+      x[i] = mix <= 0.f ? in : dry + (y - dry) * mix;
     }
   }
 }
@@ -497,14 +564,15 @@ static float satAuto(i32 m, float dg, i32 classic);
 static void fx_sat(Fx* f, float* L, float* R, i32 n) {
   SatSt* st = (SatSt*)f->st; float* s = f->s;
   i32 type = disc(s[0], 4); float dg = db2lin(linmap(s[1], 0, 36)), tone = linmap(s[2], -1, 1), mix = s[3], og = db2lin(linmap(s[4], -24, 6)) * (s[5] > 0.5f ? satAuto(type, dg, 1) : 1.f);
-  float lc = onepole(1200.f), lo = tone > 0 ? 1.f - tone : 1.f, hi = tone < 0 ? 1.f + tone : 1.f;
+  const float lc = onepole(1200.f), lo = tone > 0 ? 1.f - tone : 1.f, hi = tone < 0 ? 1.f + tone : 1.f, th25 = ftanh(0.25f);
   for (i32 c = 0; c < 2; c++) {
-    float* x = c ? R : L; float z = st->lp[c];
+    float* x = c ? R : L; float z = st->lp[c]; st->ls[c].i = OVNEW;
     for (i32 i = 0; i < n; i++) {
-      float dry = x[i], v = dry * dg, y;
-      switch (type) { case 0: y = ftanh(v); break; case 1: y = clampf(v, -1.f, 1.f); break; case 2: y = ftanh(v + 0.25f) - ftanh(0.25f); break; default: y = fsin(v); }
+      const float dry = x[i]; float u[4]; ovUp(&st->os[c], 4, dry * dg + 1e-18f, u);
+      for (i32 j = 0; j < 4; j++) { const float v = u[j]; u[j] = type == 0 ? ftanh(v) : type == 1 ? overStep(v, &st->ls[c], [](float a) { return clampf(a, -1.f, 1.f); }, clipI) : type == 2 ? ftanh(v + 0.25f) - th25 : fsin(v); }
+      float y = ovDown(&st->os[c], 4, u);
       z += (y - z) * lc; y = z * lo + (y - z) * hi;
-      x[i] = dry + (y * og - dry) * mix;   // Output and auto gain belong to the wet part: Mix 0 is the dry sound
+      x[i] = ovMix(&st->dry[c], 4, dry, y * og, mix);   // Output and auto gain belong to the wet part: Mix 0 is the dry sound
     }
     st->lp[c] = z;
   }
@@ -513,16 +581,15 @@ static void fx_delay(Fx* f, float* L, float* R, i32 n) {
   DelaySt* d = (DelaySt*)f->st; float* s = f->s;
   i32 sync = disc(s[0], 2), div = disc(s[1], 11), pp = disc(s[5], 2);
   float target = sync ? DIVS[div] * 60.f / BPM * SR : expmap(s[2], 1, 2000) * 0.001f * SR;
-  target = clampf(target, 1.f, (float)(DLEN - 4));
+  target = floorf_(clampf(target, 2.f, (float)(DLEN - 4)) + 0.5f);   // a whole number of samples: once the time has settled, every repeat is an exact copy
   if (d->d < 1.f) d->d = target;
   float fb = linmap(s[3], 0, 0.95f), mix = s[4], nrm = epMix(mix), hc = onepole(expmap(s[7], 1000, 20000)), lc = onepole(expmap(s[6], 20, 2000));
+  const float open = clampf(s[7] * 20.f - 19.f, 0.f, 1.f);   // High cut's last stretch opens it fully: no filter at all, however many repeats
   for (i32 i = 0; i < n; i++) {
-    d->d += (target - d->d) * 0.0005f;
-    float rp = (float)d->w - d->d; if (rp < 0) rp += DLEN;
-    u32 i0 = (u32)rp; float fr = rp - (float)i0; u32 i1 = (i0 + 1) & (DLEN - 1); i0 &= (DLEN - 1);
-    float rl = d->bL[i0] + (d->bL[i1] - d->bL[i0]) * fr, rr = d->bR[i0] + (d->bR[i1] - d->bR[i0]) * fr;
+    d->d += (target - d->d) * 0.0005f; if (fabsf_(target - d->d) < 0.02f) d->d = target;
+    float rl = rdBack(d->bL, DLEN - 1, d->w, d->d), rr = rdBack(d->bR, DLEN - 1, d->w, d->d);
     d->hpL += (rl - d->hpL) * lc; rl -= d->hpL; d->hpR += (rr - d->hpR) * lc; rr -= d->hpR;
-    d->lpL += (rl - d->lpL) * hc; rl = d->lpL; d->lpR += (rr - d->lpR) * hc; rr = d->lpR;
+    d->lpL += (rl - d->lpL) * hc; rl = d->lpL + (rl - d->lpL) * open; d->lpR += (rr - d->lpR) * hc; rr = d->lpR + (rr - d->lpR) * open;
     float xl = L[i], xr = R[i];
     if (pp) { d->bL[d->w] = (xl + xr) * 0.5f + rr * fb; d->bR[d->w] = rl * fb; }
     else { d->bL[d->w] = xl + rl * fb; d->bR[d->w] = xr + rr * fb; }
@@ -597,7 +664,7 @@ static void fx_chorus(Fx* f, float* L, float* R, i32 n) {
     c->ph += inc; if (c->ph >= 1.f) c->ph -= 1.f;
     float dl = base + depth * (0.5f + 0.5f * fsin(6.28318531f * c->ph)), dr = base + depth * (0.5f + 0.5f * fsin(6.28318531f * c->ph + 1.57079633f));
     float out[2]; float* bufs[2] = { c->bL, c->bR }; float dd[2] = { dl, dr };
-    for (i32 k = 0; k < 2; k++) { float rp = (float)c->w - dd[k]; if (rp < 0) rp += CLEN; u32 i0 = (u32)rp; float fr = rp - i0; u32 i1 = (i0 + 1) & (CLEN - 1); i0 &= CLEN - 1; out[k] = bufs[k][i0] + (bufs[k][i1] - bufs[k][i0]) * fr; }
+    for (i32 k = 0; k < 2; k++) out[k] = rdBack(bufs[k], CLEN - 1, c->w, dd[k]);
     float xl = L[i], xr = R[i];
     c->bL[c->w] = xl + out[0] * fb; c->bR[c->w] = xr + out[1] * fb; c->w = (c->w + 1) & (CLEN - 1);
     L[i] = (xl + (out[0] - xl) * mix) * nrm; R[i] = (xr + (out[1] - xr) * mix) * nrm;
@@ -657,10 +724,12 @@ static float noiseGate(float* g, const float* L, const float* R, i32 n) {
   const float want = (gPlay || pk > 1e-5f) ? 1.f : 0.f, a = want > *g ? 1.f - fexp(-(float)n / (0.01f * SR)) : 1.f - fexp(-(float)n / (0.5f * SR));
   *g += (want - *g) * a; if (*g < 1e-4f) *g = 0.f; return *g;
 }
+static float dryL[MAXN], dryR[MAXN];   // the untouched sound an effect's Mix blends back in (see genMix)
 #include "fx_modes.inc"
 #include "fx_new.inc"
 #include "fx_more.inc"
 #include "fx_more2.inc"
+#include "read.inc"
 #include "synth.inc"
 /* ================= the console: channel EQ and character =================
    Clean (a large-format British desk, the E/G channel): high-pass 16–350 Hz at 18 dB/oct and low-pass 3–22 kHz at 12 dB/oct (each off at its end),
@@ -671,53 +740,6 @@ static float noiseGate(float* g, const float* L, const float* R, i32 n) {
    The upper bands are "matched" filters: their curves keep the analogue shape right up to 20 kHz instead of squashing towards the top.
    Params: 0 HPF, 1 LPF, 2–4 HF gain/freq/bell, 5–7 HMF gain/freq/Q, 8–10 LMF gain/freq/Q, 11–13 LF gain/freq/bell, 14 curve. A flat band costs nothing. */
 struct CeqSt { BQ2 q[6]; i32 on[6]; float hx[2], hy[2], ha; i32 h1; };
-// double-precision helpers for the coefficient maths (run only when a control moves)
-static double dexp_(double x) { if (x < -700) return 0; i32 k = (i32)(x * 1.4426950408889634 + (x < 0 ? -0.5 : 0.5)); double r = x - k * 0.6931471805599453, t = 1, sum = 1;
-  for (i32 i = 1; i < 18; i++) { t *= r / i; sum += t; } double p2 = 1; if (k > 0) for (i32 i = 0; i < k; i++) p2 *= 2; else for (i32 i = 0; i < -k; i++) p2 *= 0.5; return sum * p2; }
-static double dcos_(double x) { while (x > 3.141592653589793) x -= 6.283185307179586; while (x < -3.141592653589793) x += 6.283185307179586; double x2 = x * x, t = 1, sum = 1; for (i32 i = 1; i < 14; i++) { t *= -x2 / ((2 * i - 1) * (2 * i)); sum += t; } return sum; }
-static inline double dsqrt_(double x) { return x > 0 ? __builtin_sqrt(x) : 0; }
-static inline double dsin2h_(double w) { const double c = dcos_(w); return 0.5 * (1 - c); }   // sin²(w/2)
-// the analogue curves, |H|² at f (5: the low-pass): 0 bell, 1 high shelf, 2 low shelf (second order, Q), 3 high shelf, 4 low shelf (first order)
-static double anMag2(i32 t, double f, double f0, double Q, double gdb) {
-  const double A = dexp_(gdb * 0.05756462732485115), w = f / f0, w2 = w * w;   // A = 10^(g/40)
-  if (t == 5) { const double nr = 1 - w2, ni = w / Q; return 1 / (nr * nr + ni * ni); }   // 5: low-pass
-  if (t == 0) { const double nr = 1 - w2, ni = w * A / Q, di = w / (A * Q); return (nr * nr + ni * ni) / (nr * nr + di * di); }
-  if (t == 1 || t == 2) { const double sq = dsqrt_(A) / Q * w, nr = t == 1 ? 1 - A * w2 : A - w2, dr = t == 1 ? A - w2 : 1 - A * w2; return A * A * (nr * nr + sq * sq) / (dr * dr + sq * sq); }
-  const double a = A, a2 = a * a; return t == 3 ? a2 * (a2 * w2 + 1) / (w2 + a2) : a2 * (w2 + a2) / (a2 * w2 + 1);
-}
-struct C5 { double b0, b1, b2, a1, a2; };
-static void bqFrom(BQ2* q, C5 c) { q->b0 = (float)c.b0; q->b1 = (float)c.b1; q->b2 = (float)c.b2; q->a1 = (float)c.a1; q->a2 = (float)c.a2; }
-static C5 c5inv(C5 c) { C5 r; r.b0 = 1 / c.b0; r.b1 = c.a1 / c.b0; r.b2 = c.a2 / c.b0; r.a1 = c.b1 / c.b0; r.a2 = c.b2 / c.b0; return r; }
-// poles by impulse invariance (exact), the zeros chosen so the magnitude matches the analogue curve at DC, at Nyquist and at fm
-static C5 m2fit(double fp, double Qp, i32 t, double f0, double Q, double gdb, double fm) {
-  if (fp > 0.49 * SR) fp = 0.49 * SR; const double w0 = 6.283185307179586 * fp / SR, q = 1 / (2 * Qp); C5 c;
-  if (q <= 1) c.a1 = -2 * dexp_(-q * w0) * dcos_(dsqrt_(1 - q * q) * w0); else { const double y = dsqrt_(q * q - 1) * w0; c.a1 = -dexp_(-q * w0) * (dexp_(y) + dexp_(-y)); }
-  c.a2 = dexp_(-2 * q * w0);
-  if (fm > 0.45 * SR) fm = 0.45 * SR; const double wm = 6.283185307179586 * fm / SR, p1 = dsin2h_(wm), p0 = 1 - p1, p2 = 4 * p0 * p1;
-  const double A0 = (1 + c.a1 + c.a2) * (1 + c.a1 + c.a2), A1 = (1 - c.a1 + c.a2) * (1 - c.a1 + c.a2), A2 = -4 * c.a2;
-  const double B0 = A0 * anMag2(t, 0, f0, Q, gdb), B1 = A1 * anMag2(t, 0.5 * SR, f0, Q, gdb), B2 = (anMag2(t, fm, f0, Q, gdb) * (A0 * p0 + A1 * p1 + A2 * p2) - B0 * p0 - B1 * p1) / p2;
-  const double r0 = dsqrt_(B0), r1 = dsqrt_(B1), W = 0.5 * (r0 + r1); c.b1 = 0.5 * (r0 - r1); c.b0 = 0.5 * (W + dsqrt_(W * W + B2)); c.b2 = W - c.b0; return c;
-}
-static C5 m1fit(double fp, i32 t, double f0, double gdb) {   // first order: the pole matched, the gain at DC and Nyquist matched
-  if (fp > 0.49 * SR) fp = 0.49 * SR; const double d1 = -dexp_(-6.283185307179586 * fp / SR), h0 = dsqrt_(anMag2(t, 0, f0, 1, gdb)) * (1 + d1), hn = dsqrt_(anMag2(t, 0.5 * SR, f0, 1, gdb)) * (1 - d1);
-  C5 c; c.b0 = 0.5 * (h0 + hn); c.b1 = 0.5 * (h0 - hn); c.b2 = 0; c.a1 = d1; c.a2 = 0; return c;
-}
-// a matched bell (after Vicanek's matched second-order filters): the symmetric bell is s² + s·A/Q + 1 over s² + s/(A·Q) + 1
-static C5 mPeak(double f0, double Q, double gdb) {
-  const double A = dexp_(gdb * 0.05756462732485115), G = A * A, w0 = 6.283185307179586 * f0 / SR, q = 1 / (2 * A * Q); C5 c;
-  if (q <= 1) c.a1 = -2 * dexp_(-q * w0) * dcos_(dsqrt_(1 - q * q) * w0); else { const double y = dsqrt_(q * q - 1) * w0; c.a1 = -dexp_(-q * w0) * (dexp_(y) + dexp_(-y)); }
-  c.a2 = dexp_(-2 * q * w0);
-  const double A0 = (1 + c.a1 + c.a2) * (1 + c.a1 + c.a2), A1 = (1 - c.a1 + c.a2) * (1 - c.a1 + c.a2), A2 = -4 * c.a2, p1 = dsin2h_(w0), p0 = 1 - p1, p2 = 4 * p0 * p1;
-  const double R1 = (A0 * p0 + A1 * p1 + A2 * p2) * G * G, R2 = (-A0 + A1 + 4 * (p0 - p1) * A2) * G * G, B0 = A0, B2 = (R1 - R2 * p1 - B0) / (4 * p1 * p1), B1 = R2 + B0 + 4 * (p1 - p0) * B2;
-  const double W = 0.5 * (dsqrt_(B0) + dsqrt_(B1)); c.b0 = 0.5 * (W + dsqrt_(W * W + B2)); c.b1 = 0.5 * (dsqrt_(B0) - dsqrt_(B1)); c.b2 = -B2 / (4 * c.b0); return c;
-}
-// shelves: designed as a cut (its poles sit below the turnover, safely under Nyquist) and turned over for a boost
-static C5 mShelf(i32 hi, i32 order2, double f0, double Q, double gdb) {
-  const double g = gdb < 0 ? gdb : -gdb, A = dexp_(g * 0.05756462732485115); C5 c;
-  if (order2) c = hi ? m2fit(f0 * dsqrt_(A), Q, 1, f0, Q, g, f0) : m2fit(f0 / dsqrt_(A), Q, 2, f0, Q, g, f0);
-  else c = hi ? m1fit(f0 * A, 3, f0, g) : m1fit(f0 / A, 4, f0, g);
-  return gdb < 0 ? c : c5inv(c);
-}
 static inline float ceqQ(float v) { return expmap(v, 0.1f, 3.5f); }
 static inline float ceqMidMax(float v, i32 modern) { return 15.f + (modern ? 5.f : 3.f) * v; }   // v: the Q control, 0..1
 static void ceqCoef(Fx* f, CeqSt* e) {
@@ -786,8 +808,9 @@ static void consoleChar(Chan* C, float* L, float* R, i32 n) {
   float ei = C->cei, eo = C->ceo, mk = C->cmk;
   for (i32 i = 0; i < n; i++) { float io[2] = { L[i], R[i] };
     for (i32 c = 0; c < 2; c++) { const float x0 = io[c], hp = ah * (C->chy[c] + x0 - C->chx[c]); C->chx[c] = x0; C->chy[c] = hp; C->clp[c] += aL * (x0 - C->clp[c]); const float bh = ab * (C->cby[c] + x0 - C->cbx[c]); C->cbx[c] = x0; C->cby[c] = bh; C->cbl[c] += aB2 * (bh - C->cbl[c]);
-      const float x = x0 + lift * hp + body * C->clp[c] + push * C->cbl[c], s = (fsat(x * k + b) - z) * ig, y = s - C->cdx[c] + rdc * C->cdy[c]; C->cdx[c] = s; C->cdy[c] = y;
-      ei += (x0 * x0 - ei) * ae; const float w = x + (y - x) * d; eo += (w * w - eo) * ae; io[c] = w * mk; }
+      const float x = x0 + lift * hp + body * C->clp[c] + push * C->cbl[c]; float u[2]; ovUp(&C->cos[c], 2, x, u); for (i32 j = 0; j < 2; j++) u[j] = (fsat(u[j] * k + b) - z) * ig - u[j];   // what the curve adds, at twice the rate; the sound itself isn't delayed
+      const float s = ovDown(&C->cos[c], 2, u), y = s - C->cdx[c] + rdc * C->cdy[c]; C->cdx[c] = s; C->cdy[c] = y;
+      ei += (x0 * x0 - ei) * ae; const float w = x + y * d; eo += (w * w - eo) * ae; io[c] = w * mk; }
     L[i] = io[0]; R[i] = io[1];
     if ((i & 31) == 31) { const float t = eo > 1e-9f ? sqrtf_(ei / eo) : 1.f; mk += ((t < 0.7079f ? 0.7079f : t > 1.4125f ? 1.4125f : t) - mk) * 0.05f; } }
   C->cei = ei + 1e-18f; C->ceo = eo + 1e-18f; C->cmk = mk;
@@ -874,11 +897,12 @@ static void fx_wbus(Fx* f, float* L, float* R, i32 n) {
   }
   c->fa = fa; c->sw = sw; c->lf = lf; c->lsw = lsw;
 }
-static u32 fxStateBytes(i32 t, i32 m) {
+static u32 fxStateBytes(i32 t, i32 m, i32 gen) {
+  if (t == FX_REVERB && gen >= 2) return m == 2 ? sizeof(Plate2St) : fdnBytes(m, gen);
   if (m == 0 && t < FX_LIMIT) return fxStateBytes0(t);
   switch (t) {
     case FX_EQ: return sizeof(EQ2St); case FX_COMP: return sizeof(Comp2St); case FX_FILTER: return sizeof(Filt2St); case FX_SAT: return sizeof(Sat2St);
-    case FX_DELAY: return sizeof(Delay2St); case FX_REVERB: return m == 2 ? sizeof(PlateSt) : fdnBytes(m); case FX_CHORUS: return sizeof(Chorus2St);
+    case FX_DELAY: return sizeof(Delay2St); case FX_REVERB: return m == 2 ? sizeof(PlateSt) : fdnBytes(m, 0); case FX_CHORUS: return sizeof(Chorus2St);
     case FX_CLIP: return sizeof(Clip2St); case FX_CRUSH: return sizeof(Crush2St); case FX_PHASER: return sizeof(PhaserSt);
     case FX_LIMIT: return sizeof(LimSt); case FX_MBAND: return sizeof(MbSt); case FX_TAPE: return sizeof(TapeSt); case FX_GATE: return sizeof(GateSt); case FX_DISP: return sizeof(DispSt);
     case FX_APAN: return sizeof(APSt); case FX_LFOT: return sizeof(LTSt); case FX_VINYL: return sizeof(VinSt); case FX_STEP: return sizeof(StepSt); case FX_GRIN: return sizeof(GrinSt);
@@ -893,16 +917,7 @@ static i32 genMix(i32 type, i32 mode) {
   switch (type) { case FX_EQ: return mode == 0 || mode == 1 ? 10 : mode == 2 ? 11 : 12; case FX_DUCK: return 10; case FX_TRANS: return 3; case FX_GATE: return 6;
     case FX_APAN: return 6; case FX_LFOT: return 8; case FX_INFL: return 6; case FX_IMAGER: return 9; case FX_DEESS: return 5; default: return -1; } }
 EX i32 tf_fx_genmix(i32 type, i32 mode) { return genMix(type, mode); }
-static float dryL[MAXN], dryR[MAXN];
-static void fx_run(i32 c, Fx* f, float* L, float* R, i32 n) {
-  if (!f->st) return;
-  u64 dm = discMask(f->type, f->mode);
-  float tgt[NPARAM]; for (i32 i = 0; i < NPARAM; i++) tgt[i] = f->p[i];
-  { const i32 slot = (i32)(f - chs[c].fx); if (slot >= 0 && slot < NSLOT) synFxMod(c, slot, tgt); }   // a synth pad's sources moving its own effects
-  for (i32 i = 0; i < NPARAM; i++) { if (f->fresh || ((dm >> i) & 1ull)) f->s[i] = tgt[i]; else f->s[i] += (tgt[i] - f->s[i]) * 0.35f; }
-  f->fresh = 0;
-  const float *kL = 0, *kR = 0;
-  if (f->key >= 0) { kL = keyL[f->key]; kR = keyR[f->key]; }
+static void fx_once(Fx* f, float* L, float* R, i32 n, const float* kL, const float* kR) {
   const i32 m = f->mode, gm = genMix(f->type, m); float m0 = 1.f, m1 = 1.f;
   if (gm >= 0) { m1 = f->s[gm]; m0 = f->fresh2 ? m1 : f->mixS; f->mixS = m1; f->fresh2 = 0; if (m0 < 0.9999f || m1 < 0.9999f) for (i32 i = 0; i < n; i++) { dryL[i] = L[i]; dryR[i] = R[i]; } }
   switch (f->type) {
@@ -911,7 +926,7 @@ static void fx_run(i32 c, Fx* f, float* L, float* R, i32 n) {
     case FX_FILTER: if (m) fx_filt2(f, L, R, n); else fx_filter(f, L, R, n); break;
     case FX_SAT: if (m) fx_sat2(f, L, R, n); else fx_sat(f, L, R, n); break;
     case FX_DELAY: if (m) fx_delay2(f, L, R, n); else fx_delay(f, L, R, n); break;
-    case FX_REVERB: if (m == 2) fx_plate(f, L, R, n); else if (m) fx_fdn(f, L, R, n); else fx_reverb(f, L, R, n); break;
+    case FX_REVERB: if (m == 2) fx_plate(f, L, R, n); else if (f->gen >= 2) fx_verb(f, L, R, n); else if (m) fx_fdn(f, L, R, n); else fx_reverb(f, L, R, n); break;
     case FX_DUCK: fx_duck(f, L, R, n, kL, kR); break;
     case FX_UTIL: fx_util(f, L, R, n); fx_util2(f, L, R, n); break;
     case FX_CHORUS: if (m) fx_chorus2(f, L, R, n); else fx_chorus(f, L, R, n); break;
@@ -927,40 +942,85 @@ static void fx_run(i32 c, Fx* f, float* L, float* R, i32 n) {
   }
   if (gm >= 0 && (m0 < 0.9999f || m1 < 0.9999f)) { const float d = (m1 - m0) / n; float w = m0;   // dry/wet, eased across the block
     for (i32 i = 0; i < n; i++) { w += d; L[i] = dryL[i] + (L[i] - dryL[i]) * w; R[i] = dryR[i] + (R[i] - dryR[i]) * w; } }
-  (void)c;
+}
+static void fx_run(i32 c, Fx* f, float* L, float* R, i32 n) {
+  if (!f->st) return;
+  const u64 dm = discMask(f->type, f->mode); float tgt[NPARAM]; for (i32 i = 0; i < NPARAM; i++) tgt[i] = f->p[i];
+  { const i32 slot = (i32)(f - chs[c].fx); if (slot >= 0 && slot < NSLOT) synFxMod(c, slot, tgt); }   // a synth pad's sources moving its own effects
+  i32 parts = 1; for (i32 i = 0; i < NPARAM; i++) { if (f->fresh || ((dm >> i) & 1ull)) f->s[i] = tgt[i]; else if (fabsf_(tgt[i] - f->s[i]) > 0.001f) parts = 4; }
+  if (n < 8 || f->type == FX_DUCK) parts = 1;   // a knob on the move: the block runs in quarters with a smaller step each, so a turn glides instead of ticking
+  f->fresh = 0; const float *kL = f->key >= 0 ? keyL[f->key] : 0, *kR = f->key >= 0 ? keyR[f->key] : 0, k = parts == 4 ? 0.1021f : 0.35f; const double beat0 = gBeat;
+  for (i32 q = 0; q < parts; q++) { const i32 a = n * q / parts, b = n * (q + 1) / parts; for (i32 i = 0; i < NPARAM; i++) f->s[i] += (tgt[i] - f->s[i]) * k;
+    gBeat = beat0 + (double)a * BPM / (60.0 * SR); fx_once(f, L + a, R + a, b - a, kL ? kL + a : 0, kR ? kR + a : 0); }
+  gBeat = beat0;
 }
 
+/* ================= lining up a sound with its copy =================
+   Oversampling takes a few samples. Where a copy of the sound goes round an effect and is added back (the parallel section, the mix under the two
+   returns), the copy has to wait just as long, or the sum is hollow at the top. It waits in the same filters, so the two line up at every frequency. */
+struct Late { i32 F; float w; };                 // the rate an effect runs its curve at (0: none), and how much of the delay its sound takes
+struct LateS { OvS o[2]; float w; i32 F; };      // one effect's worth of waiting, left and right
+static Late fxLate(const Fx* f) {
+  const float* s = f->s; const i32 m = f->mode; Late r = { 0, 0.f }; if (f->type < 0 || !f->on || !f->st) return r;
+  i32 mix = 3; float w = 1.f; switch (f->type) {
+    case FX_FILTER: if (m == 6) return r; r.F = m >= 1 && m <= 3 ? 2 : 4; mix = m == 0 ? 5 : m == 5 ? 3 : 4; if (r.F == 4) w = filtDw(s[m == 4 ? 2 : 4]); break;
+    case FX_SAT: r.F = SATF; break;
+    case FX_CLIP: if (m == 0) return r; r.F = SATF; break;
+    case FX_DIST: r.F = DISTF; mix = 4; break;
+    case FX_INFL: r.F = 4; mix = 6; w = minf(1.f, s[1] * 50.f); break;
+    case FX_RING: r.F = 4; mix = 4; break;
+    default: return r; }
+  r.w = w * minf(1.f, s[mix] * 200.f); return r; }   // at Mix 0 an effect passes the sound untouched, not even late
+// fresh: the sound was silent until now, so the wait can start whole. In the middle of a sound (an effect just added) the filters run for a
+// millisecond unheard, then the wait is eased in over 5 ms, and out again when the effect goes.
+static void lateBy(LateS* S, Late t, float* L, float* R, i32 n, i32 fresh) {
+  if (t.w > 0.f && t.F != S->F) { zero(S, sizeof(*S)); S->F = t.F; S->w = fresh ? t.w : -0.2f; }
+  const float step = n / (0.005f * SR), d = clampf(t.w - S->w, -step, step) / n; float w = S->w; if (w <= 0.f && d <= 0.f) return;
+  for (i32 i = 0; i < n; i++) { w += d; const float k = clampf(w, 0.f, 1.f), l = ovDry(&S->o[0], S->F, L[i]), r = ovDry(&S->o[1], S->F, R[i]); L[i] = k > 0.9999f ? l : L[i] + (l - L[i]) * k; R[i] = k > 0.9999f ? r : R[i] + (r - R[i]) * k; }
+  S->w = w; if (w <= 0.f && t.w <= 0.f) S->F = 0; }   // out again: the next time starts clean
+/* The limiter's look-ahead and the way between a tape's heads are longer than any filter. In a parallel section the untouched copy waits those out in
+   a ring. Under the returns nothing does: a tape there would hold the whole mix back. */
+enum { WTLEN = 8192 };
+struct WaitS { float b[2][WTLEN]; u32 w; float d0, d1, x; };     // from one distance to the other, and how far that crossfade is
+static float fxWait(const Fx* f) {
+  if (f->type < 0 || !f->on || !f->st) return 0.f;
+  return f->type == FX_LIMIT ? limLate(f) : f->type == FX_TAPE && f->s[6] > 0.f ? tapeLate(f) + 3.6f : 0.f; }   // the tape's drive runs at four times the rate (see os.inc)
+static void waitBy(WaitS* S, float d, float* L, float* R, i32 n, i32 fresh) {
+  d = minf(d, (float)(WTLEN - 8)); if (!S->w) { S->d1 = fresh ? d : 0.f; S->x = 1.f; }
+  float dd = 0.f; if (S->x >= 1.f) { if (fabsf_(d - S->d1) > 2.f) { S->d0 = S->d1; S->d1 = d; S->x = 0.f; } else dd = (d - S->d1) / n; }   // a knob's small steps glide, anything more fades across in 5 ms
+  const float dx = 1.f / (0.005f * SR);
+  for (i32 i = 0; i < n; i++, S->w++) { S->d1 += dd; if (S->x < 1.f && S->w > (u32)S->d1 + 8u) S->x = minf(1.f, S->x + dx);   // not before there is sound that far back
+    const float x = S->x;
+    for (i32 c = 0; c < 2; c++) { float* io = c ? R : L, *b = S->b[c]; const float in = b[S->w & (WTLEN - 1)] = io[i]; float y = S->d1 > 0.f ? rdBack(b, WTLEN - 1, S->w, S->d1) : in;
+      if (x < 1.f) { const float o = S->d0 > 0.f ? rdBack(b, WTLEN - 1, S->w, S->d0) : in; y = o + (y - o) * x; }
+      io[i] = y; } } }
+static LateS lateMix[2][NSLOT], lateRet[2][NSLOT];   // [whose effects][which]: the mix, and the other return, waiting for a return's effects
+
 /* ================= render ================= */
-// 4-point cubic read of a sample at fractional frame f (clamped to [lo, hi])
-static inline void readAt(const i16* d, i32 st, double f, i32 lo, i32 hi, float& yl, float& yr) {
-  i32 i1 = (i32)f; float fr = (float)(f - i1); if (i1 < lo) { i1 = lo; fr = 0.f; } if (i1 > hi) { i1 = hi; fr = 0.f; }
-  i32 i0 = i1 - 1 < lo ? lo : i1 - 1, i2 = i1 + 1 > hi ? hi : i1 + 1, i3 = i1 + 2 > hi ? hi : i1 + 2;
-  for (i32 c = 0; c < 2; c++) {
-    i32 cc = st == 2 ? c : 0;
-    float y0 = d[i0 * st + cc] * 3.0517578e-5f, y1 = d[i1 * st + cc] * 3.0517578e-5f, y2 = d[i2 * st + cc] * 3.0517578e-5f, y3 = d[i3 * st + cc] * 3.0517578e-5f;
-    float c1 = 0.5f * (y2 - y0), c2 = y0 - 2.5f * y1 + 2.f * y2 - 0.5f * y3, c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
-    float y = ((c3 * fr + c2) * fr + c1) * fr + y1; if (c) yr = y; else yl = y;
-    if (st == 1) { yr = y; break; }
-  }
-}
 static void renderVoices(i32 n) {
+  if (!rdOk) rdInit();
   for (i32 vi = 0; vi < NVOICE; vi++) {
     Voice* v = &vc[vi]; if (!v->on) continue;
     Samp* S = &samp[v->s]; if (!S->d) { v->on = 0; continue; }
     float *L, *R;
     if (v->post && v->ch < NPAD) { L = pstL[v->ch]; R = pstR[v->ch]; dPst[v->ch] = 1; } else { L = inL[v->ch]; R = inR[v->ch]; dIn[v->ch] = 1; }
     const i16* d = S->d; const i32 st = S->ch; const double first = v->first, span = v->last - v->first;
-    const i32 lo = (i32)first, hi = (i32)v->last;
     const double bm = (v->ch < NPAD && !v->post && chBendS[v->ch] != 0.f) ? (double)fexp(chBendS[v->ch] * 0.0577622650f) : 1.0;   // pitch bend
+    const double sp = v->inc * bm; const RdBank* B = &rdB[rdBand(sp)];
+    const i32 own = sp == 1.0 && v->gl == 0.f; const double sd = v->rev ? -sp : sp; rdW[0].a = rdW[0].b = rdW[1].a = rdW[1].b = 0;   // own: at its own speed
+    static float runL[MAXN], runR[MAXN]; const i32 run = v->lpE <= 0 && v->gl == 0.f && !v->shp && v->delay < 1.0 && !own ? 1 : 0; if (run) readRun(B, S, v->rev ? v->last - v->pos : first + v->pos, sd, n, runL, runR, 0);   // most voices: read the block in one go
     for (i32 i = 0; i < n; i++) {
       if (v->delay >= 1.0) { v->delay -= 1.0; continue; }
       if (v->t >= v->relEnd || v->pos >= span) { v->on = 0; break; }
       float e = v->t < v->relStart ? envAt(v, v->t) : v->relFrom * (float)(1.0 - (v->t - v->relStart) / (v->relEnd - v->relStart));
       double f = v->rev ? v->last - v->pos : first + v->pos;
-      float yl, yr; readAt(d, st, f, lo, hi, yl, yr);
+      float yl, yr; const i32 fi = (i32)f, ah = (i32)mind(maxd(sd * (n - i), -4096.0), 4096.0) + (v->rev ? -2 : 2);
+      if (run) { yl = runL[i]; yr = runR[i]; }
+      else if (own && (double)fi == f && fi >= 0 && fi < (i32)S->frames) { yl = d[fi * st] * 3.0517578e-5f; yr = st == 2 ? d[fi * 2 + 1] * 3.0517578e-5f : yl; }   // on a frame, nothing to work out
+      else readAt(&rdW[0], B, S, f, ah, yl, yr);
       if (v->lpE > 0 && v->xfN > 0 && v->pos > v->lpE - v->xfN) {   // loop seam: blend in the same spot one loop earlier (equal power)
-        float w = (float)((v->pos - (v->lpE - v->xfN)) / v->xfN), al, ar; readAt(d, st, f - (v->lpE - v->lpS), lo, hi, al, ar);
-        const float ga = sqrtf_(1.f - w), gb = sqrtf_(w); yl = yl * ga + al * gb; yr = yr * ga + ar * gb; }
+        float w = (float)((v->pos - (v->lpE - v->xfN)) / v->xfN), al, ar; readAt(&rdW[1], B, S, f - (v->lpE - v->lpS), ah, al, ar);
+        float ga = sqrtf_(1.f - w), gb = sqrtf_(w); const float ev = 1.f / sqrtf_(1.f + 2.f * v->xr * ga * gb); ga *= ev; gb *= ev; yl = yl * ga + al * gb; yr = yr * ga + ar * gb; }
       if (v->shp) { float g = 1.f; if (v->fiN > 0.5) g *= (float)mind(1.0, (f - first) / v->fiN); if (v->foN > 0.5) g *= (float)mind(1.0, (v->last - f) / v->foN);
         if (v->sA >= 0.0) { const double rN = 0.002 * samp[v->s].sr, d = f < v->sA ? v->sA - f : f > v->sB ? f - v->sB : 0.0; g *= (float)mind(1.0, d / rN); }
         e *= g < 0.f ? 0.f : g; }
@@ -974,6 +1034,7 @@ static void renderVoices(i32 n) {
 static void resetChan(i32 c) {
   Chan* C = &chs[c]; C->fz1[0] = C->fz1[1] = C->fz2[0] = C->fz2[1] = 0;
   for (i32 s = 0; s < NSLOTX; s++) fxReset(&C->fx[s]);
+  if (C->late) zero(C->late, NSLOT * sizeof(LateS)); if (C->wait) zero(C->wait, sizeof(WaitS)); if (c == MASTER) { zero(lateMix, sizeof(lateMix)); zero(lateRet, sizeof(lateRet)); }
 }
 EX void tf_reset_all() { for (i32 c = 0; c < NCH; c++) { resetChan(c); chs[c].quiet = 0; chs[c].oq = 0; } for (i32 v = 0; v < NVOICE; v++) vc[v].on = 0; synReset(); runaway = 0; }
 
@@ -998,7 +1059,7 @@ static void processChan(i32 c, i32 n) {
     if (!keyZ[c]) { zero(keyL[c], MAXN * 4); zero(keyR[c], MAXN * 4); keyZ[c] = 1; for (i32 s = 0; s < NSLOTX; s++) for (i32 v = 0; v < 8; v++) C->fx[s].vis[v] = 0.f; }
     C->cv = C->vol; C->cp = C->pan; C->ca = C->sa; C->cb = C->sb; C->cm = C->mute; awakeBits[c >> 5] &= ~(1u << (c & 31)); return;
   }
-  awakeBits[c >> 5] |= 1u << (c & 31); dIn[c] = 1; keyZ[c] = 0;   // the effects write into the buffer from here on
+  const i32 woke = !(awakeBits[c >> 5] >> (c & 31) & 1u); awakeBits[c >> 5] |= 1u << (c & 31); dIn[c] = 1; keyZ[c] = 0;   // the effects write into the buffer from here on
   if (c < NPAD) {   // pad filter: lowpass (off when fully open), highpass, bandpass, or off
     C->ccut += (C->cut - C->ccut) * 0.3f; C->cres += (C->res - C->cres) * 0.3f; const i32 fm = C->fmode;
     if (fm == 1 || fm == 2 || (fm == 0 && (C->ccut < 19000.f || C->cres > 0.75f))) {
@@ -1016,10 +1077,15 @@ static void processChan(i32 c, i32 n) {
   /* the parallel section: slots parA..parB work on the sound while an untouched copy waits, then the two are summed, each at its own
      level (eased across each block). */
   const i32 pa = C->parA, pb = C->parB, par = pa >= 0 && pb >= pa;
+  if (!par && C->wait && C->wait->w) zero(C->wait, sizeof(WaitS));   // no section any more: nothing old may come out of the ring when there is one again
   for (i32 s = 0; s < NSLOT; s++) { Fx* f = &C->fx[s]; if (io && f->type >= 0) ioPeak(fxio[s], L, R, n);
     if (par && s == pa) { for (i32 i = 0; i < n; i++) { parL[i] = L[i]; parR[i] = R[i]; } }
     if (f->type >= 0 && f->on) fx_run(c, f, L, R, n); else if (f->type == FX_DUCK && f->st) ((DuckSt*)f->st)->npend = 0;
     if (par && s == pb) { const float d0 = C->pds, d1 = C->pdg, w0 = C->pws, w1 = C->pwg; C->pds = d1; C->pws = w1;
+      for (i32 k = pa; k <= pb; k++) { const Late t = fxLate(&C->fx[k]); if (t.w <= 0.f && !(C->late && C->late[k].w > 0.f)) continue;   // the untouched copy waits for the section's effects
+        if (!C->late) { C->late = (LateS*)tf_malloc(NSLOT * sizeof(LateS)); if (!C->late) break; zero(C->late, NSLOT * sizeof(LateS)); } lateBy(&C->late[k], t, parL, parR, n, woke); }
+      { float d = 0.f; for (i32 k = pa; k <= pb; k++) d += fxWait(&C->fx[k]); if (d > 0.f && !C->wait) { C->wait = (WaitS*)tf_malloc(sizeof(WaitS)); if (C->wait) zero(C->wait, sizeof(WaitS)); }
+        if (C->wait) waitBy(C->wait, d, parL, parR, n, woke); }
       for (i32 i = 0; i < n; i++) { const float k = (i + 1.f) / n, dg = d0 + (d1 - d0) * k, wg = w0 + (w1 - w0) * k; L[i] = parL[i] * dg + L[i] * wg; R[i] = parR[i] * dg + R[i] * wg; } }
     if (io && f->type >= 0) ioPeak(fxio[s] + 2, L, R, n); }
   { Fx* e = &C->fx[SL_EQ]; if (C->eqPost && e->type >= 0 && e->on) fx_run(c, e, L, R, n); }
@@ -1099,7 +1165,10 @@ EX void tf_render(i32 n) {
   zero(oL, n * 4); zero(oR, n * 4); zero(dirL, n * 4); zero(dirR, n * 4);
   for (i32 c = 0; c < NPAD; c++) { float d = chBend[c] - chBendS[c]; chBendS[c] = fabsf_(d) < 1e-4f ? chBend[c] : chBendS[c] + d * 0.3f; }   // ~1 ms smoothing
   renderVoices(n); renderSynth(n);
-  for (i32 c = 0; c < NCH; c++) processChan(c, n);
+  for (i32 c = 0; c < NCH; c++) {
+    if (c == R0) for (i32 r = 0; r < 2; r++) for (i32 k = 0; k < NSLOT; k++) { const Late t = fxLate(&chs[R0 + r].fx[k]); if (t.w <= 0.f && lateMix[r][k].w <= 0.f) continue;   // everything but the returns is in the mix by now
+      const i32 o = R0 + 1 - r, fm = !(awakeBits[MASTER >> 5] >> (MASTER & 31) & 1u), fo = !(awakeBits[o >> 5] >> (o & 31) & 1u); lateBy(&lateMix[r][k], t, inL[MASTER], inR[MASTER], n, fm); lateBy(&lateRet[r][k], t, inL[o], inR[o], n, fo); dIn[MASTER] = dIn[o] = 1; }
+    processChan(c, n); }
   if (!dirMute) for (i32 i = 0; i < n; i++) { oL[i] += dirL[i]; oR[i] += dirR[i]; }
   // master safety guard + hard clip. Transparent below 0 dBFS.
   i32 big = 0, bad = 0;

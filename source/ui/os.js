@@ -44,7 +44,7 @@ function osScroll(sc, cls) { const w = h('div', 'osw' + (cls ? ' ' + cls : '')),
   if (sc.parentNode) sc.replaceWith(w); w.append(sc, bar); let raf = 0, T = 1, t = 1, first = sc.classList.contains('shBody');
   const upd = () => { raf = 0; const H = sc.clientHeight, S = sc.scrollHeight; let over = S > H + 1;
     if (first && H) { first = false; if (over && S - H < 64) { w.classList.add('snugb'); over = sc.scrollHeight > sc.clientHeight + 1; if (over) w.classList.remove('snugb'); } }   // a few pixels too tall: closer together, and no scroll bar
-    if (w.classList.contains('has') !== over) { w.classList.toggle('has', over); osRgFit(sc); } if (!over) return;
+    if (w.classList.contains('has') !== over) { w.classList.toggle('has', over); fitFonts(sc); osRgFit(sc); } if (!over) return;
     T = tr.clientHeight; t = Math.min(T, Math.max(20, Math.round(T * H / S))); th.style.height = t + 'px'; th.style.transform = `translateY(${Math.round((T - t) * sc.scrollTop / Math.max(1, S - H))}px)`; }, soon = () => { if (!raf) raf = requestAnimationFrame(upd); };
   sc.addEventListener('scroll', soon, { passive: true }); new ResizeObserver(soon).observe(sc); new MutationObserver(soon).observe(sc, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); soon();
   let drag = null, rep = 0; const stop = () => { drag = null; clearInterval(rep); bar.querySelectorAll('.dn').forEach(x => x.classList.remove('dn')); };
@@ -65,12 +65,24 @@ function osFoldMark(g, x, y, open, col) { const m = PXL || 1; g.fillStyle = col;
   const t = y - 4 * m; g.fillRect(x, t, 9 * m, m); g.fillRect(x, t + 8 * m, 9 * m, m); g.fillRect(x, t, m, 9 * m); g.fillRect(x + 8 * m, t, m, 9 * m); g.fillRect(x + 2 * m, t + 4 * m, 5 * m, m); if (!open) g.fillRect(x + 4 * m, t + 2 * m, m, 5 * m); }
 // one of several (round) and on or off (square), each with its words beside it
 // radio buttons in columns; a set with a label too long for its column flows across the row instead, each as wide as it needs
-function osRgFit(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.rg')); if (!k.length) continue; g.classList.remove('rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rgw'); } }
+// options stand in even columns, so rows above each other line up; where a label needs more than its share, each column is as wide as its own label instead
+function osRgEven(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rga', 'rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rga'); } }
+function osRgFit(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rgw'); } }
+// a line that lists things shows the ones that fit, whole, and counts the rest: "Clean · Ladder · Diode +4". Nothing is cut in the middle of a word.
+const osList = (xs, sep = ' · ') => `<span data-fl="${esc(JSON.stringify([sep, ...xs]))}">${esc(xs.join(sep))}</span>`;
+const OS_MT = document.createElement('canvas').getContext('2d');
+function osTextW(el) { const c = getComputedStyle(el), f = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`, ls = parseFloat(c.letterSpacing) || 0, up = c.textTransform === 'uppercase'; return s => { if (OS_MT._f !== f) CV_FONT.call(OS_MT, OS_MT._f = f); return OS_MT.measureText(up ? s.toUpperCase() : s).width + ls * s.length; }; }
+function osFitLists(root) { const els = [...root.querySelectorAll('[data-fl]')].map(el => [el, el.clientWidth]).filter(e => e[1]), put = []; let w = null, like = null;
+  for (const [el, W] of els) { const [sep, ...xs] = JSON.parse(el.dataset.fl); if (el.parentNode.className !== like) { like = el.parentNode.className; w = osTextW(el); }
+    let n = xs.length, s = xs.join(sep); while (n > 1 && w(s) > W - 1) { n--; s = xs.slice(0, n).join(sep) + ' +' + (xs.length - n); } put.push([el, s]); }
+  for (const [el, s] of put) if (el.textContent !== s) el.textContent = s; }
+// one face per set: where one of a row of keys or options needs the small face, they all take it
+function osFace(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.btn')); if (k.some(b => b.classList.contains('nar'))) for (const b of k) if (!b.classList.contains('nar')) { b.classList.add('nar'); b.style.fontSize = ''; } } }
 const osRadio = (label, on, fn) => { const b = btn(label, fn, 'btn rg' + (on ? ' on' : '')); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!on)); return b; };
 const osCheck = (label, on, fn) => { const b = btn(label, fn, 'btn ck' + (on ? ' on' : '')); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!on)); return b; };
 // a line of a list box that is picked and done with, and one with a second line under its name
 const osItem = (label, on, fn) => btn(label, fn, 'li one' + (on ? ' on' : ''));
-const osRow = (title, sub, on, fn, more) => { const li = h('div', 'li' + (on ? ' on' : ''), `<div class="lt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}${more ? `<span class="more">${more}</span>` : ''}</div>`); li.onclick = fn; return li; };
+const osRow = (title, sub, on, fn, more) => { const li = h('div', 'li' + (on ? ' on' : ''), `<div class="lt"><b>${title}</b>${sub ? (sub.startsWith('<span data-fl') ? sub : `<span>${sub}</span>`) : ''}${more ? `<span class="more">${more}</span>` : ''}</div>`); li.onclick = fn; return li; };
 // a tab strip, and a pad's cell in a picker: its name under a line of its colour
 const osTabs = (labels, cur, fn) => { const s = h('div', 'keys sdtabs'); labels.forEach((l, i) => { const b = btn(l, () => fn(i), 'key sm' + (i === cur ? ' on' : '')); b.setAttribute('aria-pressed', String(i === cur)); s.append(b); }); return s; };
 const osCell = (b, p) => { b.style.setProperty('--pc', PAD_COLORS[p.color] || 'transparent'); if (!hasSound(p)) b.classList.add('empty'); };
