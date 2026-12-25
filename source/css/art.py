@@ -20,6 +20,7 @@ DOWN = [(0, 0), (0x22, 0), (0x44, 0x70), (0x77, 0xA8), (0x88, 0xBC), (0xBB, 0xDA
 BOX = {'#FFFFFF': '#565656', '#DDDDDD': '#2C2C2C', '#777777': '#1A1A1A', '#AAAAAA': '#242424', '#555555': '#101010', '#888888': '#1A1A1A'}
 PAGE = {'#EEEEEE': '#333333', '#DDDDDD': '#2A2A2A'}   # a tab in front is part of the page under it, and the ones behind are darker than it, as by day
 BACK = {'#CCCCCC': '#252525', '#DDDDDD': '#3E3E3E', '#BBBBBB': '#2E2E2E', '#888888': '#181818', '#AAAAAA': '#1C1C1C', '#999999': '#161616'}
+LIT = {'0': '#0B0B0B', '1': '#141414', '2': '#202020', '3': '#3A3A3A', '4': '#2E2E2E', '5': '#5A5A5A', '6': '#727272', '7': '#4E4E4E'}   # the edge of a lit pad: a raised one's greys, lit from below
 def ramp(c, pts):
     if c[1:3] != c[3:5] or c[3:5] != c[5:7]: return c   # colours stay
     v = int(c[1:3], 16); k = next(i for i in range(1, len(pts)) if v <= pts[i][0]); (a, x), (b, y) = pts[k - 1], pts[k]
@@ -33,6 +34,7 @@ def night(name, cols):   # a Classic drawing's colours after dark
         elif name in ('m-tab-on', 'm-south-on'): out[k] = PAGE.get(v) or ramp(v, UP)
         elif name in ('m-tab', 'm-south'): out[k] = BACK.get(v) or ramp(v, UP)
         elif name in ('m-btn-dn', 'm-bev-dn', 'm-radio-dn', 'm-close-dn', 'm-zoom-dn', 'm-shade-dn'): out[k] = ramp(v, DOWN)
+        elif name == 'm-bev-lit': out[k] = LIT[k]
         elif name == 'm-hot-dn': out[k] = ramp(v, DOWN if k in '689a' else UP)
         elif name == 'm-btn-off': out[k] = {'#888888': '#222222', '#DDDDDD': '#3C3C3C'}[v]   # nothing to press: it sinks towards the window, as it does by day
         elif name == 'm-track': out[k] = {'0': '#202020', '1': '#000000', '2': '#5E5E5E'}[k]

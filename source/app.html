@@ -1057,7 +1057,7 @@ body.tight .slot:not(.add) .srow{display:none} body.tight .slot.add .srow{height
 .pad.empty{background:radial-gradient(130% 100% at 50% 15%,var(--i-pad1),var(--i-pad2));opacity:.7} .pad.empty::after{background:var(--i-lampoff)} .pad.empty .nm{color:var(--i-leg);opacity:.5}
 .pad.sel{box-shadow:0 0 0 1px var(--i-padedge),0 0 0 2.5px var(--i-leg),inset 0 1px 0 var(--i-padhi),0 3px 5px var(--i-keysh)} .pad.sel .pn{color:var(--i-leg);opacity:.9}
 .pad.hit,.pad.held{transform:translateY(1px);background:radial-gradient(120% 110% at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.22)),var(--pc);box-shadow:0 0 0 1px var(--i-padedge),inset 0 1px 0 rgba(255,255,255,.15),0 1px 2px var(--i-keysh)}
-.pad.hit .nm,.pad.held .nm,.pad.hit .pn,.pad.held .pn{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);opacity:1}
+:where(html:not([data-dk])) .pad:is(.hit,.held) :is(.nm,.pn){color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);opacity:1}   /* after dark a lit pad's words stay as they were: less to change on every hit */
 .pad>.pf{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 110% at 50% 40%,rgba(255,255,255,.14),rgba(0,0,0,.22)),var(--pc);opacity:0;transition:opacity .24s cubic-bezier(.3,0,.4,1)}
 .pad.hit>.pf,.pad.held>.pf{opacity:1;transition:none} .pad .nm,.pad .pn{transition:color .24s}   /* a hit lights at once and lets go over a quarter second, like a lamp cooling */
 .pad.hit .nm,.pad.held .nm,.pad.hit .pn,.pad.held .pn{transition:none}
@@ -1403,7 +1403,7 @@ html[data-px] .pad .nm{font:400 var(--px-t1)/1 var(--font-ui)!important;color:va
 html[data-px] .pad .pn{font:400 var(--px-t0)/1 var(--fs)!important;color:color-mix(in srgb,var(--pc) 85%,var(--px-bg))!important}
 html[data-px] .pad.empty{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important} html[data-px] .pad.empty .nm{color:var(--dim)!important}
 html[data-px] .pad.hit,html[data-px] .pad.held{background:var(--pc)!important;box-shadow:none!important}
-html[data-px] .pad.hit :is(.nm,.pn),html[data-px] .pad.held :is(.nm,.pn){color:var(--px-bg)!important}
+html[data-px]:where(:not([data-dk])) .pad:is(.hit,.held) :is(.nm,.pn){color:var(--px-bg)!important}
 html[data-px] .pad.sel{box-shadow:inset 0 0 0 var(--g) var(--px-tx),inset 0 0 0 calc(2*var(--u)) var(--px-bg)!important}
 html[data-px] #deck{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 
@@ -2070,7 +2070,7 @@ html[data-px] #app #view .pxdev .stepPal>.key{height:max(calc(18*var(--u)),34px)
 html[data-px] #app #view .pxdev .stepPal>.key>i{width:calc(5*var(--g));height:calc(5*var(--g));border-radius:0;flex:none;margin:0}
 /* a pad lights when played (2026-12-21): the pad fills in its colour at once, then lets go over a fifth of a second, like a lamp cooling */
 html[data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;transition:none!important}
-html[data-rd][data-px] #app .pad:is(.hit,.held) :is(.nm,.pn){color:#0A0A09!important;transition:none!important}
+html[data-rd][data-px]:where(:not([data-dk])) #app .pad:is(.hit,.held) :is(.nm,.pn){color:#0A0A09!important;transition:none!important}
 html[data-rd][data-px] #app .pad:not(.hit):not(.held){transition:background-color .2s ease-out}
 html[data-rd][data-px] #app .pad:not(.hit):not(.held) :is(.nm,.pn){transition:color .2s ease-out}
 html[data-rd][data-px] #app .pad.sel:is(.hit,.held) .nm{background:none}
@@ -2134,7 +2134,7 @@ html[data-skin="desk"][data-rd][data-px] #app .pad.empty .nm::after{color:var(--
 html[data-skin="desk"][data-rd][data-px] #app .pad.sel{background:var(--w-face)!important}
 html[data-skin="desk"][data-rd][data-px] #app .pad.sel .nm{background:var(--w-sel)!important;color:#fff!important}
 html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held){background:var(--pc)!important;box-shadow:var(--w-down)!important}
-html[data-skin="desk"][data-rd][data-px] #app .pad:is(.hit,.held) .nm{background:none!important;color:var(--w-tx)!important}
+html[data-skin="desk"][data-rd][data-px]:where(:not([data-dk])) #app .pad:is(.hit,.held) .nm{background:none!important;color:var(--w-tx)!important}
 /* menus: a window with a navy title bar, list rows white like a list box */
 html[data-skin="desk"][data-px] #sheet .card{background:var(--w-face)!important;box-shadow:var(--w-up)!important;border-radius:0!important;border:0!important;padding-top:0!important}
 html[data-skin="desk"][data-px] #sheet .shTitle{background:var(--w-title)!important;color:#fff!important;margin:3px -2px 6px!important;padding:0 3px!important}
@@ -4363,6 +4363,9 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-24d', [
+    'Dark themes: the text on a pad keeps its color when the pad lights.',
+  ]],
   ['2026-12-24c', [
     'CPU: songs take about half of it or less on recent versions of iOS. The sound is the same.',
     'Pads: a touch always plays the pad under your finger, lights go on and off at once, and fast runs no longer wait for the screen.',

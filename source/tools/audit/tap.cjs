@@ -26,6 +26,11 @@ const { chromium } = require('playwright'); (async () => { const [, , skin, W = 
     const at = await ev(`[...document.querySelectorAll('#view .grid .pad')].map(e => { const r = e.getBoundingClientRect(); return [+e.dataset.cell, r.left + r.width / 2, r.top + r.height / 2, r.right]; })`), off = [];
     for (const [cell, x, y, r] of at) for (const px of cell % 4 < 3 ? [x, r + .5] : [x]) { await touch('touchStart', px, y); const got = await ev(`[PADPTR.size, UI.pad % 16]`); await touch('touchEnd'); if (got[0] !== 1 || got[1] !== cell) off.push(cell + '>' + got.join(':')); }
     ok(!off.length, `all 16 pads answer a touch${dy ? ' after the grid has moved' : ''}`, off.join(' ')); }
+  { // a pad lights in its colour, by a note and under a finger; after dark its words keep theirs
+    await ev(`window.LK = c => { const e = padEl(c); return [getComputedStyle(e).backgroundColor, ...['.nm', '.pn'].map(q => { const w = getComputedStyle(e.querySelector(q)); return w.color + ' ' + w.opacity; })]; }`);
+    const t = await spot('#view .grid .pad[data-cell="6"]'), n = await ev(`(() => { const a = LK(5); flashCell(5); return [a, LK(5)]; })()`); await p.touchscreen.tap(t.x, t.y); await wait(400);
+    const a = await ev(`LK(6)`); await touch('touchStart', t.x, t.y); await wait(60); const z = await ev(`LK(6)`); await touch('touchEnd'); await wait(300); const same = (x, y) => x[1] === y[1] && x[2] === y[2], dark = /dark/.test(skin);
+    ok(n[0][0] !== n[1][0] && a[0] !== z[0] && (!dark || same(n[0], n[1]) && same(a, z)) && String(await ev(`LK(6)`)) === String(a), dark ? 'a lit pad keeps the colour of its words' : 'a pad lights and goes out', [n, a, z].join(' | ')); }
   // ---- menu, appearance
   await tap('#bMenu'); ok(await ev(`!!UI.sheet || !document.querySelector('#sheet').hidden`), 'menu opens'); const other = skin.startsWith('mac') ? 'Desktop' : 'Classic';
   await tap('#sheet button', 'Appearance'); await wait(200); const names = await ev(`[...document.querySelectorAll('#sheet .card button, #sheet .card [role=radio]')].map(e=>e.textContent.trim()).filter(Boolean).join(' / ')`); await tap('#sheet [role=radio], #sheet button, #sheet label', '\\|?' + other); ok((await ev(`UI.pxSkin`)) !== skin, 'Appearance: ' + other, names); await wait(300);
