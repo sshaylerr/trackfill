@@ -17,8 +17,8 @@
   --accent-hi:color-mix(in srgb,var(--accent) 62%,#fff); --accent-lo:color-mix(in srgb,var(--accent) 72%,#000); --accent-deep:color-mix(in srgb,var(--accent) 34%,#000);
   --accent-ring:color-mix(in srgb,var(--accent) 52%,#111); --accent-glow:color-mix(in srgb,var(--accent) 55%,transparent);
   --on1:color-mix(in srgb,var(--accent) 22%,#38362f); --on2:color-mix(in srgb,var(--accent) 16%,#2a2722); --rec:#e5483d; --play:#53d18d; --play-ink:#0a1a11;
-  --font-ui:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-lcd:"Nunito", system-ui, sans-serif;   /* values: same family as the UI, lighter weight, fixed-width digits */
+  --font-ui:system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-lcd:system-ui, sans-serif;   /* values: same family as the UI, lighter weight, fixed-width digits */
 }
 [hidden]{display:none!important}
 html{height:100%;box-sizing:border-box;overscroll-behavior:none;background:#1B1B19}   /* what iOS shows in any strip outside the page (it keeps the colour it saw at launch): dark, so it reads as the phone's edge */
@@ -79,39 +79,28 @@ body{font-variant-numeric:tabular-nums}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btn:disabled{opacity:.32;pointer-events:none} .clipline b{color:var(--accent);font-weight:600} .lcdbox.edr{display:flex;align-items:center;justify-content:center;height:36px;font:500 12px var(--font-lcd);color:var(--accent)}
 .grid.swapping .pad:not(.sel){animation:swapPulse 1s ease-in-out infinite alternate} @keyframes swapPulse{from{box-shadow:0 3px 0 #050506,inset 0 0 0 1px transparent}to{box-shadow:0 3px 0 #050506,inset 0 0 0 1px var(--accent-ring)}}
-.synDev .devHead{gap:5px;padding:0} .engKey{flex:none;align-self:stretch;min-height:28px;padding:0 4px 0 2px;background:none;border:0;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--d-ink)}
-.engKey b{font:800 15px/1 var(--font-ui);letter-spacing:.12em;margin-right:-.12em;text-transform:uppercase;display:block} .engKey .car{font-size:9px;line-height:1;opacity:.7;display:block}
-.presetLcd{flex:1;min-width:0;height:28px;border-radius:3px;background:var(--d-scr);border:1px solid #000;box-shadow:inset 0 1px 5px rgba(0,0,0,.8);display:flex;align-items:center;gap:8px;padding:0 9px;text-align:left}
-.presetLcd span{flex:1;min-width:0;font:500 14px var(--font-lcd);color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .presetLcd i{font:500 10px var(--font-lcd);font-style:normal;color:var(--mute);flex:none}
-.synDev .pstep{flex:none;width:28px;min-width:28px;height:28px;padding:0}
+.synDev .devHead{gap:5px;padding:0}
+
 .saveRow{display:flex;gap:6px;align-items:center} .saveRow .textin{flex:1} .saveRow .btn{flex:none;height:34px}
 .lsub{margin-left:auto;font:400 12px var(--font-lcd);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%} .lsub.warn{color:var(--rec)}
 /* drum faceplate: same frame as the synths, with the More like this / slots row in the tabs' place */
-.drumRow{display:grid!important;grid-template-columns:2.2fr repeat(4,1fr)} .drumRow .key{width:100%;padding:0 4px} .drumRow .likeKey{color:var(--d-ring)} .drumRow .slotKey.empty{opacity:.35} .drumDev .knob.locked .klab::after{content:' 🔒';font-size:9px}
+
 .dev.synDev{flex:1 1 auto;min-height:0;padding:8px 8px 6px;gap:6px;border-radius:5px} .synDev::before,.synDev::after{display:none}
 .synDev .devHead{height:26px;padding:0 2px} .synDev .disp{background:var(--d-scr)} .synDev .synTabs .key{background:linear-gradient(180deg,#2a2826,#1d1c1a)} .synDev .synTabs .key.on{color:var(--d-ring)}
 .synDev .knob .kb{stroke:#0a0908} .synDev .lcdbox.synInfo{background:var(--d-scr)}
 #view.short .synDev .devHead{display:none} #view.short .synDev{padding:4px 5px 3px;gap:3px} #view.short .synTabs,#view.short .synTabs .key{height:26px}
 #view.tiny .synDev .disp{min-height:0} .synDev .disp.gone canvas{visibility:hidden} #view.short .kgrid.synGrid{grid-auto-rows:58px;gap:2px 4px;--synrow:58px} #view.short .synGrid{--kvh:11px;--klh:12px} #view.short .synGrid .knob svg{width:34px;height:34px} #view.short .synGrid .selr{padding-top:2px} #view.short .synGrid .selr .sw{height:26px} #view.tiny .soundView{gap:5px}
-.mapRow .mchip{flex:0 1 auto;min-width:0;overflow:hidden;font-size:12px;padding:0 7px} .mapRow .madd{flex:none;padding:0 10px}
-.mapRow{display:flex;gap:4px;height:34px;align-items:stretch;min-width:0} .mapHint{flex:1;min-width:0;display:flex;align-items:center;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-.mchip b{font-weight:500;font-family:var(--font-lcd)} .madd{flex:none} .mapTip{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden}
-.srcbtn{display:flex;align-items:center;gap:7px;justify-content:center} .sdot{width:9px;height:9px;border-radius:50%;flex:none}
+
+ .sdot{width:9px;height:9px;border-radius:50%;flex:none}
 .synPages{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))} .synPages .key{width:100%;padding:0 2px;font-size:12px;white-space:nowrap} @media (max-width:400px){.synPages .key{font-size:10.5px;letter-spacing:-.02em}}
 .synTabs{display:flex;gap:4px;height:30px;flex:none} .synTabs .key{flex:1;height:30px;padding:0 4px;font-size:12px;min-width:0} .synInfo{flex:1;display:flex;align-items:center;padding:0 10px;font:500 11.5px var(--font-lcd);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Map's rows take exactly the space of what they replace (page keys, the faceplate's preset line), so nothing moves */
-.mapAmt.param{padding:2px 9px;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow:hidden} .mapAmt.param .prow{flex:none;line-height:13px} .mapAmt.param .ptrack{flex:none;margin-top:0;height:4px;background:rgba(255,255,255,.16)} .mapAmt.param .pfill{background:var(--accent)} .soundView>.mapRow{height:30px} .synDev>.mapRow{height:28px} .mapRow>.key,.mapRow>.lcdbox,.mapRow .mapAmt{height:100%;min-height:0} .synDev>.mapRow .key{font-size:11.5px}
-.mapBar{display:flex;flex-direction:column;gap:4px;flex:none} .mapRow{display:flex;gap:4px;height:34px;align-items:stretch;min-width:0} .mapRow::-webkit-scrollbar{display:none}
-.mapLab{flex:0 1 auto;min-width:60px;max-width:120px;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;padding:0 8px;font:500 12px var(--font-lcd);color:var(--accent);white-space:nowrap}
-.mchip{flex:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap} .mchip i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
-.msrcs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0} .msrcs::-webkit-scrollbar{display:none} .mdone{margin-left:auto;flex:none}
-.mapAmt{flex:1;min-width:0;height:100%} .mapAmt .prow{font-size:11px} .mapRow .key.mx{color:var(--rec)}
+
 .knob .km{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.95}
 .synGrid .modded .klab::after,.dev .modded .klab::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:1px}
 /* ---------- synth faceplates (ui/skins.js): each engine its own instrument. Shapes are shared; only looks differ ---------- */
 .synDev>.synPages{height:28px} .synDev>.synPages .key{height:28px}
-.engKey{flex-direction:column;gap:1px;align-items:flex-start} .engKey small{font-size:7.5px;line-height:1;letter-spacing:.24em;text-transform:uppercase;opacity:.75;white-space:nowrap;display:block} .engKey .car{position:absolute;opacity:0}
-.synDev .engKey{position:relative;padding-right:10px} .synDev .engKey::after{content:'▾';position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:9px;opacity:.6}
+
 .knob.sk .kt line{stroke:var(--d-ink2);stroke-width:1.1;stroke-linecap:round} .knob.sk .kd{fill:var(--d-track)} .knob.sk .kd.on{fill:var(--d-ring)}
 .knob.sk .kr{fill:none;stroke:var(--d-track);stroke-width:3;stroke-dasharray:75 100;stroke-linecap:round} .knob.sk .kv{fill:none;stroke:var(--d-ring);stroke-width:3;stroke-linecap:round}
 .knob.sk .kdot{fill:var(--kc,var(--d-ring))} .knob.sk .kcap{fill:var(--kc,var(--d-ring))} .knob.sk .kmark{fill:var(--km,#fff)}
@@ -120,14 +109,12 @@ body{font-variant-numeric:tabular-nums}
 /* switches: the second setting up (or right), its label lit */
 .selr.swk .sw{background:none!important;border:0!important;box-shadow:none!important;max-width:none;height:auto;flex-direction:column;gap:1px;overflow:visible} #view.short .selr.swk .sw{height:auto;margin-top:0} .selr.swk .klab{margin-top:0}
 .swk .sw>b{font:700 8px/9px var(--sw-font,var(--font-ui));letter-spacing:.08em;text-transform:uppercase;color:var(--d-ink2);opacity:.75;white-space:nowrap} .swk .sw>b.on{color:var(--d-ring);opacity:1}
-.selr .sw>.slot{flex:none;overflow:visible} .sw-paddle .slot{width:20px;height:26px;border-radius:3px;background:#0a0908;box-shadow:inset 0 2px 4px #000;display:block;position:relative}
-.sw-paddle .slot i{position:absolute;left:3px;right:3px;height:12px;border-radius:2px;background:linear-gradient(180deg,#f2ead6,#a99f86);box-shadow:0 2px 0 #3b362c} .sw-paddle .slot i.up{top:3px} .sw-paddle .slot i.dn{bottom:3px;box-shadow:0 -1px 0 #3b362c;background:linear-gradient(0deg,#f2ead6,#a99f86)}
-.sw-lever svg{width:28px;height:28px;display:block} .selr.sw-rotary .sw{width:100%;padding:0} .sw-rotary .rot{width:100%;max-width:84px;height:auto;display:block;overflow:visible} .sw-rotary .rot text{font:700 7.5px var(--sw-font,var(--font-ui));fill:var(--d-ink2);letter-spacing:.04em} .sw-rotary .rot text.on{fill:var(--d-ring)}
-#view.short .sw-rotary .rot{max-width:52px}
-.selr.sw-slide .sw{width:100%;gap:3px;padding:0;align-items:center} .sw-slide .track,.selr .sw>.pls{align-self:center} .sw-slide .track{position:relative;display:block;width:100%;max-width:84px;height:22px;border-radius:11px;background:var(--sl-bg,#0b0b0b);box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
-.sw-slide .track i{position:absolute;top:3px;height:16px;border-radius:8px;background:var(--sl-th,#efe9d6);box-shadow:0 1px 2px rgba(0,0,0,.5)}
-.selr .sw>.pls{display:flex;gap:2px;width:100%;max-width:84px;overflow:visible;line-height:10px} .sw-slide .pls b:first-child:nth-last-child(2){text-align:left;padding-left:3px} .sw-slide .pls b:last-child:nth-child(2){text-align:right;padding-right:3px} .sw-slide .pls b{flex:1;text-align:center;font:700 7.5px/10px var(--sw-font,var(--font-ui));text-transform:uppercase;letter-spacing:.02em;color:var(--d-ink2);opacity:.8;white-space:nowrap;overflow:hidden} .sw-slide .pls b.on{color:var(--d-ring);opacity:1}
-#view.short .sw-paddle .slot{height:18px;width:18px} #view.short .sw-paddle .slot i{height:8px;left:2px;right:2px} #view.short .sw-paddle .slot i.up{top:2px} #view.short .sw-paddle .slot i.dn{bottom:2px} #view.short .sw-lever svg{width:18px;height:18px} #view.short .swk .sw>b{font-size:7px;line-height:7px} #view.short .selr.swk .sw{gap:0}
+.selr .sw>.slot{flex:none;overflow:visible}
+
+ .selr .sw>.pls{align-self:center}
+
+.selr .sw>.pls{display:flex;gap:2px;width:100%;max-width:84px;overflow:visible;line-height:10px}
+     #view.short .swk .sw>b{font-size:7px;line-height:7px} #view.short .selr.swk .sw{gap:0}
 .jacks{display:flex;justify-content:space-around;flex:none;height:26px;align-items:center;border-top:1px solid rgba(0,0,0,.15);padding-top:4px} .jacks span{display:flex;flex-direction:column;align-items:center;gap:1px;font:400 7.5px var(--font-lcd);color:#3d4146}
 .jacks i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#050505 0 3px,#9ca0a5 3.4px 4.4px,#e6e8ea 4.8px 5.6px,#6c7075 6px)} #view.short .jacks{display:none}
 
@@ -143,7 +130,7 @@ body{font-variant-numeric:tabular-nums}
 .knob.sk .vkd{fill:#f4f4f2}
 
 /* Granular: an aluminium module between rails, knurled knobs, bat levers, a black-and-teal display, its patch points */
-#view.short .synDev[data-eng="gr"]{padding-top:14px;padding-bottom:12px} .synDev[data-eng="gr"] .synPages.capkeys{padding-top:2px} .synDev[data-eng="gr"] .synPages.capkeys .key{line-height:13px!important;overflow:visible} .synDev[data-eng="gr"]::before{top:0} .synDev[data-eng="gr"]::after{top:auto;bottom:0}
+#view.short .synDev[data-eng="gr"]{padding-top:14px;padding-bottom:12px}   .synDev[data-eng="gr"]::before{top:0} .synDev[data-eng="gr"]::after{top:auto;bottom:0}
 #view.short .synDev[data-eng="gr"] .klab{font-size:10px} .synDev[data-eng="gr"] .klab{font:700 11px/12px "Space Grotesk",var(--font-ui);letter-spacing:.01em;text-transform:lowercase;color:#141618}
 
 /* Sub: drum-machine panel with its colour band, ridged knobs with coloured caps, slide switches, a red LED matrix */
@@ -152,16 +139,13 @@ body{font-variant-numeric:tabular-nums}
 
 /* FX: an off-white pocket device, big flat coloured knobs, rounded keys, an 8-bit pixel screen, a Play key */
 /* page keys as the faceplates' own buttons: a cap with its light, the name printed underneath (FM keeps its membrane keys with the name on them) */
-.synDev>.synPages.capkeys{height:auto} .synDev .synPages.capkeys .key{height:auto!important;min-height:0;background:none!important;border:0!important;box-shadow:none!important;outline:0!important;transform:none!important;flex-direction:column;justify-content:flex-start;gap:3px;padding:0!important;position:relative;color:var(--d-ink)!important;font-size:9.5px;line-height:11px}
-.synPages.capkeys .key::before{content:''!important;display:block;align-self:stretch;width:auto!important;height:18px!important;flex:none;margin:0!important;border-radius:3px!important;background:var(--cap)!important;box-shadow:var(--capsh,0 2px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25))!important}
-.synPages.capkeys .key::after{content:'';position:absolute;top:6.5px;left:50%;width:var(--ledw,5px);height:5px;margin-left:calc(var(--ledw,5px) / -2);border-radius:var(--ledr,50%);background:var(--ledoff,rgba(0,0,0,.4))}
-.synDev .synPages.capkeys .key.nf{outline:2px solid var(--d-ring,var(--accent))!important;outline-offset:2px!important;border-radius:3px}   /* the d-pad's cursor on a page key */
-.synPages.capkeys .key.on::after{background:var(--ledon,#ff3b2a);box-shadow:0 0 6px var(--ledon,#ff3b2a)} .synPages.capkeys .key.on{color:var(--d-ink)!important}
-#view.tiny .synPages.capkeys .key::before{height:12px!important} #view.tiny .synPages.capkeys .key::after{top:3.5px} #view.tiny .synDev .synPages.capkeys .key{font-size:8.5px;line-height:9px;gap:2px}
+
+   /* the d-pad's cursor on a page key */
+
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .g4 .btn{padding:0 6px;min-width:0}
 .g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px} .g5 .btn{padding:0 4px;min-width:0}
 .btn.theme{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px} .btn.theme.on{background:linear-gradient(180deg,var(--on1),var(--on2));color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-ring)}
-.swd{width:12px;height:12px;border-radius:50%;flex:none;background:var(--sa);box-shadow:0 0 0 2px var(--sb),0 0 6px var(--sa)}
+
 /* pad styles: dark (default), tinted with the pad's colour, or fully coloured */
 body[data-pads="tint"] .pad:not(.empty){background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 20%,#323237),color-mix(in srgb,var(--pc) 13%,#28282c) 60%,color-mix(in srgb,var(--pc) 10%,#242428))}
 body[data-pads="bright"] .pad:not(.empty){background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 62%,#3a3a3f),color-mix(in srgb,var(--pc) 48%,#2a2a2e))} body[data-pads="bright"] .pad:not(.empty) .nm,body[data-pads="bright"] .pad:not(.empty) .pn{color:#111;text-shadow:0 1px 0 rgba(255,255,255,.2)}
@@ -220,36 +204,36 @@ body[data-pads="tint"] .pad.hit,body[data-pads="bright"] .pad.hit,body[data-pads
 :root[data-theme="6000"]{color-scheme:light;--on1:#fffaf0;--on2:#eee6cf;--edge:#7f796c;--print:#3e3a33;--led-off:#b3ab98;--ink:#eef2ff;--rec:#d63a2b;--keyink:#2b2823}
 [data-theme="6000"],[data-theme="6000"] body{background:#d9d4c6}
 [data-theme="6000"] #app{border-left:7px solid #6b3a1e;border-right:7px solid #6b3a1e;border-image:linear-gradient(180deg,#8a4d27,#5e321a 40%,#7a4322 70%,#4f2914) 1}
-[data-theme="6000"] :is(.btn,.key):not(:is(.dev,.cwin,.synDev,.list) *),[data-theme="6000"] #tabs button,[data-theme="6000"] #top button{color:var(--keyink);background:linear-gradient(180deg,#f6f1e3,#ddd6c2);border:1px solid #7f796c;box-shadow:0 2px 0 #9e9785,inset 0 1px 0 #fff;text-shadow:none}
-[data-theme="6000"] :is(.btn,.key).on:not(:is(.dev,.cwin,.synDev,.list) *),[data-theme="6000"] #tabs button.on{background:linear-gradient(180deg,#fffaf0,#eee6cf);color:#b0261a}
-[data-theme="6000"] :is(.btn,.key):disabled:not(:is(.dev,.cwin,.synDev,.list) *){opacity:.5}
+[data-theme="6000"] :is(.btn,.key):not(:is(.dev,.synDev,.list) *),[data-theme="6000"] #tabs button,[data-theme="6000"] #top button{color:var(--keyink);background:linear-gradient(180deg,#f6f1e3,#ddd6c2);border:1px solid #7f796c;box-shadow:0 2px 0 #9e9785,inset 0 1px 0 #fff;text-shadow:none}
+[data-theme="6000"] :is(.btn,.key).on:not(:is(.dev,.synDev,.list) *),[data-theme="6000"] #tabs button.on{background:linear-gradient(180deg,#fffaf0,#eee6cf);color:#b0261a}
+[data-theme="6000"] :is(.btn,.key):disabled:not(:is(.dev,.synDev,.list) *){opacity:.5}
 [data-theme="6000"] #tabs button::before{background:#b9b09c} [data-theme="6000"] #tabs button.on::before{background:#e2382a;box-shadow:0 0 6px #ff4a3a}
 [data-theme="6000"] #top button svg{color:var(--keyink)} [data-theme="6000"] #top button small,[data-theme="6000"] #top button span{color:#6b665a}
 [data-theme="6000"] #top #bRec{background:linear-gradient(180deg,#e2483a,#b52a1f);color:#fff;border-color:#6e1610;box-shadow:0 2px 0 #7a1a12} [data-theme="6000"] #top #bRec svg{color:#fff;fill:#fff}
 [data-theme="6000"] .padsView{background:#a8aaa7;border-radius:3px;padding:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 [data-theme="6000"] .pad{background:linear-gradient(180deg,#8f908d,#7f807d);border:1px solid #5a5b59;box-shadow:0 3px 0 #5c5d5b,inset 0 1px 0 rgba(255,255,255,.25);border-radius:2px}
-[data-theme="6000"] .pad .pn{color:#232323;font-family:"Archivo Narrow",var(--font-ui);font-weight:700} [data-theme="6000"] .pad .nm{color:#1b1b1b;font-weight:700;text-transform:uppercase;font-size:10.5px}
+[data-theme="6000"] .pad .pn{color:#232323;font-family:var(--font-ui);font-weight:700} [data-theme="6000"] .pad .nm{color:#1b1b1b;font-weight:700;text-transform:uppercase;font-size:10.5px}
 [data-theme="6000"] .pad.sel{box-shadow:0 3px 0 #5c5d5b,inset 0 0 0 2px #e2382a} [data-theme="6000"] .pad.sel .pn{color:#b0261a}
 [data-theme="6000"] .pad.empty{background:linear-gradient(180deg,#9c9d9a,#8e8f8c)} [data-theme="6000"] .pad.empty .nm{color:#4a4b49}
 [data-theme="6000"] .pad.hit,[data-theme="6000"] .pad.held{background:linear-gradient(180deg,#9a9b98,#8a8b88)}
-[data-theme="6000"] .scr:not(:is(.dev,.cwin,.synDev,.list) *),[data-theme="6000"] .lcdbox:not(:is(.dev,.cwin,.synDev,.list) *){border:3px solid #ece7da;outline:1px solid #8a8476;box-shadow:inset 0 0 12px rgba(0,0,20,.5)}
-[data-theme="6000"] .knob:not(:is(.dev,.cwin,.synDev,.list) *) .kval{color:#1f1d19} [data-theme="6000"] :is(.knob,.selr):not(:is(.dev,.cwin,.synDev,.list) *) .klab{color:#3e3a33}
-[data-theme="6000"] .selr:not(:is(.dev,.cwin,.synDev,.list) *) .sw{border:2px solid #ece7da;outline:1px solid #8a8476}
+[data-theme="6000"] .scr:not(:is(.dev,.synDev,.list) *),[data-theme="6000"] .lcdbox:not(:is(.dev,.synDev,.list) *){border:3px solid #ece7da;outline:1px solid #8a8476;box-shadow:inset 0 0 12px rgba(0,0,20,.5)}
+[data-theme="6000"] .knob:not(:is(.dev,.synDev,.list) *) .kval{color:#1f1d19} [data-theme="6000"] :is(.knob,.selr):not(:is(.dev,.synDev,.list) *) .klab{color:#3e3a33}
+[data-theme="6000"] .selr:not(:is(.dev,.synDev,.list) *) .sw{border:2px solid #ece7da;outline:1px solid #8a8476}
 [data-theme="6000"] #scenes>*{color:#2b2823} [data-theme="6000"] #scenes>* :is(b,span,i,em){color:inherit}
-[data-theme="6000"] .lcdbox:not(:is(.dev,.cwin,.synDev) *),[data-theme="6000"] .lcdbox:not(:is(.dev,.cwin,.synDev) *) *{color:#eef2ff}
+[data-theme="6000"] .lcdbox:not(:is(.dev,.synDev) *),[data-theme="6000"] .lcdbox:not(:is(.dev,.synDev) *) *{color:#eef2ff}
 [data-theme="6000"] .detail .knob .kval{color:#1f1d19} [data-theme="6000"] .detail .knob .klab{color:#3e3a33}
 [data-theme="6000"] .shTitle .btn,[data-theme="6000"] .shTitle .key{color:var(--keyink)} [data-theme="6000"] #top button>b{color:var(--keyink)}
 [data-theme="6000"] .slots .key .lcd{color:#6b665a!important} [data-theme="6000"] .slots .key.on .lcd{color:#b0261a!important}
-[data-theme="6000"] .selr:not(:is(.dev,.cwin,.synDev) *) .sw>span{color:#eef2ff}
-[data-theme="6000"] .cx .detail .knob .kval{color:#1f1d19} [data-theme="6000"] .cx .detail .knob .klab{color:#3e3a33}
-[data-theme="6000"] .dev,[data-theme="6000"] .cwin,[data-theme="6000"] .synDev{--keyhi:#3b3b41;--keylo:#2a2a2f;--edge:#09090a;--ink:#ece8e0;--print:#a29d93;--led-off:#3a2f2b;--bg:#0a0a0b;--panel:#111113;--raised:#19191c;--raised2:#222226;--line:#2c2b30;--mute:#9b968d;--dim:#56534e;--on1:color-mix(in srgb,var(--accent) 22%,#38362f);--on2:color-mix(in srgb,var(--accent) 16%,#2a2722)}
+[data-theme="6000"] .selr:not(:is(.dev,.synDev) *) .sw>span{color:#eef2ff}
+
+[data-theme="6000"] .dev,[data-theme="6000"] .synDev{--keyhi:#3b3b41;--keylo:#2a2a2f;--edge:#09090a;--ink:#ece8e0;--print:#a29d93;--led-off:#3a2f2b;--bg:#0a0a0b;--panel:#111113;--raised:#19191c;--raised2:#222226;--line:#2c2b30;--mute:#9b968d;--dim:#56534e;--on1:color-mix(in srgb,var(--accent) 22%,#38362f);--on2:color-mix(in srgb,var(--accent) 16%,#2a2722)}
 [data-theme="6000"] #sheet .card .btn{color:var(--keyink)} [data-theme="6000"] #sheet .card .btn.on,[data-theme="6000"] #sheet .card :is(.g2,.g3,.g4):not(.hrow)>.btn.on{color:#b0261a;background:linear-gradient(180deg,#fffaf0,#eee6cf)}
 [data-theme="6000"] #sheet .card .btn.warn{color:#b0261a} [data-theme="6000"] #sheet .card .btn:disabled{opacity:.5}
 [data-theme="6000"] .slot.sel{box-shadow:0 2px 0 #9e9785,inset 0 0 0 2px #e2382a} [data-theme="6000"] .slot.sel .num{color:#b0261a}
 [data-theme="6000"] .cpu,[data-theme="6000"] #top .lsub{color:#4a463e}
 /* hardware-style labels: every key's legend in capitals (keys that show a name or a value keep it as written) */
 .btn,.key,#tabs button{text-transform:uppercase;letter-spacing:.02em} .key.sm{letter-spacing:0} .toolbar .key,.shTitle .btn{letter-spacing:0} .shTitle .btn{padding:0 9px} .key.modeKey{text-transform:none;letter-spacing:normal} .stepPal .key{padding-left:3px;padding-right:3px;gap:3px} .btn .lsub,.btn .fxn,.key .fxn,.btn i,.key i{text-transform:none;letter-spacing:normal}
-.btn.presetLcd,.lanebox,.dbtns .btn,.dbtns .key,.key.lcd,.scopebox,.btn.mchip,.btn.lcdbox,.btn.cellBtn,.btn.srcbtn,.sheet .list .btn,.btn.eqt,.btn.cstripvu,.sname,.btn.scbtn{text-transform:none;letter-spacing:normal}
+.lanebox,.key.lcd,.scopebox,.btn.lcdbox,.btn.cellBtn,.sheet .list .btn,.sname{text-transform:none;letter-spacing:normal}
 #tabs button::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--led-off)}
 #tabs button.on{color:var(--ink)} #tabs button.on::before{background:var(--accent);box-shadow:0 0 6px var(--accent)}
 
@@ -275,7 +259,7 @@ body[data-pads="tint"] .pad.hit,body[data-pads="bright"] .pad.hit,body[data-pads
 ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;line-height:1.4;color:var(--fg)} ul.log li::marker{color:var(--accent)} .newTag{color:var(--accent);font-weight:700}
 #numEntry{position:fixed;inset:0;z-index:90;pointer-events:none;background:rgba(0,0,0,.35);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 64px) 16px 0}
 .numbox{pointer-events:auto;width:100%;max-width:340px;background:var(--raised);border:1px solid #000;border-radius:6px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-.numlab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+
 .numrow{display:flex;gap:6px;align-items:center} .numrow .textin{flex:1;font-variant-numeric:tabular-nums} .numrow .btn{flex:none;height:34px;padding:0 14px}
 .numunit{font-size:13px;opacity:.75;min-width:26px}
 .knob.nf,.knob.ne,.selr.nf,.selr.ne,.fader.nf,.fader.ne{border-radius:4px}
@@ -317,20 +301,12 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 /* number boxes (the small size); the Multiband's compact panel: little knobs close together, grouped by band */
 .nbox{height:28px;min-width:0;border-radius:4px;background:var(--d-scr,#0b0b0c);border:1px solid #000;box-shadow:inset 0 1px 4px rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--d-ring,var(--accent));font:600 12px var(--font-lcd);overflow:hidden;white-space:nowrap}
 .nbox .nval{overflow:hidden;text-overflow:ellipsis;padding:0 3px} .nbox.drag{border-color:var(--d-ring,var(--accent))}
-.mbp{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-.mbset{display:grid;grid-template-columns:1fr 1.15fr 1fr 1.15fr 1fr;gap:4px;align-items:center}
-.mbset .msel{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0} .mbset .msel .sw{height:24px;width:100%;font-size:10.5px;display:flex;align-items:center;justify-content:center;padding:0 2px} .mbset .msel .klab{display:none}
-.mbbands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.mbband{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:3px 2px 2px;min-width:0} .mbband.cur{border-color:color-mix(in srgb,var(--d-ring,var(--accent)) 55%,transparent)} .mbband.off .mbk{opacity:.4}
-.mbbh{display:flex;align-items:center;justify-content:space-between;padding:0 4px 2px;min-height:20px} .mbbn{background:none;border:0;padding:2px 0;font:700 10px var(--font-ui);letter-spacing:.08em;color:var(--d-ink2,var(--dim));cursor:pointer} .mbband.cur .mbbn{color:var(--d-ink,var(--ink))}
-.mbbh .mbpw{height:17px;min-height:17px;font-size:8.5px;padding:0 5px;letter-spacing:.04em}
-.mbk{display:grid;grid-template-columns:1fr 1fr;gap:0 1px} .mbk .knob{padding:1px 0;--kvh:11px;--klh:11px} .mbk .knob svg{width:38px;height:38px} .mbk .knob.sm svg{width:28px;height:28px;margin:5px 0}
-.mbk .knob .kval{font-size:9.5px;line-height:11px} .mbk .knob .klab{font-size:8.5px;line-height:10px} .mbset .knob svg{width:28px;height:28px} .mbset .knob .kval{font-size:9.5px} .mbset .knob .klab{font-size:8.5px}
-.mbbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center} .knob.big svg{width:52px;height:52px}
-#view.snug .mbdev .fxvrow{height:72px} #view.snug .mbp{gap:4px;margin-top:2px} #view.snug .mbk .knob svg{width:30px;height:30px} #view.snug .mbk .knob.sm svg{width:24px;height:24px;margin:3px 0} #view.snug .knob.big svg{width:40px;height:40px} #view.snug .mbbig .cell .klab{display:none}
-#view.cramp .mbbands{grid-template-rows:auto auto;gap:3px 5px} #view.cramp .mbband{display:contents} #view.cramp .mbbh{grid-row:1;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:2px 4px} #view.cramp .mbband.cur .mbbh{border-color:color-mix(in srgb,var(--d-ring,var(--accent)) 55%,transparent)} #view.cramp .mbband:not(.cur) .mbk{display:none} #view.cramp .mbband.cur .mbk{grid-row:2;grid-column:1/-1;grid-template-columns:repeat(8,minmax(0,1fr));background:rgba(0,0,0,.18);border-radius:6px;padding:2px 0} #view.cramp .mbband.off .mbk{opacity:.4}
-#view.short .mbk .knob svg{width:30px;height:30px} #view.short .mbk .knob.sm svg{width:24px;height:24px;margin:3px 0} #view.short .mbk .knob .klab{display:none} #view.short .knob.big svg{width:38px;height:38px} #view.short .mbset .knob svg{width:22px;height:22px} #view.short .mbset .knob .klab{display:none}
-#view.cramp .mbdev .fxvrow{height:58px} #view.short .mbdev .fxvrow{display:none} #view.short .mbset .msel .sw{height:20px} #view.short .mbbh{min-height:18px;padding-top:1px;padding-bottom:1px} #view.short .mbp{gap:3px} #view.tiny .mbk .knob.sm svg{margin:1px 0} #view.tiny .mbdev{padding-bottom:2px} #view.cramp .mbk .knob .kval{font-size:8.5px} #view.cramp .mbk .knob .klab{display:block} #view.cramp .mbset .knob svg{width:22px;height:22px} #view.cramp .mbset .knob .klab{display:none} #view.cramp .knob.big svg{width:34px;height:34px}
+
+ .knob.big svg{width:52px;height:52px}
+    #view.snug .knob.big svg{width:40px;height:40px}
+
+   #view.short .knob.big svg{width:38px;height:38px}
+           #view.cramp .knob.big svg{width:34px;height:34px}
 .padScope{display:none;flex:1 1 0;min-width:0;padding:0} @media (max-width:460px){.padScope{display:block}}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 0;min-height:0;width:100%;max-height:calc(100cqw * 1.45);margin:auto 0;touch-action:none}   /* the gaps too: two fingers on the pads are never a pinch */
 .pad{--pc:#888;border-radius:3px;background:linear-gradient(180deg,#323237,#28282c 60%,#242428);border:1px solid #070708;
@@ -370,7 +346,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .lnb.on{box-shadow:inset 0 0 0 1.5px var(--ink)} .lnb .L{font:600 20px/1 var(--font-ui);grid-row:span 2;padding-top:2px}
 .lnb canvas{width:100%;height:44px;display:block;border-radius:3px;background:rgba(0,0,0,.35)} .lnb.empty canvas{opacity:.45}
 .lnb .nm{font:400 10.5px var(--font-lcd);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .lnb .nm span{margin-right:7px}
-.lnseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px} .lnseg .tk{height:32px;border-radius:16px}
+
 .lnpads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .lnpad{height:58px;border-radius:5px;background:var(--panel);border:1px solid var(--line);padding:7px 8px;font:500 11.5px var(--font-ui);color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;min-width:0}
 .lnpad i{display:block;width:14px;height:3px;border-radius:2px;flex:none} .lnpad span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lnpad small{font:400 10px var(--font-lcd);color:var(--mute);white-space:nowrap}
@@ -398,20 +374,20 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .ln2 .l button.on::after{content:'';position:absolute;right:-1px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--raised);border-left:0}
 .ln2 .r{display:flex;flex-direction:column;gap:7px;padding:8px 10px 10px;min-width:0}
 .ln2 .r .rt{font:400 10.5px var(--font-lcd);color:var(--mute);letter-spacing:.06em;text-transform:uppercase;padding:4px 2px 2px}
-:is(.ln2 .r,.lnseg) .tk{border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
-:is(.ln2 .r,.lnseg) .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none} .ln2 .r .tk.on b{box-shadow:none}
+:is(.ln2 .r) .tk{border:0;border-radius:var(--i-rs);background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.2);color:var(--ink);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
+:is(.ln2 .r) .tk.on{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:none} .ln2 .r .tk.on b{box-shadow:none}
 .ln2 .r .tk{height:38px;padding:0 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%} .ln2 .r .tk span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ln2 .r .tk b{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);flex:none}
 #view.cramp .tlkeys .key{height:40px} #view.cramp .tlrow .sdtabs button{height:24px}
 .tlwrap{flex:1;min-height:120px}
 .tlwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .tlglow{position:absolute;inset:0;pointer-events:none} .tlglow>div{position:absolute;left:0;right:0;overflow:hidden}
-.litr{position:absolute;left:0;right:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 22%,transparent) 0 50px,color-mix(in srgb,var(--lc) 7%,transparent) 50px)} .litr i{position:absolute;left:4px;top:calc(50% - 4px);width:3px;height:8px;background:var(--lc);box-shadow:0 0 6px var(--lc)}
+.litr{position:absolute;left:0;right:0;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 22%,transparent) 0 50px,color-mix(in srgb,var(--lc) 7%,transparent) 50px)} .litr.pk{background:linear-gradient(90deg,transparent 0 var(--lw,50px),color-mix(in srgb,var(--lc) 7%,transparent) var(--lw,50px))} .litr.pk i::after{content:attr(data-n);position:absolute;right:calc(3*var(--u,1px) - 1px);top:var(--ny);transform:translateY(-50%);font:normal 400 11px/1 var(--font-lcd);color:#0A0A09} .litr i{position:absolute;left:4px;top:calc(50% - 4px);width:3px;height:8px;background:var(--lc);box-shadow:0 0 6px var(--lc)}
 .litn{position:absolute;border-radius:2px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 0 8px rgba(255,255,255,.35)}   /* a playing note: a touch brighter, a fine edge */
 .tlhead{position:absolute;left:0;top:0;bottom:0;width:1.5px;background:var(--ink);box-shadow:0 0 6px rgba(var(--ink-rgb),.7),0 0 1px rgba(var(--ink-rgb),.9);display:none;pointer-events:none;will-change:transform}
 
 /* ---------- sound ---------- */
-.soundView,.fxView,.mixView{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+.soundView,.fxView{height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
 .shead{display:flex;gap:6px;align-items:center;flex:none;height:34px}
 .shead input,.textin{height:34px;width:100%;min-width:0;border-radius:3px;background:var(--bg);border:1px solid #000;box-shadow:inset 0 1px 6px rgba(0,0,0,.8);padding:0 10px;font:500 16px var(--font-lcd);color:var(--accent)}
 .textin{font-family:var(--font-ui);font-size:16px;color:var(--ink)}
@@ -423,10 +399,10 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 #view.short .selr .sw{height:28px}
 #view.short .disp{min-height:0}
 #view.tiny .disp{min-height:44px}
-.chopView{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+
 .chopwave{flex:1;min-height:90px;position:relative}
 .chopwave canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.dispKey{position:absolute;top:5px;right:5px;height:24px;min-width:0;padding:0 9px;font-size:11px;opacity:.95;z-index:1} #view.tiny .dispKey{height:20px;font-size:10px}
+
 .zbtns{position:absolute;right:5px;bottom:20px;display:flex;gap:4px}
 .zbtns .key{height:26px;min-width:30px;padding:0 6px;opacity:.9}
 .spads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:36px;gap:6px 5px;flex:none}
@@ -437,8 +413,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .spad.hit{transform:translateY(2px);box-shadow:0 1px 0 #050506}
 .spad.hit::after{transition:none;background:var(--pc);box-shadow:0 0 8px var(--pc),0 0 2px #fff}
 .spad:disabled{opacity:.3}
-.spads .chopgo,.spads .spempty{grid-column:1/-1;grid-row:span 2;height:auto}
-.spempty{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;text-align:center}
+
 #view.short .spads{grid-auto-rows:30px;gap:5px}
 #view.short .chopwave{min-height:60px}
 #view.tiny .chopwave{display:block}
@@ -458,8 +433,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 #view.tiny .detail .dk{grid-template-columns:repeat(3,34px);gap:2px}
 #view.tiny .detail .knob svg{width:30px;height:30px}
 #view.tiny .detail .knob .klab{display:none}
-#view.tiny .detail .dbtns{flex-direction:row}
-#view.tiny .detail .dbtns>*{flex:1 1 0;min-width:0}
+
 #view.tiny .sname em{visibility:hidden}
 .console.slideL{animation:slideL .14s ease-out}.console.slideR{animation:slideR .14s ease-out}
 @keyframes slideL{from{transform:translateX(18px);opacity:.4}}@keyframes slideR{from{transform:translateX(-18px);opacity:.4}}
@@ -492,13 +466,11 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .dev .selr .sw{background:var(--d-sw)} .dev .selr .sw>span{color:var(--d-swink)}
 .kgrid.k8{grid-template-columns:repeat(8,minmax(0,1fr))} .synGrid{--synrow:80px} .synGrid .span2{align-self:center}
 .grid .pad,.spk{touch-action:none}   /* several fingers on the pads are never a page gesture */
-.mbTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 2px} .mbTabs .key{padding:0 2px}
+
 .stepPal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 2px} .stepPal .key{padding:0 2px;font-size:11px;white-space:nowrap} .stepPal i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 .dev.dconsole [data-p^="LF "] .kb{fill:#5a3b26} .dev.dconsole [data-p^="LMF "] .kb{fill:#2f5fae} .dev.dconsole [data-p^="HMF "] .kb{fill:#2f8a4a} .dev.dconsole [data-p^="HF "] .kb{fill:#b8322a}
 .dev.stripes{box-shadow:inset 0 3px 0 #e8913c,inset 0 6px 0 #2b2b2e,inset 0 8px 0 #f2efe6,inset 0 -1px 0 rgba(0,0,0,.45),0 3px 0 #050506,0 6px 14px rgba(0,0,0,.35)}
-.devgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;line-height:1.1}
-.devgrid button b{font:700 12px var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.devgrid button i{font:500 10px var(--font-ui);font-style:normal;opacity:.7}
+
 .mswatch{flex:none;width:34px;height:26px;border-radius:3px;border:1px solid #000;margin-right:10px}
 #view.short .dev{padding:10px 8px 6px;gap:6px} #view.short .dev .blurb{display:none} #view.short .dev .devHead{height:26px}
 .fxHead{display:flex;gap:6px;align-items:center;flex:none;height:30px}
@@ -517,274 +489,59 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .sname em{font:400 9.5px/11px var(--font-lcd);font-style:normal;color:var(--mute)}
 .sname b{font:600 10px/11px var(--font-ui);max-width:100%;width:100%;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;word-break:normal;max-height:22px}
 .fxn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nar{font-family:"Barlow Semi Condensed",var(--font-ui)!important}
 .sname i{display:block;width:70%;height:2px;border-radius:1px;align-self:end}
 .ms2{display:flex;gap:2px;width:100%;justify-content:center}
 .ms2 button{width:19px;height:19px;border-radius:2px;background:linear-gradient(180deg,var(--keyhi),var(--keylo));border:1px solid #050506;font:700 9px var(--font-ui);color:var(--print)}
 .ms2 button.m.on{background:var(--rec);color:#2b0707} .ms2 button.s.on{background:var(--accent);color:var(--accent-ink)}
 .detail{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center}
 .detail .dk{display:grid;grid-template-columns:repeat(3,64px);gap:4px;justify-content:end}
-.detail .dbtns{display:flex;flex-direction:column;gap:5px;min-width:0}
-.detail .dbtns .key{width:100%;justify-content:flex-start}
-/* the console (ui/console.js): a desk's window in the mixer. Grey steel, tape names, coloured caps */
-.mixView.cx{--pn:#3b4046;--pn2:#2d3136;--cink:#eef0f2;--cink2:#a9b0b8;--d-ink2:#a9b0b8;--d-ring:#fff;--sw-font:"Archivo Narrow"}
-.cx .cwin{flex:1;min-height:0;box-sizing:border-box;border-radius:5px;background:linear-gradient(180deg,var(--pn),var(--pn2));border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);padding:5px;display:flex;flex-direction:column;gap:5px;overflow:hidden;color:var(--cink)}
-.cx .ctop{display:flex;align-items:center;gap:6px;height:24px;flex:none}
-.cx .cbadge{height:24px;padding:0 4px;background:none;border:0;font:700 11px "Archivo Narrow",var(--font-ui);letter-spacing:.18em;color:#fff;display:flex;align-items:center;white-space:nowrap} .cx .cbadge small{font-size:8px;letter-spacing:.2em;color:var(--cink2);margin-left:6px}
-.cx .cseg{display:flex;gap:3px;margin-left:auto}
-.cx .cbtn{height:22px;padding:0 8px;border-radius:2px;background:#24272b;border:1px solid #111;color:var(--cink2);font:700 10px "Archivo Narrow",var(--font-ui);letter-spacing:.1em;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.cx .cbtn.on{background:#e9ecef;color:#1b1e21} .cx .cbtn i{width:5px;height:5px;border-radius:50%;background:#4a1a14;flex:none} .cx .cbtn.lit{color:#fff} .cx .cbtn.lit i{background:#ff4a2e;box-shadow:0 0 5px #ff4a2e}
-.cx .cbtn:disabled{opacity:.35} .cx .cbtn.ar{width:22px;padding:0;font-size:14px}
-.cx .console{padding:0;gap:3px}
-.cx .strip{background:rgba(0,0,0,.12);border:0;border-left:1px solid rgba(255,255,255,.05);padding:4px 2px} .cx .strip.sel{background:rgba(255,255,255,.08);box-shadow:0 0 0 1.5px #e9ecef inset}
-.cx .strip.empty{opacity:.45}
-.cx .sname{grid-template-rows:10px 24px 0;height:36px;gap:2px} .cx .sname em{font:700 8px/10px "Archivo Narrow",var(--font-ui);color:var(--cink2);letter-spacing:.1em}
-.cx .sname b{background:#efe9da;color:#22201c;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.4);font:700 9px/11px "Archivo Narrow",var(--font-ui);text-transform:uppercase;max-height:24px;padding:1px 1px;box-sizing:border-box;height:24px;display:-webkit-box;align-content:center} .cx .strip.sel .sname b{color:#22201c}
-.cx .sname i{display:none}
-@media (max-width:360px){.cx .sname b{font-size:8px;overflow-wrap:normal;letter-spacing:0} .cx .ms2 button{font-size:6.5px;letter-spacing:0}}
-.cx .eqt{flex:none;width:100%;height:20px;padding:0;border-radius:2px;background:#101214;border:0;box-shadow:inset 0 1px 3px #000;position:relative;overflow:hidden} .cx .eqt svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cx .fader .fval{color:var(--cink2)}
-/* the desk's meters: LED segments, green to amber at the top of the scale and red at the very top, unlit segments faintly there */
-.cx .fader .fmeter{width:5px;border-radius:1px;background:repeating-linear-gradient(0deg,#0e1a10 0 3px,#000 3px 4px);background-position:bottom;box-shadow:none}
-.cx .fader .fmeter i{background:linear-gradient(0deg,#3fd860 0%,#3fd860 69%,#ffd23a 70.5%,#ffd23a 84%,#ff4a2e 85.5%);background-size:100% var(--mh,100px);background-position:bottom;-webkit-mask:repeating-linear-gradient(0deg,#000 0 3px,transparent 3px 4px) bottom/100% 4px;mask:repeating-linear-gradient(0deg,#000 0 3px,transparent 3px 4px) bottom/100% 4px}
-.cx .fader .fcap{width:22px;height:28px;margin-left:-11px;background:linear-gradient(180deg,#d9dcdf,#a7abb0 45%,#8e9297 55%,#c5c8cc);border:1px solid #1b1e21;box-shadow:0 2px 3px rgba(0,0,0,.6)} .cx .fader .fcap::after{left:2px;right:2px;top:12px;height:2px;background:#1b1e21}
-.cx .ms2 button{flex:1;width:auto;min-width:0;height:16px;background:#24272b;border:1px solid #111;font:700 7.5px "Archivo Narrow",var(--font-ui);color:var(--cink2);padding:0;letter-spacing:.02em} .cx .ms2 button.m.on{background:#c8352a;color:#fff} .cx .ms2 button.s.on{background:#e8c93a;color:#1b1e21}
-.cx .knob.sk .dkt line{stroke:#c9ced4;stroke-width:1;stroke-linecap:round} .cx .knob .kval{color:#fff} .cx .knob .klab{color:var(--cink2);font-family:"Archivo Narrow",var(--font-ui);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.cx .detail .knob .kval{color:var(--ink)} .cx .detail .knob .klab{color:var(--mute)}
-#view .mixView.cx .detail .dk{grid-template-columns:repeat(4,54px)} #view.short .mixView.cx .detail .dk{grid-template-columns:repeat(4,46px)} #view.tiny .mixView.cx .detail .dk{grid-template-columns:repeat(4,34px)}
-#view .mixView.cx .detail .knob svg{width:40px;height:40px} #view.tiny .mixView.cx .detail .knob svg{width:30px;height:30px}
-.cx .ceq,.cx .cbus{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden}
-.cx .chead{display:flex;align-items:center;gap:4px;height:24px;flex:none} .cx .chead>.cbtn{flex:none}
-.cx .cpick{display:flex;align-items:center;gap:3px;flex:1;min-width:0;margin-right:auto}
-.cx .ctape{flex:1;min-width:0;height:18px;border-radius:1px;background:#efe9da;color:#22201c;font:700 10px/18px "Archivo Narrow",var(--font-ui);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;box-shadow:0 1px 0 rgba(0,0,0,.4);max-width:130px}
-.cx .ceqscr{flex:1 0 56px;max-height:120px;border-radius:3px;box-shadow:inset 0 2px 5px #000;position:relative;overflow:hidden} .cx .ceqscr canvas,.cx .cvu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cx .cbands{display:flex;flex-direction:column;flex:none}
-.cx .cband{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 56px;align-items:center;gap:2px;border-top:1px solid rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.05) inset;padding:1px 0}
-.cx .cbl{height:40px;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 11px "Archivo Narrow",var(--font-ui);letter-spacing:.08em;color:#fff;background:var(--bc);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 #000} .cx .cbl.lite{background:#6b7178}
-.cx .cbl small{font-size:7.5px;letter-spacing:.14em;opacity:.8}
-.cx .cband .knob{padding:0} .cx .cband .knob svg{width:32px;height:32px} .cx .cbgrid .knob svg{width:38px;height:38px} .cx .cband .knob .kval,.cx .cbgrid .knob .kval{font-size:9px;line-height:10px} .cx .cband .knob .klab,.cx .cbgrid .knob .klab{font-size:8px;line-height:9px}
-.cx .ctg{display:flex;flex-direction:column;align-items:center;gap:4px} .cx .ctg .cbtn{height:20px;padding:0 6px;font-size:9px;min-width:46px}
-.cx .cvu{flex:none;height:clamp(70px,15vh,118px);border-radius:4px;background:#101214;box-shadow:inset 0 2px 5px #000;position:relative;overflow:hidden;border:6px solid #101214;box-sizing:border-box}
-.cx .cbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px;padding:6px 0 2px;border-top:1px solid rgba(0,0,0,.35);align-items:start}
-.cx .cbgrid .selr{min-width:0} .cx .cbgrid .selr .klab{font:700 8px/9px "Archivo Narrow",var(--font-ui);letter-spacing:.1em;color:var(--cink2);text-transform:uppercase} .cx .sw-rotary .rot text.on{fill:#fff}
-.cx .cbgrid>.knob{padding-top:18px}   /* level with the pointer knobs, whose settings are printed above them */
-.cx .cbfoot{grid-column:1/-1;display:flex;justify-content:center} .cx .cbfoot .knob{width:33%}
-.cx .cbus.off .cbgrid{opacity:.55}
-/* Punchy and Warm (ui/console.js): the same window, their own panels, names, caps, meters */
-.mixView.cx[data-con="punchy"]{--pn:#2e3033;--pn2:#222427;--cink:#f4f5f6;--cink2:#b5bac0;--d-ink2:#b5bac0;--d-ring:#fff;--sw-font:Archivo}
-.mixView.cx[data-con="warm"]{--pn:#5f7178;--pn2:#4d5d63;--cink:#f1ece0;--cink2:#c9c3b4;--d-ink2:#d6cfbd;--d-ring:#fff;--sw-font:"Work Sans"}
-.cx[data-con="punchy"] .cwin{border-radius:3px} .cx[data-con="warm"] .cwin{border-radius:7px;position:relative}
-.cx[data-con="warm"] .cwin::before,.cx[data-con="warm"] .cwin::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9dcd6,#7d817c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);pointer-events:none} .cx[data-con="warm"] .cwin::before{left:6px} .cx[data-con="warm"] .cwin::after{right:6px}
-.cx[data-con="warm"] .ctop{padding:0 10px} .cx[data-con="warm"] .chead{padding:0 4px}
-.cx[data-con="punchy"] .cbadge{font:800 12px Archivo,var(--font-ui);letter-spacing:.06em} .cx[data-con="warm"] .cbadge{font:700 12px "Work Sans",var(--font-ui);letter-spacing:.22em}
-.cx[data-con="punchy"] .cbtn{border-radius:1px;background:#1d242c;border-color:#0b0f13;font-family:Archivo,var(--font-ui)} .cx[data-con="punchy"] .cbtn.on{background:#f4f6f8;color:#161b20} .cx[data-con="punchy"] .cbtn.lit i{background:#ffc83a;box-shadow:0 0 6px #ffc83a} .cx[data-con="punchy"] .cbtn i{border-radius:1px;background:#4a3a10}
-.cx[data-con="warm"] .cbtn{border-radius:3px;background:#2b3236;border-color:#0b0f13;font-family:"Work Sans",var(--font-ui)} .cx[data-con="warm"] .cbtn.on{background:#efe6d2;color:#161b20} .cx[data-con="warm"] .cbtn.lit i{background:#e0362b;box-shadow:0 0 6px #e0362b}
-.cx[data-con="punchy"] .sname b{background:#fbfbf8;color:#111} .cx[data-con="punchy"] .strip.sel .sname b{color:#111}
-.cx[data-con="warm"] .sname b{background:#22292c;color:#efe6d2;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.08);border-radius:2px} .cx[data-con="warm"] .strip.sel .sname b{color:#efe6d2}
-.cx[data-con="punchy"] .ctape{background:#fbfbf8;color:#111} .cx[data-con="warm"] .ctape{background:#22292c;color:#efe6d2}
-.cx[data-con="punchy"] .strip.sel{box-shadow:0 0 0 1.5px #f4f6f8 inset} .cx[data-con="warm"] .strip.sel{box-shadow:0 0 0 1.5px #efe6d2 inset}
-/* the faders' digital meters (the needles are for the feel; these are for reading): Punchy a green-yellow-red LED ladder, Warm a fine-lined
-   bar that warms from green through amber to red; both peak-reading, 0 dBFS on the unity mark */
-.cx[data-con="punchy"] .fader .fmeter{width:4px;border-radius:1px;background:repeating-linear-gradient(0deg,#0d1a0f 0 2px,#000 2px 3px);background-position:bottom}
-.cx[data-con="punchy"] .fader .fmeter i{background:linear-gradient(0deg,#3fdc5a 0%,#3fdc5a 69%,#ffd23a 70.5%,#ffd23a 84%,#ff3b2e 85.5%);background-size:100% var(--mh,100px);background-position:bottom;-webkit-mask:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 3px) bottom/100% 3px;mask:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 3px) bottom/100% 3px}
-.cx[data-con="warm"] .fader .fmeter{width:4px;border-radius:1px;background:#0b0b0a;box-shadow:inset 0 0 0 1px #000}
-.cx[data-con="warm"] .fader .fmeter i{background:linear-gradient(0deg,#86d37a 0%,#86d37a 60%,#e8c45a 70%,#ffa040 84%,#ff4a2e 86%);background-size:100% var(--mh,100px);background-position:bottom;-webkit-mask:repeating-linear-gradient(0deg,#000 0 1.5px,rgba(0,0,0,.55) 1.5px 2px) bottom/100% 2px;mask:repeating-linear-gradient(0deg,#000 0 1.5px,rgba(0,0,0,.55) 1.5px 2px) bottom/100% 2px;box-shadow:0 0 4px rgba(255,180,80,.35)}
-.cx[data-con="punchy"] .fader .fcap{background:linear-gradient(180deg,#3a3f45,#16191c 50%,#0c0e10 55%,#2a2e33);border-color:#000} .cx[data-con="punchy"] .fader .fcap::after{background:#fff}
-.cx[data-con="warm"] .fader .fcap{width:24px;margin-left:-12px;border-radius:3px;background:linear-gradient(180deg,#8d8a80,#5b5850 48%,#4a4740 52%,#7a776d);border-color:#1b1a17} .cx[data-con="warm"] .fader .fcap::after{background:#e0362b}
-.cx[data-con="punchy"] .ms2 button{border-radius:1px} .cx[data-con="punchy"] .ms2 button.m.on{background:#ffc83a;color:#111} .cx[data-con="warm"] .ms2 button{border-radius:3px;background:#2b3236} .cx[data-con="warm"] .ms2 button.m.on{background:#e0362b;color:#fff}
-.cx[data-con="punchy"] .knob .klab{font-family:Archivo,var(--font-ui)} .cx[data-con="warm"] .knob .klab{font-family:"Work Sans",var(--font-ui)}
-.cx[data-con="punchy"] .cbl{background:#1c1e21;border-radius:1px;font-family:Archivo,var(--font-ui);font-weight:800} .cx[data-con="warm"] .cbl{background:#7c8c92;border-radius:3px;font-family:"Work Sans",var(--font-ui)}
-.cx[data-con="warm"] .cband:last-child .cbl{background:#2f5f8f}
-.cx[data-con="punchy"] .console,.cx[data-con="warm"] .console{background:transparent;box-shadow:none}
-.cx[data-con="punchy"] .sname b,.cx[data-con="warm"] .sname b{font-family:"Archivo Narrow",var(--font-ui);font-weight:700}
-.cx[data-con="punchy"] .detail .knob .klab,.cx[data-con="warm"] .detail .knob .klab{font-family:var(--font-ui)}
-.cx .cband .selr .klab{font:700 8px/9px var(--sw-font,"Archivo Narrow"),var(--font-ui);letter-spacing:.1em;color:var(--cink2);text-transform:uppercase}
-/* Punchy, after the American discrete desk in the photos: black modules with seams and screws, aluminium rails, blue legends in a bold
-   condensed face, peach-lit square buttons, pink mutes and cream solos, aluminium fin knobs with coloured caps, chrome faders, a bridge of lit VUs */
-.mixView.cx[data-con="punchy"]{--pn:#1d1e20;--pn2:#17181a;--cink:#f2f3f4;--cink2:#2fa4f0;--d-ink2:#2fa4f0;--d-ring:#fff;--sw-font:"Archivo Narrow"}
-/* the desk's cherry trim, top and bottom (where the real one has its wood), aluminium at the sides */
-.cx[data-con="punchy"] .cwin{background:linear-gradient(90deg,rgba(40,12,4,.18),rgba(255,220,180,.06) 18%,rgba(40,12,4,.08) 37%,rgba(255,220,180,.05) 58%,rgba(40,12,4,.12) 80%,rgba(255,220,180,.04)) top/100% 8px no-repeat,linear-gradient(180deg,#c27448,#9b5130 55%,#7c3c20) top/100% 8px no-repeat,linear-gradient(90deg,rgba(40,12,4,.18),rgba(255,220,180,.06) 18%,rgba(40,12,4,.08) 37%,rgba(255,220,180,.05) 58%,rgba(40,12,4,.12) 80%,rgba(255,220,180,.04)) bottom/100% 8px no-repeat,linear-gradient(180deg,#c27448,#9b5130 55%,#7c3c20) bottom/100% 8px no-repeat,linear-gradient(180deg,#1f2022,#18191b);padding-top:13px;padding-bottom:13px;border:1px solid #000;border-left:2px solid #8e9399;border-right:2px solid #8e9399;box-shadow:none}
-.cx[data-con="punchy"] .cbadge{font:800 12px Archivo,var(--font-ui);letter-spacing:.04em;color:#fff} .cx[data-con="punchy"] .cbadge small{color:#2fa4f0;font-family:"Archivo Narrow",var(--font-ui)}
-.cx[data-con="punchy"] .cbtn{border-radius:2px;background:linear-gradient(180deg,#e9c8b2,#d7ae95);border:1px solid #0a0a0b;color:#3a1e10;font:700 10px "Archivo Narrow",var(--font-ui);letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-.cx[data-con="punchy"] .cbtn.on,.cx[data-con="punchy"] .cbtn.lit{background:linear-gradient(180deg,#ffd2b0,#ffa877);color:#2b1205;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 8px rgba(255,150,90,.55)}
-.cx[data-con="punchy"] .cbtn i{display:none} .cx[data-con="punchy"] .cbtn:disabled{opacity:.4}
-.cx[data-con="punchy"] .strip{background:transparent;border-left:1px solid #000;box-shadow:inset 1px 0 0 rgba(255,255,255,.05);border-radius:0}
-.cx[data-con="punchy"] .strip.sel{background:rgba(47,164,240,.08);box-shadow:inset 0 0 0 1.5px #2fa4f0}
-.cx[data-con="punchy"] .sname em{color:#2fa4f0;font:700 8.5px/10px "Archivo Narrow",var(--font-ui)}
-.cx[data-con="punchy"] .sname b{background:transparent;color:#fff;box-shadow:none;font:700 9px/11px "Archivo Narrow",var(--font-ui)} .cx[data-con="punchy"] .strip.sel .sname b{color:#fff}
-.cx[data-con="punchy"] .eqt{background:#0b0c0d}
-.cx[data-con="punchy"] .fader .fval{color:#2fa4f0}
-.cx[data-con="punchy"] .fader .fcap{width:22px;height:30px;margin-left:-11px;border-radius:3px;background:linear-gradient(180deg,#fafbfc 0,#aab0b6 22%,#eef0f2 38%,#5f646a 52%,#d4d8dc 70%,#7c8187 88%,#c9cdd1 100%);border:1px solid #2a2d31;box-shadow:0 3px 4px rgba(0,0,0,.7)}
-.cx[data-con="punchy"] .fader .fcap::after{left:3px;right:3px;top:14px;height:1.5px;background:#2a2d31}
-.cx[data-con="punchy"] .fader .ftrack::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#050506;box-shadow:inset 0 1px 2px #000}
-.cx[data-con="punchy"] .ms2 button{border-radius:2px;border:1px solid #0a0a0b;font:700 7px/14px "Archivo Narrow",var(--font-ui)}
-.cx[data-con="punchy"] .ms2 button.m{background:linear-gradient(180deg,#6b3f47,#55313a);color:#ffd5de} .cx[data-con="punchy"] .ms2 button.m.on{background:linear-gradient(180deg,#ffb0c0,#ff6f8c);color:#3a0a14;box-shadow:0 0 6px rgba(255,100,130,.6)}
-.cx[data-con="punchy"] .ms2 button.s{background:linear-gradient(180deg,#d9d6b0,#bdb88c);color:#3a3510} .cx[data-con="punchy"] .ms2 button.s.on{background:linear-gradient(180deg,#fff6a8,#f2dc4a);color:#2a2405;box-shadow:0 0 6px rgba(255,230,80,.6)}
-.cx[data-con="punchy"] .knob .kval{color:#fff} .cx[data-con="punchy"] .knob .klab,.cx[data-con="punchy"] .selr .klab{color:#2fa4f0;font:700 8px/9px "Archivo Narrow",var(--font-ui);letter-spacing:.08em;text-transform:uppercase}
-.cx[data-con="punchy"] .detail .knob .klab{font-family:"Archivo Narrow",var(--font-ui);font-size:9px}
+
 .knob.sk .apd{fill:#2fa4f0} .knob.sk .kbody{fill:var(--kb,url(#kAluF))}
-.cx[data-con="punchy"] .cbridge{background:#0a0a0b;padding:5px 4px 6px;gap:4px;border-radius:0;box-shadow:inset 0 1px 3px #000;border-bottom:3px solid #9a9fa5;border-image:linear-gradient(180deg,#d9dcdf,#7d8186) 1}
-.cx[data-con="punchy"] .cbv{height:auto} .cx[data-con="punchy"] .cbv .vu{border-radius:1px;box-shadow:0 0 0 1px #000,0 0 6px rgba(255,190,90,.25)}
-.cx[data-con="punchy"] .ctape{background:transparent;color:#fff;box-shadow:none;font:700 11px/18px "Archivo Narrow",var(--font-ui);letter-spacing:.04em}
-.cx[data-con="punchy"] .ceqscr{background:#08090a}
-.cx .cplate.api{background:linear-gradient(180deg,#232427,#1b1c1e);box-shadow:inset 0 0 0 1px #000,inset 1px 1px 0 rgba(255,255,255,.06);border-radius:1px;padding:4px 8px;--d-ink2:#2fa4f0;--d-ring:#fff}
-.cx .cplate.api::before,.cx .cplate.api::after{background:radial-gradient(circle at 35% 35%,#5b5f64,#1e2022);box-shadow:inset 0 0 0 1px #000}
-.cx .cband.apiB{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr);align-items:center;border-top:1px solid rgba(255,255,255,.04);box-shadow:none;padding:3px 0} .cx .cplate.api .cband.apiB:first-child{border-top:0;padding-top:10px}
-.cx .apiL{font:700 12px "Archivo Narrow",var(--font-ui);color:#fff;letter-spacing:.04em;text-align:center}
-.cx .cplate.api .knob .klab,.cx .cplate.api .selr .klab{color:#2fa4f0} .cx .cplate.api .knob .kval{color:#fff}
-.cx .cplate.api .sw-rotary .rot text{font:700 8px "Archivo Narrow",var(--font-ui);fill:#2fa4f0} .cx .cplate.api .sw-rotary .rot text.on{fill:#fff}
-.cx[data-con="punchy"] .sw-rotary .rot text{font:700 8px "Archivo Narrow",var(--font-ui);fill:#2fa4f0} .cx[data-con="punchy"] .sw-rotary .rot text.on{fill:#fff}
-.cx .apiBot{display:flex;align-items:center;gap:8px;padding:8px 2px 12px;border-top:1px solid rgba(255,255,255,.04)}
-.cx .apiLever{display:flex;align-items:center;gap:3px;background:none;border:0;padding:0;font:700 10px "Archivo Narrow",var(--font-ui);color:#fff;letter-spacing:.04em} .cx .apiLever svg{width:28px;height:28px;display:block}
-.cx .apiLamp{width:9px;height:9px;border-radius:50%;background:#4a1410;box-shadow:inset 0 0 0 1px #000;flex:none} .cx .apiLamp.on{background:radial-gradient(circle at 40% 35%,#ff9a8a,#e11d10 60%);box-shadow:0 0 7px #ff2a1a}
-.cx .apiBtn{flex:1;height:26px;border-radius:7px;border:1px solid #0a0a0b;background:linear-gradient(180deg,#fbfaf6,#dcdad3);color:#1d1d1d;font:800 10px "Archivo Narrow",var(--font-ui);letter-spacing:.04em;box-shadow:0 2px 0 #6b6a66,inset 0 1px 0 #fff}
-.cx .apiBtn.on{transform:translateY(1px);background:linear-gradient(180deg,#e6e4dd,#cfccc4);box-shadow:0 1px 0 #6b6a66,inset 0 1px 3px rgba(0,0,0,.35);color:#000}
-.cx[data-con="punchy"] .cvu2{background:#0a0a0b;box-shadow:inset 0 2px 5px #000;justify-content:center} .cx[data-con="punchy"] .cvf .vu{box-shadow:0 0 8px rgba(255,190,90,.25);border-radius:2px}
+
 .dev[data-t="0"][data-m="2"] .knob{--kc:#e3e5e7;--kb:#3a78d4} .dev[data-t="0"][data-m="2"] .knob[data-p="Output"],.dev[data-t="0"][data-m="2"] .knob[data-p="Color"]{--kb:url(#kAluF);--kc:#4a4d52}
-.dev[data-t="0"][data-m="2"] .klab{font:700 9px/10px "Archivo Narrow",var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#2fa4f0} .dev[data-t="0"][data-m="2"] .kval{color:#fff}
-.dev[data-t="0"][data-m="2"] .sw-rotary .rot text{font:700 8px "Archivo Narrow",var(--font-ui);fill:#2fa4f0} .dev[data-t="0"][data-m="2"] .sw-rotary .rot text.on{fill:#fff}
-.dev[data-t="0"][data-m="2"] .logo b{font-family:Archivo,var(--font-ui);font-weight:800} .dev[data-t="0"][data-m="2"] .logo i{color:#2fa4f0;font-family:"Archivo Narrow",var(--font-ui)}
-.dev[data-t="0"][data-m="2"] .selr:not(.swk) .sw{background:linear-gradient(180deg,#fbfaf6,#dcdad3);border:1px solid #0a0a0b;border-radius:8px;box-shadow:0 2px 0 #6b6a66,inset 0 1px 0 #fff} .dev[data-t="0"][data-m="2"] .selr:not(.swk) .sw span{color:#1d1d1d;font:800 12px "Archivo Narrow",var(--font-ui);letter-spacing:.04em}
+.dev[data-t="0"][data-m="2"] .klab{font:700 9px/10px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#2fa4f0} .dev[data-t="0"][data-m="2"] .kval{color:#fff}
+
+.dev[data-t="0"][data-m="2"] .logo b{font-family:var(--font-ui);font-weight:800} .dev[data-t="0"][data-m="2"] .logo i{color:#2fa4f0;font-family:var(--font-ui)}
+.dev[data-t="0"][data-m="2"] .selr:not(.swk) .sw{background:linear-gradient(180deg,#fbfaf6,#dcdad3);border:1px solid #0a0a0b;border-radius:8px;box-shadow:0 2px 0 #6b6a66,inset 0 1px 0 #fff} .dev[data-t="0"][data-m="2"] .selr:not(.swk) .sw span{color:#1d1d1d;font:800 12px var(--font-ui);letter-spacing:.04em}
 /* Clean, after the British large-format desk in the photos: grey-blue modules with white silkscreen lines and dotted scales, light grey
    knobs with coloured caps (pink, green, blue, black), cream square buttons that light, red channel tiles, white scribble strips, cream
    fader caps on a silver fader panel, orange LED meters, a black compression meter */
-.mixView.cx[data-con="clean"]{--pn:#50555d;--pn2:#454950;--cink:#f1f0ec;--cink2:#d4d6d9;--d-ink2:#d4d6d9;--d-ring:#fff;--sw-font:"Archivo Narrow"}
+
 .knob.sk .dsd{fill:#f1f0ec} .knob.sk .kmk{fill:var(--km,#fff)}
-.cx[data-con="clean"] .cwin{border:3px solid #9da2a8;outline:1px solid #2c2f33;outline-offset:-1px;box-shadow:inset 0 0 0 1px #22252a,inset 0 2px 0 rgba(255,255,255,.12)}
-.cx[data-con="clean"] .cbadge{color:#fff} .cx[data-con="clean"] .cbadge small{color:#c9cdd1}
-.cx[data-con="clean"] .cbtn{border-radius:2px;background:linear-gradient(180deg,#efeadb,#d5cfbb);border:1px solid #1d1f22;color:#2a2924;font:700 9.5px "Archivo Narrow",var(--font-ui);letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 0 #2a2c30}
-.cx[data-con="clean"] .cbtn.on{background:linear-gradient(180deg,#fff7d6,#f4df92);color:#2a2105;box-shadow:inset 0 1px 0 #fff,0 0 8px rgba(255,220,120,.55)}
-.cx[data-con="clean"] .cbtn.lit{background:linear-gradient(180deg,#ff6a5c,#d8281d);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 8px rgba(255,60,40,.55)} .cx[data-con="clean"] .cbtn i{display:none}
-.cx[data-con="clean"] .cbtn:disabled{opacity:.45}
-.cx[data-con="clean"] .console{background:transparent;box-shadow:none}
-.cx[data-con="clean"] .strip{background:transparent;border-radius:0;border-left:1px solid #2c2f34;box-shadow:inset 1px 0 0 rgba(255,255,255,.07);padding:4px 2px}
-.cx[data-con="clean"] .strip.sel{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px #f1f0ec}
-.cx[data-con="clean"] .sname{grid-template-rows:11px 24px 0;height:38px;gap:3px}
-.cx[data-con="clean"] .sname em{display:block;width:100%;box-sizing:border-box;height:11px;border-radius:2px;background:linear-gradient(180deg,#e2463a,#b5231b);color:#fff;font:700 8px/11px "Archivo Narrow",var(--font-ui);text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.cx[data-con="clean"] .sname b{background:#f4f3ef;color:#1b1b1a;box-shadow:inset 0 0 0 1px #a9a9a4;border-radius:1px;padding:1px 0} .cx[data-con="clean"] .strip.sel .sname b{color:#1b1b1a}
-.cx[data-con="clean"] .eqt{background:#1c1e21}
-.cx[data-con="clean"] .fader{background:linear-gradient(90deg,#cfd2d5,#b9bcc0);border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px #2c2f34}
-.cx[data-con="clean"] .fader .fval{color:#1d1e20} .cx[data-con="clean"] .fader .funity{background:#55585c}
-.cx[data-con="clean"] .fader .fmeter{background:repeating-linear-gradient(0deg,#2a0e08 0 3px,#000 3px 4px);background-position:bottom}
-.cx[data-con="clean"] .fader .fmeter i{background:linear-gradient(0deg,#ff8a2a 0%,#ff8a2a 69%,#ff5a1a 70.5%,#ff5a1a 84%,#ff2a1a 85.5%);background-size:100% var(--mh,100px);background-position:bottom}
-.cx[data-con="clean"] .fader .fcap{width:22px;height:28px;margin-left:-11px;border-radius:2px;background:linear-gradient(180deg,#faf5e6,#ebe3cb 42%,#cfc4a6 52%,#efe7d1);border:1px solid #6d6754;box-shadow:0 2px 3px rgba(0,0,0,.55)} .cx[data-con="clean"] .fader .fcap::after{background:#1b1b1a}
-.cx[data-con="clean"] .ms2 button{border-radius:2px;background:linear-gradient(180deg,#efeadb,#d5cfbb);border:1px solid #1d1f22;color:#2a2924}
-.cx[data-con="clean"] .ms2 button.m.on{background:linear-gradient(180deg,#ff6a5c,#d8281d);color:#fff;box-shadow:0 0 6px rgba(255,60,40,.55)} .cx[data-con="clean"] .ms2 button.s.on{background:linear-gradient(180deg,#fff6a8,#f2dc4a);color:#2a2405;box-shadow:0 0 6px rgba(255,230,80,.6)}
-.cx[data-con="clean"] .knob .kval{color:#fff} .cx[data-con="clean"] .knob .klab,.cx[data-con="clean"] .selr .klab{color:#e3e4e6}
-.cx[data-con="clean"] .ctape{background:#f4f3ef;color:#1b1b1a;border:1px solid #a9a9a4;box-shadow:none}
-.cx[data-con="clean"] .cbl{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);color:#fff;border-radius:2px}
-.cx[data-con="clean"] .cband{border-top:1px solid rgba(255,255,255,.4);box-shadow:none}
-.cx[data-con="clean"] .cvu{background:#121314;border-color:#121314}
-.cx[data-con="clean"] .cbus.off .cbgrid{opacity:.6}
+
 /* Warm refresh, after the classic British module desks: a slate blue panel in a mahogany frame, white silkscreen, knurled metal knobs with
    grey, navy and red caps, cream push buttons, a white scribble strip, a black fader bay with cream caps; cream-faced meters */
-.mixView.cx[data-con="warm"]{--pn:#4b5d71;--pn2:#415264;--cink:#f4f4ef;--cink2:#d5dbe2;--d-ink2:#e6eaee;--d-ring:#fff;--sw-font:"Work Sans"}
-.cx[data-con="warm"] .cwin{--wd:linear-gradient(90deg,rgba(40,12,4,.18),rgba(255,220,180,.06) 18%,rgba(40,12,4,.08) 37%,rgba(255,220,180,.05) 58%,rgba(40,12,4,.12) 80%,rgba(255,220,180,.04));--wv:linear-gradient(0deg,rgba(40,12,4,.16),rgba(255,220,180,.05) 30%,rgba(40,12,4,.08) 60%,rgba(255,220,180,.04));
-  background:var(--wd) top/100% 8px no-repeat,linear-gradient(180deg,#c06a38,#99502a 55%,#743819) top/100% 8px no-repeat,var(--wd) bottom/100% 8px no-repeat,linear-gradient(180deg,#b5622f,#8e4824 55%,#6a321a) bottom/100% 8px no-repeat,
-  var(--wv) left/5px 100% no-repeat,linear-gradient(90deg,#743819,#a85a2e 60%,#8a4522) left/5px 100% no-repeat,var(--wv) right/5px 100% no-repeat,linear-gradient(90deg,#8a4522,#a85a2e 40%,#743819) right/5px 100% no-repeat,linear-gradient(180deg,var(--pn),var(--pn2));
-  padding:13px 9px;border:1px solid #1d0d06;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.cx[data-con="warm"] .cwin::before,.cx[data-con="warm"] .cwin::after{top:11px;width:6px;height:6px;background:radial-gradient(circle at 35% 35%,#7e8790,#2c3238);box-shadow:inset 0 0 0 .5px #111,0 1px 0 rgba(255,255,255,.15)} .cx[data-con="warm"] .cwin::before{left:11px} .cx[data-con="warm"] .cwin::after{right:11px}
-.cx[data-con="warm"] .ctop{padding:0 10px} .cx[data-con="warm"] .ctop.pick{padding:0}
-.cx[data-con="warm"] .cbadge{color:#fff;font:700 12px "Work Sans",var(--font-ui);letter-spacing:.2em} .cx[data-con="warm"] .cbadge small{color:#d5dbe2}
-.cx[data-con="warm"] .cbtn{border-radius:2px;background:linear-gradient(180deg,#f2eedf,#d9d2bb);border:1px solid #151a1f;color:#1b1d1f;font:600 9.5px "Work Sans",var(--font-ui);letter-spacing:.05em;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 0 #232a31}
-.cx[data-con="warm"] .cbtn.on{background:linear-gradient(180deg,#fffdf4,#efe6c4);color:#111;box-shadow:inset 0 1px 0 #fff,0 0 0 1px #fff,0 0 7px rgba(255,245,210,.55)}
-.cx[data-con="warm"] .cbtn.lit{background:linear-gradient(180deg,#c8342c,#8f1a17);color:#fff;border-color:#2a0806;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 7px rgba(220,50,40,.5)} .cx[data-con="warm"] .cbtn i{display:none}
-.cx[data-con="warm"] .cbtn:disabled{opacity:.45}
-.cx[data-con="warm"] .ctape{background:#f7f6f1;color:#111;border:1px solid #9ea3a6;box-shadow:none;border-radius:1px}
-.cx[data-con="warm"] .strip{background:transparent;border-radius:0;border-left:1px solid #2e3a46;box-shadow:inset 1px 0 0 rgba(255,255,255,.1);padding:4px 2px}
-.cx[data-con="warm"] .strip.sel{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px #f4f4ef}
-.cx[data-con="warm"] .sname em{color:#e9edf1;font-family:"Work Sans",var(--font-ui);font-weight:600}
-.cx[data-con="warm"] .sname b,.cx[data-con="warm"] .strip.sel .sname b{background:#f7f6f1;color:#151515;box-shadow:inset 0 0 0 1px #9ea3a6;border-radius:1px;padding:1px 0;letter-spacing:-.01em}
-.cx[data-con="warm"] .cstripvu{background:#20262c;padding:2px;box-shadow:inset 0 0 0 1px #0d1013,0 1px 0 rgba(255,255,255,.08)}
-.cx[data-con="warm"] .vua{background:radial-gradient(120% 120% at 50% 115%,#fffdf5,#f3ecd6 65%,#d9cfb2);border-radius:1px} .cx[data-con="warm"] .vua .sc{stroke:#1a1a1a;stroke-width:.8} .cx[data-con="warm"] .vua .red{stroke:#c0261d;stroke-width:1.8} .cx[data-con="warm"] .vua .ndl{background:#111}
-.cx[data-con="warm"] .fader{background:linear-gradient(90deg,#16191c,#22272c 50%,#16191c);border-radius:2px;box-shadow:inset 0 0 0 1px #07090b,0 1px 0 rgba(255,255,255,.1)}
-.cx[data-con="warm"] .fader .fval{color:#f4f4ef} .cx[data-con="warm"] .fader .funity{background:#f4f4ef;height:1.5px}
-.cx[data-con="warm"] .fader .fcap{width:22px;height:28px;margin-left:-11px;border-radius:2px;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(90,80,55,.22) 2px 3px),linear-gradient(180deg,#f7f2e1,#e5dcc0 45%,#cdc2a1 55%,#ece4cc);border:1px solid #4b4535;box-shadow:0 2px 3px rgba(0,0,0,.6)} .cx[data-con="warm"] .fader .fcap::after{background:#151515;height:1.5px}
-.cx[data-con="warm"] .ms2 button{border-radius:2px;background:linear-gradient(180deg,#f2eedf,#d9d2bb);border:1px solid #151a1f;color:#1b1d1f;font-family:"Work Sans",var(--font-ui);font-weight:600}
-.cx[data-con="warm"] .ms2 button.m.on{background:linear-gradient(180deg,#c8342c,#8f1a17);color:#fff;box-shadow:0 0 6px rgba(220,50,40,.55)} .cx[data-con="warm"] .ms2 button.s.on{background:linear-gradient(180deg,#fff3b8,#f0d75a);color:#2a2405;box-shadow:0 0 6px rgba(255,225,90,.6)}
-.cx[data-con="warm"] .knob .kval{color:#fff} .cx[data-con="warm"] .knob .klab,.cx[data-con="warm"] .selr .klab{color:#e3e8ec;font-family:"Work Sans",var(--font-ui);font-weight:600}
+
 .knob.sk .wmd{fill:#f4f4ef}
-.cx[data-con="warm"] .cgrid .cbh{font-family:"Work Sans",var(--font-ui);font-weight:600;letter-spacing:.14em;color:#fff}
-.cx[data-con="warm"] .sw-rotary .rot text{font:600 7.5px "Work Sans",var(--font-ui);fill:#d5dbe2} .cx[data-con="warm"] .sw-rotary .rot text.on{fill:#fff}
-.cx[data-con="warm"] .cdisp{box-shadow:inset 0 0 0 1px #1a2129,0 1px 0 rgba(255,255,255,.1)}
-.cx[data-con="warm"] .cvu2{background:#20262c;justify-content:center;box-shadow:inset 0 0 0 1px #0d1013,inset 0 2px 5px #000}
-.cx[data-con="warm"] .vuW{border-radius:2px;box-shadow:0 0 0 1px #0b0d0f} .cx[data-con="warm"] .vuW .face{fill:#f5f0df} .cx[data-con="warm"] .vuW .sc,.cx[data-con="warm"] .vuW line{stroke:#151515} .cx[data-con="warm"] .vuW text{fill:#151515} .cx[data-con="warm"] .vuW .lab{fill:#3b3a35} .vuW line.mn{stroke-width:1.1} .vuW .db{font-size:9px} .cx[data-con="warm"] .vuW .ndl{background:#111;width:1.6px;margin-left:-.8px}
-.cx[data-con="warm"] .cbus.off .cgrid{opacity:.6}
+
 /* the master fader: set apart from the channels on every desk. Warm: a red cap in a dark bay; Clean: the centre section's charcoal, a red cap;
    Punchy: a red-lined white cap */
 /* a short window (the d-pad open on a small phone): the faders keep the room; the strip meters, EQ thumbnails and the meter bridge step aside */
-#view.short .cx .cstripvu,#view.short .cx .eqt,#view.short .cx .cbridge{display:none}
-.cx .strip.mst{border-left:2px solid rgba(0,0,0,.45)}
-.cx[data-con="warm"] .strip.mst{background:linear-gradient(180deg,#3a2a2c,#2b2124)}
-.cx[data-con="warm"] .strip.mst .fcap{background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.18) 2px 3px),linear-gradient(180deg,#d8463b,#b3261e 45%,#8f1a15 55%,#c63a2f);border-color:#3a0a07} .cx[data-con="warm"] .strip.mst .fcap::after{background:#fff}
-.cx[data-con="clean"] .strip.mst{background:linear-gradient(180deg,#34373c,#2a2d31)} .cx[data-con="clean"] .strip.mst .fader{background:linear-gradient(90deg,#2a2c30,#3a3d42 50%,#2a2c30)} .cx[data-con="clean"] .strip.mst .fval{color:#f1f0ec}
-.cx[data-con="clean"] .strip.mst .fcap{background:linear-gradient(180deg,#ef6a5d,#d03224 42%,#a92219 52%,#e2564a);border-color:#4a0f0a} .cx[data-con="clean"] .strip.mst .fcap::after{background:#fff}
-.cx[data-con="punchy"] .strip.mst .fcap::after{background:#d63b2f;height:2px}
-.cx[data-con="punchy"] .strip.mst .sname b,.cx[data-con="clean"] .strip.mst .sname b,.cx[data-con="warm"] .strip.mst .sname b{letter-spacing:-.03em;padding:1px 0}
+
 .dev[data-t="0"][data-m="3"] .knob{--kc:#d8d7d1;--km:#26272a} .dev[data-t="0"][data-m="3"] .knob[data-p^="HF"]{--kc:#e0478d;--km:#fff} .dev[data-t="0"][data-m="3"] .knob[data-p^="HMF"]{--kc:#2c9a6c;--km:#fff}
 .dev[data-t="0"][data-m="3"] .knob[data-p^="LMF"]{--kc:#4d74d6;--km:#fff} .dev[data-t="0"][data-m="3"] .knob[data-p^="LF"]{--kc:#2b2a29;--km:#fff}
-.dev[data-t="0"][data-m="3"] .klab{font:700 9px/10px "Archivo Narrow",var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#e3e4e6}
+.dev[data-t="0"][data-m="3"] .klab{font:700 9px/10px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:#e3e4e6}
 /* the compact console layout (ui/console.js consoleWin): one top row, a display up to a third of the window, a grid of fixed cells */
-.cx .ctop.pick{gap:4px} .cx .ctop.pick .cbadge{display:none}   /* in the EQ and Comp views the channel takes the room; the console's name is on the Faders view */ .cx .ctop .cpick{flex:1;min-width:0;margin:0}
-.cx .ctop .cbtn{height:26px} .cx .ctop .cbtn.ar{width:26px}
-.cx .ceq,.cx .cbus{overflow:hidden}
-.cx .cwin .cdisp{flex:1 1 auto;min-height:0;height:auto;position:relative}
-.cx .cwin .ceqscr.cdisp{min-height:0} .cx .cwin .cvu.cdisp,.cx .cwin .cvu2.cdisp{min-height:40px}
-.cx .chot{position:absolute;left:9px;top:6px;pointer-events:none;opacity:0;transition:opacity .25s;font:700 21px/23px "Archivo Narrow",var(--font-ui);color:#fff;text-shadow:0 1px 3px #000}
-.cx .chot small{display:block;font:700 9.5px/12px "Archivo Narrow",var(--font-ui);letter-spacing:.1em;color:var(--cink2);text-transform:uppercase} .cx .chot.on{opacity:1}
-.cx .cgrid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:60px;column-gap:2px;flex:none}
-.cx .cgrid>.knob,.cx .cgrid>.selr,.cx .cgrid>.cbc{min-width:0;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;margin:0}
-.cx .cgrid>.knob svg{width:36px;height:36px} .cx .cgrid .knob .kval{font-size:8.5px;line-height:10px;height:10px} .cx .cgrid .knob .klab,.cx .cgrid .selr .klab{font-size:8px;line-height:9px;margin:0}
-.cx .cgrid>.selr .sw{width:100%;height:auto;padding:0;margin:0} .cx .cgrid .sw-rotary .rot{max-width:84px;width:100%;height:auto}
-.cx .sw-rotary .rotk,.cx .sw-rotary .rv{display:none}
-.cx .cgrid .cbh{grid-row:auto;height:14px;align-self:end;text-align:center;font:700 10.5px/14px "Archivo Narrow",var(--font-ui);letter-spacing:.06em;color:var(--cink)}
-.cx .cgrid.hasbh{grid-template-rows:14px}
-.cx .cbc{flex-direction:row!important;gap:3px;padding:0 3px!important} .cx .cbc>button{flex:1;min-width:0;height:34px;padding:0 2px}
-.cx .cbc:not(.two)>button{flex:0 1 80%}
-.cx .cswrow{display:flex;gap:4px;padding-top:4px} .cx .cswrow>button{flex:1;height:30px}
-.cx .apiGap{width:4px;flex:none} .cx .apiBot .apiBtn{min-width:0;padding:0 2px}
-.cx .cplate.api .cgrid{padding-top:6px}
-.detail.slim{grid-template-columns:minmax(0,1fr)} .detail.slim .dbtns{flex-direction:row;gap:5px} .detail.slim .dbtns>*{flex:1 1 0;min-width:0;height:34px} .detail.slim .dbtns>.scopebox{flex:1.4 1 0}
-.cx .cwin.tight.tighter .cgrid{grid-auto-rows:41px} .cx .cwin.tight.tighter .cgrid .cbh{display:none} .cx .cwin.tight.tighter .cgrid.hasbh{grid-template-rows:none} .cx .cwin.tight.tighter .cgrid>.knob svg,.cx .cwin.tight.tighter .sw-rotary .rotk{width:25px;height:25px}
-.cx .cwin.tight.tighter .cvu.cdisp,.cx .cwin.tight.tighter .cvu2.cdisp{min-height:30px;padding:3px} .cx .cwin.tight.tighter .cbc>button{height:28px} .cx .cwin.tight.tighter .cplate.api .cgrid{padding-top:2px}
+    /* in the EQ and Comp views the channel takes the room; the console's name is on the Faders view */
+
+.detail.slim{grid-template-columns:minmax(0,1fr)}
+
 /* short of room: tighter cells, the values on the display (and the d-pad's window), the selectors just their knob and setting */
-.cx .cwin.tight .ctop{height:26px} .cx .cwin.tight .cgrid{grid-auto-rows:46px} .cx .cwin.tight .cgrid.hasbh{grid-template-rows:12px} .cx .cwin.tight .cgrid .cbh{height:12px;line-height:12px;font-size:9px}
-.cx .cwin.tight .cgrid>.knob svg{width:28px;height:28px} .cx .cwin.tight .cgrid .knob .kval{display:none}
-.cx .cwin.tight .sw-rotary .rot{display:none} .cx .cwin.tight .sw-rotary .rotk{display:block;width:28px;height:28px} .cx .cwin.tight .sw-rotary .rv{display:block;font:400 8px/9px var(--font-lcd);color:var(--cink)}
-.cx .cwin.tight .cgrid .selr .klab{display:none} .cx .cwin.tight .cbc>button{height:30px} .cx .cwin.tight .apiBot{padding:4px 2px 6px} .cx .cwin.tight .apiBtn{height:24px}
-.cx .cwin.tight .chot{top:3px;font-size:15px;line-height:17px} .cx .cwin.tight .chot small{display:inline;margin-right:5px}
-.cx .cband.p3{grid-template-columns:44px minmax(0,1.25fr) minmax(0,1fr) 56px;padding:2px 0}
-.cx .cnote{font:700 9px var(--sw-font),var(--font-ui);color:var(--cink2);text-align:center;letter-spacing:.06em}
-.cx .cplate{display:flex;flex-direction:column;flex:none;border-radius:2px;padding:0 6px;background:linear-gradient(180deg,#7a8ca0,#66788c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.6);position:relative;--d-ink2:#2a323b;--d-ring:#0b0d0f}
-.cx .cplate::before,.cx .cplate::after{content:"";position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e5e8ea,#8a8f93);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)} .cx .cplate::before{top:3px} .cx .cplate::after{bottom:3px}
-.cx .cplate .cband{border-top-color:rgba(0,0,0,.25);box-shadow:none} .cx .cplate .cband:first-child{border-top:0;padding-top:10px} .cx .cplate .cband:last-child{padding-bottom:10px}
-.cx .cplate .knob .klab,.cx .cplate .selr .klab,.cx .cplate .cnote{color:#14181c} .cx .cplate .knob .kval{color:#0b0d0f}
-.cx .cbridge{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:4px 3px;border-radius:2px;background:#0d0e10;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.06)}
-.cx .cbv{height:30px;min-width:0} .cx .cbv svg{border-radius:1px;box-shadow:0 0 0 1px #000}
-.cx .cstripvu{flex:none;width:100%;height:24px;padding:2px;border-radius:2px;background:#0d0f0f;border:0;box-shadow:inset 0 1px 3px #000;display:block}
-.cx .cvu2{flex:none;height:clamp(70px,15vh,112px);display:flex;gap:5px;padding:5px;border-radius:4px;background:#0c0e10;box-shadow:inset 0 2px 5px #000;box-sizing:border-box} .cx[data-con="warm"] .cvu2{background:#060606}
-.cx .cvf{flex:1;min-width:0;min-height:0;border-radius:3px;overflow:hidden;container-type:size;display:flex;align-items:center;justify-content:center}
-.vu{position:relative;overflow:hidden;max-width:100%;max-height:100%;margin:0 auto} .vu svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.vu line,.vu path{fill:none} .vu text{text-anchor:middle} .vu .ndl{position:absolute;width:1.5px;margin-left:-.75px;transform-origin:50% 100%;background:#141414;border-radius:1px;pointer-events:none}
+
 /* Punchy's lit meters: a warm backlit face, black scale, red past 0 */
-.vuy,.vuY{background:radial-gradient(120% 95% at 50% 105%,#fff4c4,#f6d57c 45%,#e0a843 80%,#b97e2a);box-shadow:inset 0 0 6px rgba(120,60,0,.55)}
-.vuy{width:100%} .vuY{width:min(100cqw,161.3cqh);height:min(100cqh,62cqw)}   /* the compressor's meters: as big as their box allows, never out of shape */
-.vuy .sc,.vuY .sc{stroke:#1d1406;stroke-width:1.2} .vuy .red,.vuY .red{stroke:#c42a1c;stroke-width:2.6}
-.vuy line,.vuY line{stroke:#1d1406;stroke-width:1.4} .vuy line.r,.vuY line.r{stroke:#c42a1c} .vuy text,.vuY text{font:700 8px "Archivo Narrow",sans-serif;fill:#1d1406} .vuy text.r,.vuY text.r{fill:#c42a1c}
-.vuy .lab{font:800 13px Archivo,sans-serif} .vuY .lab{font:800 10px Archivo,sans-serif} .vuY text{font-size:7.5px}
-.vuy .ndl{width:1.2px;margin-left:-.6px}
-.vua{width:100%;background:radial-gradient(110% 110% at 50% 110%,#ffd58a,#e9a24a 70%,#7a4a1c);border-radius:1.5px} .vua .sc{stroke:#2a1606;stroke-width:.7} .vua .red{stroke:#b3261e;stroke-width:1.6} .vua .ndl{width:1px;margin-left:-.5px;background:#1a0e04}
-.vuW{width:min(100cqw,220cqh);height:min(100cqh,45.45cqw)} .vuW .face{fill:#141210} .vuW .sc{stroke:#efe6d2;stroke-width:1.2} .vuW line{stroke:#efe6d2;stroke-width:2} .vuW text{font:700 11px "Work Sans",sans-serif;fill:#efe6d2} .vuW .lab{font-size:8.5px;letter-spacing:2.4px;fill:#b8ad96} .vuW .ndl{width:1.8px;margin-left:-.9px;background:#ff9d3a}
+
+    /* the compressor's meters: as big as their box allows, never out of shape */
+
 .scopebox{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;padding:0 8px;cursor:pointer;overflow:hidden}
 .scopebox span,.scopebox i{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scopebox i{flex:none;display:flex;color:var(--mute)} .scopebox i svg{width:14px;height:14px;fill:currentColor}
-.anbox{height:min(240px,34vh)} .anbox canvas,.fxvis canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+ .fxvis canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .projli{display:flex;align-items:center;gap:10px} .projli .lt{flex:1;min-width:0} .pdots{display:flex;gap:3px;flex:none} .pdots i{width:7px;height:7px;border-radius:2px;display:block}
 .anstack{display:flex;flex-direction:column;gap:6px} .anp{display:flex;flex-direction:column;gap:4px} .anh{display:flex;align-items:center;gap:6px;height:30px}
 .anTitle{flex:1;height:30px;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font:700 12px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;padding:0 2px;text-align:left}
 .anTitle .car{color:var(--mute);width:12px} .anp:not(.open) .anTitle{color:var(--mute)} .anh .key.sm{height:26px;min-width:52px}
 .anbody{position:relative;flex:none} .anbody canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.anread{font-size:12px;color:var(--ink);margin-top:8px}
+
 .fxvis{flex:none;height:112px;margin-bottom:8px}
 .fxvrow{display:flex;gap:4px;flex:none;height:112px} #view .fxvrow>.fxvis{flex:1;min-width:0;height:auto;margin:0} #view.short .fxvrow{height:78px} #view.tiny .fxvrow{height:48px}
 .fxm{flex:none;width:9px;display:flex;gap:1px;padding:2px 1px;border-radius:3px;background:#000;position:relative}
@@ -800,7 +557,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .li .lt{flex:1;min-width:0;text-align:left}
 .li .lt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .lt span{display:block;font-family:var(--font-lcd);font-size:11px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fxli .sdot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)} .fxli.off{opacity:.45} .fxPanel>.list{margin-bottom:4px}
+  .fxPanel>.list{margin-bottom:4px}
 .li.on{border-color:var(--accent)} .li .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tgrid button{height:44px;border-radius:4px;background:linear-gradient(180deg,var(--keyhi),var(--keylo));border:1px solid var(--edge);font:700 11px/13px var(--font-ui);overflow:hidden;white-space:normal;overflow-wrap:anywhere;padding:0 4px}
@@ -827,13 +584,12 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 .drow p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--ink)}
 .drow span{display:block;font-family:var(--font-lcd);font-size:10.5px;font-weight:400;color:var(--mute);word-break:break-word;margin-top:2px}
 
-
 /* ---------- sheet + toast ---------- */
 /* menus are windows on the device's screen: they open over the view area (timeline, mixer, pads), the rest of the device stays put */
 #sheet{position:fixed;z-index:20;background:var(--bg);display:flex;align-items:stretch;justify-content:center;padding:0;border-radius:6px}
 #sheet .card{width:100%;max-width:780px;height:100%;max-height:100%;align-self:stretch;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:none;padding:0 10px 12px}
 .shTitle{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -10px 6px;padding:0 6px 0 12px;height:38px;background:var(--panel);border-bottom:1px solid var(--line)}
-.dev .lfoRow{display:flex;justify-content:center;margin-top:10px} .dev .lfoRow .key{min-width:150px;justify-content:space-between}
+
 .shTitle .shBack{flex:none;padding:0 9px} .shTitle .shBack+span{flex:1;min-width:0}
 .shTitle span{font:600 12px var(--font-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shTitle .btn{height:28px;font-size:12px}
@@ -843,8 +599,8 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
 
 /* the mixer screen (renderMix2): strips drawn in the display, in the console's colours */
 .mx2 .mxt{display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;height:28px;width:auto;max-width:100%;background:none;border:0;box-shadow:none;padding:0;font:500 22px/28px var(--font-ui);color:var(--ink)}
-.mx2 .mxt .mxdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mute)} .mx2 .mxt .car{font-size:12px;color:var(--mute);margin-left:-2px}
-.mx2[data-con="clean"] .mxdot{background:#3fd860} .mx2[data-con="punchy"] .mxdot{background:#ffc83a} .mx2[data-con="warm"] .mxdot{background:#ff9d3a}
+ .mx2 .mxt .car{font-size:12px;color:var(--mute);margin-left:-2px}
+
 #view.cramp .mx2 .mxt{font-size:19px;height:24px} #view.short .mx2 .sds{display:grid}
 .sdtabs button.off{opacity:.38}
 .mx2 .sd .disp.mxs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;padding:4px 3px 6px;min-height:120px;position:relative}
@@ -925,7 +681,7 @@ ul.log{margin:0 0 4px;padding-left:18px;display:grid;gap:5px;font-size:13.5px;li
   --accent:#E5552F; --accent-ink:#fff; --rec:#E5552F; --play:#A9BE8A;
   --body:var(--i-body2); --body2:var(--i-body1); --keyhi:var(--i-key1); --keylo:var(--i-key2); --edge:rgba(0,0,0,.6); --led-off:rgba(0,0,0,.45);
   --on1:#46443F; --on2:#3A3935;
-  --font-ui:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --font-lcd:"Instrument Sans", system-ui, sans-serif;
+  --font-ui:system-ui, -apple-system, "Segoe UI", sans-serif; --font-lcd:"Instrument Sans", system-ui, sans-serif;
 }
 :root[data-finish="silver"]{
   color-scheme:light;
@@ -945,15 +701,15 @@ body{background:var(--grain),linear-gradient(180deg,var(--i-body1),var(--i-body2
 .btn,.key,#tabs button{text-transform:none;letter-spacing:.1px}
 
 /* ---- keys (the body's own; device faceplates and console windows keep theirs) ---- */
-:is(.key,.tb,.btn,#tabs button):not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *){
+:is(.key,.tb,.btn,#tabs button):not(:is(.dev,.synDev,.list,.sd) *){
   border:0;border-radius:var(--i-r);color:var(--i-leg);text-shadow:var(--i-legsh);font-weight:500;
   background:radial-gradient(130% 95% at 50% 25%,var(--i-key1),var(--i-key2));
   box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 0 var(--i-keyhi),0 2px 3px var(--i-keysh),0 1px 0 var(--i-keysh)}
-:is(.key,.tb,.btn,#tabs button):not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *):active,:is(.key,.tb):not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *).down{transform:translateY(1px);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 2px rgba(0,0,0,.25),0 1px 1px var(--i-keysh)}
+:is(.key,.tb,.btn,#tabs button):not(:is(.dev,.synDev,.list,.sd) *):active,:is(.key,.tb):not(:is(.dev,.synDev,.list,.sd) *).down{transform:translateY(1px);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 2px rgba(0,0,0,.25),0 1px 1px var(--i-keysh)}
 /* on: the cap lifts a shade and the legend lights */
-:is(.key,.btn,#tabs button):not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *).on{color:var(--i-leg);background:radial-gradient(130% 95% at 50% 25%,var(--on1),var(--on2))}
-.btn.on:not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *){box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1.5px var(--i-leg),0 2px 3px var(--i-keysh)}
-.key.warn:not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *),.btn.warn:not(:is(.dev,.cwin,.synDev,.list,.chooser,.sd) *){color:#D9553B;text-shadow:none}
+:is(.key,.btn,#tabs button):not(:is(.dev,.synDev,.list,.sd) *).on{color:var(--i-leg);background:radial-gradient(130% 95% at 50% 25%,var(--on1),var(--on2))}
+.btn.on:not(:is(.dev,.synDev,.list,.sd) *){box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1.5px var(--i-leg),0 2px 3px var(--i-keysh)}
+.key.warn:not(:is(.dev,.synDev,.list,.sd) *),.btn.warn:not(:is(.dev,.synDev,.list,.sd) *){color:#D9553B;text-shadow:none}
 /* the lamp slit on the bigger keys (the transport, the page keys): dark when off, lit when on */
 :is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key){background-image:linear-gradient(var(--i-lampoff),var(--i-lampoff)),radial-gradient(130% 95% at 50% 25%,var(--i-key1),var(--i-key2))!important;background-size:13px 3px,100% 100%!important;background-position:50% 7px,0 0!important;background-repeat:no-repeat!important}
 :is(#tabs button,#top .tb,.key.lamp,.padsView .toolbar .key).on{--lamp:var(--i-lampink,var(--i-lampon));background-image:linear-gradient(var(--lamp),var(--lamp)),radial-gradient(16px 9px at 50% 8.5px,color-mix(in srgb,var(--lamp) 30%,transparent),transparent),linear-gradient(180deg,var(--i-press1),var(--i-press2))!important;background-size:13px 3px,100% 100%,100% 100%!important;background-position:50% 7px,0 0,0 0!important;
@@ -1112,7 +868,7 @@ html[data-glass="off"] #sheet::after{display:none}
 
 /* ---- squarer corners for the rest of the body's parts ---- */
 .key.sm,.key.xs,.btn.sm,.btn.xs{border-radius:var(--i-rs)}
-.slot,.lcdbox,.presetLcd{border-radius:var(--i-rs)}
+.slot,.lcdbox{border-radius:var(--i-rs)}
 
 /* ---- the Sound page (phase 2): one display you read, big knobs under it you turn ---- */
 :root{--i-cap1:#57554F;--i-cap2:#3A3935;--i-cap3:#262522;--i-tick:rgba(236,231,220,.38);--i-ptr:#ECE7DC;--i-kz:64px}
@@ -1120,14 +876,13 @@ html[data-glass="off"] #sheet::after{display:none}
 #deck.min{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:'pos seg tempo menu' 'rule rule rule rule';padding:8px 12px;gap:7px 9px}   /* the scene's name, tempo and menu sit exactly where they do on the Pads page */ #deck.min #dstrip,#deck.min #scenes,#deck.min #bLoop,#deck.min #dSong{display:none}
 .soundView.inst{gap:8px}
 .sbpg .sd{padding-bottom:4px}
-.sbh{flex:none;padding:10px 14px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px} .sbht{min-width:0} .sbh .sbx{flex:none;margin-top:1px} .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)} .sbs{font:400 11.5px/16px var(--font-ui);color:var(--mute);margin-top:1px}
+   .sbt{font:500 23px/28px var(--font-ui);color:var(--ink)}
 .sbq{flex:none;display:flex;gap:8px;align-items:center;margin:10px 14px 0} .sbq .tk{height:34px}
-.sd input.sbin{flex:1;min-width:0;height:34px;border:0;border-radius:4px;background:rgba(var(--ink-rgb),.07);box-shadow:none;padding:0 12px;font:400 13.5px var(--font-ui);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}
-.sd input.sbin::placeholder{color:var(--mute)} .sd input.sbin::-webkit-search-decoration{display:none}
+
 .sbf{flex:none;display:flex;justify-content:space-between;gap:0;padding:8px 8px 4px;overflow:hidden;white-space:nowrap} .sbf button{flex:none;height:28px;padding:0 min(6px,.9vw);border:0;background:none;box-shadow:none;font:400 min(13px,3.3vw) var(--font-ui);color:var(--mute);border-radius:4px;min-width:0}
 .sbf button.on{color:var(--ink);font-weight:500}
 .sblist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:28px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)} .sblist::-webkit-scrollbar{display:none}
-.sbsec{font:400 11px var(--font-ui);color:var(--mute);padding:8px 14px 2px;letter-spacing:.3px;text-transform:uppercase}
+
 .sbli{display:flex;align-items:center;gap:12px;height:50px;margin:0 14px;border-bottom:1px solid var(--line);position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sbli .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--rc)}
 .sbtx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column} .sbtx b{font:500 15px/19px var(--font-ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sbtx span{font:400 11.5px/15px var(--font-ui);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sbtx .sdot{margin:0 3px;width:2px;height:2px;background:var(--mute)}
@@ -1136,8 +891,8 @@ html[data-glass="off"] #sheet::after{display:none}
 .sbli.sel{background:rgba(var(--ink-rgb),.07);margin:0 6px;padding:0 8px;border-radius:4px;border-bottom-color:transparent}
 .sbli .pb{position:absolute;left:8px;bottom:3px;height:2px;width:0;max-width:calc(100% - 16px);background:var(--ink);display:none} .sbli.sel .pb{display:block}
 .sbnone{padding:18px 14px;color:var(--mute);font:400 13px/18px var(--font-ui)}
-.sbkeys{flex:none;display:flex;gap:6px;align-items:center} .sbkeys .key{flex:1;height:46px;min-width:0} .sbkeys .sbld{flex:1.6} .sbkeys .sbsep{flex:none;width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
-#view.cramp .sbt{font-size:20px;line-height:24px} #view.cramp .sbli{height:44px} #view.cramp .sbq{margin-top:8px} #view.cramp .sbkeys .key{height:40px}
+
+#view.cramp .sbt{font-size:20px;line-height:24px} #view.cramp .sbli{height:44px} #view.cramp .sbq{margin-top:8px}
 .sd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:var(--i-rd);color:var(--ink);overflow:hidden;position:relative;
   background:linear-gradient(172deg,rgba(255,255,255,.045),rgba(255,255,255,0) 30%) top/100% 139px no-repeat,var(--bg);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 9px rgba(0,0,0,.6),0 1px 0 var(--i-bezel),0 -1px 0 rgba(0,0,0,.22)}
 .sdh{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 0;flex:none}
@@ -1159,11 +914,9 @@ html[data-glass="off"] #sheet::after{display:none}
 .sdtabs button{height:28px;padding:0 0 1px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 13px var(--font-ui);white-space:nowrap;flex:none;min-width:0;position:relative}
 .sdtabs button.on{color:var(--ink)} .sdtabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:1px}
 .sdsub{display:flex;align-items:center;gap:8px;padding:8px 12px 0;flex:none;min-width:0;flex-wrap:wrap}
-.sdseg{display:inline-flex;border-radius:var(--i-rs);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.18);overflow:hidden;flex:none;max-width:100%}
-.sdseg button{height:24px;padding:0 10px;background:none;border:0;box-shadow:none;border-radius:0;color:var(--mute);font:500 12px var(--font-ui);white-space:nowrap;min-width:0}
-.sdseg button.on{background:var(--ink);color:var(--bg);font-weight:600} .sdseg button.empty{color:var(--dim)}
+
 .sdinfo{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.sd .sdmrow{margin:8px 12px 0;flex:none}
+
 .sd .disp.sdc{flex:1 1 auto;min-height:0;margin:6px 0 0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0}
 .sd .chopWave,.sd .disp.sdc+.disp{margin-top:6px}
 html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] #view .soundView.pxw>.sndpads .spads{grid-auto-rows:minmax(0,1fr)!important}
@@ -1171,7 +924,7 @@ html[data-px] #view .soundView.pxw>.sndpads .slp{overflow:hidden} html[data-px] 
 html #app #view .soundView .sndpads .slp{position:relative} html #app #view .soundView .sndpads .slp .mk{position:absolute!important;right:7px;bottom:6px;margin:0!important;font:500 11px/13px var(--font-ui)!important;color:#8A5200!important;white-space:nowrap;z-index:1;pointer-events:none} html[data-dk] #app #view .soundView .sndpads .slp .mk{color:#F2B544!important} html #app #view .soundView .sndpads .slp:is(.hit,.held) .mk{color:inherit!important}
 html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts{margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pn{padding:calc(3*var(--u)) calc(5*var(--u)) calc(3*var(--u))!important;gap:var(--u)!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pcv{min-height:calc(4*var(--u))!important;margin-top:0!important;margin-bottom:0!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pft{height:auto!important} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip{height:calc(var(--px-t0) + 8px)!important;position:relative} html[data-rd][data-px] #app #view .pxdev .pxscr.lo .parts .pchip::after{content:'';position:absolute;inset:-5px 0}
 html[data-px] #view .pxscr.gone{visibility:hidden;position:absolute;height:0;min-height:0;margin:0} html[data-px] #view .pxdev.tight>:is(.pxttl,.pxstripe,.pxst8){display:none!important} html[data-px] #app #view .pxdev.tight .pxkeys>.pxkey{min-height:max(calc(24*var(--u)),34px)!important} .sd .disp.sdc.gone>*{visibility:hidden} .sd .disp.sdc.gone,html[data-px] #app .sd .disp.sdc.gone{background:none!important;border-color:transparent!important;box-shadow:none!important}   /* too short to show anything: no empty strip either */
-.sdrule{height:1px;background:var(--line);margin:0 12px;flex:none}
+
 .sdmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px;padding:8px 0 10px;flex:none} .sdmap.k8{grid-template-columns:repeat(8,minmax(0,1fr))}
 .sdmap .mc{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 2px;border-radius:var(--i-rs)}
 .sdmap .mc .klab{font:400 11.5px/14px var(--font-ui);color:var(--mute);height:auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1193,7 +946,7 @@ html[data-px] #view .pxscr.gone{visibility:hidden;position:absolute;height:0;min
 .ipush .pcap{position:relative;width:min(66px,calc(100% - 8px));height:30px;border-radius:5px;display:block;background:radial-gradient(100% 90% at 50% 25%,var(--i-key1),var(--i-key2));box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 0 var(--i-keyhi),0 2px 3px var(--i-keysh)}
 .ipush .pcap::after{content:"";position:absolute;left:50%;top:5px;width:12px;height:2px;margin-left:-6px;border-radius:1px;background:rgba(255,255,255,.2)} .ipush:active .pcap{transform:translateY(1px);box-shadow:0 0 0 1px var(--i-keyedge),inset 0 1px 2px rgba(0,0,0,.25)}
 .kgrid.ikg :is(.klab,.kval,.sw){display:none}
-.soundView.inst>.chopView{flex:none;min-height:0}
+
 #view.snug{--i-kz:58px} #view.cramp{--i-kz:50px} #view.short{--i-kz:42px} #view.tiny{--i-kz:36px}
 .soundView.abpg{--i-kz:46px} #view.short .soundView.abpg{--i-kz:36px} #view.tiny .soundView.abpg{--i-kz:30px}
 .oscab{flex:1 1 0;min-height:0;display:flex;margin:8px 12px 0;gap:0}
@@ -1224,9 +977,7 @@ html[data-px] #view .pxscr.gone{visibility:hidden;position:absolute;height:0;min
 #view.short .parts .pbig{font-size:17px;line-height:19px} #view.cramp .parts .pbig{display:none} #view.cramp .sd .parts{margin-top:6px}
 /* round 6: the keys under the knobs on every pad's Sound page, the Mix picture's effect cards, the empty pad's tiles */
 .soundView .sndpads{display:flex;gap:6px;margin:8px 2px 0;flex:none;height:clamp(84px,19vh,160px)} .soundView .sndpads .spads{flex:1;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px 6px} .soundView .sndpads .slp{-webkit-appearance:none;appearance:none;text-align:left;margin:0;height:auto;cursor:pointer} .soundView .sndpads .slp:disabled{cursor:default} .soundView .sndpads .slp .nm{font-variant-numeric:tabular-nums} #view.short .soundView .sndpads .slp{padding:5px 7px 10px} #view.short .soundView .sndpads .slp .nm{display:none} #view.short .soundView .sndpads .slp::after{top:7px} #view.short .soundView .sndpads{height:clamp(64px,16vh,100px);margin-top:5px}
-.soundView .chopgo .spads{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)} .soundView .chopgo .cgo{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0}
-.soundView .chopgo .cgl{display:block;width:100%;flex:1 1 auto;min-height:0;max-height:44px;overflow:visible} .chopgo .cgl path{fill:none;stroke:var(--print);stroke-width:1;opacity:.55;vector-effect:non-scaling-stroke} .chopgo .cgl line{stroke:var(--ink);stroke-width:1;opacity:.8;vector-effect:non-scaling-stroke}
-.chopgo .cgo:active .cgl line,.chopgo .cgo.hit .cgl line{stroke:var(--pc)} #view.short .soundView .chopgo .cgo .nm{display:block} #view.short .soundView .chopgo .cgo{padding:5px 7px 6px} #view.short .soundView .chopgo .cgo .pn{display:block}
+
 .soundView .sndkeys .kgap{flex:0 0 4px} .soundView .sndkeys .key{min-width:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(13px,3.4vw)}
 .sd .mixpic{display:flex;flex-direction:column;position:relative;contain:size layout} /* (not a size container: Safari 16.0 leaves what's inside one on its old colours when the screen's are set) */
 .mixpic .mixrow{flex:1;min-height:0;display:flex;gap:8px;padding:2px 10px 0}
@@ -1239,12 +990,9 @@ html[data-px] #view .pxscr.gone{visibility:hidden;position:absolute;height:0;min
 .mfx:active,.mfx.cur{border-color:var(--ec)}
 .mixcap{flex:none;display:flex;justify-content:space-between;gap:12px;padding:3px 10px 7px;font:400 11px var(--font-ui);color:var(--mute)} .mixcap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mixcap span+span{flex:none}
 .sd .emptypg{display:flex;flex-direction:column;padding:8px 2px 0} .emptypg .srcb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left} .emptypg .srcb b{font-weight:400} .emptypg .srcb span{opacity:.62;font-size:12px;line-height:14px;white-space:nowrap}
-.etiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
-.etile{appearance:none;text-align:left;background:rgba(236,231,220,.03);border:1px solid var(--line);border-radius:3px;padding:10px 12px 11px;display:flex;flex-direction:column;gap:4px;color:var(--ink);cursor:pointer;min-width:0}
-.etile b{font:500 min(15px,4vw) var(--font-ui)} .etile span{font:400 11px/1.35 var(--font-ui);color:var(--mute)} .etile:active{border-color:var(--ec)}
-.ecap{margin-top:auto;padding:10px 6px 8px;font:400 11px var(--font-ui);color:var(--mute)}
+
 .soundView.emptyPad .sd{flex:1}
-#view.short .etile span{display:none} #view.short .etile{padding:8px 10px}
+
 .abpg .kgrid.ikg{position:relative} .abpg .kgrid.ikg::before{content:"";position:absolute;left:50%;top:4px;height:calc(var(--synrow) * 2);width:1px;background:var(--i-tick);opacity:.6} .abpg .kgrid.ikg::after{content:"";position:absolute;left:12%;right:12%;top:calc(var(--synrow) * 2 + 3px);height:1px;background:var(--i-tick);opacity:.5}
 .soundView.mainpg{--i-kz:76px} #view.snug .soundView.mainpg{--i-kz:68px} #view.cramp .soundView.mainpg{--i-kz:58px} #view.short .soundView.mainpg{--i-kz:42px} #view.tiny .soundView.mainpg{--i-kz:36px}
 #view.cramp .sdmap{gap:3px 4px;padding:5px 0 6px} #view.cramp .sdmap .mc .kval,#view.cramp .sdmap .mc .sw>span{font-size:13.5px;line-height:16px} #view.cramp .sdmap .mc .klab{font-size:10.5px;line-height:12px}
@@ -1283,8 +1031,8 @@ html[data-pdwave="off"] .pdw{display:none}
 /* the glass (2026-11-28): a black border under the glass, a crisp reflection, the bezel's shade and a soft backlight glow, laid over whatever the screen shows. One still
    layer of its own (nothing under it repaints it); what's drawn on the screen keeps its colours. */
 #meter{position:relative}
-.scrsw{display:flex;gap:10px;flex-wrap:wrap;padding:2px 0 4px} .scrc{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);position:relative;cursor:pointer;flex:none}
-.scrc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--c)} .scrc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 2px var(--ink)} #sheet .shTitle .btn{color:var(--ink)!important} .scrc.own::after{background:var(--c)} .scrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+
+  #sheet .shTitle .btn{color:var(--ink)!important}
 body.asleep #meter>*{visibility:hidden} body.asleep #meter::before{content:attr(data-sleep);position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;font:500 11.5px/1.15 var(--font-ui);color:var(--ink);text-align:center}
 :is(#deck,.sd,#meter)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;will-change:transform;
   background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 31%);
@@ -1379,21 +1127,20 @@ body.tight .sd .sdsong{margin-top:6px;height:22px} body.tight .sd .sdsong #dhd{g
 #view.short .soundView.inst{--i-kz:36px} #view.short .soundView.inst .kgrid.ikg{grid-auto-rows:auto;gap:4px 4px} #view.short .kgrid.ikg>:is(.ik,.idet,.ipush,.iblank){gap:3px}
 #view.short .mx2 .kgrid.ikg>:nth-child(n+5)>:not(.ikw){display:none} #view.short .mxbank{margin-top:5px} #view.short .mxbank .tk{height:22px}
 #view.short .soundView.inst>.abkeys .key{height:34px}
-#sheet .card .ccurve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px} #sheet .card .ccurve>.btn{height:34px;min-height:34px;justify-content:center;padding:0 4px} #sheet .card .cvia{margin-left:auto;color:var(--mute)}
+#sheet .card .ccurve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 2px} #sheet .card .ccurve>.btn{height:34px;min-height:34px;justify-content:center;padding:0 4px}
 #sheet .sec.csec{display:flex;align-items:center;gap:7px;color:var(--ink)} #sheet .sec.csec .sdot{width:7px;height:7px;border-radius:50%;flex:none}
 
-
 /* ================= pixel look (html[data-px]): the app drawn on a low-res screen. One virtual pixel is --u CSS px (a whole number of device pixels).
-   Flat fills, no gradients, no soft shadows, stepped corners; VT323 for text, Silkscreen for tiny legends. Devices keep their own faceplates. */
+   Flat fills, no gradients, no soft shadows, stepped corners. Devices keep their own faceplates. */
 :root{--u:1.6667px;--g:1px;--gl:1.3333px;--px-t1:calc(16*var(--g));--px-t0:calc(8*var(--gl));--px-bg:#0A0A09;--px-pn:#171715;--px-pn2:#22221F;--px-ln:#46443E;--px-tx:#E9E6DC;--px-dm:#A6A296}
 html[data-px]{--font-ui:var(--ft),monospace;--font-lcd:var(--ft),monospace;--body:var(--px-bg);--body2:var(--px-bg);--glow:var(--px-bg);--bg:var(--px-bg);--panel:var(--px-pn);--raised:var(--px-pn2);--raised2:#2A2926;--line:var(--px-ln);--ink:var(--px-tx);--mute:var(--px-dm);--dim:#55524C;--sheet:var(--px-pn);--print:var(--px-dm)}
 html[data-px] body{background:var(--px-bg);font-size:var(--px-t1);line-height:1;-webkit-font-smoothing:none;font-smooth:never}
 html[data-px] .px1{clip-path:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u))}
-html[data-px] :is(.key,.tb,.btn,#tabs button):not(:is(.dev,.cwin,.synDev,.sdk) *){background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
+html[data-px] :is(.key,.tb,.btn,#tabs button):not(:is(.dev,.synDev,.sdk) *){background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
   font:400 var(--px-t1)/1 var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;color:var(--px-tx)!important;
   clip-path:polygon(var(--u) 0,calc(100% - var(--u)) 0,100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,0 calc(100% - var(--u)),0 var(--u))}
-html[data-px] :is(.key,.tb,.btn,#tabs button).on:not(:is(.dev,.cwin,.synDev,.sdk) *){background:var(--px-tx)!important;color:var(--px-bg)!important}
-html[data-px] :is(.key,.btn):active:not(:is(.dev,.cwin,.synDev,.sdk) *),html[data-px] .key.down{background:var(--px-pn2)!important}
+html[data-px] :is(.key,.tb,.btn,#tabs button).on:not(:is(.dev,.synDev,.sdk) *){background:var(--px-tx)!important;color:var(--px-bg)!important}
+html[data-px] :is(.key,.btn):active:not(:is(.dev,.synDev,.sdk) *),html[data-px] .key.down{background:var(--px-pn2)!important}
 html[data-px] #tabs button::before,html[data-px] .key .led{display:none!important}
 html[data-px] #tabs button{color:var(--px-dm)!important}
 html[data-px] .pad{background:var(--px-bg)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--pc) 42%,var(--px-bg))!important;transform:none!important;color:var(--pc)}
@@ -1427,9 +1174,9 @@ html[data-px] #bRec svg{color:var(--rec);fill:var(--rec)!important} html[data-px
 html[data-px] #meter{background:none!important;box-shadow:none!important;border:0!important;height:calc(20*var(--u))!important}
 html[data-px] #tabs{height:calc(22*var(--u))!important;gap:calc(2*var(--u))!important} html[data-px] #tabs button{height:calc(22*var(--u))!important;padding:0!important}
 html[data-px] #app{gap:calc(5*var(--u))!important}
-html[data-px] .knob:not(.sk):not(:is(.dev,.cwin,.synDev) *) svg :is(.kc,.kcap,.kg,.ks){display:none}
-html[data-px] .knob:not(.sk):not(:is(.dev,.cwin,.synDev) *) .kr{stroke:#403E39!important}
-html[data-px] .knob:not(.sk):not(:is(.dev,.cwin,.synDev) *) .kv{stroke:var(--accent)!important}
+html[data-px] .knob:not(.sk):not(:is(.dev,.synDev) *) svg :is(.kc,.kcap,.kg,.ks){display:none}
+html[data-px] .knob:not(.sk):not(:is(.dev,.synDev) *) .kr{stroke:#403E39!important}
+html[data-px] .knob:not(.sk):not(:is(.dev,.synDev) *) .kv{stroke:var(--accent)!important}
 html[data-px] .knob svg{shape-rendering:crispEdges}
 html[data-px] :is(.klab,.kval){font:400 var(--px-t1)/1 var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important}
 
@@ -1449,14 +1196,14 @@ html[data-px] *{text-shadow:none!important}
 html[data-px] :is(#deck,#dpad,#scenes,.slot,#top,#meter)::before,html[data-px] :is(#deck,#dpad,#scenes,.slot,#top,#meter)::after{display:none!important}
 html[data-px] .slot{border:0!important;border-radius:0!important;outline:0!important}
 
-html[data-px] #app *:not(svg,svg *):not(:is(.synDev,.dev,.cwin,.sdk,.sd) *){font-size:var(--px-t1)!important;line-height:1.05;font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-style:normal}
+html[data-px] #app *:not(svg,svg *):not(:is(.synDev,.dev,.sdk,.sd) *){font-size:var(--px-t1)!important;line-height:1.05;font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-style:normal}
 
 html[data-px] #top .dpos{flex:1;min-width:0;height:calc(20*var(--u));display:flex;align-items:center;gap:calc(4*var(--u));padding-left:calc(2*var(--u));white-space:nowrap;overflow:hidden}
 html[data-px] #top .dpos b{font-size:var(--px-t1)!important;color:var(--px-tx);overflow:hidden;text-overflow:clip} html[data-px] #top .dpos span{font-size:var(--px-t1)!important;color:var(--px-dm)}
 html[data-px] #top #bMenu{width:calc(18*var(--u));height:calc(20*var(--u));display:flex;flex-direction:column;gap:calc(2*var(--u));align-items:center;justify-content:center;background:var(--px-pn);padding:0}
 html[data-px] #top #bMenu i{width:calc(10*var(--u));height:calc(2*var(--u));border-radius:0;background:var(--px-tx)}
 html[data-px] #top #bTempo{height:calc(20*var(--u));padding:0 0 0 calc(2*var(--u));display:flex;align-items:center;background:none}
-html[data-px] #top #bTempo b{font:400 calc(32*var(--u))/1 "VT323"!important;color:var(--accent)} html[data-px] #top #bTempo small{display:none}
+html[data-px] #top #bTempo b{font:400 calc(32*var(--u))/1 var(--ft)!important;color:var(--accent)} html[data-px] #top #bTempo small{display:none}
 html[data-px] #top .tb{min-width:calc(18*var(--u))!important;width:calc(18*var(--u))!important;padding:0!important} html[data-px] #top :is(#bPlay,#bRec){width:calc(20*var(--u))!important}
 html[data-px] #meter{display:block!important;flex:none!important;height:calc(2*var(--u))!important;margin-top:calc(-2*var(--u))}
 html[data-px] #meter .mtxt,html[data-px] #meter .clip,html[data-px] #meter .mon{display:none!important}
@@ -1468,10 +1215,10 @@ html[data-px] #note{position:fixed;top:auto;bottom:calc(30*var(--u));left:50%;tr
 html[data-px] #drule{display:none!important}
 
 html[data-px] #app .slot .num{font:400 var(--px-t0)/1 var(--fs)!important}
-html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *)::before,html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *)::after{display:none!important}
-html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *) :is(.kb,.ki){display:none}
-html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *) :is(.kr,.kv){stroke-width:4;stroke-linecap:butt}
-html[data-px] .knob:not(.sk):not(:is(.synDev,.dev,.cwin) *) svg{background:none!important;box-shadow:none!important;filter:none!important}
+html[data-px] .knob:not(.sk):not(:is(.synDev,.dev) *)::before,html[data-px] .knob:not(.sk):not(:is(.synDev,.dev) *)::after{display:none!important}
+html[data-px] .knob:not(.sk):not(:is(.synDev,.dev) *) :is(.kb,.ki){display:none}
+html[data-px] .knob:not(.sk):not(:is(.synDev,.dev) *) :is(.kr,.kv){stroke-width:4;stroke-linecap:butt}
+html[data-px] .knob:not(.sk):not(:is(.synDev,.dev) *) svg{background:none!important;box-shadow:none!important;filter:none!important}
 html[data-px] .padsView .kgrid{background:var(--px-pn);margin-top:calc(-5*var(--u));padding:calc(2*var(--u)) 0 calc(4*var(--u))}
 
 html[data-px] .pdk .knob.ik .kw>*{display:none!important}
@@ -1508,7 +1255,7 @@ html[data-px] .grid{gap:calc(2*var(--u))!important}
 html[data-px] .pad.has:not(.kp)::before{right:calc(3*var(--u));top:calc(4*var(--u));width:calc(2*var(--u));height:calc(2*var(--u));border-radius:0;opacity:1}
 html[data-px] #app .pad .nm{padding-right:calc(3*var(--u));line-height:1!important;max-height:calc(32*var(--u))!important}
 
-html[data-px] #view :is(.tlsd,.mx2,.mxsd) *:not(svg,svg *,canvas){font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1}
+html[data-px] #view :is(.tlsd,.mx2) *:not(svg,svg *,canvas){font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1}
 html[data-px] #view :is(.tlsd,.mx2) {background:transparent!important;box-shadow:none!important;border-radius:0!important}
 html[data-px] canvas,html[data-px] img.mini{image-rendering:pixelated}
 
@@ -1521,16 +1268,16 @@ html[data-px] #view .mx2 .fcap{border-radius:0!important;background:#CFCBC0!impo
 html[data-px] #view .mx2 .ftrack{background:none!important;box-shadow:none!important}
 html[data-px] #view .mx2 .ms2 :is(.m,.s){border-radius:0!important;background:#35342F!important;box-shadow:none!important;border:0!important;color:var(--px-dm)!important}
 html[data-px] #view .mx2 .ms2 :is(.m,.s).on{background:var(--accent)!important;color:var(--px-bg)!important}
-html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *) .kw>*{display:none!important}
-html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *) .kw{background:conic-gradient(from -135deg,var(--accent) 0 calc(var(--kr) + 135deg),#403E39 0 270deg,transparent 0)!important;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));border-radius:50%;box-shadow:none!important;width:calc(20*var(--u))!important;height:calc(20*var(--u))!important}
-html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *)::before,html[data-px] :is(.knob.ik):not(:is(.synDev,.dev,.cwin) *)::after{display:none!important}
+html[data-px] :is(.knob.ik):not(:is(.synDev,.dev) *) .kw>*{display:none!important}
+html[data-px] :is(.knob.ik):not(:is(.synDev,.dev) *) .kw{background:conic-gradient(from -135deg,var(--accent) 0 calc(var(--kr) + 135deg),#403E39 0 270deg,transparent 0)!important;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));mask:radial-gradient(closest-side,transparent calc(100% - 3*var(--u)),#000 calc(100% - 3*var(--u)));border-radius:50%;box-shadow:none!important;width:calc(20*var(--u))!important;height:calc(20*var(--u))!important}
+html[data-px] :is(.knob.ik):not(:is(.synDev,.dev) *)::before,html[data-px] :is(.knob.ik):not(:is(.synDev,.dev) *)::after{display:none!important}
 
 html[data-px] #app #view .mx2 .sname,html[data-px] #app #view .mx2 .sname *{font:400 var(--px-t0)/1 var(--fs)!important;text-transform:uppercase!important}
 html[data-px] .selr .sw,html[data-px] .selr .sw *{background:none!important;box-shadow:none!important;border-radius:0!important}
 html[data-px] .selr .sw{background:var(--px-pn)!important;height:calc(14*var(--u))!important}
 
 html[data-px] #sheet .card{background:var(--px-pn)!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;border:0!important}
-html[data-px] #sheet .card *:not(svg,svg *,canvas):not(:is(.synDev,.dev,.cwin) *){font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1.05}
+html[data-px] #sheet .card *:not(svg,svg *,canvas):not(:is(.synDev,.dev) *){font-family:var(--ft),monospace!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1.05}
 html[data-px] #sheet .card .btn{background:var(--px-pn2)!important;justify-content:flex-start}
 html[data-px] #sheet .card .btn .lsub,html[data-px] #sheet .card .note{color:var(--px-dm)!important}
 html[data-px] #sheet .card .sec{color:var(--px-dm)!important;font:400 var(--px-t0)/1 var(--fs)!important;text-transform:uppercase!important}
@@ -1543,12 +1290,8 @@ html[data-px] #view .sdtabs>*::after,html[data-px] #view .sdtabs>*::before{displ
 
 html[data-px] #sheet .card .sec{font:400 var(--px-t0)/1 var(--fs)!important;text-transform:uppercase!important;font-size:var(--px-t0)!important}
 
-html[data-px] .pxthemes .btn{display:flex!important;justify-content:space-between!important}
-html[data-px] .pxthemes .sw{display:flex;gap:var(--u)} html[data-px] .pxthemes .sw b{width:calc(8*var(--u));height:calc(8*var(--u));display:block}
-html[data-px] .pxthemes .btn.on{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important;background:var(--px-pn2)!important;color:var(--px-tx)!important}
-
-html[data-px] #sheet .card .btn.on:not(.pxthemes *){background:var(--px-tx)!important;color:var(--px-bg)!important}
-html[data-px] #sheet .card .btn.on:not(.pxthemes *) *{color:var(--px-bg)!important}
+html[data-px] #sheet .card .btn.on{background:var(--px-tx)!important;color:var(--px-bg)!important}
+html[data-px] #sheet .card .btn.on *{color:var(--px-bg)!important}
 html[data-px] #top #bRec{background:var(--px-pn)!important} html[data-px] #top #bRec svg{fill:var(--rec)!important}
 html[data-px] #top #bRec.on,html[data-px] #top #bRec.rec{background:var(--rec)!important} html[data-px] #top #bRec:is(.on,.rec) svg{fill:var(--px-bg)!important}
 
@@ -1567,9 +1310,6 @@ html[data-px] #app #view .mx2 .sfx{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!
 html[data-px] #app #view .mx2 .sfx.has{color:var(--px-tx)!important}
 html[data-px] #view .soundView,html[data-px] #view .soundView.inst{border-radius:0!important;box-shadow:none!important;background:transparent!important;border:0!important}
 
-html[data-px] #app ~ #sheet .card .pxthemes .btn.on,html[data-px] #sheet .card .pxthemes .btn.on{background:var(--px-pn2)!important;color:var(--px-tx)!important;box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
-html[data-px] #sheet .card .pxthemes .btn.on *{color:var(--px-tx)!important}
-
 /* ---- pixel look: layout matched to the mockup's grid (all sizes in virtual pixels) ---- */
 html[data-px] #app{padding-left:max(calc(8*var(--u)),env(safe-area-inset-left,0px))!important;padding-right:max(calc(8*var(--u)),env(safe-area-inset-right,0px))!important;padding-bottom:max(calc(8*var(--u)),env(safe-area-inset-bottom,0px))!important;gap:calc(6*var(--u))!important}
 html[data-px] #app #top{gap:calc(4*var(--u))!important}
@@ -1586,12 +1326,7 @@ html[data-px] .padsView:not(.chopping) .pad.empty:not(.kp) .nm{display:block!imp
 html[data-px] #view .soundView.emptyPad .sd{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
 html[data-px] #view .soundView.emptyPad .sd::before,html[data-px] #view .soundView.emptyPad .sd::after{display:none!important}
 html[data-px] #view .emptypg{padding:calc(2*var(--u)) 0 0!important;background:none!important}
-html[data-px] #view .etiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(4*var(--u))}
-#view .etile{text-align:center;align-items:center;justify-content:center}
-html[data-px] #view .etile{background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;padding:calc(6*var(--u))!important;gap:calc(3*var(--u))!important}
-html[data-px] #view .etile b{color:var(--px-tx)!important} html[data-px] #view .etile span{color:var(--px-dm)!important;line-height:1.25!important}
-html[data-px] #view .etile:active{box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
-html[data-px] #view .emptypg .ecap{color:var(--px-dm)!important;line-height:1.25!important;margin-top:calc(6*var(--u))}
+
 /* scene strip: 8 cells 22 high, the playback key 14 wide at the end */
 html[data-px] #app #deck{gap:calc(6*var(--u)) calc(2*var(--u))!important}
 html[data-px] #app #scenes{height:calc(22*var(--u))!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
@@ -1649,8 +1384,8 @@ html[data-px] #view .tlkeys{gap:calc(2*var(--u))!important;height:auto!important
 html[data-px] #view .tlkeys .key{height:calc(20*var(--u))!important;min-height:0!important}
 
 html[data-px] #view.snug,html[data-px] #view{padding-left:0!important;padding-right:0!important}
-html[data-px] #view :is(.tlsd,.mxsd)::before,html[data-px] #view :is(.tlsd,.mxsd)::after{display:none!important}
-html[data-px] #app :is(.tlkeys,.mxkeys,.sdkeys) .key:not(:is(.dev,.cwin,.synDev) *){padding:0 calc(2*var(--u))!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+html[data-px] #view :is(.tlsd)::before,html[data-px] #view :is(.tlsd)::after{display:none!important}
+html[data-px] #app :is(.tlkeys) .key:not(:is(.dev,.synDev) *){padding:0 calc(2*var(--u))!important;align-items:center!important;justify-content:center!important;line-height:1!important}
 
 /* the pixel mixer, as its mockup */
 html[data-px] #view .mxp{display:flex!important;flex-direction:column!important;gap:calc(6*var(--u))!important;flex:1;min-height:0;padding:0!important;background:none!important}
@@ -1689,7 +1424,6 @@ html[data-px] #view .mxp .sname b{color:var(--px-bg)!important;font:400 var(--px
 html[data-px] #view .mxp .mxbank{flex:none;display:flex!important;gap:calc(2*var(--u))!important;height:calc(16*var(--u))!important;margin:0!important;padding:0!important}
 html[data-px] #view .mxp .mxbank .tk{flex:1 1 0!important;min-width:0!important;padding:0!important}
 html[data-px] #view .mxp .mxbank .gap{width:var(--u);flex:none}
-html[data-px] #sheet .mxdrv{display:flex;justify-content:center;padding:calc(6*var(--u)) 0}
 
 html[data-px] #view .mxp{margin:0!important;width:auto!important;align-self:stretch}
 html[data-px] #view .mxp .fader{flex-direction:column!important}
@@ -1757,13 +1491,8 @@ html[data-px] #view .pxdev .pxlcd>*{flex:1 1 0;min-height:0;margin:0!important;b
 
 html[data-px] #view .pxdev.lt .pxlcd{background:var(--dsb)}
 
-
 html[data-px] #view .pxdev .pxlcd .disp,html[data-px] #view .pxdev .pxlcd .disp *{background-color:transparent}
-html[data-px] #view .pxdev .pxro{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:calc(2*var(--u));row-gap:calc(1*var(--u))}
-html[data-px] #view .pxdev .pxro .mc{display:flex!important;align-items:center;gap:calc(3*var(--u));height:calc(9*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--dsi)!important;overflow:hidden;white-space:nowrap;position:static!important;width:auto!important}
-html[data-px] #view .pxdev .pxro .mc>*{font:400 var(--px-t0)/1 var(--fs)!important;color:inherit!important;text-transform:uppercase;background:none!important;padding:0!important;margin:0!important;position:static!important;display:none}
-html[data-px] #view .pxdev .pxro .mc>:is(.ab,.v){display:block!important;flex:none} html[data-px] #view .pxdev .pxro .mc>.v{flex:0 1 auto;min-width:0;overflow:hidden}
-html[data-px] #view .pxdev .pxro .mc:is(.drag,.ne){background:var(--dsi)!important;color:var(--dsb)!important}
+
 /* section print and knobs */
 html[data-px] #view .pxdev .pxsec{flex:none;display:flex;align-items:center;gap:calc(4*var(--u));height:calc(8*var(--u));color:var(--dlg);margin:calc(2*var(--u)) 0 0}
 html[data-px] #view .pxdev .pxsec::before,html[data-px] #view .pxdev .pxsec::after{content:'';flex:1;height:var(--u);background:currentColor;opacity:.7}
@@ -1792,7 +1521,6 @@ html[data-px] #view .pxdev .pxst8 .c0{background:#C8382A} html[data-px] #view .p
 
 html[data-px] #view .pxdev .kgrid>*{grid-column:var(--cs,auto) / span var(--sp,30)!important;grid-row:auto!important}
 
-html[data-px] #view .pxdev .pxro .mc{flex-direction:row!important;justify-content:flex-start!important}
 html[data-px] #view .pxdev .pxscr .sdsub.bare{display:none!important}
 html[data-px] #view .pxdev .pxlcd>*{background-color:var(--lcdbg,#000)!important}
 html[data-px] #view .pxdev .pxlcd :is(.fxm,.fxm i){background:var(--lcdbg,#000)}
@@ -1810,7 +1538,7 @@ html[data-rd][data-px] #app .pad{box-shadow:none!important;background:#121211!im
 html[data-rd][data-px] #app .pad:not(.empty){background:#141413!important;box-shadow:inset 0 calc(2*var(--u)) 0 var(--pc)!important}
 html[data-rd][data-px] #app .pad .nm{padding-top:calc(2*var(--u))}
 html[data-rd][data-px] #app .pad .pn{color:var(--px-mid)!important}
-html[data-rd][data-px] #app .padsView .pad.empty .nm{font-size:0!important;padding-top:calc(2*var(--u))} 
+html[data-rd][data-px] #app .padsView .pad.empty .nm{font-size:0!important;padding-top:calc(2*var(--u))}
 html[data-rd][data-px] #app .padsView .pad.empty .nm::after{content:'---';font-size:var(--px-t1);color:var(--px-lo)}
 html[data-rd][data-px] #app .padsView .pad.empty .pn{color:var(--px-lo)!important}
 html[data-rd][data-px] #app .pad.sel{box-shadow:inset 0 calc(2*var(--u)) 0 var(--pc)!important;background:#1C1C1A!important}
@@ -1893,8 +1621,7 @@ html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.ab{display:block!important;
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin>.v{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;width:auto!important;max-width:none!important}
 html[data-rd][data-px] #view .pxdev :is(.knob.ik,.idet) .kw.haspxk>canvas.pxk{display:block!important}
 html[data-rd][data-px] #view .pxdev .kgrid .mc.kwin:is(.drag,.ne){background:var(--dsi)!important;color:var(--dsb)!important}
-html[data-px] #view .pxdev .pxro .mc>.ab{width:auto!important;min-width:0!important;max-width:none!important}
-html[data-px] #view .pxdev .pxro .mc>.v{width:auto!important;max-width:none!important}
+
 html[data-px] #view .pxdev .ipush .pcap{display:block!important;position:static!important;width:calc(20*var(--u))!important;height:calc(12*var(--u))!important;background:var(--dbb)!important;box-shadow:0 0 0 var(--u) #000!important;border-radius:0!important;transform:none!important}
 html[data-px] #view .pxdev .ipush .pcap::before,html[data-px] #view .pxdev .ipush .pcap::after{display:none!important}
 
@@ -1924,25 +1651,21 @@ html[data-px] #sheet .card .edview{margin:0!important}
 html[data-px] #sheet .card .g4.edg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html[data-px] #sheet .card :is(.g4,.g3,.g2,.hrow) .btn{text-overflow:clip}
 
-
 /* the sound browser, as its mockup */
 html[data-px] #view .sbpg *:not(svg,svg *,canvas){font-family:var(--ft),monospace!important;font-weight:400!important;letter-spacing:0!important;font-size:var(--px-t1)!important;line-height:1!important;text-shadow:none!important}
 html[data-px] #view .sbpg{display:flex!important;flex-direction:column!important;gap:calc(6*var(--u))!important;padding:0!important;margin:0!important;background:none!important}
 html[data-px] #view .sbpg>.sd{flex:1 1 0!important;min-height:0;display:flex!important;flex-direction:column!important;gap:calc(4*var(--u))!important;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 html[data-px] #view .sbpg>.sd::before,html[data-px] #view .sbpg>.sd::after,html[data-px] #view .sbpg>.sd>.sdsong{display:none!important}
-html[data-px] #view .sbpg .sbh{display:flex!important;align-items:center;gap:calc(4*var(--u));height:calc(16*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
-html[data-px] #view .sbpg .sbht{display:flex!important;flex-direction:row!important;align-items:center;gap:calc(4*var(--u));flex:1;min-width:0;overflow:hidden;white-space:nowrap;padding:0!important}
-html[data-px] #view .sbpg .sbs{color:var(--px-dm)!important}
-html[data-px] #view .sbpg :is(.sbh,.sbq) .tk{height:calc(16*var(--u))!important;min-height:0!important;padding:0 calc(4*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;color:var(--px-tx)!important;flex:none}
+
+html[data-px] #view .sbpg :is(.sbq) .tk{height:calc(16*var(--u))!important;min-height:0!important;padding:0 calc(4*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important;color:var(--px-tx)!important;flex:none}
 html[data-px] #view .sbpg .sbq{display:flex!important;align-items:center;gap:calc(4*var(--u));background:var(--px-pn)!important;padding:calc(3*var(--u)) calc(4*var(--u))!important;margin:0!important;border:0!important;border-radius:0!important;height:auto!important}
-html[data-px] #view .sbpg .sbin{flex:1;min-width:0;height:calc(16*var(--u))!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--px-tx)!important}
-html[data-px] #view .sbpg .sbin::placeholder{color:var(--px-dm)!important}
+
 html[data-px] #view .sbpg .sbf{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(2*var(--u))!important;padding:0!important;margin:0!important;border:0!important;height:auto!important;overflow:visible!important;flex:none}
 html[data-px] #view .sbpg .sbf>button{height:calc(18*var(--u))!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--px-pn)!important;box-shadow:none!important;color:var(--px-tx)!important;width:auto!important;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
 html[data-px] #view .sbpg .sbf>button.on{background:var(--px-tx)!important;color:var(--px-bg)!important}
 html[data-px] #view .sbpg .sbf>button::after,html[data-px] #view .sbpg .sbf>button::before{display:none!important}
 html[data-px] #view .sbpg .sblist{flex:1 1 0;min-height:0;display:flex!important;flex-direction:column;gap:calc(2*var(--u))!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
-html[data-px] #view .sbpg .sbsec{font:400 var(--px-t0)/1 var(--fs)!important;text-transform:uppercase;color:var(--px-dm)!important;padding:calc(4*var(--u)) 0 calc(1*var(--u))!important;margin:0!important;height:auto!important;border:0!important;background:none!important}
+
 html[data-px] #view .sbpg .sbli{flex:none;height:calc(24*var(--u))!important;min-height:0!important;display:flex!important;align-items:center;gap:calc(5*var(--u))!important;padding:0 calc(5*var(--u))!important;margin:0!important;background:var(--px-pn)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html[data-px] #view .sbpg .sbli.on,html[data-px] #view .sbpg .sbli.sel,html[data-px] #view .sbpg .sbli.cur{background:var(--px-pn2)!important;box-shadow:inset 0 0 0 var(--g) var(--px-tx)!important}
 html[data-px] #view .sbpg .sbli .dot{width:calc(8*var(--u))!important;height:calc(8*var(--u))!important;border-radius:0!important;flex:none;box-shadow:none!important}
@@ -1951,9 +1674,6 @@ html[data-px] #view .sbpg .sbtx>b{flex:none;color:var(--px-tx)!important}
 html[data-px] #view .sbpg .sbtx>span{color:var(--px-dm)!important;overflow:hidden;min-width:0}
 html[data-px] #view .sbpg .sbtx>span *{color:var(--px-dm)!important}
 html[data-px] #view .sbpg .sbw{width:calc(40*var(--u))!important;height:calc(12*var(--u))!important;flex:none}
-html[data-px] #view .sbpg .sbkeys{gap:calc(2*var(--u))!important;padding:0!important;margin:0!important;background:none!important;height:auto!important}
-html[data-px] #view .sbpg .sbkeys .key{height:calc(20*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;align-items:center!important;justify-content:center!important}
-html[data-px] #view .sbpg .sbkeys .sbsep{display:none!important}
 
 html[data-px] #app>#view,html[data-px] #app>#view.snug{margin:0!important;padding:0!important}
 
@@ -1963,8 +1683,8 @@ html[data-px] #app .padsView .pdk{margin-top:0!important}
 /* the key row over the page tabs, as the mockup: 20 high keys 2 apart, the tabs 22 high, 6 between */
 html[data-px] #app #tabs{margin-top:0!important;height:calc(22*var(--u))!important;gap:calc(2*var(--u))!important}
 html[data-px] #app #tabs button{height:calc(22*var(--u))!important}
-html[data-px] #app #view :is(.sndkeys,.abkeys,.tlkeys,.sbkeys){gap:calc(2*var(--u))!important;height:calc(20*var(--u))!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important}
-html[data-px] #app #view :is(.sndkeys,.abkeys,.tlkeys,.sbkeys) .key{height:calc(20*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;border-radius:0!important}
+html[data-px] #app #view :is(.sndkeys,.abkeys,.tlkeys){gap:calc(2*var(--u))!important;height:calc(20*var(--u))!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+html[data-px] #app #view :is(.sndkeys,.abkeys,.tlkeys) .key{height:calc(20*var(--u))!important;min-height:0!important;padding:0 calc(2*var(--u))!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;border-radius:0!important}
 
 /* pixel knobs: the canvas carries the drawing; the old ring and cap step aside */
 html[data-px] :is(#app,#sheet) .kw.haspxk.haspxk{background:none!important;-webkit-mask:none!important;mask:none!important;box-shadow:none!important;position:relative!important;overflow:visible!important}
@@ -1999,7 +1719,7 @@ html[data-px] #app #view .pxdev .ipush>.pcap.pcap{display:block!important;positi
    top line 34; sheets' rows 44, two lines where they carry a description. Heights in px floors so small phones keep them too. */
 html[data-px]{--tapA:max(calc(30*var(--u)),44px);--tapB:max(calc(26*var(--u)),40px);--tapC:max(calc(22*var(--u)),34px)}
 html[data-px] #app #tabs{height:var(--tapA)!important} html[data-px] #app #tabs button{height:var(--tapA)!important}
-html[data-px] #app #view :is(.abkeys,.tlkeys,.sndkeys,.sbkeys) .key.key,html[data-px] #app #view :is(.abkeys,.tlkeys)>*,html[data-px] #app #view .mxbank>.tk.tk{height:var(--tapB)!important;min-height:0!important}
+html[data-px] #app #view :is(.abkeys,.tlkeys,.sndkeys) .key.key,html[data-px] #app #view :is(.abkeys,.tlkeys)>*,html[data-px] #app #view .mxbank>.tk.tk{height:var(--tapB)!important;min-height:0!important}
 html[data-px] #app #view :is(.abkeys,.tlkeys),html[data-px] #app #view .mxbank{height:auto!important}
 html[data-px] #app #view .padsView .toolbar{height:var(--tapC)!important} html[data-px] #app #view .padsView .toolbar .key{height:var(--tapC)!important}
 html[data-px] #app #view :is(.sdks,.pnav)>.tk,html[data-px] #app #view .pxw>.sdh .sds .en,html[data-px] #app #view .mxp .mxr .tk,html[data-px] #app #view .mxp .mxr .mxt,html[data-px] #app #view .fxView .shead>*,html[data-px] #app #view .fxpx .fxpxh>*,html[data-px] #app #view .tlrow .sdtabs>*,html[data-px] #app #view .tlrow .tk{height:var(--tapC)!important;min-height:0!important}
@@ -2198,7 +1918,7 @@ html[data-px] #sheet .card>.shBody{flex:0 1 auto;min-height:0;overflow-y:auto;ov
 /* 2026-12-21e: a sweep of every page, menu and effect in every finish. One corner style everywhere (square), lists with room at their edges, selected rows that stay readable on Desktop, and the last panels still in the old look */
 html[data-px]{--pxr:0px}
 html[data-px] #app #tabs::after{border-radius:var(--pxr)!important}
-html[data-px] :is(#app,#sheet) :is(.slot.add .srow,.tlwrap,.lnpanel,.fxvis,.chopwave,.anbody,.fxli,.sdseg,.edview,.lnb,.lnch,.lnpad,.drow,.mbband,.tgrid>button){border-radius:var(--pxr)!important}
+html[data-px] :is(#app,#sheet) :is(.slot.add .srow,.tlwrap,.lnpanel,.fxvis,.chopwave,.anbody,.edview,.lnb,.lnch,.lnpad,.drow,.tgrid>button){border-radius:var(--pxr)!important}
 html[data-px] #sheet .card :is(.tk,.chip){border-radius:var(--pxr)!important}
 html[data-px] #app .padsView .chopwave{box-shadow:inset 0 0 0 var(--g) var(--px-ln)!important}
 html[data-px] #sheet .tgrid>button{background:var(--panel)!important;border:var(--g) solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;font:400 var(--px-t1)/1.15 var(--ft),monospace!important;text-shadow:none!important;clip-path:none!important}
@@ -2212,10 +1932,10 @@ html[data-skin="desk"][data-px] #sheet .st.ok{color:#007000!important} html[data
 html[data-skin="desk"][data-px] #sheet .lnb .nm span{filter:brightness(.5) saturate(1.4)}
 html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip{color:var(--dsb)!important;box-shadow:inset 0 0 0 var(--g) color-mix(in srgb,var(--dsb) 55%,var(--dsi))!important}   /* FM's parts screen is drawn through an inverting filter: its chips take the colours the other way round (the other screens keep the plain chip colours above) */
 html[data-rd][data-px] #app #view .pxdev[data-dev="fm"] .parts .pchip.on{background:var(--dsb)!important;color:var(--dsi)!important;box-shadow:none!important}
-html[data-px] #view .fxView .fxPanel.fxl{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}   /* the list of devices to add is a picker: it scrolls, like the sound browser */
-html[data-px] #app #view .sbpg>.sbkeys{height:auto!important;min-height:0!important;flex:none!important;align-items:stretch}   /* the browser's keys sit in their own row, at the same height as every page's bottom row */
+   /* the list of devices to add is a picker: it scrolls, like the sound browser */
+   /* the browser's keys sit in their own row, at the same height as every page's bottom row */
 /* the drum's edit pages (2026-12-21): Quick · Body · Attack · Noise chips at the top of its screen, as on the synths' part screens */
-.disp.hasch{display:flex;flex-direction:column;gap:4px;padding-top:4px} .disp.hasch .dcv{position:relative;flex:1 1 0;min-height:0}
+.disp.hasch{display:flex;flex-direction:column;gap:4px;padding-top:4px}
 .drchips{display:flex;gap:4px;flex:none;padding:0 6px} .drchips .pchip{flex:1 1 0;min-width:0;height:24px;padding:0 4px;border:0;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.22);font:400 11px/24px var(--font-ui);color:var(--mute);cursor:pointer}
 .drchips .pchip.on{background:var(--ink);color:var(--bg);box-shadow:none}
 html[data-rd][data-px] #view .pxdev .disp.hasch{gap:calc(3*var(--u))!important;padding-top:calc(3*var(--u))!important}
@@ -2589,6 +2309,7 @@ function pxSwitch(g, c, r, k, on, V) { const w = Math.round(r * 2.04), h = 2 * M
 const PXK_VARS = ['--o-kn', '--dkt', '--dkc', '--dke', '--dkl', '--dbo', '--dkr', '--px-tx', '--accent', '--w-kv', '--w-kt'];
 const pxkVars = node => { const cs = getComputedStyle(node), o = {}; for (const n of PXK_VARS) o[n] = cs.getPropertyValue(n).trim(); return o; };
 // pre: what pxKnobs measured for every knob before painting any (sizes and colours), so a page of knobs lays out once instead of once per knob
+const capLight = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const n = parseInt(m[1], 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) > 150; };   // a pale cap
 function pxKnobPaint(el, pre) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !cv || !kw.isConnected) return; const w = pre ? pre.w : kw.clientWidth; if (!w) return;
   const dev = el.closest('.pxdev'), D = Math.max(8, Math.round(w / PXG)), pad = dev ? (RD() ? 4 : 3) : 0, W = D + pad * 2, deg0 = parseFloat(el.style.getPropertyValue('--kr')), deg = isNaN(deg0) ? -135 : deg0;
   const kr = pre ? pre.kr : kw.getBoundingClientRect(), kd = realDpr() || 1, sig = [W, deg, (kr.left * kd % 1).toFixed(2), (kr.top * kd % 1).toFixed(2), RD(), el.style.getPropertyValue('--mlo'), el.style.getPropertyValue('--mhi'), el.style.getPropertyValue('--mcol'), dev ? dev.dataset.dev : el.closest('.mxp') ? (el.closest('.sdrv') ? 'd' : 'm') : 'a', UI.pxTheme, el.classList.contains('drag'), el.style.getPropertyValue('--cap')].join('|'); if (cv._sig === sig) return; cv._sig = sig;
@@ -2612,7 +2333,7 @@ function pxKnobPaint(el, pre) { const kw = el._pxkw, cv = el._pxcv; if (!kw || !
     pxRing(g, c, c, r - th, r, el.closest('.mxp') && V('--w-kt') || '#403E39', -135, 135); if (deg > -135) pxRing(g, c, c, r - th, r, on, -135, deg); } }
 function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { pxIcons(); } catch (_) {}
   const todo = [];
-  for (const el of document.querySelectorAll('#view .knob.ik, #view .idet, #sheet .knob.ik, #sheet .idet')) { if (el.closest('.synDev,.dev,.cwin')) continue; const kw = el.querySelector(':scope > .kw'); if (!kw) continue;
+  for (const el of document.querySelectorAll('#view .knob.ik, #view .idet, #sheet .knob.ik, #sheet .idet')) { if (el.closest('.synDev,.dev')) continue; const kw = el.querySelector(':scope > .kw'); if (!kw) continue;
     if (el._pxkw !== kw) { el._pxkw = kw; const cv = document.createElement('canvas'); cv.className = 'pxk'; kw.append(cv); el._pxcv = cv; kw.classList.add('haspxk');
       new MutationObserver(() => pxKnobPaint(el)).observe(el, { attributes: true, attributeFilter: ['style', 'class'] }); }
     todo.push(el); }
@@ -2620,9 +2341,9 @@ function pxKnobs() { PXK.raf = 0; if (!isPx()) return; try { pxIcons(); } catch 
   const scr = [...document.querySelectorAll('#view .pxscr')]; scr.forEach(d => d.classList.remove('gone')); let hs = scr.map(d => d.clientHeight); const vh = document.getElementById('view').clientHeight;   // measured shown: a hidden screen has no height, so it would never come back
   scr.forEach((d, i) => { const pl = d.closest('.pxdev'); if (!pl) return; const k = vh + '|' + innerWidth; if (pl._fit !== k) { pl._fit = k; pl._wide = false; if (pl.matches('.snug,.tight,.nost')) { const m = pl.classList.contains('mini'); pl.classList.remove('nost', 'snug', 'tight', 'mini'); hs = null; if (m) pl.querySelectorAll('.kgrid.ikg').forEach(ikRooms); } } });
   if (!hs) hs = scr.map(d => d.clientHeight);
-  for (const [c, least] of [['nost', 100], ['snug', 84], ['tight', 84], ['mini', 50]]) { let any = false; scr.forEach((d, i) => { const pl = d.closest('.pxdev'); if (pl && hs[i] < least && !pl.classList.contains(c)) { if (c === 'nost' && !pl.querySelector(':scope > .pxst8')) return; if (c === 'mini') { const gs = [...pl.querySelectorAll('.kgrid.pnl')]; if (pl._wide || !gs.length || gs.some(x => +x.dataset.n > 4)) return; pl.classList.add(c); gs.forEach(ikRooms);   // four across at most, and only where every name still fits
+  for (const [c, least] of [['nost', 100], ['snug', 84], ['tight', 84], ['mini', 50]]) { let any = false; scr.forEach((d, i) => { const pl = d.closest('.pxdev'); if (pl && hs[i] < least && !pl.classList.contains(c)) { if (c === 'nost' && !pl.querySelector(':scope > .pxst8')) return; if (c === 'mini') { const gs = [...pl.querySelectorAll('.kgrid.pnl')]; if (pl._wide || !gs.length || gs.some(x => +x.dataset.n > 4 && !x.dataset.m3)) return; pl.classList.add(c); gs.forEach(ikRooms);   // four across at most, and only where every name still fits
       if (pl.querySelector('.kwin.over')) { pl._wide = true; pl.classList.remove(c); gs.forEach(ikRooms); } } else pl.classList.add(c); any = true; } }); if (any) hs = scr.map(d => d.clientHeight); }
-  scr.forEach((d, i) => { d.classList.toggle('lo', hs[i] < 122); d.classList.toggle('gone', hs[i] < 24); });   // lo: its parts pack closer, so their keys stay inside
+  scr.forEach((d, i) => { d.classList.toggle('lo', hs[i] < 122); d.classList.toggle('gone', hs[i] < (d.closest('.cns') ? 40 : 24)); });   // lo: its parts pack closer, so their keys stay inside
   const vs = new Map(), pre = todo.map(el => { const dev = el.closest('.pxdev') || document.documentElement; if (!vs.has(dev)) vs.set(dev, pxkVars(dev)); return { w: el._pxkw.clientWidth, kr: el._pxkw.getBoundingClientRect(), vars: vs.get(dev) }; });
   todo.forEach((el, i) => pxKnobPaint(el, pre[i])); }
 // the top bar's icons, drawn on the screen's pixels as the mockup draws them
@@ -2809,7 +2530,7 @@ function applyTheme() {   // one body in two finishes (the old colour themes are
   if (window.TF_SUPPORT && TF_SUPPORT.soft.includes('colours')) {   /* older browsers can't mix colours in CSS: the accent's shades are mixed here instead */
     const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), mix = (a, pct, b) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v * pct + B[i] * (1 - pct))).join(',') + ')'; }, a = '#E5552F';
     [['accent-hi', .62, '#ffffff'], ['accent-lo', .72, '#000000'], ['accent-deep', .34, '#000000'], ['accent-ring', .52, '#111111']].forEach(([k, p, b]) => root.style.setProperty('--' + k, mix(a, p, b))); root.style.setProperty('--accent-glow', 'rgba(229,85,47,.55)'); }
-  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); ikRefit(); $('#pstrip')._k = null; if (P) refreshStrip(); }; document.fonts.load('500 12px "Instrument Sans"').then(refit); for (const f of ['PxText', 'PxSmall']) document.fonts.load('16px ' + f, 'A·').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
+  try { const refit = () => { fitFonts($('#scenes')); fitFonts($('#view')); fitFonts($('#top')); ikRefit(); $('#pstrip')._k = null; if (P) refreshStrip(); }; for (const f of ['PxText', 'PxSmall']) document.fonts.load('16px ' + f, 'A·').then(refit); document.fonts.ready.then(refit); } catch (e) {}   /* fitFonts measures: fit again once the face is in */
   document.body.dataset.pads = UI.padStyle === 'dark' ? 'dark' : 'tint'; readColors();
   const m = document.querySelector('meta[name="theme-color"]'), sk = isPx() ? pxSkinOf(UI.pxSkin) : null; if (m) m.content = !sk ? silver ? '#CBC8C1' : '#282725' : !skinMac(sk) ? '#000080' : skinDark(sk) ? '#26263C' : '#6666AA';   // a browser's own bar above the page: the title bar's blue, or Classic's desktop
 }
@@ -3362,7 +3083,7 @@ async function freezePad(pi) {
 /* ---------- parameter metadata by key ---------- */
 const STRIP = [{ label: 'Volume', short: 'Vol', def: .85, fmt: volFmt, step: .0025, coarse: .025 }, { label: 'Pan', short: 'Pan', def: .5, fmt: panFmt, bipolar: true, step: .005, coarse: .05 },
   { label: 'Send A', short: 'Send A', def: 0, fmt: sendFmt, step: .0025, coarse: .025 }, { label: 'Send B', short: 'Send B', def: 0, fmt: sendFmt, step: .0025, coarse: .025 },
-  { label: 'Drive', short: 'Drive', def: 0, fmt: v => Math.round(v * 100) + '%', step: .005, coarse: .05 },   // the console's character
+  { label: 'Drive', short: 'Drive', def: 0, fmt: v => P.cv >= 2 ? (v <= 1e-4 ? 'Off' : '+' + (30 * v).toFixed(1) + ' dB') : Math.round(v * 100) + '%', step: .005, coarse: .05 },   // gain into the console's input stage
   { label: 'Untouched level', short: 'Untouched', def: .85, fmt: volFmt, step: .0025, coarse: .025 }, { label: 'Processed level', short: 'Processed', def: .85, fmt: volFmt, step: .0025, coarse: .025 }];   // the parallel section
 const SOUNDP = [{ label: 'Cutoff', short: 'Cutoff', def: 1, fmt: v => { const f = 20 * Math.pow(1000, v); return f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2) + ' kHz' : Math.round(f) + ' Hz'; }, step: .002, coarse: .025 },
   { label: 'Resonance', short: 'Reso', def: 0, fmt: v => (.7 + v * v * 18).toFixed(1), step: .005, coarse: .03 }];
@@ -3382,7 +3103,7 @@ function keyMeta(key) {
   if (s === -2) return SOUNDP[i];
   if (s === -3) { const d = TFSYN[i]; return d ? { label: d.l, short: d.l, def: tfSynNorm(d, d.d), bipolar: d.k === 'bip', step: .002, coarse: .02, fmt: v => synFmt(d, tfSynPhys(d, v)) } : { label: '?', short: '?', def: 0, fmt: pct }; }
   const f = tfSlotFx(P, P.chans[c], s); if (!f) return { label: 'Missing effect', short: '?', def: 0, fmt: pct };
-  const con = s >= NSLOTS, name = s === NSLOTS ? 'EQ' : con ? 'Bus comp' : FX_DEFS[f.type].name, tag = s === NSLOTS ? 'EQ' : con ? 'Bus' : s + 1;   // slots past the inserts are the console's
+  const con = s >= NSLOTS, name = s === NSLOTS ? 'EQ' : con ? 'Compressor' : FX_DEFS[f.type].name, tag = s === NSLOTS ? 'EQ' : con ? 'Comp' : s + 1;   // slots past the inserts are the channel's own
   if (i === -1) return { label: `${name} on`, short: `${tag}·On`, def: f.on ? 1 : 0, toggle: true, fmt: v => v >= .5 ? 'On' : 'Off', step: 1, coarse: 1 };
   let prm = s === NSLOTS ? conEqP(f)[i] : s > NSLOTS ? conBusP(f)[i] : fxParams(f)[i]; if (!prm) return { label: '?', short: '?', def: 0, fmt: pct };
   if (s === NSLOTS && f.type === CEQ_TYPE && (i === 5 || i === 8)) prm = Object.assign({}, prm, { f: v => { const d = (v * 2 - 1) * ceqMidMax(f.p[i + 2], f.p[14] >= .5); return (d > .05 ? '+' : '') + d.toFixed(1) + ' dB'; } });   // the mids' reach depends on their Q
@@ -3789,7 +3510,7 @@ function zoomV(f) { const tl = UI.tl, viewH = noteH() - RULER_H, mid = (vOff() +
   const v = mid * rowH() - viewH / 2; if (tl.mode === 'bank') tl.by = v; else tl.sy = v; drawTL(); }
 function zoomTL(f) { const tl = UI.tl, mid = x2t(LABEL_W + (TL.W - LABEL_W) / 2); tl.zoom = clamp(tl.zoom * f, (TL.W - LABEL_W) / (tlLen() * 1.02), 3); tl.sx = mid - (TL.W - LABEL_W) / 2 / tl.zoom; drawTL(); }
 function sizeTL() { if (!TL.cv) return; LABEL_W = isPx() ? Math.max(40, Math.round(34 * PXU)) : 50; const r = innerBox(TL.cv.parentNode); TL.dpr = PXG ? Math.min(3, realDpr() || 1) : Math.min(3, window.devicePixelRatio || 1);   /* at the phone's own pixels, so the lane names stay sharp: the drawing itself still snaps to whole points */ TL.W = r.width; TL.H = r.height;
-  TL.cv.width = Math.round(r.width * TL.dpr); TL.cv.height = Math.round(r.height * TL.dpr); drawTL(); }
+  TL.cv.width = Math.round(r.width * TL.dpr); TL.cv.height = Math.round(r.height * TL.dpr); if (TL.glow) TL.glow.style.setProperty('--lw', LABEL_W + 'px'); drawTL(); }
 // a colour at an alpha, whatever form the theme gives it in (hex, rgb, a name): read back through a canvas, which always answers #rrggbb or rgba()
 const TLA = { g: null, m: new Map() };
 function tlA(c, a) { const k = c + '|' + a; let v = TLA.m.get(k); if (v) return v; const g = TLA.g || (TLA.g = document.createElement('canvas').getContext('2d')); g.fillStyle = '#000'; g.fillStyle = c; const s = g.fillStyle;
@@ -3847,12 +3568,38 @@ function tlLit() { const cv = TL.glow; if (!cv || !cv.isConnected || !TL.W) retu
   const pool = (L, n, make) => { while (L.children.length < n) L.append(make()); for (let k = 0; k < L.children.length; k++) L.children[k].style.display = k < n ? '' : 'none'; return L.children; };
   const re = pool(RL, rows.size, () => { const d = h('div', 'litr'); d.append(h('i')); return d; }); let k = 0;
   for (const [r, lv] of rows) { const d = re[k++], col = noteCol(tl.mode === 'bank' ? row0() + r : UI.pad);
-    d.style.cssText = `top:${row2y(r) - RULER_H}px;height:${rh}px;opacity:${A[lv]};--lc:${col}`; d.firstChild.style.display = tl.mode === 'bank' ? '' : 'none'; }
+    d.style.cssText = `top:${row2y(r) - RULER_H}px;height:${rh}px;opacity:${A[lv]};--lc:${col}`; const key = d.firstChild; key.style.cssText = tl.mode === 'bank' ? '' : 'display:none'; d.classList.toggle('pk', pianoTab());
+    if (pianoTab()) { const p = KEY_HI - r, W = LABEL_W - 1, bw = pkW(); key.dataset.n = ((p % 12) + 12) % 12 ? '' : noteName(p); if (pkBlack(p)) key.style.cssText = `left:0;top:1px;width:${bw - 1}px;height:${rh - 2}px`;   // the key it's on lights with it
+      else { const a = pkBlack(p + 1) ? rh / 2 : 0, b = pkBlack(p - 1) ? rh / 2 : 0, H = rh + a + b; key.style.cssText = `--ny:${a + rh / 2}px;left:0;top:${-a}px;width:${W}px;height:${H - 1}px;clip-path:polygon(${bw}px 0,100% 0,100% 100%,${bw}px 100%,${bw}px ${a + rh}px,0 ${a + rh}px,0 ${a}px,${bw}px ${a}px)`; } } }
   const ne = pool(NL, lit.length, () => h('div', 'litn')); k = 0;
   for (const x of lit) { const d = ne[k++], x1 = t2x(x.n.t) - LABEL_W, w = Math.max(4, t2x(x.n.t + x.n.len) - t2x(x.n.t) - 1);
     d.style.cssText = `left:${x1}px;top:${row2y(x.r) + 2 - RULER_H}px;width:${w}px;height:${rh - 4}px;opacity:${A[x.lv]}`; } }
 function drawTLFrame() { if (!TL.cv || !TL.cv.isConnected || !TL.W) return;   // while recording, a fresh picture a few times a second shows the notes coming in
   if (!TL.cache || TL.cache.width !== TL.cv.width || TL.cache.height !== TL.cv.height || TL.cacheSx !== UI.tl.sx || (T.rec && ++TL.cacheAge >= 6)) drawTL(); else tlHead(); tlLit(); }
+/* the Keys view's keyboard, as a piano roll has it: each key stands in its own row and points at its notes. The black keys lie over the white ones at 62% of
+   their length, and two white keys meet behind the black one between them. The Cs carry their names; so do the key under a finger, the picked note's and the d-pad's */
+const pkBlack = p => [1, 3, 6, 8, 10].includes(((p % 12) + 12) % 12), pkW = () => Math.round((LABEL_W - 1) * .62);
+const PK_COL = [{ w: '#CFCEC7', edge: '#6E6D67', lo: '#A9A8A1', ink: '#4A4944', b: '#151514', hi: '#5C5B56', cap: '#2E2E2B' }, { w: '#FDFDFC', edge: '#8A8A89', lo: '#D4D4D3', ink: '#5A5A59', b: '#1E1E1D', hi: '#6A6A69', cap: '#3C3C3B' }];
+function drawPiano(g, H) { const tl = UI.tl, rh = rowH(), W = LABEL_W - 1, bw = pkW(), u = Math.max(1, Math.round(PXU / 1.5)), day = !!FM.chain;
+  const K = PK_COL[+day]; if (day && !FM.out.has(K.w)) for (const k in K) FM.out.add(K[k]);   // the light finishes recolour what's drawn here for a white page; a keyboard keeps its own white and black
+  const col = noteCol(UI.pad), held = TL.pk ? TL.pk.p : null, sel = tl.sel && tl.sel.n ? tl.sel.n.p : NAV.mode === 'canvas' ? KEY_HI - tl.cursor.row : null, y0 = r => Math.round(row2y(r)), a = Math.max(0, y2row(RULER_H) - 1), z = Math.min(KEY_ROWS - 1, y2row(H) + 1);
+  // a white key's outline: its own row, and half of the black row on either side behind the black key
+  const white = (p, r) => { const t = y0(r), b = y0(r + 1), tt = pkBlack(p + 1) && r > 0 ? Math.round((y0(r - 1) + t) / 2) : t, bb = pkBlack(p - 1) && r < KEY_ROWS - 1 ? Math.round((b + y0(r + 2)) / 2) : b; return [t, b, tt, bb]; };
+  const fillW = (p, r, f) => { const [t, b, tt, bb] = white(p, r); g.fillStyle = f; g.fillRect(0, t, W, b - t); if (tt < t) g.fillRect(bw, tt, W - bw, t - tt); if (bb > b) g.fillRect(bw, b, W - bw, bb - b); };
+  const name = (p, x, y, f) => { g.fillStyle = f; g.fillText(noteName(p), x, y); };
+  g.font = '400 11px ' + FONT_LCD; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let r = a; r <= z; r++) { const p = KEY_HI - r; if (pkBlack(p)) continue; const [t, b, tt, bb] = white(p, r), on = p === held || p === sel;
+    fillW(p, r, on ? col : K.w); if (!on) { g.fillStyle = K.lo; g.fillRect(W - 2 * u, tt, 2 * u, bb - tt); }   // the front edge, a shade darker
+    g.fillStyle = K.edge; g.fillRect(bb > b ? bw : 0, bb - 1, W - (bb > b ? bw : 0), 1);
+    if (((p % 12) + 12) % 12 === 0 || on) name(p, W - 3 * u - 1, (t + b) / 2 + (rh > 18 ? 0 : .5), on ? '#0A0A09' : K.ink); }
+  for (let r = a; r <= z; r++) { const p = KEY_HI - r; if (!pkBlack(p)) continue; const t = y0(r), b = y0(r + 1), on = p === held || p === sel, h2 = b - t;
+    g.fillStyle = K.b; g.fillRect(0, t, bw, h2); g.fillStyle = on ? col : K.cap; g.fillRect(0, t + u, bw - 2 * u, h2 - 2 * u); if (!on) { g.fillStyle = K.hi; g.fillRect(0, t + u, bw - 2 * u, 1); g.fillRect(bw - 2 * u - 1, t + u, 1, h2 - 2 * u); }
+    if (on) name(p, bw - 3 * u - 1, (t + b) / 2, '#0A0A09'); }
+  g.textAlign = 'left'; g.fillStyle = K.edge; g.fillRect(W, RULER_H, 1, H - RULER_H); }
+// a key plays from the moment it's touched until it's let go; sliding off it scrolls
+function pianoDown(p) { const pi = UI.pad, pad = P.pads[pi]; if (!ENG.node || !hasSound(pad)) return; ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); TL.pk = { p, pi, tag: tagSeq++ }; send({ t: 'hit', pad: pi, semi: p, vel: .8, tag: TL.pk.tag }); drawTL(); }
+function pianoUp() { const k = TL.pk; if (!k) return; TL.pk = null; const pad = P.pads[k.pi]; if (pad.mode === 'gate' || pad.mode === 'loop' || pad.src === 'synth') send({ t: 'rel', tag: k.tag, rel: pad.rel }); }
+const pianoTab = () => UI.tl.lane === 'notes' && UI.tl.mode === 'keys' && !KR.chop();
 function drawNotesLane(g) {
   const tl = UI.tl, W = TL.W, H = noteH(), rh = rowH(), sc = P.scenes[UI.scene];
   g.save(); g.beginPath(); g.rect(0, RULER_H, W, H - RULER_H); g.clip();
@@ -3860,7 +3607,7 @@ function drawNotesLane(g) {
   for (let r = 0; r < rows; r++) { const y = row2y(r); if (y + rh < RULER_H || y > H) continue;
     if (tl.mode === 'bank') { const pi = row0() + r; if (pi === rowSel()) { g.fillStyle = COL.ink; g.globalAlpha = .055; g.fillRect(0, y, W, rh); g.globalAlpha = 1; } else if (r % 2) { g.fillStyle = COL.ink; g.globalAlpha = .012; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } }
     else if (chop) { if (r % 2) { g.fillStyle = COL.ink; g.globalAlpha = .012; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (r % 4 === 3) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } }
-    else { const p = KEY_HI - r, pc = ((p % 12) + 12) % 12; if ([1, 3, 6, 8, 10].includes(pc)) { g.fillStyle = '#000'; g.globalAlpha = .28; g.fillRect(LABEL_W, y, W, rh); g.globalAlpha = 1; } if (pc === 0) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } } }
+    else { const p = KEY_HI - r, pc = ((p % 12) + 12) % 12; if (pkBlack(p) === !!FM.chain) { g.fillStyle = COL.ink; g.globalAlpha = FM.chain ? .075 : .055; g.fillRect(LABEL_W, Math.round(y), W, Math.round(y + rh) - Math.round(y)); g.globalAlpha = 1; }   /* the black keys' rows are darker: on a black page the white keys' rows are lifted, on a white one theirs are shaded */ if (pc === 0) { g.fillStyle = COL.line; g.fillRect(LABEL_W, y + rh - 1, W, 1); } } }
   drawGrid(g, RULER_H, H);
   const drawNote = (n, pi, r, selected) => { const y = row2y(r), x1 = t2x(n.t), x2 = t2x(n.t + n.len); if (x2 < LABEL_W || x1 > W || y + rh < RULER_H || y > H) return;
     const col = noteCol(pi), a = .4 + .6 * n.v, w = Math.max(4, x2 - x1 - 1), yt = y + 2, hb = rh - 4;
@@ -3896,7 +3643,8 @@ function drawNotesLane(g) {
     else if (tl.mode === 'bank') { const pi = row0() + r; if (pi === rowSel()) { g.fillStyle = COL.ink; g.globalAlpha = .055; g.fillRect(0, y, LABEL_W - 1, rh); } g.fillStyle = noteCol(pi); g.globalAlpha = rowUsed(pi) ? 1 : .3; g.fillRect(4, y + rh / 2 - 4, 2.5, 8); g.globalAlpha = 1;
       g.fillStyle = pi === rowSel() ? COL.ink : (rowUsed(pi) ? COL.mute : COL.dim); g.fillText(fitText(g, rowName(pi), LABEL_W - 13), 10, y + rh / 2); }
     else if (chop) { g.fillStyle = r === UI.slice ? COL.ink : COL.mute; g.fillText('#' + (r + 1), 10, y + rh / 2); }
-    else { const p = KEY_HI - r; g.fillStyle = ((p % 12) + 12) % 12 === 0 ? COL.ink : COL.dim; g.fillText(noteName(p), 6, y + rh / 2); } }
+  }
+  if (tl.mode === 'keys' && !chop) drawPiano(g, H);
   g.restore(); drawVelLane(g);
   if (TL.over && tl.mode === 'bank') { const dn = TL.over > 0, b = bankAt() + (dn ? 1 : -1), go = Math.abs(TL.over) > OVER_FLIP;   // pulled past the end: which bank comes next, and whether letting go now flips to it
     if (b >= 0 && b <= 4) { g.font = '600 12px ' + FONT_LCD; g.textAlign = 'center'; g.textBaseline = dn ? 'bottom' : 'top'; g.globalAlpha = Math.min(1, Math.abs(TL.over) / OVER_FLIP);
@@ -4016,7 +3764,7 @@ function tlFollowTap() { if (!UI.follow) { UI.follow = true; TL.held = false; tl
 function bindTL(cv) {
   cv.addEventListener('pointerdown', tlHold, true); cv.addEventListener('wheel', tlHold, true);
   const ptrs = new Map();   // every finger on the timeline: one finger edits, two fingers zoom and scroll
-  const startPinch = () => { const d = TL.drag; if (d && d.pushed) { const e = UNDO.pop(); if (e) scopeSet(e.scope, JSON.parse(e.data)); }   // a one-finger edit that turned into a pinch is undone
+  const startPinch = () => { pianoUp(); const d = TL.drag; if (d && d.pushed) { const e = UNDO.pop(); if (e) scopeSet(e.scope, JSON.parse(e.data)); }   // a one-finger edit that turned into a pinch is undone
     TL.drag = null; const [a, b] = [...ptrs.values()], tl = UI.tl;
     TL.pinch = { dx0: Math.abs(a.x - b.x), dy0: Math.abs(a.y - b.y), cx0: (a.x + b.x) / 2, cy0: (a.y + b.y) / 2, zoom0: tl.zoom, sx0: tl.sx, rows: tl.lane === 'notes', rh0: rowH(), v0: vOff(), rv0: tl.rv || 16, kh0: tl.kh || KEY_H }; };
   cv.addEventListener('pointerdown', e => {
@@ -4028,7 +3776,7 @@ function bindTL(cv) {
       const grp = selItems().length > 1;   // several notes selected: an up or down drag moves all their velocities together (a sideways one still draws)
       TL.drag = Object.assign(base, { kind: 'vel', lx: x, ly: y, pushed: false, last: null, grp: grp ? 'wait' : null, v0: grp ? selItems().map(q => [q, q.n.v]) : null }); if (!grp) velPaint(TL.drag, x, y, x, y); drawTL(); return; }
     if (tl.lane === 'notes') {
-      if (x < LABEL_W) { const d = TL.drag = Object.assign(base, { kind: 'label' }); d.hold = setTimeout(() => { if (TL.drag === d && !d.moved) { d.held = true; selectRow(y2row(d.y0)); } }, 450); return; }   // hold a name: select its notes
+      if (x < LABEL_W) { const d = TL.drag = Object.assign(base, { kind: 'label' }); if (pianoTab()) pianoDown(KEY_HI - y2row(y)); d.hold = setTimeout(() => { if (TL.drag === d && !d.moved) { d.held = true; selectRow(y2row(d.y0)); } }, 450); return; }   // hold a name: select its notes
       const hit = hitNote(x, y), SEL = new Set(selItems().map(q => q.n));
       if (hit) { const inSel = SEL.has(hit.n);
         if (!inSel) { if (tl.selMode && tl.sel) setGroup([...selItems(), ...(tl.mode === 'bank' ? stackOf(hit.pi, hit.n) : [{ pi: hit.pi, n: hit.n }])]); else selectNote(hit.pi, hit.n); }
@@ -4063,7 +3811,7 @@ function bindTL(cv) {
       const q = t => clamp(gridQ(x2t(t), BEAT), 0, len), a = q(Math.min(d.x0, x)), b = Math.max(q(Math.max(d.x0, x)), a + BEAT);
       tl.loop = { scene: UI.scene, a: Math.min(a, len - BEAT), b: Math.min(b, len), on: true }; sendRange(); drawTL(); return; }
     if (d.kind === 'loopkey') return;
-    if (!d.moved && Math.hypot(x - d.x0, y - d.y0) > 7) d.moved = true; if (!d.moved) return;
+    if (!d.moved && Math.hypot(x - d.x0, y - d.y0) > 7) { d.moved = true; pianoUp(); } if (!d.moved) return;
     if (d.kind === 'box') { boxScroll(d); drawTL(); return; }
     if ((d.kind === 'empty' || d.kind === 'pan' || d.kind === 'label') && tl.lane === 'notes' && tl.mode === 'bank' && d.axis == null && d.y0 >= RULER_H) d.axis = Math.abs(y - d.y0) > Math.abs(x - d.x0) * 1.3 ? 'v' : 'h';
     if (d.axis === 'v') {   // a vertical swipe in Bank view: scrolls the rows when they don't all fit; pulled on past the end it flips banks (on release), like the mixer's pages
@@ -4086,6 +3834,7 @@ function bindTL(cv) {
   const up = e => {
     if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
     if (TL.pinch) { if (!ptrs.size) TL.pinch = null; return; }   // the pinch ends when every finger has lifted
+    const pk = !!TL.pk; pianoUp();
     const d = TL.drag; if (!d || e.pointerId !== d.id) return; TL.drag = null; const tl = UI.tl, { x, y } = tlLocal(e), now = Date.now();
     if (d.kind === 'box') { if (!d.moved) { clearSel(); drawTL(); updatePanel(); return; }
       setGroup(notesInBox(d.bt, x2t(x), y2row(d.by - vOff()), y2row(y))); if (tl.sel && tl.mode === 'bank') rowPick(tl.sel.pi); auditionSel(); drawTL(); updatePanel(); return; }
@@ -4099,7 +3848,7 @@ function bindTL(cv) {
     if (d.axis === 'v') { const dy = y - d.y0, most = Math.max(0, 16 * rowH() - (noteH() - RULER_H)); TL.over = 0;
       if (most > 0) { if (Math.abs(d.over || 0) > OVER_FLIP) { const dn = d.over > 0; if (tlBank(bankAt() + (dn ? 1 : -1), 'swipe') !== false) tl.by = dn ? 0 : most; } drawTL(); return; }
       if (Math.abs(dy) > 40) tlBank(bankAt() + (dy < 0 ? 1 : -1), 'swipe'); else drawTL(); return; }
-    if (d.kind === 'label') clearTimeout(d.hold); if (d.held) return;
+    if (d.kind === 'label') clearTimeout(d.hold); if (pk || d.held) { drawTL(); updatePanel(); return; }
     if (d.kind === 'label' && !d.moved) { const r = y2row(y); if (r >= 0 && r <= maxRow()) { if (tl.mode === 'bank') { rowPick(row0() + r); UI.tl.target = null; audition(rowSel()); } else audition(UI.pad, KR.p(r)); } drawTL(); updatePanel(); return; }
     if (d.kind === 'empty' && !d.moved) {
       if (tl.lane === 'notes' && selItems().length) { clearSel(); drawTL(); updatePanel(); TL.lastTap = { t: now, o: null }; return; }   // first tap only deselects
@@ -4352,6 +4101,16 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-25', [
+    'Keys tab: piano keys down the left side. Tap one to hear it.',
+    'Consoles: Drive pushes the input stage, and the level stays put as you turn it. Each console breaks up its own way.',
+    'Crunchy: a fourth console, with its own EQ, compressor and gate.',
+    'Clean, Punchy and Warm: EQs and compressors match the originals more closely.',
+    'No console: a clean EQ and compressor on every channel.',
+    'Songs you already have keep their console’s sound. To update one, tap its console in the picker.',
+    'Small phones: displays stay on screen with the d-pad open.',
+    'The app is half a megabyte smaller.',
+  ]],
   ['2026-12-24e', [
     'FX bank, beside A to D: 16 effects on the whole mix while you hold them. They record like notes.',
     'Mute: tap pads to drop them in and out while the song plays.',
@@ -4558,7 +4317,7 @@ function openAbout() { openSheet('About', card => { const st = h('div', 'stack')
   { const lg = h('div', 'ttlogo', '<i></i>'); lg.setAttribute('role', 'img'); lg.setAttribute('aria-label', 'TurboTrack 2000'); st.append(lg); }
   st.append(h('div', 'sec', 'Your work'), h('p', 'note', 'Everything stays on this device. TurboTrack 2000 never sends your work or anything about you anywhere: no accounts, no tracking, no ads. Back up from Projects.'));
   st.append(h('div', 'sec', 'Made with AI, no AI inside'), h('p', 'note', 'TurboTrack 2000 was written with the help of an AI coding assistant. The app itself has no AI in it: no AI models, no generated music or sounds, and nothing sent online. Every sound comes from its synths, samples and effects, the way any instrument makes them, and every note is yours.'));
-  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · Fonts: Instrument Sans, Nunito and Barlow Semi Condensed; on the mixer consoles, Archivo, Archivo Narrow and Work Sans (all SIL Open Font License); in the Classic finish, Clio Sans 97 and Clio Text 84, and some of its buttons and marks, from clio.css (MIT) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licenses: github.com/sshaylerr/trackfill'));
+  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · The mixer’s Drive: Airwindows by Chris Johnson (MIT) · Fonts: the Desktop finish’s pixel face from FontsArena (SIL Open Font License); in the Classic finish, Clio Sans 97 and Clio Text 84, and some of its buttons and marks, from clio.css (MIT) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licenses: github.com/sshaylerr/trackfill'));
   const g = h('div', 'g2'); g.append(btn('Engine check…', () => { closeSheet(); openDiag(); })); st.append(g); }); }
 function openDiag() {
   openSheet('Engine check', async card => { const box = h('div', 'diag'); box.append(h('p', 'note', 'Checking this device…')); card.append(box);
@@ -4963,15 +4722,14 @@ function frameBody(ts) {
   const fdt = Math.min(.1, (ts - (lastFrame || ts)) / 1000); lastFrame = ts;   // ~60 fps is plenty for meters and playheads, even on a 120 Hz screen
   guarded('meters', () => meterFeed(fdt)); guarded('meter', drawMeter); if (FLASH.size) guarded('pads', () => flashExpire(performance.now()));
   let scoping = false; guarded('scope', () => { scoping = scopeMoving(); if (scoping) scopeFrame(Math.min(.1, (ts - (frame.prev || ts)) / 1000)); }); frame.prev = ts;
-  const busy = scoping || T.playing || METQ.length || FLQ.length || flashBusy() || METER.l > 0 || METER.r > 0 || LVL.pk[0] > 0 || LVL.pk[1] > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0 || (m.pv && (m.pv[0] > .01 || m.pv[1] > .01))) || conMetersBusy()));
+  const busy = scoping || T.playing || METQ.length || FLQ.length || flashBusy() || METER.l > 0 || METER.r > 0 || LVL.pk[0] > 0 || LVL.pk[1] > 0 || REP.voices > 0 || performance.now() - wakeAt < 1500 || (UI.view === 'mix' && (STRIP_METERS.some(m => m.v[0] > 0 || m.v[1] > 0 || (m.pv && (m.pv[0] > .01 || m.pv[1] > .01)))));
   if (busy) nextFrame(); else { frameOn = false; return; }   // nothing moving: stop drawing until woken
   if (!ctx) return;
   if (UI.view === 'mix') guarded('mixer meters', () => { for (const m of STRIP_METERS) for (let k = 0; k < 2; k++) { const db = m.v[k] > 1e-5 ? 20 * Math.log10(m.v[k]) : -99, f = tfFaderPos(m.v[k]);   // stereo, on the fader's own scale: 0 dBFS sits on the unity mark
     const el = m.el[k]; el.style.height = (f * 100).toFixed(1) + '%';
-    if (el._seg == null) { el._seg = !!el.closest(".cx, .mx2"); if (el._seg) el.style.setProperty('--mh', el.parentElement.clientHeight + 'px'); }   // a console's meter: segments coloured by where they sit on the scale (the mixer screen colours its own)
+    if (el._seg == null) { el._seg = !!el.closest(".mx2"); if (el._seg) el.style.setProperty('--mh', el.parentElement.clientHeight + 'px'); }   // a console's meter: segments coloured by where they sit on the scale (the mixer screen colours its own)
     if (!el._seg) el.style.background = db > 0 ? COL.rec : db > -6 ? COL.accent : COL.play;
     if (m.pk) { m.pv[k] = Math.max(f, m.pv[k] - .006); const b = m.pk[k]; b.style.bottom = (m.pv[k] * 100).toFixed(1) + '%'; b.style.opacity = m.pv[k] > .01 ? 1 : 0; } } });   // Punchy: a peak mark that falls back slowly
-  if (UI.view === 'mix') guarded('console meters', conMeters);
   const pos = heardPos(DISP_LEAD); VIS.pos = pos;
   if (pos) {
     if (pos.scene !== lastHeard) { lastHeard = pos.scene; if (pos.scene !== UI.scene && !TL.drag && (UI.view !== 'seq' || tlFollowing())) { UI.scene = pos.scene; UI.tl.sel = null; UI.tl.selPt = -1; UI.tl.sx = 0; renderScenes(); if (UI.view === 'pads') refreshPadDots(); else if (UI.view === 'seq') renderView(); } }

@@ -1,7 +1,7 @@
-// Every page, dialog and menu in one finish (desk, deskdark or mac) at 390x844@3, from the build served on port 8765: a picture of each in /tmp/sw,
+// Every page, dialog and menu in one finish (desk, deskdark or mac) at 390x844@3, from the build served on port 8765: a picture of each in /tmp/sw (or $SWDIR),
 // and a line for anything that clips, scrolls, runs off the page, uses the wrong font or reads faintly. A fault the app caught and reported itself counts as an error.
 // node tools/sweep/sweep.cjs <finish> [shard] [shards] [names]; tools/sweep/sweep.sh runs four shards side by side. Add every new page or mode to the list.
-const {chromium}=require('playwright');(async()=>{const [sk='deskdark',K=0,N=1,onlyA]=process.argv.slice(2);const tag=sk;require('fs').mkdirSync('/tmp/sw',{recursive:true});const b=await chromium.launch();
+const {chromium}=require('playwright');(async()=>{const [sk='deskdark',K=0,N=1,onlyA]=process.argv.slice(2);const tag=sk,DIR=process.env.SWDIR||'/tmp/sw';require('fs').mkdirSync(DIR,{recursive:true});const b=await chromium.launch();
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
 await p.goto(process.env.URL||'http://localhost:8765/index.html');await p.waitForTimeout(1200);await p.evaluate(sk=>{window.AE=[];const ae=appError;appError=m=>{AE.push(String(m).slice(0,140));ae(m)};WAKE.off=true;UI.pxSkin=sk;pxThemeApply();renderAll();MINI.clear();window.audition=()=>{};const g=document.querySelector('#gate');if(g)g.hidden=true;window.TXT=[];},sk);await p.waitForTimeout(300);
 const S=[
@@ -17,7 +17,11 @@ const S=[
 ['mix-eq-punchy','setConsole("punchy");UI.mixMode="eq";setView("mix")'],
 ['mix-comp-punchy','UI.mixMode="bus";setView("mix")'],
 ['mix-comp-warm','setConsole("warm");UI.mixMode="bus";setView("mix")'],
-['mix-eq','UI.mixMode="eq";setView("mix")'],
+['mix-eq-crunchy','setConsole("crunchy");UI.mixMode="eq";setView("mix")'],
+['mix-comp-crunchy','UI.mixMode="bus";setView("mix")'],
+['mix-eq-none','setConsole("none");UI.mixMode="eq";setView("mix")'],
+['mix-comp-none','UI.mixMode="bus";setView("mix")'],
+['mix-eq','setConsole("warm");UI.mixMode="eq";setView("mix")'],
 ['mix-comp','UI.mixMode="bus";setView("mix")'],
 ['mix-sends','UI.mixMode="faders";UI.mxSends=true;setView("mix")'],
 ['chancard','UI.mxSends=false;setView("mix");renderAll();openChanCard(0)'],
@@ -194,7 +198,7 @@ const S=[
 ];
 const only=onlyA?onlyA.split(','):null;const k=+K,nn=+N;const list=only?S.map((s,i)=>i).filter(i=>only.includes(S[i][0])):S.map((s,i)=>i);const mine=new Set(list.filter((x,ix)=>Math.floor(ix*nn/list.length)===k));const last=Math.max(...mine);
 for(let i=0;i<=last;i++){const [n,code]=S[i];await p.evaluate(()=>{TXT.length=0});try{await p.evaluate(`(()=>{${code};try{renderScenes()}catch(e){}})()`);}catch(e){if(mine.has(i))errs.push(n+': '+e.message.split('\n')[0].slice(0,120));}
- if(!mine.has(i))continue;await p.waitForTimeout(380);await p.screenshot({path:`/tmp/sw/${tag}-${n}.png`});
+ if(!mine.has(i))continue;await p.waitForTimeout(380);await p.screenshot({path:`${DIR}/${tag}-${n}.png`});
  const r=await p.evaluate(()=>{const r=[];const vw=innerWidth;const OK=/^(PxText|PxSmall|ClText|ClSmall|Silkscreen|VT323|"PxText"|"PxSmall"|"ClText"|"ClSmall")/;
  for(const e of document.querySelectorAll('#app, #app *,#sheet *')){const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(e.closest('#sheet[hidden]'))continue;
   const nm=(e.className&&e.className.baseVal===undefined?e.className:e.tagName).toString().slice(0,28);

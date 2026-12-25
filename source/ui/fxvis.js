@@ -91,7 +91,7 @@ function drawFxVis(cv, c, s) {
   if (/^#[0-9a-f]{6}$/i.test(K.bg) && ringLum(K.bg) < .2) { K.line = '#454545'; K.acc = litUp(K.acc, .5); }   // the screens show brightness only: a darker grid would be lost in the glass, and a deep red or blue curve would be dimmer than what stands behind it
   g.fillStyle = K.bg; g.fillRect(0, 0, W, H);
   const live = SCOPE.fc === c && SCOPE.fs === s, gr = live ? SCOPE.visD : 0, vis = live && SCOPE.vis3 ? SCOPE.vis3 : null;
-  let top = 6, h = H - 12, words = null, wordsUp = false;
+  let top = H < 48 ? 2 : 6, h = H - 2 * top, words = null, wordsUp = false;
   // the words: left, right (each may be a list, longest first); the right one goes when both do not fit
   const say = (l, r, lc = K.ink, rc = K.mute) => { words = [l, r, lc, rc]; }, wordLine = () => { if (H >= FXV_WORDS) { top = 24; h = H - 30; wordsUp = true; } };
   const T2 = (t, x, y, col = K.mute, al = 'left', sz = 10.5, wt = 500) => vText(g, t, x, y, col, al, sz, wt);
@@ -120,9 +120,9 @@ function drawFxVis(cv, c, s) {
   // a level meter for gain taken away (down from the top) or added (up from the bottom), at the right edge
   const BAR = 18, gainBar = (db, range) => { const x = W - 13, len = Math.min(1, Math.abs(db) / range) * h; g.fillStyle = K.line; g.fillRect(x, top, 8, h); g.fillStyle = db < 0 ? K.acc : K.alt; g.fillRect(x, db < 0 ? top : top + h - len, 8, len); };
   // a moving-coil meter, 0 to 20 dB of gain reduction: the arc is as wide as the screen and as deep as its height allows
-  const dial = db => { const w2 = W * .43, sg = fit(h * .3, 16, w2 * .66), R = (w2 * w2 + sg * sg) / (2 * sg), am = Math.asin(Math.min(1, w2 / R)), all = Math.min(h, R + 16), x0 = W / 2, y0 = top + (h - all) / 2 + 8 + R, ang = q => -Math.PI / 2 + am - 2 * am * Math.sqrt(fit(q, 0, 20) / 20), at = (a, r) => [x0 + Math.cos(a) * r, y0 + Math.sin(a) * r];
+  const dial = db => { const w2 = W * .43, sg = fit(h * .3, 16, w2 * .66), R = (w2 * w2 + sg * sg) / (2 * sg), am = Math.asin(Math.min(1, w2 / R)), low = h < 48, all = Math.min(h, R + 16), x0 = W / 2, y0 = top + (h - all) / 2 + (low ? 15 : 8) + R, ang = q => -Math.PI / 2 + am - 2 * am * Math.sqrt(fit(q, 0, 20) / 20), at = (a, r) => [x0 + Math.cos(a) * r, y0 + Math.sin(a) * r];
     g.save(); g.beginPath(); g.rect(0, top - 2, W, h + 6); g.clip(); g.strokeStyle = K.ink; g.lineWidth = 1.2; g.beginPath(); g.arc(x0, y0, R, -Math.PI / 2 - am, -Math.PI / 2 + am); g.stroke();
-    for (const q of [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20]) { const a = ang(q), big = [0, 2, 4, 6, 10, 14, 20].includes(q); g.beginPath(); g.moveTo(...at(a, R)); g.lineTo(...at(a, R - (big ? 9 : 5))); g.stroke(); if (big) T2(String(q), ...at(a, R - 21), K.ink, 'center', 10, 500); }
+    for (const q of [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20]) { const a = ang(q), big = [0, 2, 4, 6, 10, 14, 20].includes(q); g.beginPath(); g.moveTo(...at(a, R)); g.lineTo(...at(a, R - (big ? 9 : 5))); g.stroke(); if (big) T2(String(q), ...at(a, low ? R + 8 : R - 21), K.ink, 'center', 10, 500); }   // a low screen has its numbers over the arc
     const a = ang(-Math.min(0, db)); g.strokeStyle = K.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(...at(a, Math.max(R * .12, R - h))); g.lineTo(...at(a, R + 2)); g.stroke();
     if (y0 < top + h + 12) { g.fillStyle = K.ink; g.beginPath(); g.arc(x0, y0, Math.min(R * .13, 18), 0, 7); g.fill(); } g.restore(); };
   // how loud comes out for how loud goes in, and a wave going through it: side by side, or one above the other on a tall screen
@@ -135,7 +135,14 @@ function drawFxVis(cv, c, s) {
   // the last seconds (from the engine, one column per 256 samples) of what goes in, what comes out and the gain change; false while there are none
   const past = (x0, x1, y0, hh, one) => live && SCOPE.wv.n > 0 && (roll(g, cv, x0, x1, y0, hh, HIST_N, [f.type, m, c, s, K.mute, K.acc, K.ink].join(), one), true);
   const toDb = a => a > 1e-5 ? 20 * Math.log10(a) : -100;
-  if (s === BUS_SLOT) { wordLine(); dial(gr); say('', dbT(gr), K.mute, gr < -.05 ? K.ink : K.mute); }   // a console's bus compressor: its meter
+  // a row of twelve lamps, as on the cheap rack units: which are lit, and what each stands for
+  const lamps = (y, hh, name, val, lit, marks, on) => { if (h < 58) { const x0 = Math.ceil(tw('Reduction')) + 15, w = (W - 6 - x0) / marks.length; T2(name, 8, y + hh / 2); marks.forEach((t, i) => { const a = Math.round(x0 + i * w); g.fillStyle = on(i) ? K.ink : K.line; g.fillRect(a, y, Math.round(x0 + (i + 1) * w) - 2 - a, hh); }); return; }   // a low screen: the name beside its lamps, and no numbers
+    const x0 = 8, w = (W - 14) / marks.length; T2(name, x0, y + 5); T2(val, W - 8, y + 5, lit ? K.ink : K.mute, 'right'); y += 14;
+    marks.forEach((t, i) => { const a = Math.round(x0 + i * w), b = Math.round(x0 + (i + 1) * w) - 2; g.fillStyle = on(i) ? K.ink : K.line; g.fillRect(a, y, b - a, hh); T2(t, (a + b) / 2, y + hh + 8, K.mute, 'center', 9); }); };
+  if (s === BUS_SLOT && !(f.type === T.COMP && m === 0)) { if (f.type !== 47) wordLine();   // a console's compressor: its meter
+    if (f.type === 47) { const G = [30, 24, 20, 16, 12, 10, 8, 6, 4, 3, 2, 1], L = [36, 30, 24, 18, 15, 12, 9, 6, 4, 2, 1, 0], out = live ? Math.max(SCOPE.io.pk[2], SCOPE.io.pk[3]) : -120, low = h < 58, hh = low ? fit(Math.round(h / 2) - 5, 5, 16) : fit(Math.round(h / 2) - 28, 5, 30), y0 = top + Math.round((h - 2 * hh - (low ? 6 : 56)) / 2), gate = V('Gate') > .001, shut = gate && f.on && vis && vis[1] < .5;
+      lamps(y0, hh, 'Reduction', dbT(gr), gr < -.05, G, i => -gr >= G[i] * .9); lamps(y0 + hh + (low ? 6 : 28), hh, 'Level', gate ? 'Gate ' + (shut ? 'closed' : 'open') : '', shut, L.map(d => d ? '−' + d : '0'), i => out >= -L[i] - .05); }
+    else { dial(gr); say('', dbT(gr), K.mute, gr < -.05 ? K.ink : K.mute); } }
   else switch (f.type) {
     case T.EQ: { fgrid(); hgrid(-18, 18, 6); spec(); const Yd = d => top + h * (18 - d) / 36, og = m === 0 ? lin(V('Output'), -18, 18) : lin(V('Output'), -12, 12); let bands, nodes, cuts = [];
       const N = (id, fr, fx, gn, gx, o = {}) => Object.assign({ id, f: fx(V(fr)), g: gx ? gx(V(gn)) : 0, px: fr, xOf: v => FX(fx(v)), py: gn, yOf: gx && (v => Yd(gx(v) + og)), reset: [gn] }, o), of = (list, v) => list[dsc(v, list.length)];
@@ -154,17 +161,19 @@ function drawFxVis(cv, c, s) {
         nodes = [N('1', 'LF freq', v => ex(v, 30, 450), 'LF gain', g15), N('2', 'LMF freq', v => ex(v, 200, 2500), 'LMF gain', g15, { pq: 'LMF Q', pk }), N('3', 'HMF freq', v => ex(v, 600, 7000), 'HMF gain', g15, { pq: 'HMF Q', pk }), N('4', 'HF freq', v => ex(v, 1500, 16000), 'HF gain', g15)];
         bands = nodes.map((n, k) => [k === 0 ? 'ls' : k === 3 ? 'hs' : 'peak', n.f, n.pq ? ex(V(n.pq), .5, 2.5) : .7071, n.g]); const hp = V('HPF'); cuts = [['lc', 'HPF', hp > .001, v => ex(v, 16, 350), 0]]; if (hp > .001) bands.push(['hp', ex(hp, 16, 350), .7071, 0]); }
       const resp = m === 0 && f.v >= 2 ? anDb : bqDb, sum = fr => bands.reduce((a, b) => b ? a + resp(b[0], b[1], b[2], b[3], fr) : a, og); curve(sum, -18, 18, 0);
-      const sel = m === 0 ? clamp(UI.eqBand | 0, 0, 4) : -1, Yn = d => fit(Yd(d), top + 7, top + h - 7);
+      if (s === CON_SLOT) nodes.splice(2, 1);   // a channel's own EQ: four bands, all of them on its knobs
+      const sel = m === 0 && s !== CON_SLOT ? clamp(UI.eqBand | 0, 0, 4) : -1, Yn = d => fit(Yd(d), top + 7, top + h - 7);
       for (const [id, n, on, fx, edge] of cuts) { const x = on ? FX(fx(V(n))) : edge; cutGrip(fit(x, 5, W - 5), Yd(sum(on ? fx(V(n)) : FH(fit(x, 5, W - 5)))), { id, px: n, xOf: v => fit(FX(fx(v)), 5, W - 5), reset: [n], n: 0 }); }
       nodes.forEach(n => { const x = FX(n.f), a = Yn(n.g + og), b = Yn(sum(n.f)); if (Math.abs(a - b) > 9) dash(x, a, x, b, K.mute, .9); });   // a shelf's handle stands at its full gain, off the curve: tied to it
-      nodes.map((n, k) => k).sort((a, b) => (a === sel) - (b === sel)).forEach(k => { const n = nodes[k]; grip(Object.assign({}, n, { x: FX(n.f), y: Yn(n.g + og), n: m === 1 ? 0 : k + 1, sel: k === sel, band: m === 0 ? k : undefined })); });
+      nodes.map((n, k) => k).sort((a, b) => (a === sel) - (b === sel)).forEach(k => { const n = nodes[k]; grip(Object.assign({}, n, { x: FX(n.f), y: Yn(n.g + og), n: m === 1 ? 0 : k + 1, sel: k === sel, band: sel >= 0 ? k : undefined })); });
       break; }
     // the mixer consoles' own EQs: the same picture, with each console's bands and steps
-    case 40: case 42: case 43: { fgrid(); hgrid(-18, 18, 6); spec(); const Yd = d => top + h * (18 - d) / 36, S = conBands(f), sum = fr => ceqDb(S, fr), of = (list, v) => list[dsc(v, list.length)], XF = fr => fr > 0 ? fit(FX(fr), 5, W - 5) : 5; let L, cuts = [];
+    case 40: case 42: case 43: case 46: { ceqSetRate(fxSR()); fgrid(); hgrid(-18, 18, 6); spec(); const Yd = d => top + h * (18 - d) / 36, S = conBands(f), sum = fr => ceqDb(S, fr), of = (list, v) => list[dsc(v, list.length)], XF = fr => fr > 0 ? fit(FX(fr), 5, W - 5) : 5; let L, cuts = [];
       if (f.type === 40) { const mod = opt('Curve') === 1, mx = q => ceqMidMax(V(q), mod), pk = -.3;
         L = [['LF', v => ex(v, 30, 450), 15], ['LMF', v => ex(v, 200, 2500), mx('LMF Q'), { pq: 'LMF Q', pk }], ['HMF', v => ex(v, 600, 7000), mx('HMF Q'), { pq: 'HMF Q', pk }], ['HF', v => ex(v, 1500, 16000), 15]].map(([b, fq, r, o]) => [b + ' freq', fq, b + ' gain', v => lin(v, -r, r), o]);
         cuts = [['hp', 'High-pass', V('High-pass') > .001, v => ex(v, 16, 350), 5], ['lp', 'Low-pass', V('Low-pass') < .999, v => ex(v, 3000, 22000), W - 5]]; }
       else if (f.type === 42) L = [['LF', 2], ['MF', 1], ['HF', 0]].map(([b, k]) => [b + ' freq', v => of(PEQ_HZ[k], v), b + ' gain', v => of(PEQ_GAINS, v)]);
+      else if (f.type === 46) { const g15 = v => lin(v, -15, 15); L = [[null, () => 80, 'Low gain', g15], ['Mid freq', v => ex(v, 100, 8000), 'Mid gain', v => lin(v, -12, 12)], [null, () => 12000, 'High gain', g15]]; }
       else { L = [['LF freq', v => of(WEQ_HZ.lf, v), 'LF gain', v => lin(v, -16, 16)], ['Mid freq', v => of(WEQ_HZ.mid, v), 'Mid gain', v => lin(v, -18, 18)], [null, () => 12000, 'HF gain', v => lin(v, -16, 16)]]; cuts = [['hp', 'High-pass', opt('High-pass') > 0, v => of(WEQ_HZ.hp, v), 5]]; }
       curve(sum, -18, 18, 0);
       for (const [id, n, on, fx, edge] of cuts) { const x = on ? XF(fx(V(n))) : edge; cutGrip(x, Yd(on ? sum(fx(V(n))) : f.type === 43 ? -11 : sum(FH(edge))), { id, px: n, xOf: v => XF(fx(v)), reset: [n] }); }   // Warm's low band can be off too, at the same edge
@@ -389,7 +398,7 @@ function drawFxVis(cv, c, s) {
       fgrid(true, x1); hgrid(-24, 0, 6); spec(); g.fillStyle = K.acc; g.globalAlpha = .08; g.fillRect(x, top, W - x, h); g.globalAlpha = 1; g.strokeStyle = K.ink; g.lineWidth = 1; g.globalAlpha = .7; g.setLineDash([3, 3]); g.beginPath(); const far = dip(rg); for (let q = 0; q <= W; q += 3) { const y = Y(far(FH(q))); q ? g.lineTo(q, y) : g.moveTo(q, y); } g.stroke(); g.setLineDash([]); g.globalAlpha = 1; curve(dip(gr), lo, hi, 0, null); gainBar(gr, 24);
       say(opt('Listen') ? 'Listening' : '', dbT(gr), K.acc, lit(gr)); grip({ id: 'ess', x, y: Y(far(fq)), px: 'Frequency', xOf: v => FX(ex(v, 3000, 12000)), py: 'Range', yOf: v => Y(-lin(v, 0, 24) * (wide ? 1 : .5)), any: true, reset: ['Range'] }); break; }
   }
-  if (!f.on) { g.globalAlpha = .55; g.fillStyle = K.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; T2('Bypassed', 8, H - 10, K.ink, 'left', 10.5, 600); }
+  if (!f.on) { g.globalAlpha = .55; g.fillStyle = K.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.fillRect(3, H - 19, tw('Bypassed', 10.5, 600) + 10, 17); T2('Bypassed', 8, H - 10, K.ink, 'left', 10.5, 600); }
   // while a handle is held, the words are the settings it moves
   if (D && D.show && D.show.length) { const t = D.show.map(i => { const q = prm[i]; return q ? q.n + ' ' + (q.opts ? q.opts[dsc(p[i], q.opts.length)] : q.f(p[i])) : ''; }); words = [t[0], t[1] || '', K.acc, K.acc]; }
   if (words) { const [l, r, lc, rc] = words, a = l ? tw(l) : 0, b = r ? tw(r) : 0, y = 13, both = a + b + 24 <= W, put = (t, x, w, col, al) => { if (!t) return; if (!wordsUp || D) { g.globalAlpha = .82; g.fillStyle = K.bg; g.fillRect(al === 'left' ? x - 3 : x - w - 3, y - 7, w + 6, 14); g.globalAlpha = 1; } T2(t, x, y, col, al); }; put(l, 8, a, lc, 'left'); if (both) put(r, W - 8, b, rc, 'right'); }
