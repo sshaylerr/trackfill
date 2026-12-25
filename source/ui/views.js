@@ -154,7 +154,7 @@ function openAutoSheet(c0) {
 let dispCv = null;
 const SND_PAGES = ['Sample', 'Chop', 'Amp', 'Filter', 'Mix'], PG = { SAMPLE: 0, CHOP: 1, AMP: 2, FILTER: 3, MIX: 4 };
 const isDrumPad = pad => pad.src === 'drum' && !!pad.drum;
-// the page of the sampler showing: a drum has tabs of its own (ui/drums.js), and the pages it shares with the sampler only where a song uses them
+// the page of the sampler showing: a drum has tabs of its own (ui/drums.js), then the sampler's envelope, filter and mix
 function sndPg() { if (!P || !isDrumPad(P.pads[UI.pad])) return UI.snd; const t = drumTab(UI.pad)[0]; return typeof t === 'string' ? PG.SAMPLE : t; }
 // Shift + ←→ on the d-pad: the next tab, whatever kind of pad it is
 function sndStep(d) { const pi = UI.pad, pad = P.pads[pi]; if (pad.src === 'synth' && pad.syn) SYN_ST.pg = (SYN_ST.pg + d + SYN_PAGES.length) % SYN_PAGES.length;
@@ -166,40 +166,42 @@ function renderSound(V) {
   if (pad.src === 'audio') { renderAudioSound(w, pi); V.append(w); return; }
   if (pad.src === 'sample' && !pad.sample) { sndInst(w, pi, { kind: 'empty', body: [emptyPadView(pi)] }); w.classList.add('emptyPad'); V.append(w); return; }   // nothing on it yet: the ways to give it a sound
   const T = drum ? drumTabs(pi) : null, pg = sndPg(), pages = drum ? seg(T.map(t => t[1]), T.indexOf(T.find(t => t[0] === drumTab(pi, T)[0])), i => setDrumTab(T[i][0])) : seg(SND_PAGES, UI.snd, i => { UI.snd = i; renderView(); });
+  if (drum) T.forEach((t, i) => { if (t[2]) { pages.children[i].dataset.alt = t[2]; pages.children[i].setAttribute('aria-label', t[1]); } });   // a tab's short form, where the full one doesn't fit
   if (drum && pg === PG.SAMPLE) { renderDrumPage(w, pi, pages); V.append(w); return; }
   if (pg === PG.CHOP) { renderChopPage(w, pi, pages); V.append(w); return; }
   if (pg === PG.MIX) { sndMixPage(w, pi, pages); V.append(w); return; }
   const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; bindWave(cv); if (pg === PG.FILTER) bindFiltDrag(cv, pi);
   const g = h('div', 'kgrid'), redraw = { after: () => drawDisp() }, setP = (k, v) => () => { pushUndo('pad:' + pi); touchPad(pi); pad[k] = v; syncPad(pi); markDirty(); renderView(); };
-  const secs = v => v < .0005 ? 'Off' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', ms = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', pct = v => (v * 100).toFixed(1) + '%', sgn = v => (v > 0 ? '+' : '') + v, loop = pad.mode === 'loop';
-  const knob = (k, o) => () => padParam(pi, k, o), at = (label, def) => ({ label, step: .001, coarse: .01, big: .05, def, fmt: pct }), fade = label => ({ label, min: 0, max: 2, step: .001, coarse: .01, big: .1, def: 0, fmt: secs });
-  const E = { start: knob('start', at('Start', 0)), end: knob('end', at('End', 1)), loopS: knob('loopS', at('Loop start', .25)), fin: knob('fin', fade('Fade in')), fout: knob('fout', fade('Fade out')),
+  const pct = v => (v * 100).toFixed(1) + '%', sgn = v => (v > 0 ? '+' : '') + v, loop = pad.mode === 'loop';
+  const knob = (k, o) => () => padParam(pi, k, o), at = (label, def) => ({ label, step: .001, coarse: .01, big: .05, def, fmt: pct }), own = k => knob(k, PAD_ENV[k]);
+  const pick = (label, k, L) => selEl(label, L.map(x => x[0]), () => Math.max(0, L.findIndex(x => x[1] === pad[k])), i => { pushUndo('pad:' + pi); touchPad(pi); pad[k] = L[i][1]; syncPad(pi); markDirty(); drawDisp(); });
+  const E = { start: knob('start', at('Start', 0)), end: knob('end', at('End', 1)), loopS: knob('loopS', at('Loop start', .25)), fin: own('fin'), fout: own('fout'),
     pitch: knob('pitch', { label: 'Pitch', entry: ENTRY.st, min: -24, max: 24, step: 1, coarse: 1, big: 12, def: 0, bipolar: true, fmt: v => sgn(v) + ' st' }), fine: knob('fine', { label: 'Fine', entry: ENTRY.ct, min: -100, max: 100, step: 1, coarse: 10, big: 50, def: 0, bipolar: true, fmt: v => sgn(v) + ' ct' }),
     gain: knob('gain', { label: 'Gain', min: -24, max: 24, step: .1, coarse: .5, big: 3, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' }),
     norm: () => selEl('Normalize', ['Off', 'On'], () => pad.norm ? 1 : 0, i => { pushUndo('pad:' + pi); touchPad(pi); pad.norm = !!i; syncPad(pi); markDirty(); hint(pad.norm ? `Normalized: ${(20 * Math.log10(pad.ng)).toFixed(1)} dB` : 'Normalize off'); }),
-    atk: knob('atk', { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: atkMs }), hold: knob('hold', { label: 'Hold', max: 1, step: .001, coarse: .01, big: .1, def: 0, fmt: ms }), rel: knob('rel', { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: ms }),
-    dec: knob('dec', { label: 'Decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.dec, fmt: ms }), sus: knob('sus', { label: 'Sustain', step: .01, coarse: .02, big: .1, def: 1, fmt: v => Math.round(v * 100) + '%' }),
-    fenv: knob('fenv', { label: 'Env amount', min: -1, max: 1, step: .01, coarse: .02, big: .1, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%' }), fdec: knob('fdec', { label: 'Env decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.fdec, fmt: ms }),
+    ...Object.fromEntries(['atk', 'hold', 'dec', 'sus', 'rel', 'fenv', 'fdec', 'glide'].map(k => [k, own(k)])),
     xf: knob('xf', { label: 'Loop fade', max: 1, step: .001, coarse: .01, big: .05, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }),
-    poly: knob('poly', { label: 'Voices', min: 1, max: 16, step: 1, coarse: 1, big: 4, def: 8, fmt: v => String(v) }), glide: knob('glide', { label: 'Glide', max: 1, step: .001, coarse: .01, big: .1, def: .08, fmt: v => Math.round(v * 1000) + ' ms' }),
-    cut: () => keyParam(pi + '.-2.0', redraw), res: () => keyParam(pi + '.-2.1', redraw), choke: () => chokeSel(pi) };
-  let kind, rows = padActs(pi);   // on the line under the screen: which way the page's part works. Under the controls: what to do with the sound
+    poly: knob('poly', { label: 'Voices', min: 1, max: 16, step: 1, coarse: 1, big: 4, def: 8, fmt: v => String(v) }),
+    cut: () => keyParam(pi + '.-2.0', redraw), res: () => keyParam(pi + '.-2.1', redraw), choke: () => chokeSel(pi),
+    mode: () => pick('Mode', 'mode', [['One-shot', 'one'], ['Gate', 'gate'], ...(loop ? [['Loop', 'loop']] : [])]), voice: () => pick('Voices', 'voice', [['Poly', 'poly'], ['Mono', 'mono'], ...(pad.voice === 'legato' ? [['Legato', 'legato']] : [])]) };
+  let kind, rows = drum ? drumKeys(pi) : padActs(pi);   // on the line under the screen: which way the page's part works. Under the controls: what to do with the sound
   if (pg === PG.SAMPLE) { kind = [['One-shot', 'one'], ['Gate', 'gate'], ['Loop', 'loop']].map(([l, m]) => [l, () => setMode(pi, m), (pad.mode || 'gate') === m]);
     rows = [['Reverse', setP('reverse', !pad.reverse), !!pad.reverse], ['Fit to song', () => fitPad(pi), pad.tempo > 0], ['Stretch…', () => openStretch(pi), stretchLabel(pad) !== 'Off'], ['Effects…', () => openFxAt(pi, 0)]]; }
+  else if (pg === PG.AMP && drum) kind = drumKinds(pi);   // a drum's envelope: its mode and voices are among the controls
   else if (pg === PG.AMP) kind = [['Poly', setP('voice', 'poly'), pad.voice === 'poly'], ['Mono', setP('voice', 'mono'), pad.voice === 'mono'], ['Legato', setP('voice', 'legato'), pad.voice === 'legato']];
   else { const ft = padFt(pad); kind = [['Lowpass', () => setPadFt(pi, 'lp'), ft === 'lp'], ['Highpass', () => setPadFt(pi, 'hp'), ft === 'hp'], ['Bandpass', () => setPadFt(pi, 'bp'), ft === 'bp'], ['Off', () => setPadFt(pi, 'off'), ft === 'off']]; }
-  const lay = pg === PG.SAMPLE ? (loop ? 'sampleLoop' : 'sample') : pg === PG.AMP ? (loop ? 'ampLoop' : 'amp') : 'filter', keys = pnlGrid(g, PNL_SND[lay], id => E[id](), 1);
+  const lay = pg === PG.SAMPLE ? (loop ? 'sampleLoop' : 'sample') : pg === PG.AMP ? (drum ? 'drumEnv' : loop ? 'ampLoop' : 'amp') : 'filter', keys = pnlGrid(g, PNL_SND[lay], id => E[id](), 1);
   sndInst(w, pi, { tabs: pages, body: [disp], grid: g, keys }); sndSub(w, kind); sndKeys(w, rows); V.append(w); requestAnimationFrame(drawDisp);
 }
 const chokeSel = pi => selEl('Choke', ['Off', 'Group 1', 'Group 2', 'Group 3', 'Group 4'], () => P.pads[pi].choke || 0, i => { const pad = P.pads[pi]; pushUndo('pad:' + pi); touchPad(pi); pad.choke = i; syncPad(pi); markDirty(); });
 function setMode(pi, m) { const pad = P.pads[pi]; if (pad.mode === m) return; pushUndo('pad:' + pi); touchPad(pi); pad.mode = m; syncPad(pi); markDirty(); renderView(); }
-// Mix, the same for every kind of pad: the strip as a picture with its effects as cards, the channel's controls on the knobs (a drum's has its filter and choke too)
+// Mix, the same for every kind of pad: the strip as a picture with its effects as cards, the channel's controls on the knobs
 function sndMixPage(w, pi, tabs, o = {}) { const pad = P.pads[pi], drum = isDrumPad(pad), g = h('div', 'kgrid' + (o.synth ? ' synGrid' : ''));
   const E = { out: () => cellBtn('Output', destName(pi), () => openOutputPicker(pi)),
-    frz: () => cellBtn('Freeze', pad.frz ? 'On' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }), cut: () => keyParam(pi + '.-2.0', {}), res: () => keyParam(pi + '.-2.1', {}), choke: () => chokeSel(pi) };
-  const keys = pnlGrid(g, PNL_SND[drum ? 'drumMix' : 'mix'], id => E[id] ? E[id]() : keyParam(pi + '.-1.' + id, { label: STRIP[+id].label, after: () => drawMixLeft() }), 1);   // the picture follows the knobs
+    frz: () => cellBtn('Freeze', pad.frz ? 'On' : 'Off', () => { if (pad.frz) { unfreeze(pi); renderView(); hint('Unfrozen'); } else freezePad(pi); }) };
+  const keys = pnlGrid(g, PNL_SND.mix, id => E[id] ? E[id]() : keyParam(pi + '.-1.' + id, { label: STRIP[+id].label, after: () => drawMixLeft() }), 1);   // the picture follows the knobs
   sndInst(w, pi, Object.assign({ tabs, body: [mixPic(pi)], grid: g, keys }, o.inst || {}));
-  const sub = o.sub || (drum ? drumKinds(pi) : pad.src === 'audio' ? null : []); if (sub) sndSub(w, sub); sndKeys(w, padActs(pi));   // the effects are the cards in the picture, and one key
+  const sub = o.sub || (drum ? drumKinds(pi) : pad.src === 'audio' ? null : []); if (sub) sndSub(w, sub); sndKeys(w, drum ? drumKeys(pi) : padActs(pi));   // the effects are the cards in the picture, and one key
   return g; }
 function samplePeaks(s, W) { if (s._pk && s._pk.w === W) return s._pk.a; const d = s.data, ch = s.ch, n = s.frames, a = new Float32Array(W * 2), stride = Math.max(1, Math.floor(n / W / 200));
   for (let x = 0; x < W; x++) { const i0 = Math.floor(x * n / W), i1 = Math.floor((x + 1) * n / W); let mn = 0, mx = 0; for (let i = i0; i < i1; i += stride) { const v = d[i * ch] / 32768; if (v < mn) mn = v; if (v > mx) mx = v; } a[x * 2] = mn; a[x * 2 + 1] = mx; }

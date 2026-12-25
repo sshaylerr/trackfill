@@ -2165,7 +2165,7 @@ html[data-skin="desk"][data-mac][data-px] #app #view .mx2 :is(.sname,.fval,.ms2 
 </div>
 <div id="sheet" hidden><div class="card"></div></div>
 
-<input type="file" id="fileAudio" accept="audio/*,.wav,.wave,.aif,.aiff,.aifc,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.caf,.zip,application/zip" multiple hidden>
+<input type="file" id="fileAudio" accept="audio/*,.wav,.wave,.aif,.aiff,.aifc,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.caf,.zip,application/zip,.sf2,.sf3" multiple hidden>
 <input type="file" id="fileProj" accept=".zip,application/zip,.json,application/json" multiple hidden>
 
 <script>
@@ -2429,12 +2429,12 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text that doesn't fit its box: a little smaller (down to 85%), else the narrow face at its size (shrunk again if it must, never below 9 px);
 // then a shorter form if it has one (data-alt), or two lines for a name in a mixer strip; past that, the ellipsis
-const FIT_SEL = '.mx2 .sname b, .lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, .lnpad > span, .emptypg .btn, .fxk > span, #sheet .btn, .li.one, .chip, .pls > b, .ctape';
+const FIT_SEL = '.mx2 .sname b, .lanebox b, .klab, .key, .lsub, .li > span, .shTitle > span, .shtt > span, .shtt > small, .synInfo, .sw > span, .fxn, .blurb, .lcdbox, .scopebox > span, .lnpad > span, .emptypg .btn, .fxk > span, #sheet .btn, .li.one, .chip, .pls > b, .ctape, .sdtabs > [data-alt]';
 function fitFonts(root) { if (!root) return; const els = [...(root.matches && root.matches(FIT_SEL) ? [root] : []), ...root.querySelectorAll(FIT_SEL)], fz = el => parseFloat(getComputedStyle(el).fontSize);
   for (const el of els) if (el.style.fontSize || el.classList.contains('nar') || el.classList.contains('two')) { el.style.fontSize = ''; el.classList.remove('two', 'nar'); }
   osRgEven(root);
   const RG = document.createRange(), over = list => list.filter(el => { const w = el.clientWidth; if (!w || el.scrollWidth < w) return false;   // all reads, then all writes: one layout per round
-    if (el.scrollWidth > w) return true; RG.selectNodeContents(el); const cs = getComputedStyle(el); return RG.getBoundingClientRect().width > el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + .05; });   // equal widths: measure the text itself (a fraction over still shows the ellipsis)
+    if (el.scrollWidth > w) return true; RG.selectNodeContents(el); const cs = getComputedStyle(el); return RG.getBoundingClientRect().width > el.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - (el.dataset.alt && el.closest('.sdtabs') ? 5 : 0) + .05; });   // equal widths: measure the text itself (a fraction over still shows the ellipsis)
   let todo = over(els); const st = new Map(todo.map(el => [el, { f0: fz(el), step: 0 }]));
   for (let round = 0; round < 6 && todo.length; round++) {
     const plan = todo.map(el => { const q = st.get(el), f = fz(el), want = Math.floor(f * el.clientWidth / (el.scrollWidth + 1) * 4) / 4 - (round ? .25 : 0); if (q.tried && Math.abs(f - q.f0) < .01) q.locked = true; return [el, q, f, want]; });   // locked: a size the look fixes (the pixel faces) doesn't shrink, so go on to the short form
@@ -2538,7 +2538,7 @@ function applyTheme() {   // one body in two finishes (the old colour themes are
 const INFO = { msg: '', until: 0, t: 0, last: '', el: null };
 // messages: with the d-pad open they show in its window; otherwise they slide in over the level meter, top left. A long one runs past; a tap puts it away.
 function toast(msg) { msg = String(msg); INFO.last = msg; clearTimeout(INFO.t); if (INFO.el && INFO.el.id === 'pinfo') { INFO.msg = ''; INFO.el.classList.remove('msg'); }
-  const inPanel = UI.panel && !UI.strip, el = inPanel ? $('#pinfo') : $('#note'); INFO.el = el; INFO.msg = inPanel ? msg : '';
+  const inPanel = UI.panel && !UI.strip, el = inPanel ? $('#pinfo') : $('#note'); INFO.el = el; INFO.msg = inPanel ? msg : ''; INFO.at = Date.now();
   if (inPanel) { lcdMsg(msg); const ms = /…/.test(msg) ? 20000 : 2200 + Math.max(0, msg.length - 30) * 45; INFO.until = Date.now() + ms; INFO.t = setTimeout(noteDone, ms); return; }
   const wait = /…/.test(msg);   // work under way ("Rendering… 40%"): it stays up until the next message says it's done
   const was = el.classList.contains('show') && el.dataset.wait === '1';
@@ -2559,6 +2559,8 @@ function alertNote(msg, fix) { msg = String(msg); INFO.last = msg; let a = $('#a
   row.append(btn('Close', () => a.remove(), 'btn')); if (fix) row.append(btn(fix[0], () => { a.remove(); fix[1](); }, 'btn hot')); a.append(bd, row); document.body.append(a); }
 // a state the control already shows (a lamp, a value, the screen): said only in the d-pad's window, where you aren't looking at the control
 function hint(msg) { if (UI.panel && !UI.strip) toast(msg); }
+// in the d-pad's window a message gives way to the next key: the value being turned has to be readable
+function infoGo() { if (INFO.msg && !/…/.test(INFO.msg) && (NAV.mode === 'edit' || Date.now() - INFO.at > 300)) noteDone(); }
 function noteDone() { clearTimeout(INFO.t); const el = INFO.el; INFO.el = null; if (!el) return; if (el.id === 'pinfo') { INFO.msg = ''; el.classList.remove('msg'); updatePanel(); } else el.classList.remove('show'); }
 function btn(label, fn, cls = 'btn') { const b = h('button', cls, label); b.onclick = fn; return b; }
 function seg(labels, active, fn) { const s = h('div', 'keys'); labels.forEach((l, i) => { const b = h('button', 'key sm' + (i === active ? ' on' : ''), l); b.onclick = () => fn(i); s.append(b); }); return s; }
@@ -2614,18 +2616,18 @@ const PROJ = { id: null, created: 0 };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const projScenes = p => p.scenes.map((s, i) => Object.values(s.notes || {}).some(a => a && a.length) ? i : -1).filter(i => i >= 0);
 function projMeta(p, kind = 'project', extra = {}) { return Object.assign({ name: p.name || 'Untitled', kind, bpm: p.bpm, key: p.key, scenes: projScenes(p).length, cols: projScenes(p).slice(0, 8).map(i => (p.scenes[i].color ?? i) % 8) }, extra); }
-async function projSave() { if (!P || !PROJ.id || !DB.ok) return; const now = Date.now(); await DB.put('projects', PROJ.id, { id: PROJ.id, data: P });
+async function projSave() { if (!P || !PROJ.id || !DB.ok) return; const now = Date.now(); await sfStore(P); await DB.put('projects', PROJ.id, { id: PROJ.id, data: P });
   await DB.put('pmeta', PROJ.id, Object.assign(projMeta(P), { id: PROJ.id, created: PROJ.created || now, modified: now })); }
 async function projList(kind = 'project') { return (await DB.all('pmeta')).filter(m => m && m.kind === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0)); }
 // a new record from a song: returns its id (the song is stored as it is now)
-async function projCreate(p, kind = 'project', was) { const id = newId(), now = Date.now(); await DB.put('projects', id, { id, data: JSON.parse(JSON.stringify(p)) });
+async function projCreate(p, kind = 'project', was) { const id = newId(), now = Date.now(); await sfStore(p, true); await DB.put('projects', id, { id, data: JSON.parse(JSON.stringify(p)) });
   await DB.put('pmeta', id, Object.assign(projMeta(p, kind), { id, created: now, modified: now }, kind === 'kit' ? { pads: kitPads(p), size: +(was && was.size) || 0 } : {})); return id; }
 // open one: the current one is saved first; the version being opened joins its snapshots (the last 5 are kept)
 async function projOpen(id, quiet) { const rec = await DB.get('projects', id), meta = await DB.get('pmeta', id); if (!rec || !rec.data) { alertNote('That project could not be read'); return false; }
   if (T.playing) stop(); if (PROJ.id && PROJ.id !== id) await projSave();
   const sk = 'snap:' + id, sn = (await DB.get('projects', sk)) || { id: sk, list: [] };
   if (!sn.list.length || sn.list[sn.list.length - 1].at !== (meta && meta.modified)) { sn.list.push({ at: meta ? meta.modified : Date.now(), data: rec.data }); while (sn.list.length > 5) sn.list.shift(); await DB.put('projects', sk, sn); }
-  PROJ.id = id; PROJ.created = meta ? meta.created : Date.now(); await DB.put('kv', 'current', id);
+  if (P) sfLeave(); PROJ.id = id; PROJ.created = meta ? meta.created : Date.now(); await DB.put('kv', 'current', id);
   UNDO.length = 0; REDO.length = 0; P = migrate(rec.data); await warmBuiltins(P); afterLoad(); if (!quiet) hint('Opened ' + (P.name || 'project')); return true; }
 // start a new song from a project object (a template, the demo, a kit): it becomes a new project and opens
 async function projNew(p, name) { if (name) p.name = name; const id = await projCreate(p); await projOpen(id, true); hint((p.name || 'New project') + ' · new project'); }
@@ -2635,16 +2637,21 @@ async function projBoot() {
     const p = old ? migrate(old) : demoProject(); cur = await projCreate(p); await DB.put('kv', 'current', cur); if (old) DB.del('kv', 'project'); rec = (await DB.get('projects', cur)) || { data: p }; }   // (a browser that keeps nothing still starts)
   const meta = await DB.get('pmeta', cur); PROJ.id = cur; PROJ.created = meta ? meta.created : Date.now();
   return migrate(rec.data); }
-// every sound in use and where: the open song, each project, template and kit, their snapshots, and what undo or the clipboard could bring back
-async function projUses() { const used = new Map(), put = (id, at) => { if (id && !used.has(id)) used.set(id, at); }, add = (p, at) => { if (!p) return;
-    for (const pd of p.pads || []) { put(pd.sample, at); for (const k in pd.frz || {}) put(pd.frz[k], at); if (pd.syn) { put(pd.syn.ins, at); if (pd.syn.gr) put(pd.syn.gr.src, at); if (pd.syn.wt) { put(pd.syn.wt.a, at); put(pd.syn.wt.b, at); } } put(pd.stx, at); }
-    for (const sc of p.scenes || []) for (const k in sc.clips || {}) for (const c of sc.clips[k]) put(c.s, at); };   // and the recordings on audio tracks
-  add(P, P.name || 'this song'); for (const id of usedSampleIds()) put(id, P.name || 'this song');
+// the sounds one song holds: its pads', and the recordings on its audio tracks
+function projSounds(p, put) { if (!p) return;
+  for (const pd of p.pads || []) { put(pd.sample); for (const k in pd.frz || {}) put(pd.frz[k]); if (pd.syn) { put(pd.syn.ins); if (pd.syn.gr) put(pd.syn.gr.src); if (pd.syn.wt) { put(pd.syn.wt.a); put(pd.syn.wt.b); } } put(pd.stx); }
+  for (const sc of p.scenes || []) for (const k in sc.clips || {}) for (const c of sc.clips[k]) put(c.s); }
+// what a stored one and its snapshots hold
+async function projOwn(id) { const own = new Set(), put = k => { if (k) own.add(k); }, r = await DB.get('projects', id), sn = await DB.get('projects', 'snap:' + id); projSounds(r && r.data, put); if (sn) sn.list.forEach(x => projSounds(x.data, put)); return own; }
+// every sound in use and where: the open song, each project, template and kit, their snapshots, your presets, and what undo or the clipboard could bring back
+async function projUses() { const used = new Map(), put = (id, at) => { if (id && !used.has(id)) used.set(id, at); }, add = (p, at) => projSounds(p, id => put(id, at));
+  add(P, P.name || 'this song'); for (const id of usedSampleIds()) put(id, P.name || 'this song'); for (const u of USER_PRESETS) add({ pads: [{ syn: u.syn }] }, u.n);
   for (const m of await DB.all('pmeta')) { const r = await DB.get('projects', m.id); add(r && r.data, m.name); const sn = await DB.get('projects', 'snap:' + m.id); if (sn) sn.list.forEach(x => add(x.data, m.name)); }
   const back = UNDO.concat(REDO).map(e => e.data).join('') + (CLIP ? JSON.stringify(CLIP.data) : ''); for (const id of SAMPLES.keys()) if (!used.has(id) && back.includes('"' + id + '"')) used.set(id, 'undo'); return used; }
-// samples nothing uses any more are removed (built-in sounds are never stored)
-async function projCleanSamples() { const used = await projUses(); let n = 0;
-  for (const [id, sm] of SAMPLES) if (!sm.builtin && !sm.ins && !id.startsWith('b:') && !id.startsWith('d:') && !id.startsWith('w:') && !id.startsWith('i:') && !used.has(id) && !sm.drum) { SAMPLES.delete(id); DB.del('samples', id); n++; } return n; }
+// after a song, template or kit is deleted (own: the sounds it held): its sounds go with it unless something else uses them, and so do renders nobody needs any more.
+// Sounds of yours it never used stay, and so do your wavetables and the instruments you kept
+async function projCleanSamples(own) { const used = await projUses(), goes = (id, s) => s.zn ? sfHas(id) : s.wt ? false : !sbMine(s) || own.has(id); let n = 0;
+  for (const [id, sm] of SAMPLES) if (!sm.builtin && !sm.ins && !id.startsWith('b:') && !id.startsWith('d:') && !id.startsWith('w:') && !id.startsWith('i:') && !used.has(id) && !sm.drum && goes(id, sm)) { SAMPLES.delete(id); DB.del('samples', id); n++; } return n; }
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : s < 604800 ? Math.round(s / 86400) + ' d ago' : new Date(t).toLocaleDateString(); };
 const projSub = m => [m.modified > 0 ? ago(m.modified) : '', m.bpm ? Math.round(m.bpm) + ' BPM' : '', m.key && m.key.scale >= 0 && typeof keyName === 'function' ? keyName(m.key) : '', m.scenes ? (innerWidth < 380 ? '' : m.scenes + (m.scenes === 1 ? ' scene' : ' scenes')) : 'empty'].filter(Boolean).join(' · ');   // (the smallest phones have no room for the last part)
 function projRow(m, onTap, cur) { const li = h('div', 'li projli' + (cur ? ' on' : '')); const dots = (m.cols || []).map(c => `<i style="background:${PAD_COLORS[c] || '#888'}"></i>`).join('');
@@ -2660,6 +2667,7 @@ async function openProjects() {
     st.append(h('div', 'sec', 'Backup')); const b = h('div', 'g2'); b.append(btn('Back up now', backupAll), btn('Restore…', () => $('#fileProj').click())); st.append(b);
     st.append(h('div', 'sec', 'Automatic backup')); const ab = h('div', 'g3'); for (const [v, l] of [['off', 'Off'], ['day', 'Daily'], ['week', 'Weekly']]) ab.append(osRadio(l, AB.every === v, () => { AB.every = v; abStore(); closeSheet(); openProjects(); }));
     st.append(ab, h('p', 'note', (AB.last ? 'Last backup ' + ago(AB.last) : 'No backup yet')));
+    if (SFK.files.length) st.append(h('p', 'note', `SoundFonts (${sfkMB(SFK.files.reduce((a, f) => a + f.size, 0))}) aren’t in backups. Songs carry the sounds they use.`));
     if (est && est.usage != null) st.append(h('p', 'note', `Using ${(est.usage / 1048576).toFixed(est.usage > 1e8 ? 0 : 1)} MB of storage on this device.`)); }); }
 function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div', 'stack'); card.append(st); const l = h('div', 'list');
     const add = (n, sub, f) => { const li = h('div', 'li'); li.innerHTML = `<div class="lt"><b>${esc(n)}</b><span>${esc(sub)}</span></div>`; li.onclick = () => { closeSheet(); f(); }; l.append(li); };
@@ -2669,13 +2677,13 @@ function openNewFrom(tpl) { openSheet('New project', card => { const st = h('div
     if (tpl.length) { st.append(h('div', 'sec', 'Your templates')); const t = h('div', 'list');
       for (const m of tpl) { const li = projRow(m, async () => { closeSheet(); const r = await DB.get('projects', m.id); if (r) projNew(migrate(r.data), m.name + ' ' + new Date().toLocaleDateString()); }); t.append(li); } st.append(t);
       const d = h('div', 'g2'); d.append(btn('Delete…', () => { closeSheet(); openTplDelete(tpl); })); st.append(d); } }); }
-function openTplDelete(tpl) { openSheet('Delete a template', card => { const l = h('div', 'list'); for (const m of tpl) { const li = projRow(m, () => {}); const x = confirmBtn('Delete', 'Tap again', async () => { await DB.del('projects', m.id); await DB.del('pmeta', m.id); await projCleanSamples(); closeSheet(); hint('Template deleted'); }); x.classList.add('sm'); li.append(x); l.append(li); } card.append(l); }); }
+function openTplDelete(tpl) { openSheet('Delete a template', card => { const l = h('div', 'list'); for (const m of tpl) { const li = projRow(m, () => {}); const x = confirmBtn('Delete', 'Tap again', async () => { const own = await projOwn(m.id); await DB.del('projects', m.id); await DB.del('pmeta', m.id); await projCleanSamples(own); closeSheet(); hint('Template deleted'); }); x.classList.add('sm'); li.append(x); l.append(li); } card.append(l); }); }
 function projActions(m) { openSheet(m.name, card => { const st = h('div', 'stack'); card.append(st);
   const g = h('div', 'g2'); g.append(btn('Rename', () => textSheet('Rename project', P.name, n => { pushUndo('song'); P.name = n; markDirty(); renderAll(); })), btn('Duplicate', async () => { closeSheet(); await projSave(); await projNew(JSON.parse(JSON.stringify(P)), (P.name || 'Project') + ' copy'); }),
     btn('Snapshots', () => openSnapshots(m.id)), btn('Share project file', () => { closeSheet(); saveBackup(); }), btn('Save as template', () => textSheet('Template name', P.name, async n => { await projCreate(Object.assign(JSON.parse(JSON.stringify(P)), { name: n }), 'template'); toast('Template saved: ' + n); })));
-  st.append(g); const del = confirmBtn('Delete this project', 'Tap again: delete it for good', async () => { closeSheet(); const others = (await projList()).filter(x => x.id !== m.id);
+  st.append(g); const del = confirmBtn('Delete this project', 'Tap again: delete it for good', async () => { closeSheet(); const own = await projOwn(m.id), others = (await projList()).filter(x => x.id !== m.id);
       await DB.del('projects', m.id); await DB.del('projects', 'snap:' + m.id); await DB.del('pmeta', m.id); PROJ.id = null;
-      if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(); hint('Deleted ' + m.name); });
+      if (others.length) await projOpen(others[0].id, true); else await projNew(newProject(), 'New project'); await projCleanSamples(own); hint('Deleted ' + m.name); });
   st.append(del); }); }
 async function openSnapshots(id) { const sn = await DB.get('projects', 'snap:' + id); const list = sn ? sn.list.slice().reverse() : [];
   openSheet('Snapshots', card => { const st = h('div', 'stack'); card.append(st); if (!list.length) { st.append(h('p', 'note', 'No snapshots yet')); return; }
@@ -2688,7 +2696,7 @@ function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 
 // the song's key, for effects that play in it (the Resonator): sent whenever it changes
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
 const keyOpt = Q => Q && Q.key ? { root: Q.key.root, iv: scaleOf(Q.key.scale)[1] } : undefined;   // the same for a render off to the side
-function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
+function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && (SB.keep || SFB.was)) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
   if (P) { projSave(); abTouched(); } }
 function savePrefs() { try { localStorage.setItem('tt-skin', pxSkinOf(UI.pxSkin)); } catch (e) {}   // the splash is chosen before anything else loads
   DB.put('kv', 'ui', { look: UI.look, pxTheme: UI.pxTheme, pxSkin: UI.pxSkin, follow: UI.follow, strip: UI.strip, theme: UI.theme, finish: UI.finish, scrInk: UI.scrInk, padArt2: UI.padArt === true, padStyle: UI.padStyle, font2: UI.font, view: UI.view === 'fx' ? 'mix' : UI.view, bank: UI.bank, pad: UI.pad, scene: UI.scene, mirror: UI.mirror, panel: UI.panel, haptics: UI.haptics, motion: UI.motion, loop: T.loop, snap: UI.tl.snap, velOpen: UI.tl.velOpen !== false, click: UI.click, countIn: UI.countIn, clickVol: UI.clickVol, recSnap: UI.recSnap, autoFit: UI.autoFit, soft: UI.soft, anP: UI.anP, ex: UI.ex, seenLog: UI.seenLog, rptR: UI.rptR || 24 }); }
@@ -2766,7 +2774,7 @@ function ensureTable(key) { engineTidy(); if (!key || ENG.sent.has('T' + key) ||
 function ensureSample(id, now) { engineTidy(); if (!id || !ENG.node) return; if (!ENG.sent.has(id)) { const s = SAMPLES.get(id); if (!s || s.wt) return; ENG.sent.add(id); upAdd({ k: 's', id, s, off: 0 }); } if (now) upFlush(new Set([id])); }
 function syncScene(i) { const sc = P.scenes[i]; send({ t: 'scene', i, v: sc }); if (typeof drumNotesSoon === 'function' && P.pads.some(p => p.src === 'drum' && p.drum && isLayered(p.drum))) drumNotesSoon(); for (const k in sc.notes) for (const n of sc.notes[k]) if (n.f) delete n.f; }
 // instruments: decoded on first use, zone table to the engine, then the sample
-function ensureIns(key) { if (!key) return; if (!SAMPLES.has(key)) { if (key.startsWith('n:')) { if (!INSW.has(key)) insFetch(key).then(ok => { if (ok) insArrived(key); }); return; } const s = insSample(key); if (!s) return; SAMPLES.set(key, s); }
+function ensureIns(key) { if (!key) return; if (!SAMPLES.has(key)) { if (insAway(key)) { if (!INSH.has(key)) insFetch(key).then(ok => { if (ok) insArrived(key); }); return; } const s = insSample(key); if (!s) return; SAMPLES.set(key, s); }
   if (ENG.node && !ENG.sent.has('Z' + key)) { send({ t: 'ins', key, zones: insZones(key) }); ENG.sent.add('Z' + key); } ensureSample(key); }
 const insOf = p => p && p.src === 'synth' && p.syn && p.syn.eng === 'ins' && p.syn.ins || null;
 // Normalise (an edit, never applied to the file): the peak of the pad's region, from a per-sample map of block peaks made once
@@ -2879,7 +2887,7 @@ function onEngine(m) {
 let modWait = null;
 function getModule() { return modWait || (modWait = (async () => wasmModule = await WebAssembly.compile(await engineBytes()))().catch(e => { modWait = null; throw e; })); }   // compiled once, however many ask for it at the same time
 async function renderOffline(order, tail, tap, onProgress, opts = {}) {
-  const all = (opts.P || P).pads; await insAll(all); { const no = all.findIndex((p, i) => { const k = insOf(p); return k && k.startsWith('n:') && !SAMPLES.has(k) && order.some(o => { const n = ((opts.P || P).scenes[o.scene] || {}).notes; return n && n[i] && n[i].length; }); }); if (no >= 0) throw new Error(insName(insOf(all[no])) + ' couldn’t be fetched'); }   // never a file with an instrument missing from it
+  const all = (opts.P || P).pads; await insAll(all); { const no = all.findIndex((p, i) => insAway(insOf(p)) && order.some(o => { const n = ((opts.P || P).scenes[o.scene] || {}).notes; return n && n[i] && n[i].length; })); if (no >= 0) throw new Error(insName(insOf(all[no])) + ' couldn’t be fetched'); }   // never a file with an instrument missing from it
   const mod = await getModule(), samples = new Map();
   for (const id of usedSampleIds()) { const s = SAMPLES.get(id); if (s) samples.set(id, s); }
   for (const p of (opts.P || P).pads) if (p.nv) for (const k in p.nv) { const s = SAMPLES.get(p.nv[k]); if (s) samples.set(p.nv[k], s); }   // layered drums' per-note renders
@@ -2943,7 +2951,7 @@ async function renderPadArt(pi, Q, o) {
   return new Promise((ok, no) => { RENDW.cb.set(id, [ok, no]);
     try { w.postMessage({ id, mod, P: Q, sk: [...sk], tk, zk, s, t, z, clear, opts }); } catch (e) { RENDW.cb.delete(id); RENDW.sent.clear(); no(e); } });
 }
-function audition(pi, semi = 0) { const wait = insOf(P.pads[pi]); if (wait && wait.startsWith('n:') && !SAMPLES.has(wait)) SFB.want = { pi, key: wait, at: Date.now() }; if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
+function audition(pi, semi = 0) { const wait = insOf(P.pads[pi]); if (insAway(wait)) SFB.want = { pi, key: wait, at: Date.now() }; if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
 function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensureSample(id, true); send({ t: 'preview', key: id }); }
 
 /* ================= transport ================= */
@@ -3895,7 +3903,7 @@ function openShapes() {
 /* ---------- import & library ---------- */
 let importTarget = null;
 function pickAudio(pi) { importTarget = pi; ensureAudio(); $('#fileAudio').click(); }
-$('#fileAudio').addEventListener('change', async e => { const files = [...(e.target.files || [])]; e.target.value = ''; if (files.length) await importFiles(files, importTarget); });
+$('#fileAudio').addEventListener('change', async e => { const files = [...(e.target.files || [])], pi = importTarget; e.target.value = ''; if (!files.length) return; const sf = await sfAmong(files), au = files.filter(f => !sf.includes(f)); if (au.length) await importFiles(au, pi); if (sf.length) await sfLoad(pi != null ? pi : sfPad(), sf); });
 /* ---------- picking audio: every common sound file, and zip files of them ----------
    iPhone's file picker greys out files it can't match to the list it's given, so the list names the extensions as well as "audio". */
 const AUDIO_ACCEPT = 'audio/*,.wav,.wave,.aif,.aiff,.aifc,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.caf,.zip,application/zip', AUDIO_EXT = /\.(wav|wave|aif|aiff|aifc|mp3|m4a|aac|flac|ogg|oga|opus|caf)$/i;
@@ -4103,6 +4111,16 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-25c', [
+    'SoundFonts can stay in the app: tap Keep all, and every sound of the file is there for any song, with no connection.',
+    'Kept SoundFonts are in the Instrument list and on the Sounds page. Open several files at once, or a zip of them.',
+    'Instrument: the arrows beside the name step through the SoundFont a sound came from.',
+    'Instrument: Load all keeps the 93 built-in sounds on your device (27 MB).',
+    'Drum synth: the envelope and filter are back, as Env and Filter tabs on every drum.',
+    'Envelopes: short times are easy to set, and Decay works without turning Sustain down first.',
+    'Fixed: deleting a project, template or kit also deleted your imported sounds that no song used.',
+    'Fixed: most built-in instruments were filed under FX on the Sounds page.',
+  ]],
   ['2026-12-25b', [
     'Instrument: open any SoundFont (.sf2 or .sf3) and tap its sounds to hear them. The one you keep goes into the song.',
     'Instrument: 93 new sounds. Each one loads when you pick it, so the first time needs a connection.',
@@ -4496,6 +4514,7 @@ function navMove(dir) {
 }
 function navOk(down) {
   if (UI.entry) { if (down) UI.entry.apply(); return; }   // a value box is open: OK sets it, Back closes it, the arrows wait
+  if (down) infoGo();
   if (UI.shift && down && !UI.sheet) { setShift(false); openEdit(); return; }   // Shift + OK: Edit (copy, paste, duplicate)
   if (UI.shift && !down && UI.sheet) return;
   const el = navEnsure(); if (!el) return;
@@ -4527,7 +4546,7 @@ function navEndEdit(commit) {
   if (!commit || reg.get() === NAV.orig) while (UNDO.length > NAV.undoAt) UNDO.pop();   // nothing changed: drop the undo step
 }
 function navArrow(dir, sh) {
-  if (UI.entry) return;
+  if (UI.entry) return; infoGo();
   if (UI.shift && NAV.mode === 'nav' && UI.view === 'sound' && (dir === 'left' || dir === 'right')) {   // Shift + ←→ flips the Sound pages from anywhere
     sndStep(dir === 'right' ? 1 : -1); updatePanel(); return; }
   if (UI.shift && NAV.mode === 'nav' && UI.view === 'seq' && UI.tl.lane === 'notes' && UI.tl.mode === 'bank' && (dir === 'up' || dir === 'down')) {   // Shift + ↑↓ flips banks on the timeline
@@ -4755,7 +4774,7 @@ function frameBody(ts) {
 /* ================= boot ================= */
 async function boot() {
   if (window.TF_SUPPORT && TF_SUPPORT.need.length) return;   // this browser can't run it: the message says why
-  readColors(); buildBuiltins(); await DB.open(); await loadUserPresets(); await userDrumsLoad();
+  readColors(); buildBuiltins(); const fonts = Promise.race([sfkLoad(), new Promise(r => setTimeout(r, 1500))]); await DB.open(); await loadUserPresets(); await userDrumsLoad(); await fonts;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
   for (const s of await DB.all('samples')) { const r = upgradeSampleRecord(s); if (r) { SAMPLES.set(r.id, r); if (r !== s) DB.put('samples', r.id, r); } }
   P = await projBoot(); await warmBuiltins(P); ensureBuiltinsFor(P);
@@ -4767,7 +4786,7 @@ async function boot() {
     UI.click = ['off', 'rec', 'always'].includes(pr.click) ? pr.click : 'rec'; UI.countIn = [0, 1, 2].includes(pr.countIn) ? pr.countIn : 1; UI.clickVol = clamp(+pr.clickVol || .5, 0, 1); { const r = pr.recSnap != null ? pr.recSnap : pr.snap; UI.recSnap = REC_SNAPS.some(x => x[0] === r) ? r : 24; } UI.autoFit = pr.autoFit !== false; UI.soft = pr.soft === true; if (pr.anP && typeof pr.anP === 'object') UI.anP = pr.anP; if (pr.ex && EXF[pr.ex.fmt]) UI.ex = { fmt: pr.ex.fmt, sr: pr.ex.sr === 44100 ? 44100 : 48000, stems: !!pr.ex.stems }; }
   applyTheme(); stripShow(); $('#panel').classList.toggle('mirror', UI.mirror); $('#panel').hidden = !UI.panel; dpFit(); $('#bPanel').classList.toggle('on', UI.panel);
   renderAll(); wake(); markDirty(); setTimeout(showUpdates, 900); setTimeout(() => getModule().catch(() => {}), 250);   // the engine is unpacked and compiled before the first tap asks for it
-  await abLoad(); brLoad(); setTimeout(abTick, 15000); setTimeout(refCleanup, 60000); setInterval(abTick, 5 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(abTick, 4000); });
+  await abLoad(); brLoad(); setTimeout(abTick, 15000); setTimeout(refCleanup, 60000); setTimeout(sfSweepUp, 90000); setInterval(abTick, 5 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(abTick, 4000); });
   if (!DB.ok) setTimeout(() => alertNote('This browser is not keeping your work between visits.', ['Back up', backupAll]), 1200);
   // Safari clears a website's storage after a week unused, but never an app on the Home Screen: say so (at most once a week) when that applies
   else if (location.protocol === 'https:' && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {

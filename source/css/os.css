@@ -396,7 +396,7 @@ $list: :is(.list,.lb,.sblist):not(.pxdev *);;
 .osb>i{display:block;flex:none;position:relative} .osb>.sbt{flex:1 1 0;min-height:0;overflow:hidden} .osb b{display:block;position:relative;box-sizing:border-box;pointer-events:none}
 #sheet .shBtns{display:flex;justify-content:flex-end;gap:6px;flex:none}
 #sheet .shBtns .btn{height:var(--tapC);min-width:84px;flex:none;justify-content:center;text-align:center}
-#sheet .shBtns .shBack{margin-right:auto}
+#sheet .shBtns .shBack{margin-right:auto} #sheet .shBtns .shL{margin-right:auto} #sheet .shBtns [hidden]{display:none}
 #sheet .shBody .stack{gap:6px}
 .gb{position:relative;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
 .gb .sec{font-family:var(--font-ui);font-size:var(--px-t1);line-height:1.1;letter-spacing:0;text-transform:none;color:var(--o-tx);height:auto;border:0}
@@ -469,7 +469,10 @@ $row{background:none;border-image:none;box-shadow:none;border:0;border-radius:0;
 $row :is(b,span,small,div){color:inherit}
 $row:is(.on,.sel),$row:active{background:var(--o-sel);color:var(--o-stx);box-shadow:none;border-image:none}
 .lb>.tg>i{flex:none;width:calc(11*var(--o-m));height:calc(11*var(--o-m));background:var(--a-m-tri-on) 0 0/100% 100%} .lb>.tg.shut>i{background-image:var(--a-m-tri)}
-.tree>.li.li.li{margin-left:0;padding-left:calc(18*var(--o-m))}
+.tree>.li.li.li{margin-left:0;padding-left:calc(18*var(--o-m));padding-right:var(--o-m)}
+/* two columns: no lines lead to the right one, so it starts closer in and both get the same room for their words; a narrow phone gives the list its margins too */
+.tree.c2{grid-template-columns:calc(50% + 5*var(--o-m)) calc(50% - 5*var(--o-m))} .tree.c2>.li.li.li.rt{padding-left:calc(8*var(--o-m))}
+@media (max-width:400px){#sheet .shBody:has(>.tree){padding-left:calc(4*var(--o-m));padding-right:calc(4*var(--o-m))}}
 }
 
 /* ---------- what dialogs are made of ---------- */
@@ -500,6 +503,13 @@ $rg:disabled{color:var(--o-dim)}
 .li.one.one{display:flex;align-items:center;justify-content:flex-start;height:var(--tapC);min-height:0;text-align:left;font-size:var(--px-t1);overflow:hidden;white-space:nowrap;gap:calc(4*var(--u))}
 .srcl.srcl>.li.one{height:clamp(30px,calc((100dvh - 272px)/10),var(--tapC))}   /* what a pad can play: ten lines that fit a short phone */
 .lb.lb{display:block} .lb:is(.c2,.c3){display:grid} .lb.c2{grid-template-columns:repeat(2,minmax(0,1fr))} .lb.c3{grid-template-columns:repeat(3,minmax(0,1fr))} .lb>.tg{grid-column:1/-1}
+/* a line as wide as the list: a file's name, and what it weighs at the right */
+.lb>.li.one.wide{grid-column:1/-1} .li.one.one>.lt1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:inherit} .li.wide>.lsub.lsub{font-family:inherit;font-size:inherit} .wide>.lsub{flex:none;margin-left:auto;padding:0 calc(8*var(--u)) 0 calc(6*var(--u));font-size:inherit;color:inherit;opacity:.72}
+/* a drum's or a sample's picture is only as high as its screen, however low that is */
+.pxdev:is([data-dev=drum],[data-dev=sample])>.pxscr.lo>.pxlcd:has(>.sdc>canvas:only-child){min-height:0}
+/* its sound is on the way */
+@win{.busy.busy::after{content:"";flex:none;margin-left:auto;margin-right:calc(4*var(--o-m));width:calc(9*var(--o-m));height:calc(12*var(--o-m));background:var(--a-glass) 0 0/100% 100%}}
+@mac{.busy.busy::after{content:"";flex:none;margin-left:auto;margin-right:calc(4*var(--o-m));width:calc(10*var(--o-m));height:calc(12*var(--o-m));background:var(--a-m-watch) 0 0/100% 100%}}
 .li.li:not(.one):not(.pxdev *){display:flex;align-items:center} .li.li .lt b{font-weight:400;font-size:var(--px-t1);line-height:1.15} .li.li .lt span{font-size:var(--px-t1);line-height:1.15;color:inherit} .li .lt .more{white-space:normal;overflow:visible}
 .lb:is(.c2,.c3):not(.tree)>.li.one{padding-left:calc(6*var(--u))} 
 .sdot.sdot{width:calc(6*var(--u));height:calc(6*var(--u));border-radius:0;flex:none;margin:0;box-shadow:0 0 0 1px var(--o-dk)}

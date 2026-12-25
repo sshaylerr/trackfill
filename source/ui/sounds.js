@@ -24,6 +24,15 @@ function sbCat(g, n) { const N = n.toLowerCase(), G = g.toLowerCase();
   if (/key|pluck|stab|bell|melodic|hits/.test(G)) return 'Keys';
   if (/bass|growl|808|sub|drop|drum & bass/.test(G)) return 'Bass';
   return 'FX'; }
+// an instrument's kind: by its place in a General MIDI set, else by its name
+const GM_CATS = { K: 'Keys', B: 'Bass', P: 'Pad', L: 'Lead', F: 'FX', D: 'Drums' }, GM_KIND = 'K'.repeat(32) + 'B'.repeat(8) + 'LLLBPKKD' + 'PPPPPPPF' + 'L'.repeat(32) + 'P'.repeat(16) + 'KKKKKLLL' + 'KDKDDDDF' + 'F'.repeat(8);
+function insCat(n, prog) { if (prog != null) return GM_CATS[GM_KIND[prog]] || 'Keys'; const N = n.toLowerCase();
+  if (/\bkit\b|\bdrum(s|kit)?\b|taiko|timpani|\btoms?\b|conga|bongo|snare|kick|\bperc(ussion)?\b|cymbals?$|hi-?hat|tabla/.test(N) && !/steel|reverse/.test(N)) return 'Drums';
+  if (/bass(?!oon)/.test(N)) return 'Bass';
+  if (/\bhit\b|reverse|noise|\bfx\b|effect|sweep|riser|seashore|helicopter|applause|gun ?shot|telephone/.test(N)) return 'FX';
+  if (/lead|trumpet|trombone|tuba|horn|brass|sax|oboe|clarinet|bassoon|piccolo|flute|recorder|bottle|shaku|whistle|ocarina|violin|viola|cello|fiddle|shana|bagpipe|solo/.test(N)) return 'Lead';
+  if (/pad|string|choir|voice|vox|aah|ooh|halo|atmos|crystal|\brain|echo|glass|fantas|sweep|space|goblin|ensemble/.test(N) && !/guitar|steel string|nylon/.test(N)) return 'Pad';
+  return 'Keys'; }
 // the style it belongs to: drum & bass first (the songs this is made for), then everything else
 const sbStyle = g => /dnb|drum & bass/i.test(g) ? 'Drum & bass' : 'Other styles';
 // a third word, where the group says something the kind doesn't: "growl", "808", "risers"
@@ -41,7 +50,7 @@ const SB_ENG_CAT = { sub: 'Bass', sfx: 'FX', ins: 'Keys', gr: 'Pad' };   // a sy
 // a name the pad got from its sound (a preset, a drum, a hit, one of yours): the next sound's name replaces it; a name you typed stays
 function padAutoName(n) { if (!n || n === 'Init' || n === 'Synth') return true; const is = x => x.slice(0, 12) === n;
   return SB_LISTS().some(([, L]) => L.some(p => is(p.n))) || USER_PRESETS.some(u => is(u.n)) || Object.values(DRUM_MODS).some(m => Object.values(m.types).some(t => is(t.n)))
-    || ALL_BUILTINS.some(k => is(sbHitName(k))) || [...SAMPLES.values()].some(s => (sbMine(s) || s.zn) && is(s.name)); }
+    || SFK.files.some(f => f.list.some(x => is(tfName(x[0], 24)))) || ALL_BUILTINS.some(k => is(sbHitName(k))) || [...SAMPLES.values()].some(s => (sbMine(s) || s.zn) && is(s.name)); }
 // loops of yours: the ones a tempo was found in, looked for a few at a time while the list is open, and remembered
 async function sbLoops() { if (!SB.loops) { const v = await DB.get('kv', 'sndLoops').catch(() => null); SB.loops = v && typeof v === 'object' ? v : {}; }
   const todo = [...SAMPLES.values()].filter(s => sbMine(s) && SB.loops[s.id] == null); let n = 0; for (const s of todo) { if (!SB.on) break; const d = s.frames / s.sr; SB.loops[s.id] = d >= 1.2 && d <= 60 && s.data && loopTempo(s) ? 1 : 0; n += SB.loops[s.id]; await new Promise(r => setTimeout(r, 30)); }
@@ -52,15 +61,17 @@ const SB_LISTS = () => [['analog', SYN_PRESETS], ['fm', FM_PRESETS], ['wt', WT_P
 function sbItems() {
   const out = [], first = P.pads[SB.pi] && P.pads[SB.pi].src === 'synth' && P.pads[SB.pi].syn ? engOf(SB.pi) : null;
   for (const u of USER_PRESETS) { const eng = u.eng || 'analog', cat = sbSampleCat(u.n, SB_ENG_CAT[eng] || 'Lead'); out.push({ key: 'u:' + u.n, kind: 'user', pr: Object.assign({ user: true }, u), name: u.n, eng, cat, sec: 'Yours', tag: [ENG_COL[eng][0], 'yours'] }); }
+  for (const s of insYours()) out.push({ key: 's:' + s.id, kind: 'ins', id: s.id, name: s.name, eng: 'ins', cat: insCat(s.name), sec: 'Yours', tag: [ENG_COL.ins[0], 'yours'] });
   for (const s of SAMPLES.values()) if (sbMine(s)) out.push({ key: 's:' + s.id, kind: 'sample', id: s.id, name: s.name, eng: 'sample', cat: /loop/i.test(s.name) || (SB.loops && SB.loops[s.id]) ? 'Loops' : sbSampleCat(s.name), sec: 'Yours', tag: ['Sample', (s.frames / s.sr).toFixed(1) + ' s'], added: s.added || 0 });
+  for (const f of SFK.files) { const gm = sfGm(f.list.map(x => ({ bank: x[1] }))); f.list.forEach(([n, bank, prog], i) => { const cat = bank === 128 ? 'Drums' : insCat(n, gm ? prog : null); out.push({ key: 'f:' + f.id + ':' + i, kind: 'ins', id: sfKey(f.id, i), name: n, eng: 'ins', cat, sec: f.title, own: true, tag: [ENG_COL.ins[0], cat.toLowerCase()] }); }); }   // the SoundFonts that stay
   const lists = SB_LISTS().sort((a, b) => (b[0] === first) - (a[0] === first));   // the pad's own engine first
-  for (const sec of ['Drum & bass', 'Other styles']) for (const [eng, L] of lists) for (const pr of L) { if (sbStyle(pr.g) !== sec) continue; const cat = sbCat(pr.g, pr.n), w = sbWord(pr.g, cat);
+  for (const sec of ['Drum & bass', 'Other styles']) for (const [eng, L] of lists) for (const pr of L) { if (sbStyle(pr.g) !== sec) continue; const cat = eng === 'ins' ? insCat(pr.n) : sbCat(pr.g, pr.n), w = sbWord(pr.g, cat);
     out.push({ key: 'p:' + eng + ':' + pr.n, kind: 'preset', pr, name: pr.n, eng, cat, sec, tag: [ENG_COL[eng][0], cat.toLowerCase(), w].filter(Boolean) }); }
   for (const [title, keys] of PACKS) for (const k of keys) { const kit = ALL_BUILTINS.find(x => x[0] === k); if (!kit) continue; const name = sbHitName(kit);
     out.push({ key: 's:b:' + k, kind: 'sample', id: 'b:' + k, kit, name, eng: 'sample', cat: /break/i.test(name) ? 'Loops' : sbSampleCat(name), sec: title, tag: ['Sample', kit[3] === 'loop' || /break/i.test(name) ? 'loop' : 'hit'] }); }
   return out; }
 function sbFilter(all) { const words = SB.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return all.filter(x => (SB.cat === 'All' || x.cat === SB.cat) && (!SB.star || SB.fav.has(x.key)) && (!SB.mine || x.sec === 'Yours') && words.every(w => (x.name + ' ' + x.tag.join(' ') + ' ' + x.cat + ' ' + x.sec).toLowerCase().includes(w))); }
+  return all.filter(x => (SB.cat === 'All' || x.cat === SB.cat) && (!SB.star || SB.fav.has(x.key)) && (!SB.mine || x.sec === 'Yours' || x.own) && words.every(w => (x.name + ' ' + x.tag.join(' ') + ' ' + x.cat + ' ' + x.sec).toLowerCase().includes(w))); }
 const sbCol = x => (ENG_COL[x.eng] || ENG_COL.sample)[1];
 
 /* ----- trying a sound on the pad, and putting the pad back ----- */
@@ -68,7 +79,9 @@ const sbCol = x => (ENG_COL[x.eng] || ENG_COL.sample)[1];
 function sbQuiet(fn) { const a = pushUndo, b = renderAll, c = markDirty; pushUndo = () => {}; renderAll = () => {}; markDirty = () => {}; try { fn(); } finally { pushUndo = a; renderAll = b; markDirty = c; } }
 function sbTry(x) { const pi = SB.pi, pad = P.pads[pi], C = P.chans[pi];
   if (!SB.keep) SB.keep = { pad: JSON.stringify(pad), fx: JSON.stringify(C.fx), pfx: C.pfx };
-  sbQuiet(() => x.kind === 'user' ? applyUserPreset(pi, x.pr) : applySynthPreset(pi, x.pr)); }
+  sbQuiet(() => x.kind === 'ins' ? insUse(pi, x.id) : x.kind === 'user' ? applyUserPreset(pi, x.pr) : applySynthPreset(pi, x.pr)); if (x.kind === 'ins') sfTidy(); }
+// a sound just read from its file gets its picture
+const sbShow = x => document.querySelectorAll('.sbli').forEach(r => { if (r._x === x && !SB.waves.has(x.key)) sbWant(r.querySelector('canvas')); });
 function sbRestore() { if (!SB.keep) return; const k = SB.keep, pi = SB.pi, pad = P.pads[pi], C = P.chans[pi]; SB.keep = null;
   for (const f of Object.keys(pad)) delete pad[f]; Object.assign(pad, JSON.parse(k.pad));
   if (JSON.stringify(C.fx) !== k.fx) { C.fx = JSON.parse(k.fx); C.pfx = k.pfx; syncChan(pi); }
@@ -76,7 +89,8 @@ function sbRestore() { if (!SB.keep) return; const k = SB.keep, pi = SB.pi, pad 
 function sbHear(x) { if (!x) return; ensureAudio();
   if (x.kind === 'sample') { if (x.kit) buildBuiltin(x.kit[0]); previewSample(x.id); const s = SAMPLES.get(x.id); sbRun(s ? Math.min(4, s.frames / s.sr) : 1); return; }
   if (P.pads[SB.pi].frz) { toast('Pad is frozen'); return; }
-  const go = () => { if (SB.sel !== x || !SB.on) return; sbTry(x); const w = SB.waves.get(x.key); sbRun(w ? Math.max(.3, w.dur) : 1); };
+  const go = () => { if (SB.sel !== x || !SB.on) return; if (x.kind === 'ins' && !SAMPLES.has(x.id)) return; sbTry(x); const w = SB.waves.get(x.key); sbRun(w ? Math.max(.3, w.dur) : 1); };
+  if (x.kind === 'ins' && !SAMPLES.has(x.id)) { const r = [...document.querySelectorAll('.sbli')].find(r => r._x === x) || h('i'); document.querySelectorAll('.sbli.busy').forEach(o => o.classList.remove('busy')); SFB.now = x.id; insWait(r, x.id).then(() => { go(); sbShow(x); }); return; }   // read from its file first
   const tk = sbTables(x); if (tk.some(k => !WTPREP.has(k))) wtReady(tk).then(go); else go(); }   // a wavetable it needs is made off to the side first
 const sbTables = x => { const wt = x.kind === 'preset' ? x.pr.wt : x.kind === 'user' && x.pr.syn ? x.pr.syn.wt : null; return wt ? [wt.a, wt.b].filter(k => k && k.startsWith('w:')) : []; };
 // the playing row's line runs along under it for as long as the sound lasts
@@ -90,6 +104,7 @@ function sbLoadSel() { const x = SB.sel; if (!x) { toast('Pick a sound first'); 
   if (x.kind === 'sample') { pushUndo('pad:' + pi); touchPad(pi); if (x.kit) buildBuiltin(x.kit[0]); const pad = P.pads[pi], other = pad.sample !== x.id;
     Object.assign(pad, { src: 'sample', sample: x.id, name: x.name.slice(0, 12), start: 0, end: 1, reverse: false }, other ? { tempo: 0, wm: 'Repitch', stx: null, fk: null } : {}, x.kit ? Object.assign({ mode: x.kit[3], rel: x.kit[4] }, JUNGLE_PAD[x.kit[0]] || {}) : {});   // another sound: the last one's tempo and stretch go with it
     if (other) newSound(pad, SAMPLES.get(x.id)); if (!(other && x.cat === 'Loops' && fitLoaded(pi))) syncPad(pi); markDirty(); audition(pi); }
+  else if (x.kind === 'ins') { if (!SAMPLES.has(x.id)) { insFetch(x.id).then(ok => { if (ok && SB.on && SB.sel === x) sbLoadSel(); }); return; } insUse(pi, x.id); }
   else loadPresetEntry(pi, x.pr);
   sbClose(true); UI.snd = 0; renderAll(); hint(`${x.name} loaded into ${padLabel(pi)}`); }
 
@@ -154,7 +169,7 @@ const sbSeen = typeof IntersectionObserver === 'function' ? new IntersectionObse
 function sbWant(cv) { const x = cv._x; if (!SB.waves.has(x.key)) { const bk = typeof SB_BAKED !== 'undefined' && SB_BAKED[x.key];
     if (bk && bk[0] === sbBakeSig(x)) SB.waves.set(x.key, { bars: Uint8Array.from(bk[2].match(/../g), v => parseInt(v, 16)), dur: bk[1] / 100 });   // the factory sounds' drawings come with the app
     else if (x.kind === 'sample') { const s = SAMPLES.get(x.id); if (s) SB.waves.set(x.key, sbFromSample(s)); } }
-  if (SB.waves.has(x.key) || x.kind === 'sample') { sbDraw(cv, SB.waves.get(x.key)); return; }
+  if (SB.waves.has(x.key) || x.kind === 'sample' || x.kind === 'ins' && !SAMPLES.has(x.id)) { sbDraw(cv, SB.waves.get(x.key)); return; }   // (a sound still in its file has no picture until it is heard)
   sbDraw(cv, null); SB.wq.push(cv); if (!SB.busy) setTimeout(sbPump, 60); }
 // a preset's text, boiled down: a drawing made for an older version of a preset isn't used
 const sbHash = pr => { const j = JSON.stringify(pr); let k = 0; for (let i = 0; i < j.length; i++) k = (k * 31 + j.charCodeAt(i)) | 0; return (k >>> 0).toString(36); };
@@ -168,9 +183,9 @@ function sbFromSample(s) { const n = 300, pk = new Float32Array(n * 2), N = Math
     for (let k = a; k < b; k += st) { const v = s.data[k * ch] / 32768; if (v < lo) lo = v; if (v > hi) hi = v; } pk[i * 2] = lo; pk[i * 2 + 1] = hi; top = Math.max(top, hi, -lo); }
   for (let i = 0; i < pk.length; i++) pk[i] /= top; return { bars: sbBars(pk), dur: N / s.sr }; }
 // one preset, played offline on the pad's channel (in the render worker), boiled down to its bars
-async function sbRender(x, pi = SB.pi) { const pad = JSON.parse(JSON.stringify(P.pads[pi])), pr = x.pr;
+async function sbRender(x, pi = SB.pi) { const s = x.kind === 'ins' && SAMPLES.get(x.id); if (x.kind === 'ins' && !s) return null; const pad = JSON.parse(JSON.stringify(P.pads[pi])), pr = s ? insPreset(s.name, x.id, s.inf) : x.pr;
   Object.assign(pad, { src: 'synth', mode: 'gate', frz: null, syn: x.kind === 'user' ? normalizeSyn(JSON.parse(JSON.stringify(pr.syn))) : synPatch(pr) }); if (pr.voice) pad.voice = pr.voice;
-  const ik = insOf(pad); if (ik && ik.startsWith('n:') && !SAMPLES.has(ik)) return null; if (ik && !SAMPLES.has(ik)) { const s = insSample(ik); if (s) SAMPLES.set(ik, s); }   // (an instrument still to be fetched has no picture yet)
+  const ik = insOf(pad); if (insAway(ik)) return null; if (ik && !SAMPLES.has(ik)) { const s = insSample(ik); if (s) SAMPLES.set(ik, s); }   // (an instrument still to be fetched has no picture yet)
   const gs = grSrc(pad); if (gs && gs.startsWith('b:')) buildBuiltin(gs.slice(2));
   const chans = P.chans.slice(); chans[pi] = Object.assign({}, P.chans[pi], { fx: (pr.fx || []).map(fxFromSpec) });
   const pads = P.pads.slice(); pads[pi] = pad; const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } });
@@ -178,7 +193,7 @@ async function sbRender(x, pi = SB.pi) { const pad = JSON.parse(JSON.stringify(P
   return { bars: sbBars(a.pk), dur: a.dur }; }
 async function sbPump() { if (SB.busy) return; let cv = null; while (SB.wq.length) { const c = SB.wq.shift(); if (c.isConnected && !SB.waves.has(c._x.key)) { cv = c; break; } if (c.isConnected) sbDraw(c, SB.waves.get(c._x.key)); } if (!cv) return;
   SB.busy = true; const x = cv._x;
-  try { SB.waves.set(x.key, await sbRender(x)); } catch (e) { SB.waves.set(x.key, null); }
+  try { const w = await sbRender(x); if (w || x.kind !== 'ins') SB.waves.set(x.key, w); } catch (e) { SB.waves.set(x.key, null); }
   SB.busy = false; document.querySelectorAll('canvas.sbw').forEach(c => { if (c._x.key === x.key) sbDraw(c, SB.waves.get(x.key)); });
   if (SB.wq.length) setTimeout(sbPump, 16); }
 // bars, like the mockup: the loudest point in each slice of the sound, in the engine's colour

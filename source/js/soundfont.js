@@ -8,6 +8,10 @@ const SF_OWN = new Set([0, 1, 2, 3, 4, 12, 45, 50, 46, 47, 54, 57, 58, 41, 43, 4
 const sfSecs = tc => tc <= -11990 ? 0 : Math.min(100, Math.pow(2, tc / 1200)), sfHz = c => 8.1758 * Math.pow(2, c / 1200), sfId = (v, p) => String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3));
 const sfText = (v, p, n) => { let s = ''; for (let i = 0; i < n; i++) { const c = v.getUint8(p + i); if (!c) break; s += c < 32 || c > 126 && c < 160 ? ' ' : String.fromCharCode(c); } return s.replace(/\s+/g, ' ').trim(); };
 
+// what a file is known by: its lists, its size and a few looks at its waves, boiled down. The same file has the same mark every time, wherever it was opened from
+function sfMark(size, views) { let a = 0x9E3779B9 ^ size, b = 0x85EBCA6B ^ size; for (const v of views) for (let i = 0, n = v.byteLength & ~3; i < n; i += 4) { const x = v.getUint32(i, true); a = Math.imul(a ^ x, 0x01000193); a ^= a >>> 15; b = Math.imul(b + x | 0, 0x2C1B3C6D); b ^= b >>> 13; }
+  a = Math.imul(a ^ a >>> 16, 0x85EBCA6B); b = Math.imul(b ^ b >>> 14, 0xC2B2AE35) ^ a >>> 11; return ((a >>> 0) * 0x200000 + (b >>> 11)).toString(36).padStart(6, '0'); }
+
 async function sfOpen(file) {
   const get = async (a, n) => new DataView(await file.slice(a, a + n).arrayBuffer()), h = await get(0, 12); if (h.byteLength < 12 || sfId(h, 0) !== 'RIFF' || sfId(h, 8) !== 'sfbk') throw new Error('That file isn’t a SoundFont');
   const B = { file, name: '', by: '', smpl: 0, smplLen: 0, list: [], T: {} }; let pd = null;
@@ -20,7 +24,8 @@ async function sfOpen(file) {
   for (let p = 0; p + 8 <= pd.byteLength;) { const m = Math.min(pd.getUint32(p + 4, true), pd.byteLength - p - 8); B.T[sfId(pd, p)] = new DataView(pd.buffer, pd.byteOffset + p + 8, m); p += 8 + m + (m & 1); }
   const T = B.T; for (const k of ['phdr', 'pbag', 'pgen', 'inst', 'ibag', 'igen', 'shdr']) if (!T[k]) throw new Error('That SoundFont is incomplete');
   for (let i = 0, n = Math.floor(T.phdr.byteLength / 38) - 1; i < n; i++) { const p = i * 38, a = T.phdr.getUint16(p + 24, true), b = T.phdr.getUint16(p + 38 + 24, true); if (b > a) B.list.push({ i: B.list.length, n: sfText(T.phdr, p, 20) || 'Sound', prog: T.phdr.getUint16(p + 20, true), bank: T.phdr.getUint16(p + 22, true), a, b }); }
-  if (!B.list.length) throw new Error('That SoundFont has no sounds in it'); B.list.sort((x, y) => x.bank - y.bank || x.prog - y.prog); B.list.forEach((x, i) => { x.i = i; }); return B;
+  if (!B.list.length) throw new Error('That SoundFont has no sounds in it'); B.list.sort((x, y) => x.bank - y.bank || x.prog - y.prog); B.list.forEach((x, i) => { x.i = i; });
+  const look = [pd]; for (const at of [0, .5, 1]) look.push(await get(B.smpl + Math.floor(Math.max(0, B.smplLen - 4096) * at), Math.min(4096, B.smplLen))); B.id = sfMark(file.size, look); return B;
 }
 // a rule: what a source (velocity, key, a wheel or pedal at rest) does to a setting. Wheels and pedals stand still here, so theirs are worked out once
 const SF_REST = { 7: 100, 10: 64, 11: 127 }, SF_RULES = new Set([0, 7, 8, 9, 11, 26, 27, 28, 34, 35, 36, 37, 48, 51, 52]);
@@ -55,12 +60,12 @@ async function sfThin(B, Z, max) { const size = async Q => { const m = new Map()
     for (const z of Z) { if (drop.has(z.klo + ':' + z.khi)) continue; const i = ks.findIndex(k => k[0] === z.klo && k[1] === z.khi), after = ks[i + 1]; Q.push(after ? Object.assign({}, z, { khi: Math.max(z.khi, after[1]) }) : z); } Z = Q; }
   if (await over(Z)) cut = max; return { Z: Z.slice(0, SF_ZONES), cut }; }
 
-// one sound of an open bank, as an instrument. vorbis: turns a squeezed wave's bytes into 16-bit mono
-async function sfBake(B, i, vorbis, max = SF_FRAMES, sec = 0) {
+// one sound of an open bank, as an instrument. vorbis: turns a squeezed wave's bytes into 16-bit mono; stop: asked between waves, true gives the sound up
+async function sfBake(B, i, vorbis, max = SF_FRAMES, sec = 0, stop = null) {
   const it = B.list[i], drum = it.bank === 128 || it.bank === 120, all = sfZones(B, i); if (!all.length) throw new Error('That sound is empty'); const { Z, cut } = await sfThin(B, all, max);
   const rates = new Map(); for (const z of Z) rates.set(z.w.sr, (rates.get(z.w.sr) || 0) + 1); const sr = Math.max(8000, [...rates].sort((a, b) => b[1] - a[1])[0][0]);
   const waves = new Map(), parts = []; let at = 0, share = cut ? Math.floor(cut / Math.max(1, new Set(Z.map(z => sfSpan(z).join())).size)) : 0;
-  for (const z of Z) { const [a, b] = sfSpan(z), k = a + ':' + b; let q = waves.get(k); if (!q) { let d; if (z.w.vb) { d = await vorbis(new Uint8Array(await B.file.slice(B.smpl + a, B.smpl + b).arrayBuffer())); q = { base: 0 }; } else { d = new Int16Array(await B.file.slice(B.smpl + a * 2, B.smpl + Math.min(b * 2, B.smplLen & ~1)).arrayBuffer()); q = { base: a }; }
+  for (const z of Z) { const [a, b] = sfSpan(z), k = a + ':' + b; let q = waves.get(k); if (!q) { if (stop && stop()) throw new Error('dropped'); let d; if (z.w.vb) { d = await vorbis(new Uint8Array(await B.file.slice(B.smpl + a, B.smpl + b).arrayBuffer())); q = { base: 0 }; } else { d = new Int16Array(await B.file.slice(B.smpl + a * 2, B.smpl + Math.min(b * 2, B.smplLen & ~1)).arrayBuffer()); q = { base: a }; }
       const same = Z.filter(y => sfSpan(y).join(':') === k), lo = same.every(y => (y.g[54] & 3) === 1); let n = d.length; if (lo) { const e = Math.max(...same.map(y => sfLoop(y, q.base, n)[1])); if (e > 16) n = Math.min(n, e); } else { while (n > 64 && Math.abs(d[n - 1]) < 4) n--; }
       const top = share || (sec && !lo ? Math.round(sec * z.w.sr) : 0); if (top && n > top) { n = top; const f = Math.min(sec ? z.w.sr * 2 : 2000, n >> 1); d = d.slice(0, n); for (let j = 0; j < f; j++) d[n - 1 - j] = Math.round(d[n - 1 - j] * j / f); } q.at = at; q.n = n; parts.push(d.subarray(0, n)); at += n; waves.set(k, q); }
     z.q = q; }
@@ -88,4 +93,4 @@ function insZonesClean(Z, frames) { if (!Array.isArray(Z) || !Z.length) return n
     const o = { root: n(z.root, -48, 80, 12), lo: n(z.lo, -48, 80, -48), hi: n(z.hi, -48, 80, 79), vlo: n(z.vlo, 0, 1.01, 0), vhi: n(z.vhi, 0, 1.01, 1.01), st, en, ls: ls >= st && le > ls + 1 ? ls : 0, le: ls >= st && le > ls + 1 ? le : 0, g: n(z.g, 0, 32, 1), x: X.map(([a, b, d], i) => n(z.x[i], a, b, d)) }; if (!o.le) o.x[9] = 0; if (Array.isArray(z.f)) o.f = F.map(([a, b, d], i) => n(z.f[i], a, b, d));
     if (Array.isArray(z.m)) { const m = z.m.slice(0, 6).filter(r => Array.isArray(r) && SF_RULES.has(r[0])).map(r => [r[0], n(r[1], 0, 63, 0) | 0, n(r[2], 0, 63, 0) | 0, n(r[3], -24000, 24000, 0)]); if (m.length) o.m = m; } out.push(o); }
   return out.length ? out : null; }
-if (typeof module !== 'undefined') module.exports = { sfOpen, sfZones, sfBake, sfParts, sfWave, sfVbFrames, sfThin, insZonesClean, SF_FRAMES };
+if (typeof module !== 'undefined') module.exports = { sfOpen, sfMark, sfZones, sfBake, sfParts, sfWave, sfVbFrames, sfThin, insZonesClean, SF_FRAMES };

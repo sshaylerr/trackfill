@@ -105,7 +105,7 @@ const PNL_SND = {
   amp: ['atk, hold, dec, sus', 'rel, poly, glide, choke'], ampLoop: ['atk, dec, sus, rel', 'poly, glide, xf, choke'], filter: ['[Filter] cut, res', '[Envelope] fenv=Amount, fdec=Decay'],
   chop: ['amt, a=Start, b=End', 'cp=Pitch, cl=Level, cn=Pan, cr=Reverse'], chopNot: ['start, end', 'tempo, stretch'],
   clip: ['clip, g, rev', 'so, fi, fo, d'], stretch: ['wm, bpm', 'keys: speed'],
-  mix: ['0, 1, 2, 3', 'keys: out, frz'], drumMix: ['0, 1, 2, 3', 'cut, res, choke, out, frz'],
+  mix: ['0, 1, 2, 3', 'keys: out, frz'], drumEnv: ['atk, hold, dec, sus', 'rel, mode, voice, choke'],
   kick: ['tune, punch, click, @mach', 'decay, tone, drive, @opt'], snare: ['tune, body, wires, @mach', 'decay, tone, drive, @opt'], clap: ['spread, snap, room, @mach', 'decay, tone, drive, @opt'], hats: ['pitch, metal, width, @mach', 'decay, tone, drive, @opt'], perc: ['tune, snap, bend, @mach', 'decay, tone, drive, @opt'],
   body: ['drop, dropT, drift, @mach', 'atk, hold, dec, @opt'], atk: ['click, ctone, clen, @mach', 'wave, over, ring, @opt'], noise: ['nlc, nhc, nlvl, @mach', 'natk, ndec, tail, @opt'], layer: ['lvl, pit, flt, @mach', 'st, len, kt, @opt'] };
 // the mixer's EQ and Comp pages, by the engine's type ('1.0': the effects list's own Compressor), by the number each setting has there; one with two positions is a

@@ -197,19 +197,19 @@ function mapStrip(pi) {
 /* ---------- the Pads page (phase 3): the selected pad on a display, 4 knobs you choose, and note repeat ----------
    The display shows the pad you last played: its name, where its sound comes from, and its waveform with the start and end.
    Under it, 4 knobs. Each pad keeps its own choice (pad.qk, relative keys like '.-2.0' or 'p:pitch'); null means the defaults. */
+// A pad's times: a turn multiplies, so 5 milliseconds are as easy to set as 2 seconds
+const tLaw = (mn, mx, t0) => { const k = Math.log1p((mx - mn) / t0); return { p: v => Math.log1p(Math.max(0, v - mn) / t0) / k, v: f => mn + t0 * Math.expm1(k * f) }; };
+const tKnob = (label, mn, mx, t0, def, o) => Object.assign({ label, min: mn, max: mx, step: .0005, def, t0, law: tLaw(mn, mx, t0), fmt: v => tTxt(v), entry: { unit: 'ms', get: v => +(v * 1000).toFixed(1), set: n => n / 1000 } }, o);
+const PAD_ENV = { atk: tKnob('Attack', 0, 2, .006, 0), hold: tKnob('Hold', 0, 1, .006, 0), dec: tKnob('Decay', .005, DEC_FULL, .015, DEC_FULL, { fmt: v => v > 4.2 ? 'Full' : tTxt(v), entry: { unit: 'ms', get: v => v > 4.2 ? '' : +(v * 1000).toFixed(1), set: n => n / 1000 } }),
+  sus: { label: 'Sustain', step: .01, coarse: .02, big: .1, def: 1, fmt: v => Math.round(v * 100) + '%' }, rel: tKnob('Release', 0, 4, .01, .05),
+  fenv: { label: 'Env amount', min: -1, max: 1, step: .01, coarse: .02, big: .1, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%' }, fdec: tKnob('Env decay', .005, 4, .015, PAD_ENV0.fdec),
+  fin: tKnob('Fade in', 0, 2, .006, 0, { fmt: v => v < .0005 ? 'Off' : tTxt(v) }), fout: tKnob('Fade out', 0, 2, .006, 0, { fmt: v => v < .0005 ? 'Off' : tTxt(v) }), glide: tKnob('Glide', 0, 1, .01, .08) };
 const QK_PAD = {
   pitch: { label: 'Tune', entry: ENTRY.st, min: -24, max: 24, step: 1, coarse: 1, big: 12, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' st' },
   fine: { label: 'Fine', entry: ENTRY.ct, min: -100, max: 100, step: 1, coarse: 10, big: 50, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' ct' },
   start: { label: 'Start', step: .001, coarse: .01, big: .05, def: 0, fmt: v => (v * 100).toFixed(1) + '%' },
   end: { label: 'End', step: .001, coarse: .01, big: .05, def: 1, fmt: v => (v * 100).toFixed(1) + '%' },
-  atk: { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => atkMs(v) },
-  hold: { label: 'Hold', max: 1, step: .001, coarse: .01, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' },
-  dec: { label: 'Decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.dec, fmt: v => Math.round(v * 1000) + ' ms' },
-  sus: { label: 'Sustain', step: .01, coarse: .02, big: .1, def: 1, fmt: v => Math.round(v * 100) + '%' },
-  rel: { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' },
-  fenv: { label: 'Env amount', min: -1, max: 1, step: .01, coarse: .02, big: .1, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%' },
-  fdec: { label: 'Env decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.fdec, fmt: v => Math.round(v * 1000) + ' ms' },
-  glide: { label: 'Glide', max: 1, step: .001, coarse: .01, big: .1, def: .08, fmt: v => Math.round(v * 1000) + ' ms' } };
+  atk: PAD_ENV.atk, hold: PAD_ENV.hold, dec: PAD_ENV.dec, sus: PAD_ENV.sus, rel: PAD_ENV.rel, fenv: PAD_ENV.fenv, fdec: PAD_ENV.fdec, glide: PAD_ENV.glide };
 const qkHasPad = p => p.src === 'sample' || p.src === 'drum';   // the pad's own sound settings: samples and drums (a synth has its own)
 function qkValid(pi, k) { const p = P.pads[pi]; if (typeof k !== 'string') return false;
   if (k.startsWith('p:')) return !!QK_PAD[k.slice(2)] && qkHasPad(p);
@@ -221,7 +221,7 @@ function qkValid(pi, k) { const p = P.pads[pi]; if (typeof k !== 'string') retur
 function qkDefaults(pi) { const p = P.pads[pi];
   if (p.src === 'audio') return ['.-1.0', '.-1.1', '.-1.2', '.-1.3'];
   if (p.src === 'synth' && p.syn) { const m = synAutoIds(pi).filter(id => id[0] === 'm').map(id => '.-3.' + TFSYN_ID[id].i), c = [...new Set([...m, '.-2.0', '.-2.1'])]; return [c[0], c[1], c[2], '.-1.2']; }
-  return ['p:pitch', 'p:rel', '.-2.0', '.-1.2']; }
+  return ['p:pitch', p.src === 'drum' ? 'p:dec' : 'p:rel', '.-2.0', '.-1.2']; }
 function qkList(pi) { const d = qkDefaults(pi), q = P.pads[pi].qk; return d.map((k, i) => q && q[i] && qkValid(pi, q[i]) ? q[i] : k); }
 function qkCtl(pi, k, after) {
   if (k.startsWith('p:')) return padParam(pi, k.slice(2), Object.assign({}, QK_PAD[k.slice(2)], { after }));
@@ -303,7 +303,7 @@ function synAnalyze(L, R, sr) { R = R || L;
 }
 async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
   PDSYN.busy = true; const sig = pdSynSig(pi);
-  try { const ik = insOf(P.pads[pi]); if (ik) { await insAll([P.pads[pi]]); if (ik.startsWith('n:') && !SAMPLES.has(ik)) { PDSYN.busy = false; return; } }   // not fetched: no picture yet, asked for again when it is
+  try { const ik = insOf(P.pads[pi]); if (ik) { await insAll([P.pads[pi]]); if (insAway(ik)) { PDSYN.busy = false; return; } }   // not fetched: no picture yet, asked for again when it is
     const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
     const a = await renderPadArt(pi, Q, { order: [{ scene: 0, reps: 1 }], tail: 1.5, tap: pi, sr: 16000, maxSec: 2.5 });
     const res = Object.assign({ pi, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }, a); SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);

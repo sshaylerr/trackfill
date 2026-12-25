@@ -32,13 +32,14 @@ function insDecode(b64, n) {
 let INSD_ = null; const INSD = () => INSD_ || (INSD_ = typeof INST_DATA !== 'undefined' ? INST_DATA : typeof require === 'function' ? require('./instdata.js').INST_DATA : {});
 const insId = key => key && key.startsWith('i:') ? key.slice(2) : null;
 const insMine = key => key && typeof SAMPLES !== 'undefined' && SAMPLES.get(key) || null, insBank = key => key && key.startsWith('n:') ? INS_BANK.find(b => b[0] === key.slice(2)) : null;   // one of yours, or of the newer set once it has been fetched
-const insInfo = key => { const d = INSD()[insId(key)]; if (d) return d; const r = insMine(key), b = insBank(key); return r && r.zn ? { n: r.name, g: b ? b[2] : 'Yours', sr: r.sr, len: r.frames, z: r.zn } : b ? { n: b[1], g: b[2], z: [], wait: true } : null; };
+const insInfo = key => { const d = INSD()[insId(key)]; if (d) return d; const r = insMine(key), b = insBank(key); if (r && r.zn) return { n: r.name, g: b ? b[2] : 'Yours', sr: r.sr, len: r.frames, z: r.zn }; const f = !b && typeof sfHas === 'function' && sfHas(key) ? sfList(sfAt(key).id)[sfAt(key).i] : null; return b || f ? { n: b ? b[1] : f.n, g: b ? b[2] : 'Yours', z: [], wait: true } : null; };
 const insName = key => { const d = insInfo(key); return d ? d.n : 'None'; };
 // zones as the engine wants them: notes relative to C3, velocities 0..1, positions in frames of the instrument's sample
 function insZones(key) { const d = insInfo(key); if (!d || !d.z.length) return null; if (!Array.isArray(d.z[0])) return d.z; return d.z.map(([root, lo, hi, vlo, vhi, st, en, ls, le]) => ({ root, lo, hi, vlo, vhi, st, en, ls, le })); }
 function insSample(key) { const d = INSD()[insId(key)]; if (!d) return null; return { id: key, name: d.n, sr: d.sr, ch: 1, frames: d.len, data: insDecode(d.d, d.len), builtin: true, ins: true }; }
+const INS_MB = 27;   // what the whole set weighs (web/snd)
 const insList = () => INS_BANK.map(b => ({ key: 'n:' + b[0], n: b[1], g: b[2] })), insOldList = () => Object.entries(INSD()).map(([id, d]) => ({ key: 'i:' + id, n: d.n, g: d.g, oneShot: d.z.every(z => !z[8]) }));   // what there is to pick, and the first set, which songs from before still play
 // an instrument's own file (tools/instruments/bank.cjs): its list, then its waves; vorbis turns one of those into 16-bit sound
 async function insUnpack(buf, vorbis) { const v = new DataView(buf); if (buf.byteLength < 16 || v.getUint32(0, false) !== 0x5454494e) throw new Error('not an instrument'); const n = v.getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), data = new Int16Array(h.frames); let at = 8 + n, p = 0;
   for (const [f, len] of h.waves) { const d = await vorbis(new Uint8Array(buf, at, len)); data.set(d.length > f ? d.subarray(0, f) : d, p); p += f; at += len; } return { name: h.n, sr: h.sr, ch: 1, frames: h.frames, data, zn: h.zn, inf: h.inf || {} }; }
-if (typeof module !== 'undefined') module.exports = { insDecode, insZones, insSample, insList, insOldList, insUnpack, insInfo, insName, INS_GROUPS, INS_BANK, INS_LV };
+if (typeof module !== 'undefined') module.exports = { insDecode, insZones, insSample, insList, insOldList, insUnpack, insInfo, insName, INS_GROUPS, INS_BANK, INS_LV, INS_MB };

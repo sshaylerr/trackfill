@@ -1063,3 +1063,31 @@ ___ttt___
 __ttttt__
 _ttttttt_
 ttttttttt
+# what a list shows beside a line whose sound is still being read: an hourglass (Desktop), a wristwatch (Classic)
+= glass @win
+ttttttttt
+_twwwwwt_
+_twwwwwt_
+_twtwtwt_
+__twtwt__
+___twt___
+___twt___
+__twwwt__
+_twwtwwt_
+_twtwtwt_
+_ttwtwtt_
+ttttttttt
+
+= m-watch T#000000 w#FFFFFF
+__TTTTT___
+__TTTTT___
+_TTTTTTT__
+_TwwwwwT__
+TwwwTwwwT_
+TwwwTwwwTT
+TwwwTTTwTT
+TwwwwwwwT_
+_TwwwwwT__
+_TTTTTTT__
+__TTTTT___
+__TTTTT___

@@ -26,7 +26,9 @@ function padActs(pi, own = []) { const C = P.chans[pi], ms = k => () => { pushUn
   own = own.filter(Boolean); if (!own.length) return [std[0], std[1], '|', std[2], std[3]];
   return [...own, '|', ...std.slice(0, Math.max(0, 4 - own.length))]; }
 // the captions under a picture: left says what it shows, right what to do or where it goes; the right one goes when they would meet
-function sndCap(g, W, H, l, r) { g.font = `400 11px ${FONT_UI}`; g.textBaseline = 'alphabetic'; g.fillStyle = COL.mute;
+// (a screen too low for both keeps its picture)
+const sndFoot = H => H < 60 ? 6 : 26;
+function sndCap(g, W, H, l, r) { if (H < 60) return; g.font = `400 11px ${FONT_UI}`; g.textBaseline = 'alphabetic'; g.fillStyle = COL.mute;
   let lw = 0; if (l) { if (Array.isArray(l)) { let t = l[0]; for (let i = 1; i < l.length; i++) { const n = t + ' · ' + l[i]; if (g.measureText(n).width > W - 2 * SPX) break; t = n; } l = t; } g.textAlign = 'left'; g.fillText(l, SPX, H - 7); lw = g.measureText(l).width; }
   if (r && g.measureText(r).width + lw + 24 < W - 2 * SPX) { g.textAlign = 'right'; g.fillText(r, W - SPX, H - 7); } g.textAlign = 'left'; }
 function sLine(g, pts, col, lw, al = 1, dash) { if (pts.length < 2) return; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
@@ -49,7 +51,7 @@ const sndEmpty = (g, W, H, t) => vText(g, t, W / 2, H / 2, COL.dim, 'center', 11
 /* ----- Sample: the sound as an outline, in colour between Start and End, faint outside; the ends as ink markers with flags ----- */
 function drawSamplePic(g, W, H, pi) {
   const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'No sound yet · tap Browse'); return; }
-  const n = Math.max(2, W - 2 * SPX), pk = samplePeaks(s, n), top = 6, bot = H - 24, mid = (top + bot) / 2 + 2, A = (bot - top) / 2 * .92, X = i => SPX + i, F = f => SPX + f * n;
+  const n = Math.max(2, W - 2 * SPX), pk = samplePeaks(s, n), top = 6, bot = H - sndFoot(H) + 2, mid = (top + bot) / 2 + 2, A = (bot - top) / 2 * .92, X = i => SPX + i, F = f => SPX + f * n;
   g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
   const a = Math.round(pad.start * n), b = Math.round(pad.end * n);
   if (isPx()) { sFill(g, pk, 0, a, X, mid, A, COL.ink, .28); sFill(g, pk, b, n - 1, X, mid, A, COL.ink, .28); sFill(g, pk, a, b, X, mid, A, acc, 1); }   // the pixel look: the sound as a solid shape, easier to read than two fine lines
@@ -63,23 +65,22 @@ function drawSamplePic(g, W, H, pi) {
   sndCap(g, W, H, [`${dur.toFixed(2)} s`, s.ch === 2 ? 'stereo' : 'mono', ...(pad.reverse ? ['reversed'] : []), ...(pad.fk ? [fkName(pad.fk)] : []), ...(pad.tempo > 0 || (pad.wm && pad.wm !== 'Repitch') ? [stretchLabel(pad)] : []), (s.sr / 1000).toFixed(1).replace('.0', '') + ' kHz']);
 }
 
-const atkMs = v => v > 0 && v < .001 ? (v * 1000).toFixed(1) + ' ms' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';   // half a millisecond is what pads in older songs open with
+const tTxt = v => v < .00995 ? +(v * 1000).toFixed(1) + ' ms' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';   // a time, to the tenth of a millisecond where that can be heard
 /* ----- Amp: the envelope as one line in colour over the trimmed sound's faint outline ----- */
 function drawAmpPic(g, W, H, pi) {
   const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'No sound yet · tap Browse'); return; }
   const rate = sliceRate(pad), seg = Math.max(.01, (pad.end - pad.start) * s.frames / s.sr / rate), gate = pad.mode === 'gate' || pad.mode === 'loop';
-  const atk = pad.atk, rel = pad.rel, sus = pad.sus == null ? 1 : pad.sus, dec = pad.dec || PAD_ENV0.dec, hasD = sus < .9995, hd = pad.mode === 'loop' || !hasD ? 0 : pad.hold || 0, lev = t => t < atk ? t / atk : t < atk + hd ? 1 : sus + (1 - sus) * Math.exp(-(t - atk - hd) * 4 / dec), hold = Math.max(.25, atk, hasD ? hd + Math.min(dec * 1.4, 3) : 0), span = gate ? atk + hold + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = 12, bot = H - 26, Y = v => bot - (bot - top) * v;
-  if (!gate) { const pk = samplePeaks(s, W), a0 = Math.floor(pad.start * W), a1 = Math.ceil(pad.end * W), up = [];
-    for (let x = 0; x <= n; x += 1) { const sx = a0 + Math.floor(x / n * (a1 - a0 - 1)), idx = pad.reverse ? a1 - 1 - (sx - a0) : sx, m = Math.max(Math.abs(pk[idx * 2] || 0), Math.abs(pk[idx * 2 + 1] || 0)); up.push([SPX + x, bot - m * (bot - top) * .9]); }
+  const atk = pad.atk, rel = pad.rel, sus = pad.sus == null ? 1 : pad.sus, dec = pad.dec || PAD_ENV0.dec, hasD = sus < .9995, hd = pad.mode === 'loop' || !hasD ? 0 : pad.hold || 0, lev = t => t < atk ? t / atk : t < atk + hd ? 1 : sus + (1 - sus) * Math.exp(-(t - atk - hd) * 4 / dec), hold = Math.max(.25, atk, hasD ? hd + Math.min(dec * 1.4, 3) : 0), span = gate ? atk + hold + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = H < 60 ? 6 : 12, bot = H - sndFoot(H), Y = v => bot - (bot - top) * v;
+  if (!gate) { const pk = samplePeaks(s, W), mx = Math.max(.02, pk.reduce((a, v) => Math.max(a, Math.abs(v)), 0)), a0 = Math.floor(pad.start * W), a1 = Math.ceil(pad.end * W), up = [];
+    for (let x = 0; x <= n; x += 1) { const sx = a0 + Math.floor(x / n * (a1 - a0 - 1)), idx = pad.reverse ? a1 - 1 - (sx - a0) : sx, m = Math.max(Math.abs(pk[idx * 2] || 0), Math.abs(pk[idx * 2 + 1] || 0)); up.push([SPX + x, bot - m / mx * (bot - top) * .9]); }
     if (isPx()) { g.fillStyle = COL.ink; g.globalAlpha = .2; for (const [x, y] of up) g.fillRect(Math.round(x), Math.round(y), 1, Math.max(1, Math.round(bot - y))); g.globalAlpha = 1; } else sLine(g, up, COL.ink, 1, .35); }   // the pixel look: the sound's body filled under the envelope
   g.fillStyle = COL.line; g.fillRect(SPX, bot, n, 1);
   const relS = gate ? atk + hold : Math.max(atk, seg - Math.max(.005, Math.min(rel, seg / 2))), relE = gate ? relS + rel : seg;
   if (gate) { g.setLineDash([3, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(X(atk), top); g.lineTo(X(atk), bot); g.moveTo(X(relS), top); g.lineTo(X(relS), bot); g.stroke(); g.setLineDash([]); vText(g, 'held', (X(atk) + X(relS)) / 2, top + 12, COL.mute, 'center', 10.5, 400); }
   const body = []; if (hasD) for (let x = X(atk) + 1; x < X(relS); x += 1.5) body.push([x, Y(lev(atk + (x - X(atk)) / n * span))]);   // the fall to Sustain, as the engine plays it
   const eS = hasD ? lev(relS) : 1; sLine(g, [[X(0), Y(0)], [X(atk), Y(1)], ...body, [X(relS), Y(eS)], [X(relE), Y(0)]], acc, 2); sDot(g, X(atk), Y(1)); sDot(g, X(relS), Y(eS)); sDot(g, X(relE), Y(0));
-  const ms = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
-  if (hasD) sndCap(g, W, H, `attack ${atkMs(atk)} · ${hd ? `hold ${ms(hd)} · ` : ''}decay ${ms(dec)} · sustain ${Math.round(sus * 100)}%`, `release ${ms(rel)}`);
-  else sndCap(g, W, H, `attack ${atkMs(atk)} · release ${ms(rel)}`, pad.mode === 'loop' ? 'loop · held' : gate ? 'gate · held' : 'one-shot · ' + seg.toFixed(2) + ' s');
+  if (hasD) sndCap(g, W, H, `attack ${tTxt(atk)} · ${hd ? `hold ${tTxt(hd)} · ` : ''}decay ${tTxt(dec)} · sustain ${Math.round(sus * 100)}%`, `release ${tTxt(rel)}`);
+  else sndCap(g, W, H, `attack ${tTxt(atk)} · release ${tTxt(rel)}`, pad.mode === 'loop' ? 'loop · held' : gate ? 'gate · held' : 'one-shot · ' + seg.toFixed(2) + ' s');
 }
 
 /* ----- Filter: the response in colour, the sound's own spectrum faint behind it; drag to move the cutoff (and up and down for resonance) ----- */
@@ -99,7 +100,7 @@ function sndSpectrum(s, a, b) { const key = a.toFixed(3) + ':' + b.toFixed(3); i
 function padFiltDb(pad, f, cut = pad.cut) { const ft = padFt(pad); if (ft === 'off') return 0; const fc = 20 * Math.pow(1000, cut), Q = .7 + pad.res * pad.res * 18, r = f / fc, den = (1 - r * r) ** 2 + (r / Q) ** 2;
   const m = ft === 'hp' ? r * r / Math.sqrt(den) : ft === 'bp' ? (r / Q) / Math.sqrt(den) : 1 / Math.sqrt(den); return 20 * Math.log10(m + 1e-9); }
 function drawFiltPic(g, W, H, pi) {
-  const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi), ft = padFt(pad), n = W - 2 * SPX, fx = f => SPX + n * Math.log(f / 20) / Math.log(1000), top = 8, bot = H - 26, Y0 = top + (bot - top) * .3, Y = d => Y0 - d / 48 * (bot - top) * .62;
+  const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi), ft = padFt(pad), n = W - 2 * SPX, fx = f => SPX + n * Math.log(f / 20) / Math.log(1000), top = 8, bot = H - sndFoot(H), Y0 = top + (bot - top) * .3, Y = d => Y0 - d / 48 * (bot - top) * .62;
   g.fillStyle = COL.line; for (const f of [100, 1000, 10000]) g.fillRect(Math.round(fx(f)), top, 1, bot - top); g.fillRect(SPX, Math.round(Y0), n, 1);
   for (const [f, l] of [[100, '100'], [1000, '1k'], [10000, '10k']]) vText(g, l, fx(f) + 4, bot - 7, COL.dim, 'left', 10, 400);
   if (s) { const sp = sndSpectrum(s, pad.start, pad.end), pts = []; for (let k = 0; k < sp.length; k++) pts.push([SPX + n * (k + .5) / sp.length, Math.min(bot, Y(-8 + sp[k] * .55))]); sLine(g, pts, COL.ink, 1, .4); }
