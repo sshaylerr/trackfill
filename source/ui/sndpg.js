@@ -8,13 +8,14 @@ const SPX = 10;   // the pictures' side margin
 function sndKeys(w, list) { const r = h('div', 'abkeys sndkeys'); list = list.filter(Boolean);
   const n = list.filter(k => k !== '|').length, gi = list.indexOf('|'), tail = gi < 0 ? 0 : list.length - gi - 1;
   if (n <= 4) r.classList.add('g4');   // four keys or fewer sit on the faceplate's four columns; what follows the gap keeps to the right-hand columns
-  let i = 0; for (const k of list) { if (k === '|') { r.append(h('i', 'kgap')); continue; } const [l, fn, on, cls] = k, b = btn(l, fn, 'key sm' + (on != null ? ' lamp' + (on ? ' on' : '') : '') + (cls ? ' ' + cls : ''));
-    if (n <= 4 && gi >= 0 && list.indexOf(k) > gi) b.style.gridColumn = String(5 - tail + (list.indexOf(k) - gi - 1)); r.append(b); i++; }
+  let i = 0; for (const k of list) { if (k === '|') { r.append(h('i', 'kgap')); continue; } const [l, fn, on, cls, off] = k, b = btn(l, fn, 'key sm' + (on != null ? ' lamp' + (on ? ' on' : '') : '') + (cls ? ' ' + cls : ''));
+    if (off) b.disabled = true; if (n <= 4 && gi >= 0 && list.indexOf(k) > gi) b.style.gridColumn = String(5 - tail + (list.indexOf(k) - gi - 1)); r.append(b); i++; }
   w.append(r); return r; }
 // a page's parts, picked on the screen: outlined keys under its tabs, one tap each, like the Mixer's banks (2026-12-19)
+// (no parts here, on a device whose other pages have some: the line alone, so nothing moves from tab to tab)
 function sndSub(w, list) { const ks = list.filter(x => x && x !== '|'), sd = w.querySelector(':scope>.sd');
   if (!sd) {   // the pixel look: the faceplate's section line carries the page's parts as keys (Osc 1 · Osc 2 · Sub · Noise, Amp · Env 2 · Env 3, LFO 1 … Macros)
-    const grid = w.querySelector('.pxdev > .kgrid'); if (!grid || !ks.length) return null; const sec = h('div', 'pxsec keys'); sec.setAttribute('role', 'group'); grid.before(sec);
+    const grid = w.querySelector('.pxdev > .kgrid'); if (!grid) return null; const sec = h('div', 'pxsec keys'); sec.setAttribute('role', 'group'); grid.before(sec);
     for (const [l, fn, on] of ks) { const b = btn(esc(l), fn, 'pxsk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); sec.append(b); } return sec; }
   const r = h('div', 'sdparts');
   for (const k of ks) { const [l, fn, on] = k, b = btn(esc(l), fn, 'tk' + (on ? ' on' : '')); if (on) b.setAttribute('aria-pressed', 'true'); r.append(b); }
@@ -62,20 +63,23 @@ function drawSamplePic(g, W, H, pi) {
   sndCap(g, W, H, [`${dur.toFixed(2)} s`, s.ch === 2 ? 'stereo' : 'mono', ...(pad.reverse ? ['reversed'] : []), ...(pad.fk ? [fkName(pad.fk)] : []), ...(pad.tempo > 0 || (pad.wm && pad.wm !== 'Repitch') ? [stretchLabel(pad)] : []), (s.sr / 1000).toFixed(1).replace('.0', '') + ' kHz']);
 }
 
+const atkMs = v => v > 0 && v < .001 ? (v * 1000).toFixed(1) + ' ms' : v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';   // half a millisecond is what pads in older songs open with
 /* ----- Amp: the envelope as one line in colour over the trimmed sound's faint outline ----- */
 function drawAmpPic(g, W, H, pi) {
   const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'No sound yet · tap Browse'); return; }
-  const rate = Math.pow(2, (pad.pitch + pad.fine / 100) / 12) * (pad.tempo ? P.bpm / pad.tempo : 1), seg = Math.max(.01, (pad.end - pad.start) * s.frames / s.sr / rate), gate = pad.mode === 'gate' || pad.mode === 'loop';
-  const atk = pad.atk, rel = pad.rel, span = gate ? atk + Math.max(.25, atk) + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = 12, bot = H - 26, Y = v => bot - (bot - top) * v;
+  const rate = sliceRate(pad), seg = Math.max(.01, (pad.end - pad.start) * s.frames / s.sr / rate), gate = pad.mode === 'gate' || pad.mode === 'loop';
+  const atk = pad.atk, rel = pad.rel, sus = pad.sus == null ? 1 : pad.sus, dec = pad.dec || PAD_ENV0.dec, hasD = sus < .9995, hd = pad.mode === 'loop' || !hasD ? 0 : pad.hold || 0, lev = t => t < atk ? t / atk : t < atk + hd ? 1 : sus + (1 - sus) * Math.exp(-(t - atk - hd) * 4 / dec), hold = Math.max(.25, atk, hasD ? hd + Math.min(dec * 1.4, 3) : 0), span = gate ? atk + hold + rel : seg, n = W - 2 * SPX, X = t => SPX + n * clamp(t / span, 0, 1), top = 12, bot = H - 26, Y = v => bot - (bot - top) * v;
   if (!gate) { const pk = samplePeaks(s, W), a0 = Math.floor(pad.start * W), a1 = Math.ceil(pad.end * W), up = [];
     for (let x = 0; x <= n; x += 1) { const sx = a0 + Math.floor(x / n * (a1 - a0 - 1)), idx = pad.reverse ? a1 - 1 - (sx - a0) : sx, m = Math.max(Math.abs(pk[idx * 2] || 0), Math.abs(pk[idx * 2 + 1] || 0)); up.push([SPX + x, bot - m * (bot - top) * .9]); }
     if (isPx()) { g.fillStyle = COL.ink; g.globalAlpha = .2; for (const [x, y] of up) g.fillRect(Math.round(x), Math.round(y), 1, Math.max(1, Math.round(bot - y))); g.globalAlpha = 1; } else sLine(g, up, COL.ink, 1, .35); }   // the pixel look: the sound's body filled under the envelope
   g.fillStyle = COL.line; g.fillRect(SPX, bot, n, 1);
-  const relS = gate ? atk + Math.max(.25, atk) : Math.max(atk, seg - Math.max(.005, Math.min(rel, seg / 2))), relE = gate ? relS + rel : seg;
+  const relS = gate ? atk + hold : Math.max(atk, seg - Math.max(.005, Math.min(rel, seg / 2))), relE = gate ? relS + rel : seg;
   if (gate) { g.setLineDash([3, 4]); g.strokeStyle = COL.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(X(atk), top); g.lineTo(X(atk), bot); g.moveTo(X(relS), top); g.lineTo(X(relS), bot); g.stroke(); g.setLineDash([]); vText(g, 'held', (X(atk) + X(relS)) / 2, top + 12, COL.mute, 'center', 10.5, 400); }
-  sLine(g, [[X(0), Y(0)], [X(atk), Y(1)], [X(relS), Y(1)], [X(relE), Y(0)]], acc, 2); sDot(g, X(atk), Y(1)); sDot(g, X(relS), Y(1)); sDot(g, X(relE), Y(0));
+  const body = []; if (hasD) for (let x = X(atk) + 1; x < X(relS); x += 1.5) body.push([x, Y(lev(atk + (x - X(atk)) / n * span))]);   // the fall to Sustain, as the engine plays it
+  const eS = hasD ? lev(relS) : 1; sLine(g, [[X(0), Y(0)], [X(atk), Y(1)], ...body, [X(relS), Y(eS)], [X(relE), Y(0)]], acc, 2); sDot(g, X(atk), Y(1)); sDot(g, X(relS), Y(eS)); sDot(g, X(relE), Y(0));
   const ms = v => v < 1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s';
-  sndCap(g, W, H, `attack ${ms(atk)} · release ${ms(rel)}`, pad.mode === 'loop' ? 'loop · held' : gate ? 'gate · held' : 'one-shot · ' + seg.toFixed(2) + ' s');
+  if (hasD) sndCap(g, W, H, `attack ${atkMs(atk)} · ${hd ? `hold ${ms(hd)} · ` : ''}decay ${ms(dec)} · sustain ${Math.round(sus * 100)}%`, `release ${ms(rel)}`);
+  else sndCap(g, W, H, `attack ${atkMs(atk)} · release ${ms(rel)}`, pad.mode === 'loop' ? 'loop · held' : gate ? 'gate · held' : 'one-shot · ' + seg.toFixed(2) + ' s');
 }
 
 /* ----- Filter: the response in colour, the sound's own spectrum faint behind it; drag to move the cutoff (and up and down for resonance) ----- */
@@ -92,7 +96,7 @@ function sndSpectrum(s, a, b) { const key = a.toFixed(3) + ':' + b.toFixed(3); i
   const v = new Float32Array(B); for (let k = 0; k < B; k++) { const f0 = 20 * Math.pow(1000, k / B), f1 = 20 * Math.pow(1000, (k + 1) / B); let k0 = Math.floor(f0 / s.sr * N), k1 = Math.max(k0 + 1, Math.ceil(f1 / s.sr * N)), m = 0, c = 0;
     for (let q = k0; q < k1 && q < N / 2; q++) { m += acc[q]; c++; } v[k] = 10 * Math.log10(m / Math.max(1, c) / hops + 1e-12); }
   const mx = Math.max(...v); for (let k = 0; k < B; k++) v[k] -= mx; s._sp = { key, v }; return v; }
-function padFiltDb(pad, f) { const ft = padFt(pad); if (ft === 'off') return 0; const fc = 20 * Math.pow(1000, pad.cut), Q = .7 + pad.res * pad.res * 18, r = f / fc, den = (1 - r * r) ** 2 + (r / Q) ** 2;
+function padFiltDb(pad, f, cut = pad.cut) { const ft = padFt(pad); if (ft === 'off') return 0; const fc = 20 * Math.pow(1000, cut), Q = .7 + pad.res * pad.res * 18, r = f / fc, den = (1 - r * r) ** 2 + (r / Q) ** 2;
   const m = ft === 'hp' ? r * r / Math.sqrt(den) : ft === 'bp' ? (r / Q) / Math.sqrt(den) : 1 / Math.sqrt(den); return 20 * Math.log10(m + 1e-9); }
 function drawFiltPic(g, W, H, pi) {
   const pad = P.pads[pi], s = SAMPLES.get(pad.sample), acc = engCol(pi), ft = padFt(pad), n = W - 2 * SPX, fx = f => SPX + n * Math.log(f / 20) / Math.log(1000), top = 8, bot = H - 26, Y0 = top + (bot - top) * .3, Y = d => Y0 - d / 48 * (bot - top) * .62;
@@ -100,9 +104,12 @@ function drawFiltPic(g, W, H, pi) {
   for (const [f, l] of [[100, '100'], [1000, '1k'], [10000, '10k']]) vText(g, l, fx(f) + 4, bot - 7, COL.dim, 'left', 10, 400);
   if (s) { const sp = sndSpectrum(s, pad.start, pad.end), pts = []; for (let k = 0; k < sp.length; k++) pts.push([SPX + n * (k + .5) / sp.length, Math.min(bot, Y(-8 + sp[k] * .55))]); sLine(g, pts, COL.ink, 1, .4); }
   if (ft === 'off') { sLine(g, [[SPX, Y0], [SPX + n, Y0]], acc, 2, .5); sndCap(g, W, H, 'filter off', ''); return; }
-  const pts = []; for (let x = 0; x <= n; x += 2) { const f = 20 * Math.pow(1000, x / n); pts.push([SPX + x, Math.min(bot, Y(clamp(padFiltDb(pad, f), -60, 30)))]); } sLine(g, pts, acc, 2);
+  const curve = cut => { const pts = []; for (let x = 0; x <= n; x += 2) { const f = 20 * Math.pow(1000, x / n); pts.push([SPX + x, Math.min(bot, Y(clamp(padFiltDb(pad, f, cut), -60, 30)))]); } return pts; };
+  if (pad.fenv) sLine(g, curve(clamp(pad.cut + pad.fenv, 0, 1)), acc, 1.5, .75, [4, 4]);   // where a hit starts it
+  sLine(g, curve(pad.cut), acc, 2);
   const fc = 20 * Math.pow(1000, pad.cut); sDot(g, fx(fc), Math.min(bot, Y(clamp(padFiltDb(pad, fc), -60, 30))), 4);
-  sndCap(g, W, H, FT_N[ft].toLowerCase() + ' 12 dB', '');
+  const hz = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + ' kHz' : Math.round(v) + ' Hz', fp = 20 * Math.pow(1000, clamp(pad.cut + pad.fenv, 0, 1));
+  sndCap(g, W, H, FT_N[ft].toLowerCase() + ' 12 dB', !pad.fenv ? '' : hz(fp) === hz(fc) ? `cutoff can’t go ${pad.fenv > 0 ? 'higher' : 'lower'}` : `each hit ${hz(fp)} to ${hz(fc)}`);
 }
 // the filter's kind, from its keys; the cutoff moves somewhere useful when it would silence the sound (a highpass fully up)
 function setPadFt(pi, ft) { const pad = P.pads[pi], was = padFt(pad); if (was === ft) return; pushUndo('pad:' + pi); touchPad(pi);
@@ -110,7 +117,7 @@ function setPadFt(pi, ft) { const pad = P.pads[pi], was = padFt(pad); if (was ==
   const k = pi + '.-2.0'; if (ft === 'hp' && pad.cut > .85) { tfSetBase(P, k, .25); sendParam(k, .25); } if (ft === 'bp' && (pad.cut > .9 || pad.cut < .1)) { tfSetBase(P, k, .5); sendParam(k, .5); } if (ft === 'lp' && was === 'hp' && pad.cut < .3) { tfSetBase(P, k, 1); sendParam(k, 1); }
   syncPad(pi); markDirty(); renderView(); }
 function bindFiltDrag(cv, pi) { let d = null;
-  cv.addEventListener('pointerdown', e => { if (UI.snd !== PG.FILTER || padFt(P.pads[pi]) === 'off') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} d = { x0: e.clientX, y0: e.clientY, r0: P.pads[pi].res, moved: false }; });
+  cv.addEventListener('pointerdown', e => { if (sndPg() !== PG.FILTER || padFt(P.pads[pi]) === 'off') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} d = { x0: e.clientX, y0: e.clientY, r0: P.pads[pi].res, moved: false }; });
   cv.addEventListener('pointermove', e => { if (!d) return; if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 5) return; if (!d.moved) { d.moved = true; pushUndo('pad:' + pi); touchPad(pi); }
     const r = cv.getBoundingClientRect(), cut = clamp((e.clientX - r.left - SPX) / (r.width - 2 * SPX), 0, 1), res = clamp(d.r0 + (d.y0 - e.clientY) / 140, 0, 1);
     for (const [k, v] of [[pi + '.-2.0', cut], [pi + '.-2.1', res]]) { tfSetBase(P, k, v); sendParam(k, v); if (T.playing && T.rec) recAuto(k, v); } drawDisp(); UI.regs.forEach(x => x.upd && x.upd()); markDirty(); });
@@ -131,7 +138,7 @@ function mixPic(pi) {
   foot.innerHTML = `<span>${esc([P.pads[pi].name || padLabel(pi), ...path].join(' › '))}</span>`;
   const row = h('div', 'mixrow'), lw = h('div', 'mixlw'); lw.append(left); row.append(lw, cards); box.append(row, foot);
   requestAnimationFrame(() => { drawMixCards(cards, pi); drawMixLeft(); }); scopeView(left, drawMixLeft); new ResizeObserver(() => { if (left.isConnected) drawMixLeft(); }).observe(left);
-  new ResizeObserver(e => box.classList.toggle('short', e[e.length - 1].contentRect.height <= 140)).observe(box); return box;   // too low for the level and the pictures: just the effects, as rows
+  new ResizeObserver(e => box.classList.toggle('short', e[e.length - 1].contentRect.height <= 140)).observe(box); return box;   // too low for all of it: the level and the effects' names
 }
 function drawMixCards(cards, pi) { if (!cards.isConnected) return; const C = P.chans[pi], acc = engCol(pi);
   cards.querySelectorAll('span[data-short]').forEach(sp => { if (sp.scrollWidth > sp.clientWidth + 1) sp.textContent = sp.dataset.short; });   // a long name gives way to its short one
@@ -154,11 +161,17 @@ function drawFxThumb(cv, f, acc) { const { g, W, H } = sndPrep(cv); g.clearRect(
 }
 function drawMixLeft() {
   const cv = MIXPIC.cv; if (!cv || !cv.isConnected) return; const pi = MIXPIC.pi, C = P.chans[pi], acc = engCol(pi), { g, W, H } = sndPrep(cv); g.clearRect(0, 0, W, H);
+  const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120;
+  if (W < 40) {   // a low screen: the level alone, top to bottom, with the fader's mark; the rest is on the knobs
+    const y0 = 5, hh = H - 10, Yd = db => y0 + hh * (1 - clamp((db + 48) / 54, 0, 1)), bw = Math.floor((W - 5) / 2);
+    for (let k = 0; k < 2; k++) { const x = 2 + k * (bw + 1); g.fillStyle = COL.line; g.fillRect(x, y0, bw, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
+      g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), bw, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), bw, y0 + hh - Yd(r)); g.globalAlpha = 1; }
+    g.fillStyle = acc; g.fillRect(0, Math.round(Yd(vdb)) - 1, W, 2); return; }
   if (H < 90) {   // a short screen (the pixel look): level, pan and the two sends side by side, each named underneath
     const y0 = 5, hh = H - 19, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1)), ly = H - 4;
     for (let k = 0; k < 2; k++) { const x = 6 + k * 7; g.fillStyle = COL.line; g.fillRect(x, y0, 5, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
       g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 5, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 5, y0 + hh - Yd(r)); g.globalAlpha = 1; }
-    const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120; g.fillStyle = acc; g.fillRect(3, Math.round(Yd(vdb)) - 1, 18, 2); vText(g, 'lvl', 3, ly, COL.mute, 'left', 10.5, 400);
+    g.fillStyle = acc; g.fillRect(3, Math.round(Yd(vdb)) - 1, 18, 2); vText(g, 'lvl', 3, ly, COL.mute, 'left', 10.5, 400);
     const R = Math.max(7, Math.min(13, (hh - 2) / 2)), px = 42 + R, py = y0 + hh / 2; g.lineWidth = 3; g.beginPath(); g.arc(px, py, R, Math.PI * .75, Math.PI * 2.25); g.strokeStyle = COL.line; g.stroke();
     const a = Math.PI * 1.5 + (C.pan - .5) * Math.PI * 1.5; g.beginPath(); g.arc(px, py, R, Math.min(a, Math.PI * 1.5), Math.max(a, Math.PI * 1.5) + (Math.abs(C.pan - .5) < .01 ? .04 : 0)); g.strokeStyle = acc; g.stroke(); g.lineWidth = 1;
     vText(g, 'pan ' + panFmt(C.pan), 42, ly, COL.mute, 'left', 10.5, 400);
@@ -167,7 +180,7 @@ function drawMixLeft() {
   const y0 = 10, hh = H - 30, lo = -48, hi = 6, Yd = db => y0 + hh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
   for (let k = 0; k < 2; k++) { const x = 8 + k * 9; g.fillStyle = isPx() ? COL.line : 'rgba(236,231,220,.08)'; g.fillRect(x, y0, 6, hh); const r = SCOPE.ch === pi ? SCOPE.rms[k] : -120, p = SCOPE.ch === pi ? SCOPE.pk[k] : -120;
     g.fillStyle = COL.ink; g.globalAlpha = .3; g.fillRect(x, Yd(p), 6, y0 + hh - Yd(p)); g.globalAlpha = .8; g.fillRect(x, Yd(r), 6, y0 + hh - Yd(r)); g.globalAlpha = 1; }
-  const vdb = C.vol > 0 ? 20 * Math.log10(tfFaderGain(C.vol)) : -120; g.fillStyle = acc; g.fillRect(4, Math.round(Yd(vdb)) - 1, 23, 2);
+  g.fillStyle = acc; g.fillRect(4, Math.round(Yd(vdb)) - 1, 23, 2);
   vText(g, 'level', 4, H - 12, COL.mute, 'left', 10.5, 400);
   const px = Math.min(W - 26, 62), py = y0 + 24, R = Math.min(18, (W - 34) / 2 - 4); if (R > 8) { g.lineWidth = 3; g.beginPath(); g.arc(px, py, R, Math.PI * .75, Math.PI * 2.25); g.strokeStyle = COL.line; g.stroke();
     const a = Math.PI * 1.5 + (C.pan - .5) * Math.PI * 1.5; g.beginPath(); g.arc(px, py, R, Math.min(a, Math.PI * 1.5), Math.max(a, Math.PI * 1.5) + (Math.abs(C.pan - .5) < .01 ? .04 : 0)); g.strokeStyle = acc; g.stroke(); g.lineWidth = 1;
@@ -175,8 +188,8 @@ function drawMixLeft() {
   [['A', C.sa], ['B', C.sb]].forEach(([nm, v], k) => { const sx = 34, sy = Math.min(y0 + hh * .62, py + R + 38) + k * 18, sw = Math.max(16, W - sx - 20); g.fillStyle = COL.line; g.fillRect(sx + 12, sy, sw, 3); g.fillStyle = COL.ink; g.globalAlpha = .8; g.fillRect(sx + 12, sy, sw * clamp(v, 0, 1), 3); g.globalAlpha = 1; vText(g, nm, sx, sy + 2, COL.mute, 'left', 10.5, 400); });
 }
 
-/* ----- the empty pad: the ways to give it a sound, as buttons ----- */
-function emptyPadView(pi) { const box = h('div', 'gb emptypg'), grid = h('div', 'g2');
-  grid.append(btn('Browse sounds…', () => openSoundBrowser(pi)), btn('Import a sample…', () => pickAudio(pi)), btn('Synth…', () => { applySynthPreset(pi, SYN_INIT); openEnginePicker(pi); }), btn('Drum…', () => openDrumModules(pi)),
-    btn('Audio track', () => { makeAudioPad(pi); renderView(); }), btn('Bounce a scene', () => { UI.pad = pi; bounceScene(); }));
-  box.append(h('div', 'sec', 'Put on this pad'), grid); return box; }
+/* ----- the empty pad: the ways to give it a sound, one tap each ----- */
+function emptyPadView(pi) { const box = h('div', 'emptypg'), group = (t, cls, ...bs) => { const g = h('div', 'gb' + cls), r = h('div', 'g2'); r.append(...bs); g.append(h('div', 'sec', t), r); box.append(g); };
+  group('A sound', '', btn('Browse sounds…', () => openSoundBrowser(pi), 'btn hot'), btn('Import…', () => pickAudio(pi)));
+  group('Make one', ' mk', ...PAD_SOURCES.filter(x => x[0] !== 'sample' && x[0] !== 'audio').map(([id, n, d]) => btn(`<b>${n}</b><span>${d}</span>`, () => padSource(pi, id), 'btn srcb')));
+  group('From the song', '', btn('Audio track', () => padSource(pi, 'audio')), btn('Bounce scene', () => { UI.pad = pi; bounceScene(); })); return box; }

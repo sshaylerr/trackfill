@@ -5,7 +5,7 @@
 const NPADS = 64, NSCENES = 16, MAX_SCENES = 64,   /* a new project starts with 16 scenes; add or remove them, 1 to 64 */
   NCHANS = 83, G0 = 64, B0 = 72, R0 = 80, MASTER = 82, NSLOTS = 8, MAX_DUCKERS = 8, BAR = 384, BEAT = 96;
 const BANKS = 'ABCD';
-const PROJECT_VERSION = 3;
+const PROJECT_VERSION = 4;
 
 /* ---------- built-in sounds (synthesized, deterministic) ---------- */
 const KIT_SR = 44100;
@@ -220,7 +220,7 @@ const JUNGLE_PAD = { jreese: { loopS: .15, xf: .005 }, jsub: { loopS: .2, xf: .0
 // A starter project with the jungle pack: kit and break on bank A, keys and pads on bank B (set up for Chords), F minor at 174
 // the starter songs are written with the v2 mixer values and go through the same migration as saved projects
 const v2Base = p => { p.chans.forEach(c => { c.vol = .7; }); return p; };   // the v2 default fader
-const asV2 = p => migrate(Object.assign(p, { v: 2 }));
+const asV2 = p => { const q = migrate(Object.assign(p, { v: 2 })); q.pads.forEach(d => { if (d.atk === ATK_OLD) d.atk = 0; }); return q; };   // written in the second version's numbers, but its hits open at once, as in any new song
 function jungleProject() { return asV2(jungleV2()); }
 function jungleV2() {
   const p = v2Base(newProject(true)), HM = HMN(), prog = n => HM.PROGS.findIndex(x => x.n === n) + 1; p.name = 'Liquid jungle'; p.bpm = 174; p.key = { root: 5, scale: 5 };
@@ -474,7 +474,7 @@ function fxFromSpec(s) {
 
 /* ---------- channels ---------- */
 function chanKind(c) { return c < G0 ? 'pad' : c < B0 ? 'group' : c < R0 ? 'bus' : c < MASTER ? 'return' : 'master'; }
-function chanDefaultName(c) { const k = chanKind(c); return k === 'group' ? 'Group ' + (c - G0 + 1) : k === 'bus' ? 'Bus ' + (c - B0 + 1) : k === 'return' ? 'Return ' + 'AB'[c - R0] : k === 'master' ? 'Master' : ''; }
+function chanDefaultName(c) { const k = chanKind(c); return k === 'group' || k === 'bus' ? 'Group ' + (c - G0 + 1) : k === 'return' ? 'Return ' + 'AB'[c - R0] : k === 'master' ? 'Master' : ''; }
 /* ---------- the console (a project's mixer can be a console; None keeps the plain mixer) ----------
    Every channel has a channel EQ (eq: before or after its inserts) and the console's character (drv); groups, buses and the master
    also have a bus compressor (bus: the stepped VCA design). Engine slots 8 and 9, so their automation keys are "c.8.i" and "c.9.i". */
@@ -565,11 +565,31 @@ function defaultChan(c) {
 }
 // tempo: the sound's own tempo in BPM (0 = off); when set, it is repitched to follow the project tempo.
 // chop: slices of the sound. Notes on a chopped pad carry the slice number in 'p' instead of a pitch.
-function defaultPad(i) { return { name: '', sample: null, color: i % 8, pitch: 0, fine: 0, start: 0, end: 1, swg: null, swq: null, tim: 0, gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, atk: 0, rel: .05, mode: 'one', reverse: false, cut: 1, res: .08, frz: null, tempo: 0, chop: null, voice: 'poly', poly: 8, glide: .08, kx: null, loopS: .25, xf: .08, src: 'sample', wm: 'Repitch', wp: null, stx: null, drum: null, choke: 0, syn: null, bend: .5, bendR: 2, fk: null, qk: null }; }
+function defaultPad(i) { return { name: '', sample: null, color: i % 8, pitch: 0, fine: 0, start: 0, end: 1, swg: null, swq: null, tim: 0, gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, atk: 0, rel: .05, mode: 'one', reverse: false, cut: 1, res: 0, frz: null, tempo: 0, chop: null, voice: 'poly', poly: 8, glide: .08, kx: null, loopS: .25, xf: .08, src: 'sample', wm: 'Repitch', wp: null, stx: null, drum: null, choke: 0, syn: null, bend: .5, bendR: 2, fk: null, qk: null, dec: PAD_ENV0.dec, sus: PAD_ENV0.sus, hold: 0, fenv: PAD_ENV0.fenv, fdec: PAD_ENV0.fdec }; }
+// a sample's level after its attack (Decay down to Sustain) and its filter's own envelope (how far, how fast): as they start, they change nothing
+const PAD_ENV0 = { hold: 0, dec: .3, sus: 1, fenv: 0, fdec: .3 };
+// songs from before version 4 opened every hit over half a millisecond: their pads keep that, as an Attack to turn down. Another sound on the pad starts from none.
+// Their filters had a little resonance from the start, which kept even a fully open one running and softened a hit's first samples: a new sound has none.
+const ATK_OLD = .0005, RES_OLD = .08;
+// another sound lands on a pad: it opens at once, and what was sliced is sliced again the same way (cuts made by hand belonged to the old sound)
+const openFilt = pad => { if (pad.res === RES_OLD && pad.cut >= 1 && !pad.ft && !pad.fenv) pad.res = 0; };
+function newSound(pad, s) { if (pad.atk <= ATK_OLD) pad.atk = 0; openFilt(pad); const c = pad.chop; if (c) { delete c.sl; if (c.by === 'm') c.by = 't'; if (s && s.data) rechop(pad, s); else pad.chop = null; } }
+const padEnv = p => p.sus != null && p.sus < .9995;
 
 /* ---------- chopping ---------- */
 const MAX_SLICES = 16;
 function newChop() { return { on: true, by: 't', div: 16, sens: .5, choke: true, pts: [] }; }
+/* A slice's own settings, in chop.sl beside its start in chop.pts: p pitch in semitones, g level in dB, n pan (0 to 1), r reversed. null: as the pad has it. */
+const SL0 = { p: 0, g: 0, n: .5, r: false };
+const sliceOwn = (c, k) => (c && c.sl && c.sl[k]) || SL0;
+const slicePlain = q => !q || !(q.p || q.g || Math.abs(q.n - .5) > .001 || q.r);
+function setSliceOwn(c, k, key, v) { const a = c.sl || (c.sl = []); while (a.length <= k) a.push(null); const q = Object.assign({}, SL0, a[k]); q[key] = v; a[k] = slicePlain(q) ? null : q; if (a.every(x => !x)) delete c.sl; }
+// slicing again (a knob turned down and back up, another way of slicing and back): each setting goes to the slice that starts where its own did, within 25 ms;
+// the ones with no slice there now wait in case it comes back
+const SL_WAIT = new WeakMap();
+function sliceCarry(c, was, s) { const now = (c.sl || []).map((q, k) => q && k < was.length ? [was[k], q] : null).filter(Boolean), all = [...now, ...(SL_WAIT.get(c) || []).filter(([f]) => !now.some(([g]) => Math.abs(f - g) < 1e-6))], tol = .025 * s.sr / s.frames, out = c.pts.map(() => null), wait = [];
+  for (const [f, q] of all) { let b = -1; c.pts.forEach((v, i) => { if (!out[i] && Math.abs(v - f) <= tol && (b < 0 || Math.abs(v - f) < Math.abs(c.pts[b] - f))) b = i; }); if (b >= 0) out[b] = q; else wait.push([f, q]); }
+  if (wait.length) SL_WAIT.set(c, wait); else SL_WAIT.delete(c); if (out.some(Boolean)) c.sl = out; else delete c.sl; }
 function chopEqual(start, end, n) { n = Math.max(1, Math.min(MAX_SLICES, Math.round(n))); const a = []; for (let k = 0; k < n; k++) a.push(start + (end - start) * k / n); return a; }
 // Transient detection: energy (weighted toward the attack) in 5 ms frames, compared with the frames just before.
 // Strongest onsets win; each is moved back to the quiet point just before the hit so slices start cleanly.
@@ -595,8 +615,29 @@ function chopTransients(s, start, end, sens, max = MAX_SLICES) {
 }
 // Re-slice a pad from its settings; manual slices are left as they are.
 function rechop(pad, s) { const c = pad.chop; if (!c || !s) return; if (c.by === 'm' && c.pts.length) return;
-  c.pts = c.by === 'e' ? chopEqual(pad.start, pad.end, c.div) : chopTransients(s, pad.start, pad.end, c.sens); }
+  const was = c.pts; c.pts = c.by === 'e' ? chopEqual(pad.start, pad.end, c.div) : chopTransients(s, pad.start, pad.end, c.sens); if (c.sl || SL_WAIT.has(c)) sliceCarry(c, was, s); }
 function sliceRange(pad, k) { const p = pad.chop.pts, n = p.length; k = Math.max(0, Math.min(n - 1, k)); return [p[k], k + 1 < n ? p[k + 1] : pad.end]; }
+/* The bank of effects you play (2026-12-25): sixteen on the whole mix, each on while its pad is held. Their notes are stored as those of pads 64 to 79,
+   so recording, the timeline and undo treat them as any other bank; their four knobs each belong to the song (P.pfx). A knob with a list (l) stores
+   the length itself in beats, so a list can grow; the others 0 to 1 (tfPfxReal in js/host.js turns that into what the engine wants, dsp/perf.inc). */
+const PFX0 = 64, PFXN = 16, PF_BARS = [[4, '1 bar'], [8, '2 bars']];
+const PF_RATE = [[2, '1/2'], [1, '1/4'], [2 / 3, '1/4T'], [.5, '1/8'], [1 / 3, '1/8T'], [.25, '1/16'], [1 / 6, '1/16T'], [.125, '1/32'], [.0625, '1/64'], [.03125, '1/128']],
+  PF_ROUND = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], ...PF_BARS], PF_TAIL = [[0, 'Off'], [.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], ...PF_BARS], PF_LFO = [[0, 'Off'], [8, '2 bars'], [4, '1 bar'], [2, '1/2'], [1, '1/4'], [.5, '1/8'], [.25, '1/16']],
+  PF_ECHO = [[.125, '1/32'], [1 / 6, '1/16T'], [.25, '1/16'], [1 / 3, '1/8T'], [.375, '1/16D'], [.5, '1/8'], [2 / 3, '1/4T'], [.75, '1/8D'], [1, '1/4'], [1.5, '1/4D'], [2, '1/2']], PF_CLIMB = [[2, '1/2'], ...PF_BARS, [16, '4 bars'], [32, '8 bars']];
+const pfL = (n, l, d) => ({ n, l, d }), pfC = (n, d, f = fPct) => ({ n, d, f }), pfHz = (n, d) => ({ n, d, f: fHz, real: true }), pfTone = () => pfHz('Filter', 1), pfTail = (d = 0) => pfL('Tail', PF_TAIL, d);
+const pfStut = (n, d) => ({ n: 'Stutter ' + n, s: 'St ' + n, k: [pfL('Rate', PF_RATE, d), pfTone(), pfC('Depth', 1), pfTail()] }), pfSweep = (n, s, d) => ({ n, s, k: [pfHz('Cutoff', d), pfC('Resonance', .35), pfL('LFO', PF_LFO, 0), pfTail()] });
+const PFX = [pfStut('1/8', .5), pfStut('1/16', .25), pfStut('1/32', .125), { n: 'Reverse', s: 'Rev', k: [pfL('Length', PF_ROUND, 1), pfTone(), pfC('Depth', 1), pfTail()] },
+  { n: 'Gate', s: 'Gate', k: [pfL('Rate', PF_RATE, .25), pfC('Length', .5), pfC('Fade', 0), pfC('Depth', 1)] }, { n: 'Half speed', s: 'Half', k: [pfL('Length', PF_ROUND, 4), pfTone(), pfC('Depth', 1), pfTail()] },
+  { n: 'Tape stop', s: 'Tape', k: [pfL('Time', PF_ROUND, 2), pfC('Curve', .5), pfC('Depth', 1), pfL('Back', PF_TAIL, 0)] }, { n: 'Cut', s: 'Cut', k: [pfL('Fade', PF_TAIL, 0), pfC('Depth', 1), pfC('Keep lows', 0), pfL('Back', PF_TAIL, 0)] },
+  pfSweep('Low-pass', 'LP', .413), pfSweep('High-pass', 'HP', .443), pfSweep('Band', 'Band', .527), { n: 'Phaser', s: 'Phas', k: [pfL('Rate', [[16, '4 bars'], [8, '2 bars'], [4, '1 bar'], [2, '1/2'], [1, '1/4'], [.5, '1/8']], 4), pfC('Feedback', .5), pfC('Depth', 1), pfTail()] },
+  { n: 'Crush', s: 'Crsh', k: [pfHz('Rate', .55), { n: 'Bits', d: .571, f: x => x.toFixed(0) + ' bit', real: true }, pfC('Depth', 1), pfTail()] }, { n: 'Echo', s: 'Echo', k: [pfL('Time', PF_ECHO, .75), pfC('Feedback', .55), pfHz('Filter', .7), pfC('Depth', .7)] },
+  { n: 'Wash', s: 'Wash', k: [pfC('Size', .7), pfHz('Filter', .7), pfC('Depth', .7), pfC('Tail', .6)] }, { n: 'Riser', s: 'Rise', k: [pfL('Time', PF_CLIMB, 4), pfC('Tone', .5), pfC('Depth', .7), pfTail()] }];
+const PFX_COL = ['#F2B544', '#E98BC1', '#6FC3B2', '#7E9BE8'];   // a colour a row: what plays the mix again, what stops it, what sweeps it, what is laid over it
+const pfxNear = (l, v) => l.reduce((a, x) => Math.abs(x[0] - v) < Math.abs(a[0] - v) ? x : a, l[0])[0];
+const pfxClean = p => PFX.map((e, k) => e.k.map((o, i) => { const v = Array.isArray(p) && Array.isArray(p[k]) && Number.isFinite(p[k][i]) ? p[k][i] : o.d; return o.l ? pfxNear(o.l, v) : clamp01(v); }));
+const pfxText = (k, i, v) => { const o = PFX[k].k[i]; return o.l ? (o.l.find(x => x[0] === v) || o.l[0])[1] : numTxt(o.f(o.real ? FDR().tfPfxReal(k, i, v) : v)); };
+const pfxNotes = sc => { for (let k = 0; k < PFXN; k++) { const a = sc && sc.notes && sc.notes[PFX0 + k]; if (a && a.length) return true; } return false; };   // does this scene play any
+const notesClean = o => { const n = {}; if (o && typeof o === 'object') for (const k in o) if (/^\d+$/.test(k) && +k < PFX0 + PFXN && Array.isArray(o[k])) n[k] = o[k]; return n; };   // a row for each pad and each played effect, nothing else
 function emptyScene() { return { name: '', bars: 4, repeat: 1, notes: {}, auto: {}, clips: {} }; }
 // audio clips (per pad, in the scene they start in): recording s, at tick t, its seconds so..so+d, gain g (dB), fades fi/fo (s), reversed, stretch (wm, its tempo bpm); anything odd is dropped
 function clipsClean(c) { const o = {}; if (!c || typeof c !== 'object') return o; const num = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d;
@@ -638,7 +679,7 @@ function migrate(src) {
   if (!p.v || p.v < 2) {   // v1 → v2: channel strips move out of pads; master delay/reverb become returns; automation keys
     const old = p.master || { vol: .8, dlyTime: 2, dlyFb: .35, rvbSize: .5 }, oldPads = p.pads || [];
     const n = newProject(true); n.name = p.name || 'Untitled'; n.bpm = p.bpm || 96; n.swing = p.swing || 0;
-    n.pads = Array.from({ length: NPADS }, (_, i) => { const o = oldPads[i] || {}, d = defaultPad(i);
+    n.pads = Array.from({ length: NPADS }, (_, i) => { const o = oldPads[i] || {}, d = defaultPad(i); if (o.sample) d.res = RES_OLD;
       for (const k of Object.keys(d)) if (o[k] !== undefined) d[k] = o[k]; return d; });
     for (let i = 0; i < NPADS; i++) { const o = oldPads[i] || {}, C = n.chans[i];
       if (o.vol != null) C.vol = o.vol; if (o.pan != null) C.pan = o.pan; C.sa = o.dly || 0; C.sb = o.rvb || 0; C.mute = !!o.mute; C.solo = !!o.solo; }
@@ -669,13 +710,13 @@ const c01 = (v, d) => typeof v === 'number' && v === v ? Math.max(0, Math.min(1,
 const STN = () => typeof stretchNormalize === 'function' ? { stretchNormalize } : require('./stretch.js');
 const DRN = () => typeof drumNormalize === 'function' ? { drumNormalize } : require('./drums.js');
 const SPN = () => typeof normalizeSyn === 'function' ? { normalizeSyn, SYN_PRESETS, FM_PRESETS, synPatch } : require('./synthpresets.js');
-const FDR = () => typeof tfFaderPos === 'function' ? { tfFaderPos, tfSendPos } : require('./host.js');
+const FDR = () => typeof tfFaderPos === 'function' ? { tfFaderPos, tfSendPos, tfPfxReal } : require('./host.js');
 const HMN = () => typeof normalizeKx === 'function' ? { normalizeKx, normalizeKey, PROGS, chordPads, voiceChord } : require('./harmony.js');
 function normalize(p) {
-  const n = newProject(true); Object.assign(n, p); n.v = PROJECT_VERSION; n.name = tfName(n.name || 'Untitled', 40);
+  const old = !(+p.v >= 4), n = newProject(true); Object.assign(n, p); n.v = PROJECT_VERSION; n.name = tfName(n.name || 'Untitled', 40);
   n.key = HMN().normalizeKey(p.key);
   n.drumKits = {}; if (p.drumKits && typeof p.drumKits === 'object') for (const b of ['0', '1', '2', '3']) { const k = p.drumKits[b]; if (k && typeof k === 'object') n.drumKits[b] = { vibe: String(k.vibe || ''), seed: k.seed | 0, tune: c01(k.tune, .5), len: c01(k.len, .5), bright: c01(k.bright, .5), drive: c01(k.drive, .3), room: c01(k.room, .2) }; }
-  n.pads = Array.from({ length: NPADS }, (_, i) => { const d = Object.assign(defaultPad(i), (p.pads || [])[i] || {});
+  n.pads = Array.from({ length: NPADS }, (_, i) => { const q0 = (p.pads || [])[i] || {}, d = Object.assign(defaultPad(i), q0); if (old && q0.res == null && (q0.sample || q0.src)) d.res = RES_OLD;
     d.name = tfName(d.name, 24); d.tempo = +d.tempo > 0 ? Math.min(300, Math.max(20, +d.tempo)) : 0;
     d.kx = d.kx ? HMN().normalizeKx(d.kx) : null;
     d.bend = d.bend == null ? .5 : clamp01(+d.bend); d.bendR = [1, 2, 3, 5, 7, 12, 24].includes(+d.bendR) ? +d.bendR : 2;
@@ -692,8 +733,11 @@ function normalize(p) {
     d.wm = ['Repitch', 'Clean', 'Beats', 'Vintage'].includes(d.wm) ? d.wm : 'Repitch'; d.wp = STN().stretchNormalize(d.wp); d.stx = null;   // the stretched render is made again on load
     d.mode = ['one', 'gate', 'loop'].includes(d.mode) ? d.mode : 'one'; d.loopS = clamp01(+d.loopS || 0); d.xf = Math.max(0, Math.min(1, d.xf == null ? .08 : +d.xf || 0));   // Keys view settings: notes, scale or chords (null until first changed)
     d.voice = ['poly', 'mono', 'legato'].includes(d.voice) ? d.voice : 'poly'; d.poly = Math.max(1, Math.min(16, Math.round(+d.poly) || 8)); d.glide = Math.max(0, Math.min(1, +d.glide || 0));
+    d.atk = Math.max(old && (d.sample || d.drum) ? ATK_OLD : 0, Math.min(10, +d.atk || 0)); d.hold = Math.max(0, Math.min(2, +d.hold || 0)); d.dec = Math.max(.005, Math.min(10, +d.dec || PAD_ENV0.dec)); d.sus = d.sus == null ? 1 : clamp01(+d.sus); d.fenv = Math.max(-1, Math.min(1, +d.fenv || 0)); d.fdec = Math.max(.005, Math.min(10, +d.fdec || PAD_ENV0.fdec));
     if (d.chop) { const c = Object.assign(newChop(), d.chop); c.by = ['t', 'e', 'm'].includes(c.by) ? c.by : 't'; c.div = Math.max(2, Math.min(MAX_SLICES, Math.round(+c.div) || 16)); c.sens = clamp01(+c.sens);
-      c.on = !!c.on; c.choke = !!c.choke; c.pts = (Array.isArray(c.pts) ? c.pts : []).map(Number).filter(v => v >= 0 && v <= 1).sort((x, y) => x - y).filter((v, k, a) => !k || v - a[k - 1] > 1e-6).slice(0, MAX_SLICES); d.chop = c; }
+      c.on = !!c.on; c.choke = !!c.choke; c.pts = (Array.isArray(c.pts) ? c.pts : []).map(Number).filter(v => v >= 0 && v <= 1).sort((x, y) => x - y).filter((v, k, a) => !k || v - a[k - 1] > 1e-6).slice(0, MAX_SLICES);
+      const sl = Array.isArray(c.sl) ? c.pts.map((_, k) => { const q = c.sl[k]; if (!q || typeof q !== 'object') return null; const o = { p: Math.max(-24, Math.min(24, Math.round(+q.p) || 0)), g: Math.max(-24, Math.min(24, +q.g || 0)), n: q.n == null ? .5 : clamp01(+q.n), r: !!q.r }; return slicePlain(o) ? null : o; }) : [];
+      if (sl.some(Boolean)) c.sl = sl; else delete c.sl; d.chop = c; }
     return d; });
   n.chans = Array.from({ length: NCHANS }, (_, c) => { const d = defaultChan(c), s = (p.chans || [])[c]; if (!s) return d;
     const o = Object.assign(d, s); o.name = tfName(o.name, 24); o.fx = (s.fx || []).filter(f => f && FX_DEFS[f.type]).slice(0, NSLOTS).map(f => {
@@ -706,7 +750,8 @@ function normalize(p) {
     if (s.pbl != null && s.pdl == null) { const b = clamp01(+s.pbl || 0); s.pdl = FDR().tfFaderPos(Math.min(1, 2 * (1 - b))); s.pwl = FDR().tfFaderPos(Math.min(1, 2 * b)); }   // the single Blend it had for a day: the same two levels
     o.pdl = s.pdl == null ? .85 : clamp01(+s.pdl || 0); o.pwl = s.pwl == null ? .85 : clamp01(+s.pwl || 0); delete o.pbl;   // the parallel section's levels: untouched, processed (fader positions)
     return consoleClean(o, c, s, CONSOLES.some(k => k[0] === p.console) ? p.console : 'none'); });
-  n.scenes = Array.from({ length: Array.isArray(p.scenes) && p.scenes.length ? Math.min(MAX_SCENES, p.scenes.length) : NSCENES }, (_, i) => { const s = Object.assign(emptyScene(), (p.scenes || [])[i] || {}); s.name = tfName(s.name, 14); s.notes = s.notes && typeof s.notes === 'object' ? s.notes : {}; s.auto = s.auto && typeof s.auto === 'object' ? s.auto : {}; s.clips = clipsClean(s.clips); return s; });
+  n.scenes = Array.from({ length: Array.isArray(p.scenes) && p.scenes.length ? Math.min(MAX_SCENES, p.scenes.length) : NSCENES }, (_, i) => { const s = Object.assign(emptyScene(), (p.scenes || [])[i] || {}); s.name = tfName(s.name, 14); s.notes = notesClean(s.notes); s.auto = s.auto && typeof s.auto === 'object' ? s.auto : {}; s.clips = clipsClean(s.clips); return s; });
+  n.pfx = pfxClean(p.pfx);
   n.console = CONSOLES.some(k => k[0] === p.console) ? p.console : 'none';
   n.bpm = Math.min(220, Math.max(40, +n.bpm || 96)); n.swing = clamp01(+n.swing || 0); n.swq = [48, 24, 12].includes(+n.swq) ? +n.swq : 24;   // the swing grid: 1/8, 1/16 (the default) or 1/32
   return n;
@@ -719,7 +764,7 @@ function demoV2() {
   // pads: 0 kick 1 snare 2 clap 3 hat 4 open hat 5 ride 6 perc 7 impact 8 sub 9 reese 10 growl 11 horn 12 hoover 13 rave 14 hey 15 riser
   for (let b = 0; b < 4; b++) { const o = b * BAR; for (let i = 0; i < 16; i += 2) add(0, 3, o + i * q, 12, 0, i % 4 ? .45 : .6); add(0, 13, o, 2 * q, [0, 0, -2, -4][b], .75); for (const i of [0, 6, 10]) add(0, 5, o + i * q, 24, 0, .5); }
   add(0, 12, 0, 6 * q, 0, .7); add(0, 15, 2 * BAR, 2 * BAR, 0, .8);
-  S[0].auto['13.-2.0'] = [{ t: 0, v: .45, c: .5 }, { t: 4 * BAR - 24, v: 1, c: 0 }];
+  S[0].auto['13.-2.0'] = [{ t: 0, v: .45, c: .5 }, { t: 4 * BAR - 24, v: 1, c: 0 }]; p.pads[13].res = .08;
   for (const s of [1, 2]) {
     add(s, 7, 0, 48, 0, .85);
     for (let b = 0; b < 4; b++) { const o = b * BAR;
@@ -736,7 +781,7 @@ function demoV2() {
   const srcBeat = bp.chop.pts.map(v => v * brk.frames / brk.sr * 170 / 60), sl = beat => { let k = 0; srcBeat.forEach((b, i) => { if (Math.abs(b - beat) < Math.abs(srcBeat[k] - beat)) k = i; }); return k; };
   const straight = (s, o, v) => srcBeat.forEach((b, k) => { if (b < 8) add(s, BRK, o + Math.round(b * 4) * q, 12, k, v); });
   straight(0, 0, .8); straight(0, 2 * BAR, .85);
-  S[0].auto[BRK + '.-2.0'] = [{ t: 0, v: .38, c: .55 }, { t: 4 * BAR - 24, v: 1, c: 0 }];
+  S[0].auto[BRK + '.-2.0'] = [{ t: 0, v: .38, c: .55 }, { t: 4 * BAR - 24, v: 1, c: 0 }]; bp.res = .08;
   straight(1, 0, .75); straight(1, 2 * BAR, .75);
   const chopA = [[0, 0], [4, 1], [7, 3.75], [10, 2.5], [12, 3], [14, 5.5]], chopB = [[0, 4], [2, 3.75], [4, 5], [6, 6.75], [10, 2.5], [12, 7.5], [14, 3], [15, 3]];
   for (let b = 0; b < 4; b++) { const pat = b % 2 ? chopB : chopA; for (const [st, beat] of pat) if (!(b === 3 && st >= 12)) add(2, BRK, b * BAR + st * q, 12, sl(beat), st % 4 ? .7 : .85); }
@@ -843,5 +888,5 @@ function stress2V2() {
   for (const s of [0, 1]) { S[s].auto['8.-2.0'] = lane([[0, .35], [4 * BAR, 1], [8 * BAR - 24, .5]]);     S[s].auto['31.-1.3'] = lane([[4 * BAR, 0], [8 * BAR - 24, .45]]); S[s].auto[G.bass + '.-1.0'] = lane([[0, .3], [BAR, .45], [8 * BAR - 24, .45]]); }
   return p;
 }
-if (typeof module !== 'undefined') module.exports = { conEqP, PEQ_P, WEQ_P, PBUS_P, WBUS_P, PEQ_GAINS, PEQ_HZ, WEQ_HZ, CON_DEF, conOfEq, conBusP, conBands, ceqBands, ceqDb, ceqMidMax, CONSOLES, CEQ_P, CEQ_TYPE, hasBusComp, newCeq, newBusComp, clipsClean, MAX_SCENES, fxFromSpec, tfName, FX_LFO_SHAPES, STEP_ACTS, STEP_DEFAULT, stressProject, stress2Project, JUNGLE, JUNGLE_PAD, PACKS, jungleProject, MAX_SLICES, newChop, chopEqual, chopTransients, rechop, sliceRange, CLASSIC, EXTRA, ALL_BUILTINS, NPADS, NSCENES, NCHANS, G0, B0, R0, MASTER, NSLOTS, MAX_DUCKERS, BAR, BEAT, BANKS, PROJECT_VERSION, KIT, KIT_SR, SOUNDS,
+if (typeof module !== 'undefined') module.exports = { PFX, PFX0, PFXN, PFX_COL, pfxClean, pfxText, pfxNotes, newSound, ATK_OLD, conEqP, PEQ_P, WEQ_P, PBUS_P, WBUS_P, PEQ_GAINS, PEQ_HZ, WEQ_HZ, CON_DEF, conOfEq, conBusP, conBands, ceqBands, ceqDb, ceqMidMax, CONSOLES, CEQ_P, CEQ_TYPE, hasBusComp, newCeq, newBusComp, clipsClean, MAX_SCENES, fxFromSpec, tfName, FX_LFO_SHAPES, STEP_ACTS, STEP_DEFAULT, stressProject, stress2Project, JUNGLE, JUNGLE_PAD, PACKS, jungleProject, MAX_SLICES, newChop, PAD_ENV0, padEnv, SL0, sliceOwn, setSliceOwn, chopEqual, chopTransients, rechop, sliceRange, CLASSIC, EXTRA, ALL_BUILTINS, NPADS, NSCENES, NCHANS, G0, B0, R0, MASTER, NSLOTS, MAX_DUCKERS, BAR, BEAT, BANKS, PROJECT_VERSION, KIT, KIT_SR, SOUNDS,
   buildKitSample, toInt16, nameTags, GEN_MIX, FX_DEFS, FX_TYPES, FX_MODES, fxParams, setFxMode, FXV, fxHasNewer, newFx, optVal, chanKind, chanDefaultName, defaultChan, defaultPad, emptyScene, newProject, migrate, normalize, demoProject, expmap, linmap };

@@ -19,7 +19,7 @@ const SYN_WT2_PAGE = { n: 'Wavetable', keys: 1, tabs: [['wa', 'Osc A'], ['wb', '
 const SYN_SU2_PAGE = { n: 'Sub', keys: 1, tabs: [['su', 'Sub'], ['sh', 'Harmonics'], ['s8', '808'], ['sb', 'Noise'], ['nz', 'Noise', 'h']] };
 const SYN_GR2_PAGE = { n: 'Granular', keys: 1, tabs: [['gc', 'Grains'], ['sb', 'Sub · Noise'], ['nz', 'Noise', 'h']] };
 const SYN_IN2_PAGE = { n: 'Instrument', keys: 1, tabs: [['in', 'Instrument'], ['sb', 'Sub · Noise'], ['nz', 'Noise', 'h']] };
-const SYN_X2_PAGE = { n: 'FX', keys: 1, tabs: [['xs', 'Sweep'], ['xn', 'Noise'], ['xo', 'Tone'], ['xh', 'Hit'], ['xz', 'Size']] };
+const SYN_X2_PAGE = { n: 'Layers', keys: 1, tabs: [['xs', 'Sweep'], ['xn', 'Noise'], ['xo', 'Tone'], ['xh', 'Hit'], ['xz', 'Size']] };
 const SYN_MIX_SV = { n: 'Mix', tabs: [['mx', 'Channel'], ['sv', 'Voice']] };
 const SYN_MIX_VO = { n: 'Mix', tabs: [['mx', 'Channel'], ['vo', 'Voice']] };
 const engOf = pi => { const S = P.pads[pi] && P.pads[pi].syn; return S ? S.eng || 'analog' : 'analog'; };
@@ -183,36 +183,47 @@ const SYN_ENGINES = [{ id: 'analog', n: 'Analog', blurb: 'Three oscillators: bas
   { id: 'gr', n: 'Granular', blurb: 'Grains from any sound: textures, stretches', look: { face: '#141917', face2: '#0c100e', cap: '#28302c', ind: '#e6f2ec', ring: '#5fd3a0', track: '#050706', ink: '#e3ece7', ink2: '#86978e', scr: '#060908', sw: '#19201c', swInk: '#5fd3a0', tex: 'none' } },
   { id: 'sub', n: 'Sub', blurb: 'Clean sub and harmonics: subs, 808s', look: { face: '#1b1517', face2: '#120d0f', cap: '#33272b', ind: '#f6e7ea', ring: '#ff6b81', track: '#070405', ink: '#f0e4e7', ink2: '#a3878e', scr: '#0a0607', sw: '#21181b', swInk: '#ff6b81', tex: 'none' } },
   { id: 'ins', n: 'Instrument', blurb: 'Pianos, stabs, strings, choirs, keys', look: { face: '#1a1814', face2: '#110f0c', cap: '#2e2a22', ind: '#f3ead7', ring: '#e8c37a', track: '#060504', ink: '#efe6d4', ink2: '#a3977e', scr: '#0a0907', sw: '#1f1c16', swInk: '#e8c37a', tex: 'none' } },
-  { id: 'sfx', n: 'FX', blurb: 'One sweep: risers, drops, impacts, lasers', look: { face: '#14181d', face2: '#0d1014', cap: '#252b33', ind: '#e6f0ff', ring: '#5aa9ff', track: '#05070a', ink: '#e3eaf3', ink2: '#8494a8', scr: '#06080b', sw: '#191e25', swInk: '#5aa9ff', tex: 'none' } }];
-function openEnginePicker(pi) {
-  openSheet('Synth engine', card => { const st = h('div', 'list');
-    for (const e of SYN_ENGINES) { const b = osRow(e.n, esc(e.blurb), e.id === (synOf(pi).eng || 'analog'), () => { closeSheet(); setEngine(pi, e.id); }); st.append(b); }
-    st.append(osRow('Not a synth', 'Sample, drum or audio track', false, () => { closeSheet(); openSynthSource(pi); })); card.append(st); });
-}
+  { id: 'sfx', n: 'Sweep', blurb: 'One sweep: risers, drops, impacts, lasers', look: { face: '#14181d', face2: '#0d1014', cap: '#252b33', ind: '#e6f0ff', ring: '#5aa9ff', track: '#05070a', ink: '#e3eaf3', ink2: '#8494a8', scr: '#06080b', sw: '#191e25', swInk: '#5aa9ff', tex: 'none' } }];
+/* What a pad can play, in one list (2026-12-25): the sampler, the drum synth, the seven synths and an audio track. */
+const PAD_SOURCES = [['sample', 'Sampler', 'one-shots, loops, chops'], ['drum', 'Drum', 'kicks, snares, hats'], ['analog', 'Analog', 'basses, leads, pads'], ['fm', 'FM', 'keys, bells, growls'], ['wt', 'Wavetable', 'growls, pads, leads'],
+  ['gr', 'Granular', 'textures from any sound'], ['sub', 'Sub', 'subs and 808s'], ['ins', 'Instrument', 'pianos, strings, choirs'], ['sfx', 'Sweep', 'risers, drops, impacts'], ['audio', 'Audio track', 'vocals and recordings']];
+const srcOf = pi => { const p = P.pads[pi]; return p.src === 'synth' ? engOf(pi) : p.src === 'drum' || p.src === 'audio' ? p.src : p.sample ? 'sample' : null; };
+const synInit = id => ({ fm: SYN_FM_INIT, wt: SYN_WT_INIT, gr: SYN_GR_INIT, sub: SYN_SU_INIT, ins: SYN_IN_INIT, sfx: SYN_FX_INIT })[id] || SYN_INIT;
+// what the pad had as that source comes back; the first time, it starts from the plain one
+function padSource(pi, id) { const pad = P.pads[pi]; if (srcOf(pi) === id) return;
+  if (id === 'audio') { makeAudioPad(pi); renderAll(); return; }
+  if (id === 'sample') { if (!pad.sample || pad.src === 'drum') { openSoundBrowser(pi); return; } pushUndo('pad:' + pi); touchPad(pi); pad.src = 'sample'; syncPad(pi); markDirty(); renderAll(); return; }
+  if (id === 'drum') { if (pad.drum) { pushUndo('pad:' + pi); touchPad(pi); pad.src = 'drum'; pad.mode = 'one'; refreshDrum(pi); renderAll(); } else { makeDrumPad(pi, 'kick', 'DnB Punch'); UI.snd = 0; renderAll(); } audition(pi); return; }
+  if (pad.src === 'synth' && pad.syn) { setEngine(pi, id); return; }
+  if (pad.syn && (pad.syn.eng || 'analog') === id) { pushUndo('pad:' + pi); touchPad(pi); pad.src = 'synth'; pad.mode = 'gate'; syncPad(pi); markDirty(); renderAll(); audition(pi); return; }
+  const smp = pad.src === 'sample' ? pad.sample : null; applySynthPreset(pi, synInit(id)); if (id === 'gr' && smp && pad.syn.gr) { pad.syn.gr.src = smp; syncPad(pi); renderView(); } SYN_ST.pg = 0; }
+function openSource(pi) { openSheet(padLabel(pi) + ' plays', card => { const l = h('div', 'list srcl'), cur = srcOf(pi);
+    for (const [id, n, d] of PAD_SOURCES) l.append(osItem(`<b>${n}</b><span>${d}</span>`, id === cur, () => { closeSheet(); padSource(pi, id); }));
+    const g = h('div', 'g2'), cl = confirmBtn('Clear pad', 'Again', () => { closeSheet(); clearPad(pi); }); cl.disabled = !padUsed(P.pads[pi]); g.append(btn('Browse sounds…', () => openSoundBrowser(pi)), cl); card.append(l, g); }); }
 // a new engine keeps the shared frame (sub, noise, filter, envelopes, LFOs, macros, modulation) and starts from its own Init
-function setEngine(pi, id) { const S = synOf(pi); if ((S.eng || 'analog') === id) return; pushUndo('pad:' + pi); touchPad(pi); S.eng = id; S.name = 'Init'; if (id === 'wt' && !S.wt) S.wt = { a: 'w:Basic Shapes', b: 'w:Basic Shapes' }; if (id === 'gr' && !(S.gr && S.gr.src)) S.gr = { src: P.pads[pi].sample || 'b:jvox' }; if (id === 'sfx') S.p.flt = S.p.flt || 'Off'; if (id === 'ins' && !S.ins) S.ins = 'i:house'; if (id === 'ins') { S.p.flt = 'Off'; S.p.as = S.p.as ?? 1; } if (id === 'sub') { S.p.flt = 'Off'; if (P.pads[pi].voice === 'poly') P.pads[pi].voice = 'mono'; } S.sig = patchSig(S); SYN_ST.pg = 0;
+function setEngine(pi, id) { const S = synOf(pi); if ((S.eng || 'analog') === id) return; pushUndo('pad:' + pi); touchPad(pi); S.eng = id; S.name = 'Init'; if (padAutoName(P.pads[pi].name)) P.pads[pi].name = 'Init'; if (id === 'wt' && !S.wt) S.wt = { a: 'w:Basic Shapes', b: 'w:Basic Shapes' }; if (id === 'gr' && !(S.gr && S.gr.src)) S.gr = { src: P.pads[pi].sample || 'b:jvox' }; if (id === 'sfx') S.p.flt = S.p.flt || 'Off'; if (id === 'ins' && !S.ins) S.ins = 'i:house'; if (id === 'ins') { S.p.flt = 'Off'; S.p.as = S.p.as ?? 1; } if (id === 'sub') { S.p.flt = 'Off'; if (P.pads[pi].voice === 'poly') P.pads[pi].voice = 'mono'; } S.sig = patchSig(S); SYN_ST.pg = 0;
   syncPad(pi); markDirty(); renderView(); audition(pi); }
-function renderSynthSound(w, pi, head) {
+function renderSynthSound(w, pi) {
   synEngPages(pi); const pad = P.pads[pi], pg = SYN_PAGES[SYN_ST.pg], tab = synTab(), eng = SYN_ENGINES.find(e => e.id === (synOf(pi).eng || 'analog')) || SYN_ENGINES[0];
   // the faceplate: engine logo and selector, then tabs, screen and controls (page keys and the Map bar sit above it)
   const dev = h('div', 'dev synDev'), sk = null; dev.dataset.eng = eng.id;   // the parts are built here and set in place by sndInst (ui/inst.js)
   { const pages = seg(SYN_PAGES.map(x => x.n), SYN_ST.pg, i => { SYN_ST.pg = i; renderView(); }); pages.classList.add('synPages'); [...pages.children].forEach(k => { const alt = { 'Sub·Noise': 'Sub·Nz', Instrument: 'Instr' }[k.textContent]; if (alt) k.dataset.alt = alt; }); dev.append(pages); }
   const tabs = h('div', 'keys synTabs'); for (const [id, l, hid] of pg.tabs) { if (hid) continue; const b = btn(l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, 'key sm' + (id === tab ? ' on' : '')); tabs.append(b); }
   if (pg.n === 'Main') tabs.innerHTML = '';
-  let tabKeys = null, tabSub = false;   // Env, LFO, Sweep and the sound pages pick their part on the screen; Filter's keys switch it and pick its model
-  if (pg.n === 'Env' || pg.n === 'LFO' || pg.n === 'Sweep') { tabKeys = pg.tabs.filter(t => !t[2]).map(([id, l]) => [l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, id === tab]); tabs.innerHTML = ''; tabSub = true; }
+  let tabKeys = null;   // the line under the screen: Env, LFO, Sweep and the sound pages pick their part on it, Filter is switched on and gets its model there
+  if (pg.n === 'Env' || pg.n === 'LFO' || pg.n === 'Sweep') { tabKeys = pg.tabs.filter(t => !t[2]).map(([id, l]) => [l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, id === tab]); tabs.innerHTML = ''; }
   if (pg.n === 'Filter') { tabs.innerHTML = ''; const S = synOf(pi), m = S.p.flt ?? 'Ladder', mem = OSC_MEM.get(S) || {}; OSC_MEM.set(S, mem);
     tabKeys = [['On', () => { pushUndo('pad:' + pi); if (m !== 'Off') { mem.flt = m; synSet(pi, 'flt', 'Off'); } else synSet(pi, 'flt', mem.flt || 'Ladder'); syncPad(pi); renderView(); }, m !== 'Off'], [(m === 'Off' ? mem.flt || 'Ladder' : m) + ' ›', () => openFltModel(pi)]]; }
-  if (pg.keys) { tabs.innerHTML = ''; const kt = tab === 'nz' ? 'sb' : tab; tabKeys = pg.tabs.filter(t => !t[2]).map(([id, l]) => [l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, id === kt]); tabSub = true; }
-  if (pg === SYN_MIX_VO || pg === SYN_MIX_SV) { tabs.innerHTML = ''; tabKeys = synMixKeys(pi, tab, pg.tabs[1][0]); tabSub = true; }
-  if (tab === 'mx') { sndMixPage(w, pi, dev.querySelector('.synPages'), { synth: true, inst: { kind: 'synth' }, sub: pg === SYN_MIX_VO || pg === SYN_MIX_SV ? tabKeys : null }); return; }
+  if (pg.keys) { tabs.innerHTML = ''; const kt = tab === 'nz' ? 'sb' : tab; tabKeys = pg.tabs.filter(t => !t[2]).map(([id, l]) => [l, () => { SYN_ST.tab[SYN_ST.pg] = id; renderView(); }, id === kt]); }
+  if (pg === SYN_MIX_VO || pg === SYN_MIX_SV) { tabs.innerHTML = ''; tabKeys = synMixKeys(pi, tab, pg.tabs[1][0]); }
+  if (tab === 'mx') { sndMixPage(w, pi, dev.querySelector('.synPages'), { synth: true, inst: { kind: 'synth' }, sub: pg === SYN_MIX_VO || pg === SYN_MIX_SV ? tabKeys : [] }); return; }
   dev.append(tabs); const cats = (SKINS[engOf(pi)] || {}).cats && tab === 'in' ? insCats(pi) : null; if (cats) dev.append(cats);
   const disp = h('div', 'scr disp' + (sk && sk.screen.pixel ? ' pix' : '')), cv = h('canvas', tab[0] === 'l' && tab !== 'l' ? 'navc' : ''); disp.append(cv); synCv = cv;
   if (/^l\d$/.test(tab)) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'LFO shape'); cv._ctl = lfoCtl; cv._draw = drawSynDisp; bindLfo(cv, lfoSynSrc(pi)); }
   if (isWtPad(pi) && (tab === 'wa' || tab === 'wb' || tab === 'm_wt')) { cv.setAttribute('aria-label', 'Wavetable position'); cv.style.touchAction = 'none'; bindWtScan(cv, pi, tab === 'wb' ? 'b' : 'a'); }
   if (isGrPad(pi) && (tab === 'gr' || tab === 'g2' || tab === 'm_gr')) { cv.classList.add('navc'); cv.setAttribute('aria-label', 'Grain position and spray'); cv._ctl = grCtl; cv._draw = drawSynDisp; bindGrain(cv, pi); }
   const g = h('div', 'kgrid synGrid'); let keys = []; CTL_SKIN = sk ? sk.knob : null; try {
-    keys = pnlGrid(g, pnlSyn(tab), id => synCtl(pi, id));
+    keys = pnlGrid(g, pnlSyn(tab), id => synCtl(pi, id), 1);
   } finally { CTL_SKIN = null; }
   let abk = null; const parts = !!synParts(pi, tab); if (SYN_OSCV[tab] && !parts) { w.classList.add('abpg', 'ov-' + tab); abk = oscKeys(pi, tab); }
   if (parts) w.classList.add('partpg'); if (tab === 'ab' && !parts) { w.classList.add('abpg'); const kr = abk = h('div', 'abkeys'), mem = OSC_MEM.get(synOf(pi)) || {}; OSC_MEM.set(synOf(pi), mem);
@@ -220,35 +231,19 @@ function renderSynthSound(w, pi, head) {
     kr.append(tog('Osc A', 'wal', 0, .8), tog('Osc B', 'wbl', 0, .8), tog('Unison', 'uni', 1, 4)); }
   if (synMainTab(tab)) { w.classList.add('mainpg'); const fe = g.querySelector('[data-syn="fen"] .klab'); if (fe) fe.textContent = 'Env amount'; const sd = g.querySelector('[data-syn="sdr"] .klab'); if (sd) sd.textContent = 'Sub drive'; }   // Main, as drawn: bigger knobs, and the filter envelope by what it does
   const pk = dev.querySelector('.synPages');
-  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, keys, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys && tabSub) sndSub(w, tabKeys); if (tabKeys && !tabSub) sndKeys(w, tabKeys); else if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
+  sndInst(w, pi, { kind: 'synth', tabs: pk, sub: [tabs, cats], body: [synParts(pi, tab) ? partsView(pi, tab) : tab === 'ab' ? wtAB(pi) : SYN_OSCV[tab] ? oscView(pi, tab) : disp], grid: g, keys, map: !!UI.map }); if (UI.map) g.querySelectorAll('.knob[data-syn]').forEach(el => { if (el._mc) el._mc.onclick = () => openConn(pi, el.dataset.syn); }); paintMods(g, pi); if (abk) w.append(abk); if (tabKeys) sndSub(w, tabKeys); if (!abk) sndKeys(w, padActs(pi)); drawSynDispSoon(); setTimeout(drawSynDisp, 0);   // (a frame can be late when the page is busy; the timer makes sure the screen is drawn)
 }
 function openFltModel(pi) { const S = synOf(pi), cur = S.p.flt ?? 'Ladder', opts = TFSYN_ID.flt.a;
   openSheet('Filter model', card => { const g = h('div', 'lb c2'); opts.filter(m => m !== 'Off').forEach(m => g.append(osItem(m, cur === m, () => { pushUndo('pad:' + pi); synSet(pi, 'flt', m); syncPad(pi); closeSheet(); renderView(); }))); card.append(g); }); }
-function synHeadKey(pi) { const pad = P.pads[pi], k = btn(pad.src === 'synth' ? 'Synth' : pad.src === 'drum' ? 'Drum' : pad.src === 'audio' ? 'Audio' : 'Sample', () => openSynthSource(pi), 'key sm srcKey' + (pad.src !== 'sample' ? ' on' : '')); return k; }
-function mapKey(pi) { return btn('Map', () => { UI.map = UI.map ? null : { src: -1 }; renderView(); }, 'key sm mapKey' + (UI.map ? ' on' : '')); }
 
 /* ----- source and presets ----- */
 function applySynthPreset(pi, pr) {
-  pushUndo('all'); const pad = P.pads[pi]; touchPad(pi); pad.src = 'synth'; pad.syn = synPatch(pr); pad.syn.sig = patchSig(pad.syn); pad.mode = 'gate';
+  pushUndo('all'); const pad = P.pads[pi]; touchPad(pi); if (pad.src !== 'synth') openFilt(pad); pad.src = 'synth'; pad.syn = synPatch(pr); pad.syn.sig = patchSig(pad.syn); pad.mode = 'gate';
   if (pr.voice) pad.voice = pr.voice; else if (![SYN_INIT, SYN_FM_INIT, SYN_WT_INIT, SYN_GR_INIT, SYN_SU_INIT, SYN_IN_INIT, SYN_FX_INIT].includes(pr)) pad.voice = 'poly'; pad.glide = pr.glide != null ? pr.glide : pad.glide; pad.poly = Math.max(pad.poly || 8, 8);
-  if (!pad.name || SYN_PRESETS.some(x => x.n === pad.name) || FM_PRESETS.some(x => x.n === pad.name) || WT_PRESETS.some(x => x.n === pad.name) || GR_PRESETS.some(x => x.n === pad.name) || SU_PRESETS.some(x => x.n === pad.name) || IN_PRESETS.some(x => x.n === pad.name) || SFX_PRESETS.some(x => x.n === pad.name) || pad.name === 'Init' || pad.name === 'Synth') pad.name = pr.n.slice(0, 12);
+  if (padAutoName(pad.name)) pad.name = pr.n.slice(0, 12);
   const C = P.chans[pi], fromPreset = C.fx.length && C.pfx === JSON.stringify(C.fx);
   if (pr.fx && (!C.fx.length || fromPreset)) { C.fx = pr.fx.map(fxFromSpec); C.pfx = JSON.stringify(C.fx); syncChan(pi); } else if (!pr.fx && fromPreset) { C.fx = []; C.pfx = null; syncChan(pi); }   // a preset brings its effects; they replace the last preset's, never ones you added or changed
   syncPad(pi); markDirty(); renderAll(); audition(pi);
-}
-// the sound source: a pad plays its sample or a synth (presets live inside the synth, on the faceplate)
-function openSynthSource(pi) {
-  const pad = P.pads[pi], smp = pad.sample ? (SAMPLES.get(pad.sample) || {}).name || 'Sound' : 'none loaded';
-  openSheet('Sound source · ' + padLabel(pi), card => { const st = h('div', 'stack'), l = h('div', 'list'); st.append(h('div', 'sec', 'This pad plays'), l);
-    l.append(osRow('Sample', esc(smp), pad.src === 'sample', () => { if (pad.src === 'sample') { closeSheet(); return; } pushUndo('pad:' + pi); pad.src = 'sample'; syncPad(pi); markDirty(); closeSheet(); renderAll(); }),
-      osRow('Synth', pad.syn ? (TF_ENGS[pad.syn.eng] || 'Analog') + ' · ' + esc(pad.syn.name || 'Init') : 'Analog · Init', pad.src === 'synth', () => { closeSheet(); if (pad.src === 'synth' && pad.syn) return; if (pad.syn) { pushUndo('pad:' + pi); pad.src = 'synth'; pad.mode = 'gate'; syncPad(pi); markDirty(); renderAll(); } else applySynthPreset(pi, SYN_INIT); }),
-      osRow('Drum', pad.drum ? esc(DRUM_MODS[pad.drum.mod].n + ' · ' + drumTypeName(pad.drum.mod, pad.drum.type)) : 'Kick, snare, clap, hats, perc, or a whole kit', pad.src === 'drum', () => { closeSheet(); if (pad.src === 'drum') return;
-      if (pad.drum) { pushUndo('pad:' + pi); pad.src = 'drum'; pad.mode = 'one'; refreshDrum(pi); renderAll(); } else { makeDrumPad(pi, 'kick', 'DnB Punch'); UI.snd = 0; renderAll(); } }),
-      osRow('Audio track', 'Recordings along the song: vocals', pad.src === 'audio', () => { closeSheet(); if (pad.src !== 'audio') makeAudioPad(pi); renderAll(); }));
-    st.append(h('div', 'sec', 'Clear')); const cl = h('div', 'g3'); const b = Math.floor(pi / 16);
-    cl.append(confirmBtn('Pad', 'Again', () => { closeSheet(); clearPad(pi); }), confirmBtn('Bank ' + BANKS[b], 'Again', () => { closeSheet(); clearPads(Array.from({ length: 16 }, (_, k) => b * 16 + k), 'Bank ' + BANKS[b]); }),
-      confirmBtn('All pads', 'Again', () => { closeSheet(); clearPads(Array.from({ length: 64 }, (_, k) => k), 'All pads'); }));
-    st.append(cl); card.append(st); });
 }
 /* ----- presets: factory ones per engine, plus your own (kept on this device for every project) ----- */
 let USER_PRESETS = [];
@@ -260,8 +255,8 @@ const sameEng = (u, pi) => (u.eng || 'analog') === engOf(pi);
 function presetList(pi) { return [engPresets(pi)[0], ...USER_PRESETS.filter(u => sameEng(u, pi)).map(u => Object.assign({ user: true }, u)), ...engPresets(pi).slice(1)]; }
 function loadPresetEntry(pi, pr) { if (pr.user) applyUserPreset(pi, pr); else applySynthPreset(pi, pr); }
 function applyUserPreset(pi, u) {
-  pushUndo('all'); const pad = P.pads[pi]; touchPad(pi); pad.src = 'synth'; pad.mode = 'gate'; pad.syn = normalizeSyn(JSON.parse(JSON.stringify(u.syn))); pad.syn.name = u.n; pad.syn.sig = patchSig(pad.syn);
-  if (u.voice) pad.voice = u.voice; if (u.glide != null) pad.glide = u.glide; syncPad(pi); markDirty(); renderAll(); audition(pi);
+  pushUndo('all'); const pad = P.pads[pi]; touchPad(pi); if (pad.src !== 'synth') openFilt(pad); pad.src = 'synth'; pad.mode = 'gate'; pad.syn = normalizeSyn(JSON.parse(JSON.stringify(u.syn))); pad.syn.name = u.n; pad.syn.sig = patchSig(pad.syn);
+  if (u.voice) pad.voice = u.voice; if (u.glide != null) pad.glide = u.glide; if (padAutoName(pad.name)) pad.name = u.n.slice(0, 12); syncPad(pi); markDirty(); renderAll(); audition(pi);
 }
 function stepPreset(pi, d) { const L = presetList(pi), cur = synOf(pi).name, i = L.findIndex(x => x.n === cur), pr = L[(i < 0 ? 0 : i + d + L.length) % L.length];
   const wt = pr.user ? pr.syn && pr.syn.wt : pr.wt, tk = wt ? [wt.a, wt.b].filter(Boolean) : [];   // a factory wavetable it needs is made off to the side first

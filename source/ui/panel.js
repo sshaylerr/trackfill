@@ -85,28 +85,28 @@ const PNL_SYN = {
   sb: ['[Sub] sbw, sbo, sbf=Filter | [Noise] nzt, nzh', 'spl, spn, sbl | nzf=Filter, nzl=Level'], nz: ['nzn, nzb, nzo, nzk', 'nzd, nzt, nzh, nzl'],
   fl: ['cut, res, drv, flt', 'fen, key, shp, fbk'],
   ea: ['aa, ad, as, ar', 'ac, ak, ay@, am'], e2: ['2a, 2d, 2s, 2r', '2c, 2k, 2y@, 2m'], e3: ['3a, 3d, 3s, 3r', '3c, 3k, 3y@, 3m'],
-  mc: ['m1, m2, m3, m4'],
-  vo: ['uni, det, spr, #voices', 'pit, #glide, vel, gan'], sv: ['pit, #bendr, #glide, #voices', 'sup, vel, gan', 'keys: #follow'],
+  mc: ['m1, m2', 'm3, m4'],
+  vo: ['uni, det, spr, #voices', 'pit, #glide, vel, gan'], sv: ['pit, #bendr, #glide, #voices', 'sup, vel, gan, #follow'],
   in: ['ist, ilo, ar, iwd', 'ioc, ise, ifi, ivt'],
   su: ['suo, sus, sup, sto', '[Drive] sdr=Amount, sdm=Mode, sxo=Above | sul'], sh: ['sh2, sh3, sh4, sh5', 'sho, sht, shw, shm'],
   s8: ['[Pitch drop] spa=Amount, spt=Time, spc=Curve, #vel:spa=Velocity', '[Click] ckl=Amount, ckt=Tone | #glide, #bendr'],
   gc: ['gpo, gsp, gsz, gde', 'gps, gst, gsh, gsc'],
-  xs: ['xsm, xs@, xsc, xdi', 'xlv, xtt, xpl'], xn: ['xbf, xbt, xnf', 'xbq, xnc, xnl'], xo: ['xwv, xpf, xpt, xol', 'xmo, xmr, xru, xma'], xh: ['xht, xhw, xhn, xhd, xhl'],
+  xs: ['xsm, xs@, xsc, xdi', 'xlv, xtt, xpl'], xn: ['xbf, xbt, xnf', 'xbq, xnc, xnl'], xo: ['xwv, xpf, xpt, xol', 'xmo, xmr, xru, xma'], xh: ['xht, xhn, xhd', 'xhw, xhl'],
   xz: ['xsz, xsp, xdr, xgr', 'pit, #poly, vel, gan'] };
 function pnlSyn(tab) { let m = /^l(\d)$/.exec(tab);
-  if (m) { const k = m[1]; return [`l${k}@, l${k}y, l${k}m, #ldep:${k}`, `l${k}p, l${k}o, #snap`, 'keys: #shape']; }
+  if (m) { const k = m[1]; return [`l${k}@, l${k}y, l${k}m, #ldep:${k}`, `l${k}p, l${k}o, #snap, #shape`]; }
   m = /^f(\d)$/.exec(tab); if (m) { const f = 'f' + m[1]; return SYN_ST.opv ? [`${f}a, ${f}d, ${f}s, ${f}r`, `${f}x, ${f}z, #vel:${f}l, ${f}l`] : [`${f}c, ${f}f, ${f}w, #ph:${f}`, `${f}m, ${f}t, ${f}q, ${f}l`]; }
   return PNL_SYN[tab] || []; }
 
 // the sampler, a chopped sound, an audio track, the drums and the channel page
 const PNL_SND = {
-  sample: ['start, fin, fout, end', 'pitch, fine, gain', 'keys: stretch'], sampleLoop: ['start, fin, loopS, end', 'pitch, fine, gain', 'keys: stretch'],
-  amp: ['mode, atk, rel, vol', 'poly, glide, bend, range, choke'], ampLoop: ['mode, atk, xf, rel, vol', 'poly, glide, bend, range, choke'], filter: ['cut, res'],
-  chop: ['amt, sens, a=Start, b=End'], chopNot: ['start, end, tempo', 'keys: stretch'],
+  sample: ['start, fin, fout, end', 'pitch, fine, gain, norm'], sampleLoop: ['start, fin, loopS, end', 'pitch, fine, gain, norm'],
+  amp: ['atk, hold, dec, sus', 'rel, poly, glide, choke'], ampLoop: ['atk, dec, sus, rel', 'poly, glide, xf, choke'], filter: ['[Filter] cut, res', '[Envelope] fenv=Amount, fdec=Decay'],
+  chop: ['amt, a=Start, b=End', 'cp=Pitch, cl=Level, cn=Pan, cr=Reverse'], chopNot: ['start, end', 'tempo, stretch'],
   clip: ['clip, g, rev', 'so, fi, fo, d'], stretch: ['wm, bpm', 'keys: speed'],
-  mix: ['0, 1, 2, 3', 'keys: out, fx, frz, last'],
-  kick: ['tune, punch, click', 'decay, tone, drive'], snare: ['tune, body, wires', 'decay, tone, drive'], clap: ['spread, snap, room', 'decay, tone, drive'], hats: ['pitch, metal, width', 'decay, tone, drive'], perc: ['tune, snap, bend', 'decay, tone, drive'],
-  body: ['drop, dropT, drift', 'atk, hold, dec'], atk: ['click, ctone, clen', 'wave, over, ring'], noise: ['nlc, nhc, nlvl', 'natk, ndec, tail'], layer: ['lvl, pit, flt', 'st, len, kt'] };
+  mix: ['0, 1, 2, 3', 'keys: out, frz'], drumMix: ['0, 1, 2, 3', 'cut, res, choke, out, frz'],
+  kick: ['tune, punch, click, @mach', 'decay, tone, drive, @opt'], snare: ['tune, body, wires, @mach', 'decay, tone, drive, @opt'], clap: ['spread, snap, room, @mach', 'decay, tone, drive, @opt'], hats: ['pitch, metal, width, @mach', 'decay, tone, drive, @opt'], perc: ['tune, snap, bend, @mach', 'decay, tone, drive, @opt'],
+  body: ['drop, dropT, drift, @mach', 'atk, hold, dec, @opt'], atk: ['click, ctone, clen, @mach', 'wave, over, ring, @opt'], noise: ['nlc, nhc, nlvl, @mach', 'natk, ndec, tail, @opt'], layer: ['lvl, pit, flt, @mach', 'st, len, kt, @opt'] };
 // the console's strips (the mixer's EQ and Comp pages), by the number each setting has there; one with two positions is a switch, in the row over the knobs
 const PNL_CON = {
   40: ['[LF] 11=Gain | [LMF] 8=Gain | [HMF] 5=Gain | [HF] 2=Gain', '12=Freq, 9=Freq, 6=Freq, 3=Freq', '0, 10=Q, 7=Q, 1'],
@@ -129,14 +129,16 @@ function pnlRow(src) { let r = PNL_MEMO.get(src); if (r) return r; const cells =
     if (m[1]) groups.push({ t: m[1], a, n: at - a, c0, c1: cells.length }); }
   r = { cells, groups, n: at }; PNL_MEMO.set(src, r); return r; }
 /* the controls onto the faceplate. L: a device's rows; make(id) gives the control for a name (null: this one is not there now, and its row closes up).
-   Every row of a device has the same pitch, a shorter row sits in the middle, and a group's name stands over its own columns. Returns the keys for the bottom row. */
-function pnlGrid(g, L, make) { const fixed = typeof L[0] === 'number' ? L[0] : 0, rows = [], keys = [];
+   Every row of a device has the same pitch, a shorter row sits in the middle, and a group's name stands over its own columns. Returns the keys for the bottom row.
+   fr: an instrument's page. All of an instrument's pages stand on one frame (css: [data-fr]), so its screen keeps its size and its rows keep their places from tab to
+   tab: two rows of knobs, never more, each under a lane a group's name may use. A page with one row has its keys where the second row would be. */
+function pnlGrid(g, L, make, fr) { const fixed = typeof L[0] === 'number' ? L[0] : 0, rows = [], keys = [];
   for (const s of L) { if (typeof s === 'number') continue; if (s.startsWith('keys:')) { for (const id of s.slice(5).split(',')) { const el = make(id.trim()); if (el) keys.push(el); } continue; }
     const r = pnlRow(s), got = r.cells.map(c => [c, make(c.id)]); let gone = 0; const cells = [];
     for (const [c, el] of got) { if (!el) { if (!fixed) gone++; continue; } if (c.ab) el._ab = c.ab; cells.push([el, c.at - gone]); }
     if (cells.length) rows.push({ cells, groups: r.groups.map(q => gone ? Object.assign({}, q, { n: q.n - gone }) : q).filter(q => q.n > 0), n: r.n - gone }); }
-  const N = fixed || rows.reduce((a, r) => Math.max(a, r.n), 1), sp = N > 5 ? 20 : N > 4 ? 24 : N > 3 ? 30 : 40; g.classList.add('pnl'); g.dataset.n = N; g.dataset.r = rows.length; if (fixed) g.dataset.fix = 1; else delete g.dataset.fix;
-  rows.forEach((r, ri) => { const off = (120 - (fixed || r.n) * sp) / 2, put = (el, a, n, row) => { el.style.setProperty('--cs', 1 + off + a * sp); el.style.setProperty('--sp', n * sp); el.style.setProperty('--rw', row); g.append(el); };
+  const N = fixed || rows.reduce((a, r) => Math.max(a, r.n), 1), SP = n => n > 5 ? 20 : n > 4 ? 24 : n > 3 ? 30 : 40; g.classList.add('pnl'); if (fr) g.dataset.fr = 1; g.dataset.n = N; g.dataset.r = rows.length; if (fixed) g.dataset.fix = 1; else delete g.dataset.fix;
+  rows.forEach((r, ri) => { const sp = SP(fr ? Math.max(4, r.n) : N), off = (120 - (fixed || r.n) * sp) / 2, put = (el, a, n, row) => { el.style.setProperty('--cs', 1 + off + a * sp); el.style.setProperty('--sp', n * sp); el.style.setProperty('--rw', row); g.append(el); };
     for (const q of r.groups) put(h('div', 'pxgrp', `<span>${esc(q.t)}</span>`), q.a, q.n, 2 * ri + 1);
     for (const [el, at] of r.cells) { el.classList.toggle('r1', !ri); put(el, at, 1, 2 * ri + 2); } });
   return keys; }

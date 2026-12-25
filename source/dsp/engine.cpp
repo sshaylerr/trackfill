@@ -156,6 +156,9 @@ struct Voice {
   double t, atkN, relStart, relEnd, delay;
   double lpS, lpE, xfN; float xr;          // loop (frames from 'first'): lpE <= 0 means no loop; xfN: crossfade length; xr: how alike its two sides are, 0 to 1
   i32 shp; double fiN, foN, sA, sB;        // edits (sample frames): fade in from the region's start, fade out to its end, a silenced stretch [sA, sB]
+  i32 ev; double dcT, dcN; float sus;      // ev: after its attack and hold (at dcN) the level falls to sus, dcT the time constant in samples
+  float pl, pr;                            // its own pan (1 and 1: none)
+  i32 fk; float fc, fq, fco[4]; f2 fz[2];  // its own filter (only while the channel's filter has an envelope): samples to the next step, the cutoff and resonance it has reached, what they come to, and its state
   u32 age;
 };
 static Voice vc[NVOICE];
@@ -171,7 +174,7 @@ EX void tf_sample_remove(i32 id) {
   for (i32 v = 0; v < NVOICE; v++) if (vc[v].on && vc[v].s == id) vc[v].on = 0;
   tf_free(samp[id].d); samp[id].d = 0;
 }
-static inline float envAt(Voice* v, double t) { return t < v->atkN ? v->vel * (float)(t / v->atkN) : v->vel; }
+static inline float envAt(Voice* v, double t) { return t < v->atkN ? v->vel * (float)(t / v->atkN) : v->ev && t > v->dcN ? v->vel * (v->sus + (1.f - v->sus) * fexp((float)((v->dcN - t) / v->dcT))) : v->vel; }
 static void voiceRelease(Voice* v, float rel) {
   if (v->t >= v->relStart) return;
   v->relFrom = envAt(v, v->t); v->relStart = v->t; v->relEnd = v->t + maxd(1.0, rel * SR);
@@ -187,6 +190,13 @@ EX i32 tf_voice_start(i32 ch, i32 sid, i32 delay, float rate, float start, float
 EX i32 tf_voice_frames(i32 ch, i32 sid, i32 delay, float rate, double first, double last, i32 rev, float vel, float atk, float rel, float gate, i32 tag) {
   if (ch < 0 || ch >= NCH || sid <= 0 || sid >= NSAMP || !samp[sid].d || !(first == first) || !(last == last)) return -1;
   const double fr = samp[sid].frames; if (first < 0) first = 0; if (last > fr - 1.0) last = fr - 1.0; return voiceStart(ch, sid, delay, rate, first, last, rev ? 1 : 0, vel, atk, rel, gate, tag, 0); }
+/* A hit's front (2026-12-25): with no attack a sound starts at full level on its very first sample, so nothing of its edge is lost. That is
+   right where a sound begins: at its own start, or at a cut with quiet before it. A cut in the middle of a sound still opens over half a
+   millisecond, and so does a sound played backwards: there a hard start would only be a click. */
+static i32 atFront(const Samp* S, double at) { const i32 p = (i32)at, c = (i32)S->ch, w = (i32)(0.003f * S->sr); if (p <= 1) return 1; i32 a = 0, b = 0;
+  for (i32 i = (p - w > 0 ? p - w : 0) * c; i < p * c; i++) { const i32 x = S->d[i] < 0 ? -S->d[i] : S->d[i]; if (x > a) a = x; }
+  const i32 e = p + w < (i32)S->frames ? p + w : (i32)S->frames; for (i32 i = p * c; i < e * c; i++) { const i32 x = S->d[i] < 0 ? -S->d[i] : S->d[i]; if (x > b) b = x; }
+  return a * 5 < b; }
 static i32 voiceStart(i32 ch, i32 sid, i32 delay, float rate, double first, double last, i32 rev, float vel, float atk, float rel, float gate, i32 tag, i32 post) {
   if (!(rate > 0.f) || rate > 64.f) return -1;
   Samp* S = &samp[sid]; const double fr = S->frames;
@@ -195,7 +205,7 @@ static i32 voiceStart(i32 ch, i32 sid, i32 delay, float rate, double first, doub
   if (last > fr - 1.0) last = fr - 1.0;
   if (first >= last) return -1;
   double inc = (double)rate * S->sr / SR, segN = (last - first) / inc;
-  double atkN = maxd(1.0, sane(atk, 0.f, 10.f, 0.f) * SR), relS = sane(rel, 0.f, 20.f, 0.05f) * SR, relStart, relEnd;
+  const float at0 = sane(atk, 0.f, 10.f, 0.f); double atkN = at0 > 0.f ? maxd(1.0, at0 * SR) : !rev && atFront(S, first) ? 0.0 : 0.0005 * SR, relS = sane(rel, 0.f, 20.f, 0.05f) * SR, relStart, relEnd;
   if (gate >= 0.f) {
     double g = gate * SR;
     relStart = mind(maxd(g, atkN), segN - 0.005 * SR); if (relStart < atkN) relStart = atkN;
@@ -214,7 +224,7 @@ static i32 voiceStart(i32 ch, i32 sid, i32 delay, float rate, double first, doub
     Voice* v = &vc[i];
     v->on = 1; v->s = sid; v->ch = ch; v->post = post; v->tag = tag; v->rev = rev;
     v->pos = 0; v->inc = inc; v->incT = inc; v->gl = 0.f; v->first = first; v->last = last;
-    v->vel = sane(vel, 0.f, 16.f, 0.8f); v->t = 0; v->atkN = atkN; v->relStart = relStart; v->relEnd = relEnd;   // vel above 1: a pad's gain or normalising lifting a quiet sound
+    v->ev = 0; v->pl = v->pr = 1.f; v->fk = -1; v->vel = sane(vel, 0.f, 16.f, 0.8f); v->t = 0; v->atkN = v->dcN = atkN; v->relStart = relStart; v->relEnd = relEnd;   // vel above 1: a pad's gain or normalising lifting a quiet sound
     v->relFrom = envAt(v, relStart); v->delay = delay < 0 ? 0 : delay; v->age = vage++; v->lpS = v->lpE = v->xfN = 0; v->shp = 0;
     return i;
   }
@@ -226,6 +236,12 @@ EX void tf_voice_shape(i32 i, float fin, float fout, float sa, float sb) {
   if (i < 0 || i >= NVOICE || !vc[i].on) return; Voice* v = &vc[i]; const double sr = samp[v->s].sr, fr = samp[v->s].frames;
   v->fiN = sane(fin, 0.f, 30.f, 0.f) * sr; v->foN = sane(fout, 0.f, 30.f, 0.f) * sr; v->sA = sb > sa ? sane(sa, 0.f, 1.f, 0.f) * fr : -1.0; v->sB = sb > sa ? sane(sb, 0.f, 1.f, 0.f) * fr : -1.0;
   v->shp = v->fiN > 0.5 || v->foN > 0.5 || v->sA >= 0.0; }
+// a voice just started stays at its attack's peak for hold seconds, then falls to sus (0 to 1) and is there, near enough, dec seconds later
+EX void tf_voice_env(i32 i, float dec, float sus, float hold) {
+  if (i < 0 || i >= NVOICE || !vc[i].on) return; Voice* v = &vc[i]; v->sus = sane(sus, 0.f, 1.f, 1.f); v->dcT = maxd(1.0, sane(dec, 0.001f, 20.f, 0.3f) * 0.25 * SR); v->dcN = v->atkN + sane(hold, 0.f, 10.f, 0.f) * SR; v->ev = v->sus < 0.9999f; v->relFrom = envAt(v, v->relStart); }
+// a voice just started has a pan of its own, by the channel's law (-1 left, 0 as it is, 1 right)
+EX void tf_voice_pan(i32 i, float pan) {
+  if (i < 0 || i >= NVOICE || !vc[i].on) return; const float p = sane(pan, -1.f, 1.f, 0.f), th = (p + 1.f) * 0.785398163f; vc[i].pl = fabsf_(p) < 1e-4f ? 1.f : 1.41421356f * fcos(th); vc[i].pr = fabsf_(p) < 1e-4f ? 1.f : 1.41421356f * fsin(th); }
 // loop a voice just started (index from tf_voice_start): from ls (fraction of the whole sample) to the end of its region, crossfading
 // xf seconds of the material before ls into the loop end so the seam is smooth. A looped voice is held until its gate or a release.
 EX void tf_voice_loop(i32 i, float ls, float xf, float gate, float rel) {
@@ -277,6 +293,8 @@ struct Chan {
   float cv, cp, ca, cb, cm, ccut, cres;        // smoothed
   float fz1[2], fz2[2], fz3[2];                // pad filter state (fz3: always 0. The two of fz2 are loaded as four, and a whole number read as a sound is so small that desktop processors slow down on it)
   i32 fmode;                                   // pad filter: 0 lowpass, 1 highpass, 2 bandpass, 3 off
+  i32 fon;                                     // the pad filter ran here in the last block
+  float feA; double feT;                       // its envelope: how far it moves the cutoff (in octaves of e; 0: none, and the filter runs here), and the time constant of its fall in samples
   i32 out; u32 quiet, tail, oq, gap; Fx fx[NSLOTX];
   i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; OvP cos; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws; struct LateS* late; struct WaitS* wait;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
 };
@@ -286,6 +304,7 @@ EX void tf_direct_mute(i32 m) { dirMute = m ? 1 : 0; }
 static float inL[NCH][MAXN], inR[NCH][MAXN], keyL[NCH][MAXN], keyR[NCH][MAXN], pstL[NPAD][MAXN], pstR[NPAD][MAXN];
 // which input buffers hold anything this block: every other one is all zeros, so quiet channels cost nearly nothing
 static u8 dIn[NCH], dPst[NPAD], keyZ[NCH]; static i32 prevN = MAXN;
+static i32 pfArm = 0, pfXd = 0; static float pfXL[MAXN], pfXR[MAXN];   // the bank of played effects (perf.inc): in use; and what goes round the outside of it
 static float oL[MAXN], oR[MAXN];
 static float pkL = 0, pkR = 0;
 static float chBend[NPAD], chBendS[NPAD], chBendN[NPAD];   // pitch bend per pad: target and smoothed semitones, and -1..1 for the synth's Bend source
@@ -309,7 +328,7 @@ EX void tf_init(float sr) {
   for (i32 c = 0; c < NCH; c++) {
     Chan* C = &chs[c];
     C->vol = C->cv = 0.98f; C->pan = C->cp = 0; C->sa = C->ca = 0; C->sb = C->cb = 0; C->mute = C->cm = 1;
-    C->cut = C->ccut = 20000.f; C->res = C->cres = 0.707f; C->fmode = 0; C->out = defaultOut(c); C->tail = (u32)(0.3f * SR); C->gap = (u32)(0.1f * SR); C->quiet = 0; C->oq = 0;
+    C->cut = C->ccut = 20000.f; C->res = C->cres = 0.707f; C->fmode = 0; C->feA = 0.f; C->feT = 1.0; C->out = defaultOut(c); C->tail = (u32)(0.3f * SR); C->gap = (u32)(0.1f * SR); C->quiet = 0; C->oq = 0;
     for (i32 s = 0; s < NSLOTX; s++) C->fx[s].type = -1; C->parA = C->parB = -1; C->pdg = C->pwg = C->pds = C->pws = 1.f; C->eqPost = 0; C->drv = C->cdrv = 0; C->cdx[0] = C->cdx[1] = C->cdy[0] = C->cdy[1] = 0; C->cei = C->ceo = 0; C->cmk = 1; C->chx[0] = C->chx[1] = C->chy[0] = C->chy[1] = 0; C->clp[0] = C->clp[1] = C->cbx[0] = C->cbx[1] = C->cby[0] = C->cby[1] = C->cbl[0] = C->cbl[1] = 0; C->ckind = 0;
   }
 }
@@ -336,6 +355,8 @@ EX void tf_ch_set(i32 c, i32 what, float v) {
     case 15: C->fmode = v >= 2.5f ? 3 : v >= 1.5f ? 2 : v >= 0.5f ? 1 : 0; break;   // the pad filter's kind   // which console's character: 0 Clean, 1 Punchy, 2 Warm
   }
 }
+// the pad filter's envelope: amt (-1 to 1) moves the cutoff by that share of its whole range, 20 Hz to 20 kHz, and it has fallen away dec seconds after the attack
+EX void tf_ch_fenv(i32 c, float amt, float dec) { if (c < 0 || c >= NPAD) return; chs[c].feA = sane(amt, -1.f, 1.f, 0.f) * 6.90775528f; chs[c].feT = maxd(1.0, sane(dec, 0.001f, 20.f, 0.3f) * 0.25 * SR); }
 EX void tf_ch_route(i32 c, i32 o) { if (c >= 0 && c < NCH) chs[c].out = validOut(c, o); }
 
 /* ================= effects ================= */
@@ -1010,6 +1031,18 @@ static void voiceRead(const Samp* S, const RdBank* B, double f, double step, i32
     else if (d1 > 0) for (i32 i = 0; i < k; i++) yl[i] = d[fi + i] * 3.0517578e-5f; else for (i32 i = 0; i < k; i++) yl[i] = d[fi - i] * 3.0517578e-5f;
     return; }
   readRun(B, S, f, step, k, yl, S->ch == 2 ? yr : 0, 0); }
+/* A pad filter with an envelope runs in each of its voices instead of on the channel, so every hit opens or closes it from its own start: up with the level's
+   attack, then falling away. The cutoff moves in steps of 8 samples while the envelope does, of 32 once it rests; the knob's own turns are eased as on a channel. */
+static NOINL void vfStep(Voice* v, const Chan* C, double t) {
+  const float lc = flog(C->cut), e = t < v->atkN ? (float)(t / v->atkN) : fexp((float)((v->atkN - t) / C->feT)), mv = fabsf_(e * C->feA);
+  if (v->fk < 0) { v->fc = lc; v->fq = C->res; v->fz[0] = v->fz[1] = (f2){ 0.f, 0.f }; } else { v->fc += (lc - v->fc) * 0.022f; v->fq += (C->res - v->fq) * 0.022f; }
+  v->fk = mv > 0.002f || t < v->atkN || fabsf_(lc - v->fc) > 0.001f || fabsf_(C->res - v->fq) > 0.001f ? 8 : 32;
+  svf_coef(minf(fexp(v->fc + C->feA * e), 20000.f), v->fq, &v->fco[0], &v->fco[1], &v->fco[2], &v->fco[3]); }
+INL f2 vfRun(Voice* v, const Chan* C, double t, f2 x) {
+  if (v->fk <= 0) vfStep(v, C, t); v->fk--;
+  SvP z = { v->fz[0], v->fz[1] }; f2 lp, bp; svfP(z, x, v->fco[0], v->fco[1], v->fco[2], lp, bp); v->fz[0] = z.c1; v->fz[1] = z.c2;
+  return C->fmode == 0 ? lp : C->fmode == 1 ? x - v->fco[3] * bp - lp : v->fco[3] * bp; }
+INL i32 vfOn(const Voice* v) { return v->ch < NPAD && !v->post && chs[v->ch].feA != 0.f && chs[v->ch].fmode < 3; }
 // a voice at a steady speed, a block at a time
 static NOINL void voiceRun(Voice* v, const Samp* S, float* L, float* R, i32 n, double sp) {
   const double first = v->first, span = v->last - v->first, sd = v->rev ? -sp : sp; const RdBank* B = &rdB[rdBand(sp)]; const i32 loop = v->lpE > 0, two = S->ch == 2;
@@ -1024,18 +1057,23 @@ static NOINL void voiceRun(Voice* v, const Samp* S, float* L, float* R, i32 n, d
       if (c < b) { voiceRead(S, B, (v->rev ? at - rvP[c] : at + rvP[c]) - (v->lpE - v->lpS), sd, b - c, rvX[0] + c, rvX[1] + c);
         for (i32 i = c; i < b; i++) { const float w = (float)((rvP[i] - from) / v->xfN); float ga = sqrtf_(1.f - w), gb = sqrtf_(w); const float ev = 1.f / sqrtf_(1.f + 2.f * v->xr * ga * gb); ga *= ev; gb *= ev; rvL[i] = rvL[i] * ga + rvX[0][i] * gb; if (two) rvR[i] = rvR[i] * ga + rvX[1][i] * gb; } } }
     a = b; }
-  // the level: attack, held, release
+  if (vfOn(v)) { const Chan* C = &chs[v->ch]; for (i32 i = 0; i < k; i++) { const f2 y = vfRun(v, C, v->t + i, (f2){ rvL[i], two ? rvR[i] : rvL[i] }); rvL[i] = y[0]; if (two) rvR[i] = y[1]; } }
+  // the level: attack, then held or falling to its sustain, release
   const float *yl = rvL, *yr = two ? rvR : rvL, vel = v->vel; const double t = v->t; const i32 r = upTo(v->relStart - t, k), a = upTo(v->atkN - t, r);
-  if (!a && r == k && !v->shp) { const f4 g = f4s(vel); for (i32 i = 0; i < k; i += 4) { st4n(L + i, ld4(L + i) + ld4(yl + i) * g, k - i); st4n(R + i, ld4(R + i) + ld4(yr + i) * g, k - i); } }
-  else { for (i32 i = 0; i < a; i++) rvG[i] = vel * (float)((t + i) / v->atkN); for (i32 i = a; i < r; i++) rvG[i] = vel; { const double rl = v->relEnd - v->relStart; for (i32 i = r; i < k; i++) rvG[i] = v->relFrom * (float)(1.0 - (t + i - v->relStart) / rl); }
+  const f4 pl = f4s(v->pl), pr = f4s(v->pr);
+  if (!a && r == k && !v->shp && !v->ev) { const f4 g = f4s(vel); for (i32 i = 0; i < k; i += 4) { st4n(L + i, ld4(L + i) + ld4(yl + i) * g * pl, k - i); st4n(R + i, ld4(R + i) + ld4(yr + i) * g * pr, k - i); } }
+  else { for (i32 i = 0; i < a; i++) rvG[i] = vel * (float)((t + i) / v->atkN);
+    if (!v->ev) for (i32 i = a; i < r; i++) rvG[i] = vel;
+    else if (a < r) { const i32 h = a + upTo(v->dcN - t - a, r - a); for (i32 i = a; i < h; i++) rvG[i] = vel; const double q = 1.0 / v->dcT, m = 1.0 - q * (1.0 - q * (0.5 - q * (1.0 / 6.0 - q / 24.0))); const float s = vel * v->sus; double x = vel * (1.f - v->sus) * fexp((float)((v->dcN - t - h) / v->dcT)); for (i32 i = h; i < r; i++) { rvG[i] = s + (float)x; x *= m; } }
+    { const double rl = v->relEnd - v->relStart; for (i32 i = r; i < k; i++) rvG[i] = v->relFrom * (float)(1.0 - (t + i - v->relStart) / rl); }
     if (v->shp) for (i32 i = 0; i < k; i++) { const double f = v->rev ? at - rvP[i] : at + rvP[i]; float g = 1.f; if (v->fiN > 0.5) g *= (float)mind(1.0, (f - first) / v->fiN); if (v->foN > 0.5) g *= (float)mind(1.0, (v->last - f) / v->foN);
       if (v->sA >= 0.0) { const double rN = 0.002 * S->sr, d = f < v->sA ? v->sA - f : f > v->sB ? f - v->sB : 0.0; g *= (float)mind(1.0, d / rN); }
       rvG[i] *= g < 0.f ? 0.f : g; }
-    for (i32 i = 0; i < k; i += 4) { const f4 g = ld4(rvG + i); st4n(L + i, ld4(L + i) + ld4(yl + i) * g, k - i); st4n(R + i, ld4(R + i) + ld4(yr + i) * g, k - i); } }
-  v->pos = p; v->t += k; if (k < n) v->on = 0; }
+    for (i32 i = 0; i < k; i += 4) { const f4 g = ld4(rvG + i); st4n(L + i, ld4(L + i) + ld4(yl + i) * g * pl, k - i); st4n(R + i, ld4(R + i) + ld4(yr + i) * g * pr, k - i); } }
+  v->pos = p; v->t += k; if (k < n || (v->ev && v->sus < 1e-4f && v->t - v->dcN > v->dcT * 14.0)) v->on = 0; }   // (fallen to nothing: 120 dB down)
 // a voice gliding to another pitch: its speed changes with every sample
 static NOINL void voiceGlide(Voice* v, const Samp* S, float* L, float* R, i32 n, double bm) {
-  const double first = v->first, span = v->last - v->first, sp = v->inc * bm, sd = v->rev ? -sp : sp; const RdBank* B = &rdB[rdBand(sp)]; rdW[0].a = rdW[0].b = rdW[1].a = rdW[1].b = 0;
+  const double first = v->first, span = v->last - v->first, sp = v->inc * bm, sd = v->rev ? -sp : sp; const RdBank* B = &rdB[rdBand(sp)]; rdW[0].a = rdW[0].b = rdW[1].a = rdW[1].b = 0; const i32 vf = vfOn(v);
   for (i32 i = 0; i < n; i++) {
     if (v->delay >= 1.0) { v->delay -= 1.0; continue; }
     if (v->t >= v->relEnd || v->pos >= span) { v->on = 0; break; }
@@ -1048,7 +1086,8 @@ static NOINL void voiceGlide(Voice* v, const Samp* S, float* L, float* R, i32 n,
     if (v->shp) { float g = 1.f; if (v->fiN > 0.5) g *= (float)mind(1.0, (f - first) / v->fiN); if (v->foN > 0.5) g *= (float)mind(1.0, (v->last - f) / v->foN);
       if (v->sA >= 0.0) { const double rN = 0.002 * S->sr, d = f < v->sA ? v->sA - f : f > v->sB ? f - v->sB : 0.0; g *= (float)mind(1.0, d / rN); }
       e *= g < 0.f ? 0.f : g; }
-    L[i] += yl * e; R[i] += yr * e;
+    if (vf) { const f2 y = vfRun(v, &chs[v->ch], v->t, (f2){ yl, yr }); yl = y[0]; yr = y[1]; }
+    L[i] += yl * e * v->pl; R[i] += yr * e * v->pr;
     v->pos += v->inc * bm; v->t += 1.0; if (v->lpE > 0 && v->pos >= v->lpE) v->pos -= v->lpE - v->lpS;
     v->inc += (v->incT - v->inc) * v->gl;
     if (v->lpE <= 0 && v->t < v->relStart && span - v->pos < v->inc * 0.004 * SR) voiceRelease(v, 0.003f); }   // a glide sped it up: fade before the sample runs out
@@ -1059,7 +1098,7 @@ static void renderVoices(i32 n) {
     Voice* v = &vc[vi]; if (!v->on) continue;
     const Samp* S = &samp[v->s]; if (!S->d) { v->on = 0; continue; }
     float *L, *R;
-    if (v->post && v->ch < NPAD) { L = pstL[v->ch]; R = pstR[v->ch]; dPst[v->ch] = 1; } else { L = inL[v->ch]; R = inR[v->ch]; dIn[v->ch] = 1; }
+    if (v->post && v->ch < NPAD) { L = pstL[v->ch]; R = pstR[v->ch]; dPst[v->ch] = 1; } else if (v->ch == MASTER && pfArm) { L = pfXL; R = pfXR; pfXd = 1; } else { L = inL[v->ch]; R = inR[v->ch]; dIn[v->ch] = 1; }
     const double bm = (v->ch < NPAD && !v->post && chBendS[v->ch] != 0.f) ? (double)fexp(chBendS[v->ch] * 0.0577622650f) : 1.0;   // pitch bend
     if (v->gl > 0.f) voiceGlide(v, S, L, R, n, bm); else voiceRun(v, S, L, R, n, v->inc * bm);
   }
@@ -1069,7 +1108,8 @@ static void resetChan(i32 c) {
   for (i32 s = 0; s < NSLOTX; s++) fxReset(&C->fx[s]);
   if (C->late) zero(C->late, NSLOT * sizeof(LateS)); if (C->wait) zero(C->wait, sizeof(WaitS)); if (c == MASTER) { zero(lateMix, sizeof(lateMix)); zero(lateRet, sizeof(lateRet)); }
 }
-EX void tf_reset_all() { for (i32 c = 0; c < NCH; c++) { resetChan(c); chs[c].quiet = 0; chs[c].oq = 0; } for (i32 v = 0; v < NVOICE; v++) vc[v].on = 0; synReset(); runaway = 0; }
+static void pfClear();
+EX void tf_reset_all() { pfClear(); for (i32 c = 0; c < NCH; c++) { resetChan(c); chs[c].quiet = 0; chs[c].oq = 0; } for (i32 v = 0; v < NVOICE; v++) vc[v].on = 0; synReset(); runaway = 0; }
 
 // a ducker with a trigger waiting or its envelope still moving keeps its channel awake: a note-triggered duck must start on time
 // (lookahead included) even when the channel was silent just before the note
@@ -1094,15 +1134,17 @@ static void processChan(i32 c, i32 n) {
   }
   const i32 woke = !(awakeBits[c >> 5] >> (c & 31) & 1u); awakeBits[c >> 5] |= 1u << (c & 31); dIn[c] = 1; keyZ[c] = 0;   // the effects write into the buffer from here on
   if (c < NPAD) {   // pad filter: lowpass (off when fully open), highpass, bandpass, or off
-    C->ccut += (C->cut - C->ccut) * 0.3f; C->cres += (C->res - C->cres) * 0.3f; const i32 fm = C->fmode;
+    C->ccut += (C->cut - C->ccut) * 0.3f; C->cres += (C->res - C->cres) * 0.3f; const i32 fm = C->feA != 0.f ? 3 : C->fmode;   // (with an envelope it has run in the voices)
+
     if (fm == 1 || fm == 2 || (fm == 0 && (C->ccut < 19000.f || C->cres > 0.75f))) {
-      float a1, a2, a3, k; svf_coef(C->ccut, C->cres, &a1, &a2, &a3, &k);
+      if (fm == 0 && !C->fon && !woke) { C->fz1[0] = C->fz1[1] = 0.f; C->fz2[0] = L[0]; C->fz2[1] = R[0]; }   // a sweep down from fully open, mid-sound: it comes in settled on the sound as it is, so nothing ticks
+      C->fon = 1; float a1, a2, a3, k; svf_coef(C->ccut, C->cres, &a1, &a2, &a3, &k);
       SvP z = { ld2(C->fz1), ld2(C->fz2) }; f2 lp, bp;
       if (fm == 0) for (i32 i = 0; i < n; i++) { svfP(z, (f2){ L[i], R[i] }, a1, a2, a3, lp, bp); L[i] = lp[0]; R[i] = lp[1]; }
       else if (fm == 1) for (i32 i = 0; i < n; i++) { const f2 x = { L[i], R[i] }; svfP(z, x, a1, a2, a3, lp, bp); const f2 y = x - k * bp - lp; L[i] = y[0]; R[i] = y[1]; }
       else for (i32 i = 0; i < n; i++) { svfP(z, (f2){ L[i], R[i] }, a1, a2, a3, lp, bp); const f2 y = k * bp; L[i] = y[0]; R[i] = y[1]; }
       st2(C->fz1, z.c1); st2(C->fz2, z.c2);
-    }
+    } else C->fon = 0;
   }
   const i32 io = c == ioCh;
   { Fx* e = &C->fx[SL_EQ]; if (!C->eqPost && e->type >= 0 && e->on) fx_run(c, e, L, R, n); }
@@ -1196,6 +1238,7 @@ static void monitor(i32 n) {
     oL[i] = x[0]; oR[i] = x[1]; }
   for (i32 i = 0; i < n; i++) { if (!(oL[i] == oL[i]) || !(oR[i] == oR[i])) { zero(oL, n * 4); zero(oR, n * 4); tf_mon(monMode); zero(monZ, sizeof(monZ)); return; } oL[i] = clampf(oL[i], -1.f, 1.f); oR[i] = clampf(oR[i], -1.f, 1.f); }
 }
+#include "perf.inc"
 EX void tf_render(i32 n) {
   if (n <= 0) return; if (n > MAXN) n = MAXN;
   const u32 zb = (u32)prevN * 4u; prevN = n;   // only what the last block wrote
@@ -1207,6 +1250,7 @@ EX void tf_render(i32 n) {
   for (i32 c = 0; c < NCH; c++) {
     if (c == R0) for (i32 r = 0; r < 2; r++) for (i32 k = 0; k < NSLOT; k++) { const Late t = fxLate(&chs[R0 + r].fx[k]); if (t.w <= 0.f && lateMix[r][k].w <= 0.f) continue;   // everything but the returns is in the mix by now
       const i32 o = R0 + 1 - r, fm = !(awakeBits[MASTER >> 5] >> (MASTER & 31) & 1u), fo = !(awakeBits[o >> 5] >> (o & 31) & 1u); lateBy(&lateMix[r][k], t, inL[MASTER], inR[MASTER], n, fm); lateBy(&lateRet[r][k], t, inL[o], inR[o], n, fo); dIn[MASTER] = dIn[o] = 1; }
+    if (c == MASTER && pfArm) pfRun(n);
     processChan(c, n); }
   if (!dirMute) { addTo(oL, dirL, n); addTo(oR, dirR, n); }
   // master safety guard + hard clip. Transparent below 0 dBFS.

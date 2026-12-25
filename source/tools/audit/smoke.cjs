@@ -43,13 +43,18 @@ const crawl = async () => {
   // long names, as people name things (pads hold 12 characters): nothing may be cut off
   ['Supersaw Pad', 'Jump Up Wobb', 'Rave Stab', 'Chorus Strng', 'Open Hat', 'Reese Bass 2'].forEach((n, i) => { P.pads[i].name = n; }); ['Chorus', 'Bridge', 'Drop 2'].forEach((n, i) => { if (P.scenes[i]) P.scenes[i].name = n; }); renderAll();
   for (const v of ['pads', 'seq', 'mix']) await at(v, () => setView(v));
+  // the bank of played effects: its pads, its display on the mix, its rows on the timeline; and the pads being muted by tap
+  await at('played effects', () => { setView('pads'); bankSet(4); renderAll(); }); await at('played effects, timeline', () => { P.scenes[UI.scene].notes[70] = [{ t: 0, len: 96, p: 0, v: .9 }]; UI.tl.lane = 'notes'; UI.tl.mode = 'bank'; setView('seq'); renderView(); }); delete P.scenes[UI.scene].notes[70]; bankSet(0);
+  await at('muting pads', () => { UI.muteTap = true; P.chans[1].mute = true; setView('pads'); renderAll(); }); UI.muteTap = false; P.chans[1].mute = false;
   await at('mix, a pad straight to the speaker', () => { P.chans[1].out = TF.SPEAKER; renderAll(); setView('mix'); }); P.chans[1].out = MASTER; renderAll();
   await at('seq keys', () => { setView('seq'); UI.tl.mode = 'keys'; renderView(); }); UI.tl.mode = 'bank';
   await at('seq automation', () => { UI.tl.lane = 'auto'; renderView(); }); UI.tl.lane = 'notes';
   // Sound pages: a sample pad, a drum pad, and one pad per synth engine
   const samplePad = P.pads.findIndex(p => p.src !== 'synth' && p.src !== 'drum' && p.sample); UI.pad = samplePad; setView('sound');
   for (let k = 0; k < SND_PAGES.length; k++) await at('sound ' + SND_PAGES[k], () => { UI.snd = k; renderView(); });
-  const drumPad = P.pads.findIndex(p => p.src === 'drum'); if (drumPad >= 0) { UI.pad = drumPad; await at('drum page', () => { UI.snd = 0; renderView(); }); }
+  { const cut = P.pads.findIndex(p => p.chop && p.chop.on); if (cut >= 0) { UI.pad = cut; for (let k = 0; k < SND_PAGES.length; k++) await at('chopped, ' + SND_PAGES[k], () => { UI.snd = k; renderView(); }); await at('tap to chop', () => { UI.snd = PG.CHOP; renderView(); tapChopArm(cut); }); tapChopEnd(true); } }
+  { const none = P.pads.findIndex(p => !padUsed(p)); if (none >= 0) { UI.pad = none; await at('empty pad', () => { UI.snd = 0; renderView(); }); } }
+  const drumPad = P.pads.findIndex(p => p.src === 'drum'); if (drumPad >= 0) { UI.pad = drumPad; await at('drum page', () => { UI.snd = 0; renderView(); }); await at('drum mix', () => { UI.snd = PG.MIX; renderView(); }); UI.snd = 0; }
   {   // a layered drum (Make from a sample): its body knobs, then its layer knobs
     const lp = drumPad >= 0 ? drumPad : 0, wasPad = JSON.parse(JSON.stringify(P.pads[lp])), ly = new Float32Array(9600).map((_, i) => Math.sin(i * .05) * Math.exp(-i / 2000));
     const enc = dvLyEncode(ly), id = drumAddUser('kick', 'Layered', { tL: 1, lyL: 1 }, 'kick', { bc: { t: [0, .05, .2], f: [200, 70, 50], a: [0, -2, -30], p0: 0 }, fs: 52, ly: enc.d, lyS: enc.s, x0: .006, x1: .01, n: 9600 });
@@ -69,16 +74,16 @@ const crawl = async () => {
       const b = document.querySelector('.cwin') && document.querySelector('.cwin').lastElementChild; if (b && b.scrollHeight > b.clientHeight + 1) throw new Error(`the ${con} ${m} view needs scrolling (${b.scrollHeight} > ${b.clientHeight})`); }); }   // nothing scrolls, d-pad open or not
   setConsole('none'); UI.mixMode = 'faders'; setView('mix');
   // menus
-  const menus = { openProjects, openLibrary, openMenu, openAppearance, openFilterLfo: () => { P.chans[0].fx = [newFx(2, null, 1)]; syncChan(0); openFilterLfo(0, 0); }, openSceneSheet: () => openSceneSheet(0), openSoundTools: () => openSoundTools(samplePad), openChopTools: () => openChopTools(samplePad), openEdit, openExport,
-    openDrumTypes: () => drumPad >= 0 && openDrumTypes(drumPad), openDrumMachines: () => drumPad >= 0 && openDrumMachines(drumPad), openDrumMore: () => drumPad >= 0 && openDrumMore(drumPad),
+  const menus = { openProjects, openMenu, openSettings, openRecording, openBankSheet: () => { setView('seq'); openBankSheet(); }, openSource: () => openSource(0), openSounds: () => openSoundBrowser(samplePad), openMixPages: () => { setView('mix'); openMixPages(); }, openFilterLfo: () => { P.chans[0].fx = [newFx(2, null, 1)]; syncChan(0); openFilterLfo(0, 0); }, openSceneSheet: () => openSceneSheet(0), openEdit, openExport,
+    openDrumModules: () => drumPad >= 0 && openDrumModules(drumPad), openDrumTypes: () => drumPad >= 0 && openDrumTypes(drumPad), openDrumMachines: () => drumPad >= 0 && openDrumMachines(drumPad), openDrumMore: () => drumPad >= 0 && openDrumMore(drumPad),
     openChannelPicker, openLaneSheet: () => openLaneSheet(0), openFollow: () => openFollow(0), openOutputPicker: () => openOutputPicker(0), openDiag, openTempo, openAnalyzer: () => openAnalyzer(0), openAbout,
-    openSnap, openShapes: () => { UI.tl.lane = '0.-1.0'; openShapes(); }, openConsolePicker, openPresetBrowser: () => openPresetBrowser(sp), openEnginePicker: () => openEnginePicker(sp), openSourcePicker: () => { UI.pad = sp; UI.map = { target: null }; openSourcePicker(sp); }, openStretch: () => openStretch(samplePad),
+    openSnap, openShapes: () => { UI.tl.lane = '0.-1.0'; openShapes(); }, openConsolePicker, openPresetBrowser: () => openPresetBrowser(sp), openSourcePicker: () => { UI.pad = sp; UI.map = { target: null }; openSourcePicker(sp); }, openStretch: () => openStretch(samplePad),
     openKeysSheet: () => openKeysSheet(sp), openScalePicker: () => openScalePicker(sp, true) };
   for (const [n, f] of Object.entries(menus)) { out.menus++; await at('menu ' + n, async () => { setView('pads'); await f(); await sl(150); }); try { closeSheet(); } catch (e) {} UI.tl.lane = 'notes'; UI.map = null; }
   setView('pads'); return out; };
 
 (async () => {
-  const srv = await new Promise(res => { const s = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(HTML).pipe(r); }).listen(0, () => res(s)); });
+  const srv = await new Promise(res => { const s = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); if (!/<meta name="viewport"/.test(fs.readFileSync(HTML, 'utf8').slice(0, 5000))) r.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'); fs.createReadStream(HTML).pipe(r); }).listen(0, () => res(s)); });
   const FILE = `http://localhost:${srv.address().port}/`;
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] });
   for (const [w, hgt, dev, dpad] of SIZES) {   // dpad: the same crawl with the d-pad panel open (every page is shorter)

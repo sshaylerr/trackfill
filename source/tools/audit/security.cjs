@@ -27,12 +27,12 @@ async function page(b, url, extra = []) { const pg = await b.newPage({ viewport:
       const did = drumAddUser('kick', PAY, { tL: 1, f0: 60 }, 'kick'); DRUM_MODS.kick.types[did].lib = true; makeDrumPad(2, 'kick', did); P.pads[2].name = PAY;
       await projSave(); await DB.put('pmeta', 'tplX', { id: 'tplX', name: PAY, kind: 'template', bpm: 120, scenes: 1, cols: [0], at: Date.now() });
       for (const v of ['pads', 'seq', 'sound', 'mix', 'fx']) { try { UI.view = v; renderView(); } catch (e) { out.push(v + ': ' + e.message); } await sl(120); }
-      const calls = { openProjects, openSnapshots: () => openSnapshots(PROJ.id), openLibrary, openMenu, openSceneSheet: () => openSceneSheet(0), openSoundTools: () => openSoundTools(1), openChopTools: () => openChopTools(1), openEdit, openExport,
+      const calls = { openProjects, openSnapshots: () => openSnapshots(PROJ.id), openSounds: () => openSoundBrowser(1), openMenu, openSettings, openRecording, openSource: () => openSource(1), openBankSheet, openSceneSheet: () => openSceneSheet(0), openEdit, openExport,
         openDrumTypes: () => openDrumTypes(2), openDrumMachines: () => openDrumMachines(2), openDrumMore: () => openDrumMore(2), openKitBuilder: () => openKitBuilder(2), openChannelPicker, openLaneSheet: () => openLaneSheet(0),
         openFollow: () => openFollow(0), openOutputPicker: () => openOutputPicker(0), openDiag, openTempo, openFx: () => openFx(0), openAnalyzer: () => openAnalyzer(0), openAbout };
       for (const [n, f] of Object.entries(calls)) { try { await f(); } catch (e) { out.push(n + ': ' + e.message); } await sl(120); try { closeSheet(); } catch (e) {} }
       return { fired: (window.__x || []).length, out }; }, PAY);
-    ok(r.fired === 0, `markup in every name field never runs (5 pages, 22 menus${r.out.length ? '; could not open: ' + r.out.join(', ') : ''})`); await pg.close(); }
+    ok(r.fired === 0, `markup in every name field never runs (5 pages, 25 menus${r.out.length ? '; could not open: ' + r.out.join(', ') : ''})`); await pg.close(); }
   console.log('typed values');
   { const { pg } = await page(b, FILE);   // the hold-to-type box: markup in a channel name shown as its label, markup and junk typed in: plain text, nothing runs, value stays in range
     await pg.evaluate(PAY => { P.chans.forEach(c => c.name = PAY); setView('mix'); }, PAY); await pg.waitForTimeout(300);

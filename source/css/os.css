@@ -145,7 +145,7 @@ body{background:var(--o-bg)}
 /* the toolbar and the level line: two header strips, like the one under a folder's title */
 #top{background:var(--o-face);box-shadow:var(--o-pane);height:auto;margin:0 calc(-1*var(--e));padding:calc(3*var(--o-m));gap:calc(2*var(--o-m));align-items:stretch;border-bottom:var(--o-m) solid #000}
 #top .tb,#top #bMenu,#top #bTempo{height:var(--tapC);align-self:stretch;margin:0;background:var(--n-f);border:0 solid transparent;border-image:var(--o-bev);box-shadow:none;color:var(--o-tx);border-radius:0;clip-path:none}
-#top{--tw:76px;--kw:clamp(28px,calc((100vw - var(--tw) - 162px)/6),var(--tapC))} @media (max-width:409px){#top{--tw:52px} #top #bTempo small{display:none}}
+#top{--tw:max(calc(45.6*var(--u)),76px);--kw:clamp(28px,calc((100vw - var(--tw) - 162px)/6),var(--tapC))} @media (max-width:409px){#top{--tw:52px} #top #bTempo small{display:none}}
 #top :is(.tb,#bMenu,#bTempo):active,#top .tb.on{border-image:var(--o-bevdn);background:var(--n-on);color:var(--n-ont);--px-tx:var(--n-ont);--px-ion:var(--n-ont)}
 #top .dpos{align-self:stretch;height:auto;margin:0 calc(2*var(--o-m));padding:0 calc(4*var(--u));background:var(--o-field);box-shadow:var(--o-well)}
 #top .dpos b,#top #bTempo b,#top .dpos span,#top #bTempo small{color:inherit;background:none}
@@ -263,12 +263,12 @@ $tabs>.off,$tabs>:disabled{color:var(--o-dim)}
 .sdh .sdks{display:flex;gap:var(--sgp);flex:none;margin:0;padding:0;border-radius:0;box-shadow:none}
 .sdh :is(.sdks,.pnav)>.tk.tk{height:var(--tapC);flex:none;padding:0 var(--skp);margin:0} .sdh .sdks>.tk.tk:only-child{padding:0 calc(4*var(--u))} .sdh.maph .mch.on>i{background:var(--sc)}
 .sdh .pnav>.cb.cb.cb{flex:none;width:var(--spw);min-width:0;max-width:none;padding:0 2px 0 calc(4*var(--u));margin:0}
-.sdh .pnav .car{display:block;color:inherit}
+.sdh .pnav .car{display:block;color:inherit} .sdh.nk .pnav>.cb.cb.cb{flex:1 1 0;width:auto} .sdh.nk .sdl>:last-child{margin:0}
 .sdh .tk.ar.ar.ar{position:relative;width:calc(15*var(--u));padding:0;font-size:0} .tk.ar::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--a-lf) 50% 50%/calc(4*var(--o-m)) calc(7*var(--o-m)) no-repeat;mask:var(--a-lf) 50% 50%/calc(4*var(--o-m)) calc(7*var(--o-m)) no-repeat} .tk.ar.rt::before{-webkit-mask-image:var(--a-rt);mask-image:var(--a-rt)} .sdh .tk.ar::after{content:"";position:absolute;inset:-2px -4px}
 @mac{.sdh .sdl>.sdn.sdn.sdn,.sdh :is(.tk,.cb,.cb :not(.car),.en.en,.en.en :not(.car)),.sdh :is(.sdks,.pnav)>.tk.tk.tk{font-family:var(--fs),monospace;font-size:var(--px-t0)} .sdh .pnav>.cb.cb.cb{padding:0 0 0 calc(6*var(--o-m))} .sdh .cb .car{width:calc(17*var(--o-m))} .sdh .cb .car::before{-webkit-mask-position:calc(5*var(--o-m)) 50%;mask-position:calc(5*var(--o-m)) 50%}}
 @mac{@media (max-width:380px){.sdh .cb .car.car{width:calc(13*var(--o-m))} .sdh .cb .car.car::before{-webkit-mask-position:calc(3*var(--o-m)) 50%;mask-position:calc(3*var(--o-m)) 50%} #sheet .shBody .g2>.btn.btn{padding:0 2px} #sheet .sdtabs.sdtabs.sdtabs>*{padding-left:calc(6*var(--o-m));padding-right:calc(6*var(--o-m))} #sheet .hrow>.btn.sm.sm{padding:0 2px}}}   /* the smallest phones */
 /* an empty pad */
-.soundView.emptyPad>.sd{display:flex;flex-direction:column;flex:1 1 0;gap:calc(6*var(--u));padding:0;margin:0;background:none;border:0;box-shadow:none} .emptyPad .emptypg{margin-top:calc(8*var(--u))} .emptypg .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4*var(--u))} .emptypg .btn{height:var(--tapA);padding:0 2px} .brUp{margin-top:calc(6*var(--u))}
+.soundView.emptyPad>.sd{display:flex;flex-direction:column;flex:1 1 0;gap:calc(6*var(--u));padding:0;margin:0;background:none;border:0;box-shadow:none} .emptyPad .emptypg{margin-top:calc(8*var(--u))} .emptypg .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4*var(--u))} .emptypg .btn{height:var(--tapA);padding:0 2px} .emptypg{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(4*var(--u));container:emptypg/size} .emptypg .gb{flex:0 1 auto;min-height:0} .emptypg .gb.mk{flex:0 1 calc(4*74px + 30px);display:flex;flex-direction:column} .emptypg .gb.mk>.g2{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)} .fxadd{flex:1 1 0;min-height:0;display:flex;flex-direction:column;container:fxadd/size} .fxadd .gb:not(.plain){flex:3 1 26px;max-height:calc(3*46px + 34px);min-height:0;gap:0;margin:11px 0 0;padding:11px 6px 6px} .fxadd>.gb:nth-child(1){margin-top:9px} .fx2{flex:2 1 26px;max-height:calc(2*46px + 41px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-rows:minmax(0,1fr);gap:8px} .fxr{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:4px} .fxk.fxk{display:flex;align-items:center;justify-content:flex-start;gap:7px;height:auto;min-height:0;min-width:0;width:100%;margin:0;padding:0 2px 0 8px;text-align:left} .fxk>i{width:9px;height:9px;flex:none;box-shadow:0 0 0 1px #000} .fxk>span{min-width:0;overflow:hidden;white-space:nowrap} @container fxadd (max-width:380px){.fxk.fxk{gap:5px;padding-left:6px}} @container fxadd (max-height:500px){.fxadd .gb:not(.plain){margin:4px 0 0;padding:0;border:0;box-shadow:none} .fxadd .gb>.sec{display:none}} .srcl>.li.one.one{height:max(var(--tapB),42px);gap:0} .srcl>.li>b{flex:none;width:28%;font-weight:400} .srcl>.li>span{opacity:.62;overflow:hidden;text-overflow:ellipsis} .kitl{height:calc(5*var(--kitr,50px) + 2*var(--o-wb));overflow-y:auto;overscroll-behavior:contain} .kitl>.li.li{height:var(--kitr,50px);flex:none} .emptypg .srcb.srcb{height:auto;min-height:0;padding:0 calc(6*var(--u))} @container emptypg (max-height:430px){.emptypg .srcb span{display:none}} .brUp{margin-top:calc(6*var(--u))}
 
 /* a list and its scroll bar in one frame */
 .osw.fr{flex:1 1 0;min-height:0;border:var(--o-wb) solid transparent;border-image:var(--o-wi);background:var(--o-field);background-clip:padding-box;box-sizing:border-box} .osw.fr>.lb.lb:not(.pxdev *){flex:1 1 auto;min-width:0;min-height:0;border:0;border-image:none;background:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-mask-image:none;mask-image:none;padding:0;margin:0}
@@ -277,18 +277,18 @@ $tabs>.off,$tabs>:disabled{color:var(--o-dim)}
 .sbpg.sbpg{display:flex;flex-direction:column;flex:1 1 0;min-height:0;padding:0;margin:0;gap:0;background:none}
 .sbpg>.win.win{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:auto;max-width:none;margin:0;position:relative} .sbpg .shTitle{flex:none}
 .sbbd{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:calc(6*var(--u)) calc(5*var(--u)) calc(5*var(--u))} .sbbd>:not(.pane){flex:none}
-.sbbd>.sbq{display:flex;align-items:center;gap:calc(4*var(--u));height:auto;padding:0;margin:0 0 calc(6*var(--u));background:none} .sbq>.textin{flex:1 1 0;min-width:0;-webkit-appearance:none;appearance:none} .sbq>.btn{height:var(--tapC);flex:none;padding:0 calc(6*var(--u))}
+.sbbd>.sbq{display:flex;align-items:center;gap:calc(4*var(--u));height:auto;padding:0;margin:0 0 calc(6*var(--u));background:none} .sbq>.textin{flex:1 1 0;min-width:0;-webkit-appearance:none;appearance:none} .sbq>.btn{height:var(--tapC);flex:none;padding:0 calc(6*var(--u))} .sbq>.btn.sbst{position:relative;font-size:0;width:calc(18*var(--u));padding:0} .sbst::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--a-star) 50% 50%/calc(11*var(--o-m)) calc(10*var(--o-m)) no-repeat;mask:var(--a-star) 50% 50%/calc(11*var(--o-m)) calc(10*var(--o-m)) no-repeat}
 .sbbd>.sdtabs{display:flex;height:auto;justify-content:space-between} .sbbd>.sdtabs>*{flex:1 1 auto;min-width:0;padding-left:0;padding-right:0;justify-content:center}
 .sbbd>.pane{padding:calc(4*var(--u))}
 .sbft{display:flex;align-items:center;gap:calc(6*var(--u));padding-top:calc(5*var(--u))} .sbft>.btn{flex:none} .sbft>.hot{margin-left:auto;height:var(--tapB);min-width:calc(66*var(--u));padding:0 calc(8*var(--u))}
 .sblist>.sbli.sbli.sbli{flex:none;display:flex;align-items:center;gap:calc(4*var(--u));height:var(--tapC);min-height:0;padding-right:0;position:relative}
 .sbli .dic{flex:none;width:calc(16*var(--o-m));height:calc(16*var(--o-m));background:var(--a-i-snd) 0 0/100% 100%,linear-gradient(var(--rc) 0 0) calc(4*var(--o-m)) calc(4*var(--o-m))/calc(8*var(--o-m)) calc(7*var(--o-m)) no-repeat}
 .sbli .sbtx{display:grid;grid-template-columns:var(--sbn,55%) minmax(0,1fr);gap:calc(4*var(--u));align-items:center;flex:1 1 0;min-width:0;padding:0} .sbtx>:is(b,span){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-size:var(--px-t1);font-weight:400}
-.sbli .sbw.sbw{width:calc(34*var(--u));height:calc(12*var(--u));flex:none} @win{.sbli .sbw.sbw{width:calc(31*var(--u))} @media (max-width:400px){.sbli .sbw.sbw{width:calc(25*var(--u))}}} @media (max-width:385px){.sbli .sbw.sbw{display:none}}   /* the narrowest phones: the names in full instead of the small drawing */
+.sbli .sbw.sbw{width:calc(34*var(--u));height:calc(12*var(--u));flex:none} @win{.sbli .sbw.sbw{width:calc(31*var(--u))}} [data-pic="low"] .sbli .sbw.sbw{width:calc(20*var(--u))} [data-pic="none"] .sbli .sbw.sbw{display:none}   /* the narrowest phones: the names in full instead of the small drawing */
 .sbli .st.st{flex:none;position:relative;width:calc(20*var(--u));height:100%;margin:0;padding:0;font-size:0;background:none;border:0;border-image:none;box-shadow:none;color:inherit} .st::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:var(--a-star) 50% 50%/calc(11*var(--o-m)) calc(10*var(--o-m)) no-repeat;mask:var(--a-star) 50% 50%/calc(11*var(--o-m)) calc(10*var(--o-m)) no-repeat} .st.on::before{background:var(--a-i-star) 50% 50%/calc(11*var(--o-m)) calc(10*var(--o-m)) no-repeat;-webkit-mask:none;mask:none}
 .sbli .pb{left:0;right:auto;bottom:0;height:2px;background:currentColor}
 .sbnone{padding:calc(10*var(--u));color:var(--o-tx);font-size:var(--px-t1)}
-@mac{.sbbd>.sdtabs{gap:0} .sbbd>.sdtabs>*{height:calc(24*var(--o-m));margin:0;font-family:var(--fs),monospace;font-size:var(--px-t0);background:var(--n-f);border-image:var(--o-bev)} .sbbd>.sdtabs>:is(.on,:active){background:var(--n-on);border-image:var(--o-bevdn);color:var(--n-ont);padding-bottom:0} .sbbd>.pane{margin:0;padding:calc(6*var(--o-m)) 0 0;border:0;box-shadow:none}
+@mac{.sbbd>.sdtabs{gap:0} .sbbd>.sdtabs>*{height:calc(24*var(--o-m));margin:0;font-family:var(--fs),monospace;font-size:var(--px-t0);background:var(--n-f);border-image:var(--o-bev)} .sbbd>.sdtabs>:is(.on,:active){background:var(--n-on);border-image:var(--o-bevdn);color:var(--n-ont);padding-bottom:0} .sbbd.sbbd>.sdtabs.sdtabs>*{align-self:stretch;height:calc(24*var(--o-m));margin:0;top:0;transform:none} .sbbd.sbbd>.sdtabs.sdtabs>.on{color:var(--n-ont)} .sbbd>.pane{margin:0;padding:calc(6*var(--o-m)) 0 0;border:0;box-shadow:none}
 .sbbd{padding:calc(7*var(--o-m)) calc(6*var(--o-m)) calc(8*var(--o-m))} .sbft{padding-top:calc(8*var(--o-m))} .sbft>.hot{margin-right:calc(3*var(--o-m))}}
 
 /* ================= Effects ================= */
@@ -474,13 +474,13 @@ $row:is(.on,.sel),$row:active{background:var(--o-sel);color:var(--o-stx);box-sha
 #sheet .shBody :is(.g2,.g3,.g4,.g5,.g6)>:is(.param,.wide){grid-column:1/-1}
 #sheet .g5{grid-template-columns:repeat(5,minmax(0,1fr))} #sheet .g6{grid-template-columns:repeat(6,minmax(0,1fr))}
 #sheet .shBody :is(.g2,.g3,.g4,.g5,.g6):has(>:is(.rg,.ck)){gap:0 calc(6*var(--u))}
-#sheet .g2:has(>.rg){grid-template-columns:repeat(2,1fr)} #sheet .g3:has(>:is(.rg,.ck)){grid-template-columns:repeat(3,1fr)} #sheet .g4:has(>.rg){grid-template-columns:repeat(4,1fr)} #sheet .g2.rga.rga.rga{grid-template-columns:repeat(2,minmax(0,auto))} #sheet .g3.rga.rga.rga{grid-template-columns:repeat(3,minmax(0,auto))} #sheet .g4.rga.rga.rga{grid-template-columns:repeat(4,minmax(0,auto))} #sheet .g1{display:block} #sheet .rgw.rgw.rgw{display:flex;flex-wrap:wrap;gap:0 calc(10*var(--u))} .rgw>:is(.rg,.ck){flex:none}
+#sheet .g2:has(>.rg){grid-template-columns:repeat(2,1fr)} #sheet .g3:has(>:is(.rg,.ck)){grid-template-columns:repeat(3,1fr)} #sheet .g4:has(>.rg){grid-template-columns:repeat(4,1fr)} #sheet .g2.rga.rga.rga{grid-template-columns:repeat(2,minmax(0,auto))} #sheet .g3.rga.rga.rga{grid-template-columns:repeat(3,minmax(0,auto))} #sheet .g4.rga.rga.rga{grid-template-columns:repeat(4,minmax(0,auto))} #sheet .g5.rga.rga.rga{grid-template-columns:repeat(5,minmax(0,auto))} #sheet .g1{display:block} #sheet .rgw.rgw.rgw{display:flex;flex-wrap:wrap;gap:0 calc(10*var(--u))} .rgw>:is(.rg,.ck){flex:none}
 #sheet .shBody .stack>.btn:not(.rg,.ck),#sheet .shBody>.btn{margin:calc(2*var(--u)) 0}
 #sheet .card :is(.btn,.li):is(.on,.sel)::after{content:none}
 $btn{position:relative}
 #sheet .shBody .btn.tapk{height:var(--tapA);width:100%}
 #sheet .shBody .acts{margin-top:calc(6*var(--u))}
-.nar.nar{font-family:var(--fs),monospace;font-size:var(--px-t0)}
+.nar.nar{font-family:var(--fs),monospace;font-size:var(--px-t0)} #sheet .shBody :is(.g3,.g4,.g5)>.btn.nar.nar{padding-left:calc(2*var(--u));padding-right:calc(2*var(--u))}
 #sheet .shBody .btn{height:var(--tapC);min-height:0;margin:0;padding:0 calc(6*var(--u));justify-content:center;text-align:center;font-size:var(--px-t1)}
 #sheet .shBody .btn.warn{color:var(--o-tx)}
 #sheet .shBody .btn:is(.xs,.sm){height:calc(30*var(--u)/1.333);padding:0 calc(5*var(--u))}
@@ -495,6 +495,7 @@ $rg:disabled{color:var(--o-dim)}
 #sheet .shBody>.param,#sheet .shBody .stack>.param{margin:0}
 /* one line of a list that is picked and done with; lists in columns */
 .li.one.one{display:flex;align-items:center;justify-content:flex-start;height:var(--tapC);min-height:0;text-align:left;font-size:var(--px-t1);overflow:hidden;white-space:nowrap;gap:calc(4*var(--u))}
+.srcl.srcl>.li.one{height:clamp(30px,calc((100dvh - 272px)/10),var(--tapC))}   /* what a pad can play: ten lines that fit a short phone */
 .lb.lb{display:block} .lb:is(.c2,.c3){display:grid} .lb.c2{grid-template-columns:repeat(2,minmax(0,1fr))} .lb.c3{grid-template-columns:repeat(3,minmax(0,1fr))} .lb>.tg{grid-column:1/-1}
 .li.li:not(.one):not(.pxdev *){display:flex;align-items:center} .li.li .lt b{font-weight:400;font-size:var(--px-t1);line-height:1.15} .li.li .lt span{font-size:var(--px-t1);line-height:1.15;color:inherit} .li .lt .more{white-space:normal;overflow:visible}
 .lb:is(.c2,.c3):not(.tree)>.li.one{padding-left:calc(6*var(--u))} 
@@ -532,7 +533,7 @@ $rg:disabled{color:var(--o-dim)}
 #sheet .card.mnu>.osw>.shBody{padding:0}
 #sheet .card.mnu .osw{margin:0}
 .mi{display:flex;align-items:center;width:100%;height:var(--tapC);border:0;border-radius:0;background:none;box-shadow:none;color:var(--o-tx);font-size:var(--px-t1);text-align:left;white-space:nowrap}
-.mi>.mk{flex:none;width:calc(20*var(--o-m));align-self:stretch} .mi>b{flex:1 1 auto;font-weight:400} .mi>span{flex:none;padding:0 0 0 calc(16*var(--u))}
+.mi>.mk{flex:none;width:calc(20*var(--o-m));align-self:stretch} .mi>b{flex:1 1 auto;font-weight:400} .mi>span{flex:none;padding:0 0 0 calc(16*var(--u));max-width:calc(150*var(--u)/1.333);overflow:hidden;text-overflow:ellipsis}
 .mi.on>.mk{background:currentColor;-webkit-mask:var(--mk) 50% 50%/var(--mks) no-repeat;mask:var(--mk) 50% 50%/var(--mks) no-repeat}
 .mnl>.sep{display:block;height:2px} .newTag.newTag{font-weight:400;color:inherit}
 .drop .lb.grd{grid-auto-flow:column;grid-template-rows:repeat(6,auto);grid-template-columns:repeat(3,calc(48*var(--u)))}
@@ -580,7 +581,7 @@ $rg:disabled{color:var(--o-dim)}
 }
 
 /* Classic's lists are set in the small face, as the system's own lists are; a row with a second line has its name in bold (one pixel to the right, as the system made its bolds) */
-@mac{.lb>.li.one.one:not(.pxdev *),$list .li .lt :is(b,span),.sbtx>:is(b,span),.projli :is(b,span){font-family:var(--fs),monospace;font-size:var(--px-t0);line-height:1.3} $list .li .lt b,.projli b{text-shadow:var(--o-m) 0 0 currentColor;letter-spacing:var(--o-m)} .lb>.tg:not(.pxdev *){font-size:var(--px-t1)}}
+@mac{.srcl.srcl>.li.one>b{width:33%} .fxk.fxk>span,.lb>.li.one.one:not(.pxdev *),$list .li .lt :is(b,span),.sbtx>:is(b,span),.projli :is(b,span){font-family:var(--fs),monospace;font-size:var(--px-t0);line-height:1.3} $list .li .lt b,.projli b{text-shadow:var(--o-m) 0 0 currentColor;letter-spacing:var(--o-m)} .lb>.tg:not(.pxdev *){font-size:var(--px-t1)}}
 
 /* ---------- a pane inside a dialog; the pad pickers; banks; automation; colours ---------- */
 #sheet .pane{display:block;flex:none;padding:calc(6*var(--u))} #sheet .pane>*{flex:none}
@@ -594,7 +595,7 @@ $rg:disabled{color:var(--o-dim)}
 .tgrid>button:not(.pxdev *){white-space:normal;line-height:1}
 .tgrid>button.empty,.lnpad.dim{color:var(--o-dim)}
 .lnbk{display:flex;flex-direction:column;gap:calc(4*var(--u));margin:0}
-.lnb{display:grid;grid-template-columns:calc(20*var(--u)) minmax(0,1fr);gap:calc(3*var(--u)) calc(4*var(--u));align-items:center;padding:calc(6*var(--u));border:0;border-radius:0;color:var(--o-tx);text-align:left;width:100%} .lnb canvas{height:calc(34*var(--u));border-radius:0;opacity:1;border:var(--o-wb) solid transparent;border-image:var(--o-wi);background:#FFF;box-sizing:border-box} .lnb .L{grid-row:1/3;text-align:center;font-size:var(--px-t1);color:inherit} .lnb .nm{color:inherit;font-size:var(--px-t1)} .lnb .nm span{filter:none;color:inherit}
+.lnb{display:grid;grid-template-columns:calc(20*var(--u)) minmax(0,1fr);gap:calc(3*var(--u)) calc(4*var(--u));align-items:center;padding:calc(6*var(--u));border:0;border-radius:0;color:var(--o-tx);text-align:left;width:100%} .lnb canvas{height:clamp(20px,calc((100dvh - 200px - 207*var(--u))/5),calc(34*var(--u)));border-radius:0;opacity:1;border:var(--o-wb) solid transparent;border-image:var(--o-wi);background:#FFF;box-sizing:border-box} .lnb .L{grid-row:1/3;text-align:center;font-size:var(--px-t1);color:inherit} .lnb .nm{color:inherit;font-size:var(--px-t1)} .lnb .nm span{filter:none;color:inherit}
 .edcols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(5*var(--u));padding:calc(3*var(--u)) 2px}
 #sheet .shBody .edcols .btn.sw{height:calc(24*var(--u));min-width:0;padding:0}
 #sheet .shBody .edg{grid-template-columns:repeat(12,minmax(0,1fr));gap:calc(3*var(--u))} #sheet .shBody .edit{display:block;padding:0} #sheet .edview{height:calc(66*var(--u));border:var(--o-wb) solid transparent;border-image:var(--o-wi);border-radius:0;background:#FFF;margin:0 0 calc(6*var(--u))} #sheet .shBody .edsec{margin:calc(8*var(--u)) 0 calc(2*var(--u))}
@@ -622,7 +623,15 @@ $rg:disabled{color:var(--o-dim)}
 @macday{:root{--o-kn:#333399}}
 @macdk{:root{--o-kn:#A9A9FF}}
 /* Repeat and Keys stay at the right whatever the pads are playing */
-.padsView .toolbar>.rpt{margin-left:auto} .padsView .toolbar>.tgap{flex:1 1 0} .padsView .toolbar>.kmode.kmode.cb{padding:0 0 0 calc(4*var(--u));min-width:calc(54*var(--u))} @win{.padsView .toolbar>.kmode.kmode.cb{padding:0 2px 0 calc(4*var(--u))}}
+.padsView .toolbar>.rpt{margin-left:auto;display:grid;place-items:center;align-content:center} .rpt>*{grid-area:1/1;font:inherit} .rpt>i{visibility:hidden} .padsView .toolbar>.tgap{flex:1 1 0} .padsView .toolbar>.kmode.kmode.cb{padding:0 0 0 calc(4*var(--u));min-width:calc(54*var(--u))} @win{.padsView .toolbar>.kmode.kmode.cb{padding:0 2px 0 calc(4*var(--u))}}
+/* the banks, then FX (the effects you play) and the Mute key: both keep their place whatever Repeat says, and Mute and Repeat go grey while FX is up */
+.padsView .toolbar .keys{margin-right:0;flex:1 1 0;max-width:216px;min-width:0} .padsView .toolbar>.mutk{margin-left:calc(2*var(--u))} .padsView .toolbar .keys .key{flex:1 1 0;width:auto} .padsView .toolbar .keys .key:nth-child(5){flex-grow:1.3} .padsView .toolbar>.key:disabled{color:var(--o-dim);opacity:1} @win{.padsView .toolbar>.key:disabled{text-shadow:1px 1px 0 var(--o-emb)}}
+/* a muted pad: its colour goes, its name goes quiet, and a lit M stands beside the notes' swatch */
+.pad.muted:not(.kp){--pc:#6A6A6A} .pad.muted:not(.kp,.sel) .nm{opacity:.45}
+.pad.muted:not(.kp)::after{content:"M";display:block;position:absolute;inset:auto calc(4*var(--u) + 10*var(--o-m)) calc(3*var(--u)) auto;width:auto;height:auto;background:none;box-shadow:none;border:0;font-family:var(--fs),monospace;font-size:var(--px-t0);line-height:1;color:#F2B544;opacity:1}
+@light{.pad.muted:not(.kp){--pc:#9C9C9C} .pad.muted:not(.kp)::after{color:#A00000}} @macday{.pad.muted:not(.kp){--pc:#A6A6A6} .pad.muted:not(.kp)::after{color:#B00000}}
+/* a played effect's picture is brighter while the effect is on */
+#dpad .pdw.fxd canvas{opacity:.8} #dpad .pdw.fxd.run canvas{opacity:1}
 /* a pad with notes in this scene has a small swatch of its colour in the corner, a frozen one a snowflake before its name */
 .pad.has:not(.kp)::before{top:auto;bottom:calc(4*var(--u));right:calc(4*var(--u));width:calc(6*var(--o-m));height:calc(6*var(--o-m));box-sizing:border-box;border:var(--o-m) solid #000;background:var(--pc);border-radius:0;opacity:1}
 .pad.frz .nm::before{content:"";display:inline-block;width:calc(7*var(--o-m));height:calc(7*var(--o-m));margin:0 calc(3*var(--o-m)) 0 0;background:currentColor;-webkit-mask:var(--a-frz) 0 0/100% 100%;mask:var(--a-frz) 0 0/100% 100%}
@@ -637,13 +646,17 @@ $rg:disabled{color:var(--o-dim)}
 .mixpic .mfx{flex-direction:row;align-items:center;gap:calc(4*var(--u));padding:0 calc(5*var(--u));font-family:var(--fs),monospace;font-size:var(--px-t0)}
 .mixpic .mfx span{display:block;flex:1 1 auto;min-width:0;font:inherit} .pxdev .mixpic .mfx:is(.cur,:active){border-color:var(--dsi)} .mixpic .mfx canvas{flex:0 0 34%;width:34%;height:64%} .mixpic .mfx.add{justify-content:flex-start;white-space:nowrap} .pxscr.lo .parts .pchip{overflow:visible} .pxdev .parts .pft>.pchip.pchip{flex:none;padding:0 calc(4*var(--u))}
 .pxdev .pxscr:not(.lo) .parts.chp .pft{height:max(calc(18*var(--u)),30px);gap:2px} .pxdev .pxscr:not(.lo) .parts.chp .pn{padding-bottom:8px}   /* a window's key stands inside it, as far from the foot as from the side */ .pxdev .parts.tt .pft>.pchip.pchip.pchip{padding:0 calc(2*var(--u))}
-.mixpic.short .mixlw,.mixpic.short .mixcap,.mixpic.short .mfx canvas{display:none} .mixpic.short .mixrow{padding:0 calc(3*var(--u))} .mixpic.short .mixfx{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,calc(26*var(--u)));align-content:center}
+.mixpic.short :is(.mixcap,.mfx canvas){display:none} .mixpic.short .mixlw{width:calc(13*var(--u))} .mixpic.short .mixrow{padding:0 calc(3*var(--u))} .mixpic.short .mixfx{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,calc(26*var(--u)));align-content:center}
 .pxdev .pxkeys>.pxkey>span{text-overflow:ellipsis} .pxdev .pxkeys>.pxkey{gap:calc(4*var(--u))}
 @mac{.pxdev .parts :is(.pft,.pft *,.pt i){font-family:var(--fs),monospace;font-size:var(--px-t0)} @media (max-resolution:2.4dppx){.pxdev .parts :is(.pft,.pft *,.pt i){font-size:9px}}}   /* the synths' screens: small print in the small face */
 @mac{:is(.tgrid>button,.lnpad>span):not(.pxdev *){font-family:var(--fs),monospace;font-size:var(--px-t0)}}
 #sheet .shBody .edg>.btn{padding:0 2px}
 #sheet .g2.pp>.param{grid-column:auto} #sheet .g2.pp{gap:0 calc(10*var(--u))} #sheet .g2.pp>.ck{align-self:center}
 .gb>.sec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 14px)}
+/* a sliced sound's pads: one row in the picture's order, as tall on every page */
+.soundView.pxw.hassp>.pxdev{flex:1 1 0} .soundView.pxw>.sndpads{flex:none;height:clamp(56px,8.6vh,84px);min-height:0;gap:calc(4*var(--u))} .soundView.pxw>.sndpads .spads{grid-template-columns:repeat(8,minmax(0,1fr));gap:calc(2*var(--u))} .soundView .sbank{flex:none;width:max(calc(28*var(--u)),46px);height:100%;padding:0} .sndpads.wait{opacity:.5;pointer-events:none}
+#view.short .soundView.pxw>.sndpads{display:none}   /* a short screen: its slices are played on the picture */
+.pxdev[data-fr]>.kgrid.pnl.pnl>.tappad.tappad{grid-row:1/-1;grid-column:1/-1;align-self:stretch;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:calc(6*var(--u));width:auto;height:auto;min-height:0;margin:calc(6*var(--u)) var(--u) var(--u);padding:0;border:0;border-image:none;border-radius:0;background:var(--dkc);color:var(--dkl);box-shadow:0 0 0 var(--u) var(--dke),inset 0 var(--u) 0 rgba(255,255,255,.16),inset 0 calc(-1*var(--u)) 0 rgba(0,0,0,.35);touch-action:none} .pxdev .tappad.tappad::before,.pxdev .tappad.tappad::after{content:none;display:none} .pxdev .tappad>span{position:static;margin:0;padding:0;background:none;outline:0;color:inherit;font:400 var(--px-t1)/1 var(--f0);max-width:none} .pxdev .tappad.hit{background:var(--dbo);color:var(--dboi)}
 #sheet .stack>.lcdbox{white-space:normal;line-height:1.25} #sheet .diag{display:flex;flex-direction:column;gap:calc(4*var(--u))}
 .drow{display:grid;grid-template-columns:calc(12*var(--u)) minmax(0,1fr);gap:calc(4*var(--u));margin:0;padding:calc(4*var(--u)) calc(4*var(--u));background:none;border:0;border-radius:0;color:var(--o-tx)} .drow :is(b,p,span):not(.st){color:inherit;font-size:var(--px-t1);line-height:1.2;margin:0} .drow b{text-shadow:1px 0 0 currentColor} .drow span:not(.st){font-size:var(--px-t0);margin-top:2px} .drow+.drow{border-top:1px solid var(--o-lt)}
 .drow .st{font-size:0;height:calc(12*var(--u));background:currentColor;-webkit-mask:var(--a-tick) 50% 60%/calc(9*var(--u)) auto no-repeat;mask:var(--a-tick) 50% 60%/calc(9*var(--u)) auto no-repeat} .drow .st.ok{color:#008000} .drow .st.warn{color:#C08000} .drow .st.fail{color:#E00000;-webkit-mask-image:var(--a-x);mask-image:var(--a-x)} @dark{.drow .st.ok{color:#4CC24C} .drow .st.warn{color:#E8B040} .drow .st.fail{color:#FF6A5A}}
@@ -698,6 +711,15 @@ $rg:disabled{color:var(--o-dim)}
 .pxgrp>span{flex:none;font:400 var(--px-t0)/1 var(--fs);text-transform:uppercase;white-space:nowrap}
 .pxgrp::before,.pxgrp::after{content:"";flex:1 1 0;min-width:0;box-sizing:border-box;height:calc(4*var(--u));border:0 solid;border-top-width:var(--g);opacity:.6}
 .pxgrp::before{border-left-width:var(--g)} .pxgrp::after{border-right-width:var(--g)}
+/* an instrument's frame: its every page has the same screen, the same line of keys and the same two rows, each under a lane that a group's name may use (--ln). A page with one
+   row has its keys where the second would be. Everything on it is measured here, so a tab can't move what the last one showed */
+.pxdev[data-fr]{--lt:calc(4*var(--u) + .66*var(--px-t0) + 2px);--ln:max(calc(12*var(--u)),var(--lt));--k1:calc(26*var(--u));--k2:calc(22*var(--u));--kg:calc(3*var(--u));--wh:calc(2*var(--px-t0) + 8*var(--g))}
+.pxdev[data-fr]>.kgrid.pnl.pnl{--kz:var(--k2);padding-top:0;grid-template-rows:var(--ln) calc(var(--k1) + var(--kg) + var(--wh)) var(--ln) calc(var(--k2) + var(--kg) + var(--wh))} .pxdev[data-fr]>.kgrid.pnl.pnl>.r1.r1{--kz:var(--k1)}
+.pxdev[data-fr]>.kgrid.pnl.pnl>:not(.pxgrp){padding:0;gap:var(--kg);justify-content:flex-end} .pxdev[data-fr]>.kgrid.pnl.pnl>.pxgrp{height:auto;margin:0 calc(2*var(--u));padding-bottom:calc(2*var(--u));align-items:center} .pxdev[data-fr] .pxgrp>span{line-height:.66;margin-bottom:.18em} .pxdev[data-fr] .pxgrp:is(.pxgrp)::before,.pxdev[data-fr] .pxgrp:is(.pxgrp)::after{transform:translateY(50%)}   /* the name in the middle between the windows over it and the rings under it (they stand 2 units out), its bracket at half its height */ .pxdev[data-fr]>.kgrid.pnl.pnl>.ipush .pcap{margin-block:calc((var(--kz) - 12*var(--u))/2)}
+.pxdev[data-fr]>.kgrid.pnl.pnl[data-ks]{grid-template-rows:var(--ln) calc(var(--k1) + var(--kg) + var(--wh))} .pxdev[data-fr]>.pxkeys.pxkeys{height:calc(var(--ln) + var(--k2) + var(--kg) + var(--wh));margin-top:calc(-6*var(--u));padding:0;align-content:end}   /* (-6: the space between a faceplate's parts) */
+.pxdev .pxsec.keys.keys{min-height:calc(var(--px-t0) + 4*var(--u))} .pxdev .pxsec.keys:empty{gap:0}   /* a line without keys is as tall as one with */
+.pxdev[data-fr].snug{--ln:var(--lt);--k1:calc(19*var(--u));--k2:calc(17*var(--u));--kg:calc(2*var(--u))} .pxdev[data-fr].snug>.kgrid.pnl.pnl{margin-top:calc(-3*var(--u))} .pxdev[data-fr].tight.rail2{border-top-width:0;padding-top:calc(6*var(--u))} .pxdev[data-fr].tight.rail1{border-top-width:calc(2*var(--u));border-bottom-width:calc(2*var(--u))}   /* no name row: its band goes with it */ .pxdev[data-fr].mini{--ln:calc(var(--lt) - 1px);--k1:var(--wh);--k2:var(--wh);--kg:0px;--wh:max(22px,calc(18*var(--u)),calc(2*var(--px-t0) + 8*var(--g)))}
+.pxdev.nost>.pxst8{display:none}
 /* closer together, where the screen would get too low to read (pxKnobs decides) */
 .pxdev.snug .kgrid.pnl{--kz:calc(18*var(--u))} .pxdev.snug .kgrid.pnl:not([data-fix])>.r1{--kz:calc(20*var(--u))} .pxdev.snug .kgrid.pnl[data-r="1"]{--kz:calc(24*var(--u))} .pxdev.snug .kgrid.pnl>:not(.pxgrp){padding-top:calc(2*var(--u));gap:calc(2*var(--u))} .pxdev.snug .pxgrp{margin-top:max(calc(2*var(--u)),calc(.3*var(--px-t0)))} .pxdev.snug .pxkeys>.pxkey{min-height:34px;height:34px}
 /* the smallest phone with the d-pad open, on the fullest devices: each knob beside its window */

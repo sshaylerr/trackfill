@@ -1,6 +1,6 @@
 # Trackfill
 
-A pocket sampler and sequencer for the phone: pads, chopping, a timeline with automation, a mixer with groups, buses and returns, and a C++ audio engine compiled to WebAssembly.
+A pocket sampler and sequencer for the phone: pads, chopping, a timeline with automation, effects you play, a mixer with groups and returns, and a C++ audio engine compiled to WebAssembly.
 
 **Use it:** open https://sshaylerr.github.io/trackfill/ in Safari, then Share › Add to Home Screen (keep "Open as Web App" on).
 

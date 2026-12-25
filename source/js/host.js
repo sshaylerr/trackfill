@@ -221,6 +221,10 @@ function tfSetBase(P, k, v) {
   else if (s === -3) { const p = P.pads[c], d = TFSYN[i]; if (p && p.syn && d) p.syn.p[d.id] = tfSynPhys(d, v); }
   else { const f = tfSlotFx(P, C, s); if (f) f.p[i] = v; }
 }
+// a played effect's knob in the engine's own units (dsp/perf.inc): Hz and bits worked out from 0 to 1; lengths are in beats as they are
+const TF_PF_HZ = { tone: [200, 20000], sweep: [40, 18000], crush: [1000, 24000], wet: [1000, 20000] }, TF_PF_MAP = { '0.1': 'tone', '1.1': 'tone', '2.1': 'tone', '3.1': 'tone', '5.1': 'tone', '8.0': 'sweep', '9.0': 'sweep', '10.0': 'sweep', '12.0': 'crush', '13.2': 'wet', '14.1': 'wet' };
+const tfPfxReal = (k, i, v) => { const r = TF_PF_HZ[TF_PF_MAP[k + '.' + i]]; return r ? r[0] * Math.pow(r[1] / r[0], v) : k === 12 && i === 1 ? 2 + 14 * v : v; };
+const tfPfxNotes = sc => { if (sc && sc.notes) for (let k = 64; k < 80; k++) if (sc.notes[k] && sc.notes[k].length) return true; return false; };   // notes of the bank of played effects
 function tfHasNotes(sc) { for (const k in sc.notes) if (sc.notes[k].length) return true; for (const k in sc.clips || {}) if (sc.clips[k].length) return true; return false; }
 /* ---------- audio clips: each sits in a scene (its anchor) at a tick, and plays its stretch of a recording in seconds, past the scene's end if it is long ---------- */
 // samples from a scene's start to one of its ticks (following a tempo lane if it has one)
@@ -372,7 +376,7 @@ class TFHost {
     this.fxT = []; for (let c = 0; c < TF.NCH; c++) this.fxT.push([-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
     this.duck = []; this.playing = false; this.loop = 'scene'; this.heap = new TFHeap(); this.fpend = new Map(); this.marks = []; this.arps = new Map(); this.arpOut = []; this.now = 0;
     this.ah = null; this.pending = null; this.LA = Math.round(0.02 * sr);
-    this.live = new Set(); this.autoOn = new Set(); this.fresh = new Map(); this.pos = null; this.idx = [];
+    this.live = new Set(); this.autoOn = new Set(); this.fresh = new Map(); this.pos = null; this.idx = []; this.pfHeld = Array.from({ length: 16 }, () => new Set()); this.pfReady = false; this.pfSeen = 0;
     this.click = { on: false, vol: .5 }; this.idleSent = false;   // the click is live-only: offline renders never turn it on
     this.flashes = []; this.flashT = []; this.cpuMs = 0; this.cpuBlocks = 0; this.lastReport = 0; this.tap = -1; this.buf = null;
   }
@@ -388,8 +392,8 @@ class TFHost {
   msg(m) {
     const P = this.P;
     switch (m.t) {
-      case 'project': this.P = m.P; this.idx = []; this.syncAll(); break;
-      case 'scene': P.scenes[m.i] = m.v; this.idx[m.i] = null; this.fresh.set(m.i, this.now); break;
+      case 'project': this.P = m.P; this.idx = []; this.pfDrop(true); this.syncAll(); this.pfSync(); break;
+      case 'scene': P.scenes[m.i] = m.v; this.idx[m.i] = null; this.fresh.set(m.i, this.now); if (!this.pfReady && tfPfxNotes(m.v)) this.pfArm(); break;
       case 'pad': { const o = P.pads[m.i]; if (!o || o.swg !== m.v.swg || o.swq !== m.v.swq || o.tim !== m.v.tim) this.idx = []; P.pads[m.i] = m.v; this.syncPad(m.i); break; }   // its groove changed: re-time the notes
       case 'chan': P.chans[m.i] = m.v; this.syncChan(m.i); this.syncMutes(); this.buildDuck(); break;
       case 'chans': for (const [i, v] of m.v) { P.chans[i] = v; this.syncChan(i); } this.syncMutes(); this.buildDuck(); break;
@@ -415,6 +419,9 @@ class TFHost {
       case 'pending': this.pending = m.scene; break;
       case 'loop': this.loop = m.v; break;
       case 'hit': this.hit(m); break;
+      case 'pfArm': this.pfArm(); break;
+      case 'pfx': this.pfArm(); this.pfKey(m.k, m.on, 'l' + m.tag, 0); break;   // a played effect under a finger
+      case 'pfv': P.pfx = m.v; this.pfSync(); break;
       case 'arp': this.arpStart(m); break;
       case 'arpStop': this.arps.delete(m.tag); break;
       case 'synp': { const pad = P.pads[m.pad], p = TFSYN_ID[m.id]; if (!p || !(Number.isFinite(m.v) || (p.k === 'opt' && p.a.includes(m.v)))) break; if (pad && pad.syn && p) { pad.syn.p[m.id] = m.v; this.ex.tf_syn_param(m.pad, p.i, tfSynNorm(p, m.v)); } break; }
@@ -429,6 +436,13 @@ class TFHost {
         if (ph) { ph.bands.forEach((b, k) => this.ex.tf_mon_band(k, ...tfBiquad(b[0], b[1], b[2], b[3], this.sr))); this.ex.tf_mon_eq(ph.bands.length, Math.pow(10, ph.pre / 20)); } else this.ex.tf_mon_eq(0, 1); break; }
     }
   }
+  /* ---------- the bank of effects you play (dsp/perf.inc) ----------
+     Each one is on while anyone holds it: fingers ('l' and a tag) and notes of the song ('n' and one) count alike. */
+  pfArm() { if (!this.pfReady && this.ex.tf_pfx_arm) this.pfReady = !!this.ex.tf_pfx_arm(); }
+  pfSync() { if (!this.ex.tf_pfx_set) return; const v = this.P && this.P.pfx; if (Array.isArray(v)) v.forEach((a, k) => a.forEach((x, i) => this.ex.tf_pfx_set(k, i, tfPfxReal(k, i, x)))); if (!this.pfReady && this.P && this.P.scenes.some(tfPfxNotes)) this.pfArm(); }
+  pfKey(k, on, tag, off) { if (!(k >= 0 && k < 16) || !this.pfReady) return; const H = this.pfHeld[k], was = H.size; if (on) { H.add(tag); if (tag[0] === 'n') this.pfSeen |= 1 << k; if (!was || tag[0] === 'l') this.ex.tf_pfx(k, 1, off); } else if (H.delete(tag) && !H.size) this.ex.tf_pfx(k, 0, off); }   // (a note never starts over what a finger is holding)
+  pfNotes() { let m = this.pfSeen; this.pfSeen = 0; this.pfHeld.forEach((H, k) => { for (const t of H) if (t[0] === 'n') { m |= 1 << k; break; } }); return m; }   // which ones notes are playing, so their pads light
+  pfDrop(all, off = 0) { this.pfHeld.forEach((H, k) => { const n = H.size; for (const t of [...H]) if (all || t[0] === 'n') H.delete(t); if (n && !H.size && this.pfReady) this.ex.tf_pfx(k, 0, off); }); }   // the song stops or jumps: its notes let go, fingers keep theirs
   /* ---------- parameters & routing ---------- */
   applyKey(k, v) {
     const { c, s, i } = tfParseKey(k), ex = this.ex;
@@ -467,6 +481,7 @@ class TFHost {
     if (this.frozen(i)) { this.ex.tf_ch_set(i, 5, 20000); this.ex.tf_ch_set(i, 6, 0.707); }
     else { this.applyKey(i + '.-2.0', p.cut); this.applyKey(i + '.-2.1', p.res); }
     this.applyKey(i + '.-2.2', p.bend == null ? .5 : p.bend);
+    this.ex.tf_ch_fenv(i, p.fenv && !this.frozen(i) && (p.src === 'sample' || p.src === 'drum') ? p.fenv : 0, p.fdec || .3);   // the filter's envelope runs in a sample's own voices
     this.ex.tf_ch_set(i, 15, this.frozen(i) ? 3 : TF_FT.indexOf(p.ft) > 0 ? TF_FT.indexOf(p.ft) : 0);   // the filter's kind (a frozen pad has it in its render)
     this.syncChan(i);
     this.syncSynth(i);
@@ -559,20 +574,21 @@ class TFHost {
     const pad = pad0; if (!pad || !pad.sample) return;
     let nvE = null; if (pad.nv && !(pad.chop && pad.chop.on)) { const r = Math.round(semi), k = pad.nv[r]; if (k) { nvE = this.sm.get(k); if (nvE) semi -= r; } }   // a layered drum rendered for this note (its body keeps its length)
     const st = pad.wm && pad.wm !== 'Repitch' && pad.stx ? this.sm.get(pad.stx) : null, e = nvE || st || this.sm.get(pad.sample); if (!e) return;   // stretched: the render already has tempo and pitch baked in
-    const ex = this.ex, ch = pad.chop, chopped = ch && ch.on && ch.pts.length, loop = pad.mode === 'loop' && !chopped, gate = pad.mode === 'gate' || loop ? gateSec : -1; let start = pad.start, end = pad.end, vm = pad.voice || 'poly';
+    const ex = this.ex, ch = pad.chop, chopped = ch && ch.on && ch.pts.length, loop = pad.mode === 'loop' && !chopped, gate = pad.mode === 'gate' || loop ? gateSec : -1; let start = pad.start, end = pad.end, vm = pad.voice || 'poly', own = null;
     if (chopped) {   // chopped: the note number picks a slice; choke cuts the slice before it
-      const n = ch.pts.length, k = Math.max(0, Math.min(n - 1, Math.round(semi) || 0)); start = ch.pts[k]; end = k + 1 < n ? ch.pts[k + 1] : pad.end; semi = 0;
+      const n = ch.pts.length, k = Math.max(0, Math.min(n - 1, Math.round(semi) || 0)); start = ch.pts[k]; end = k + 1 < n ? ch.pts[k + 1] : pad.end; semi = 0; own = (ch.sl && ch.sl[k]) || null;   // its own pitch, level, pan and direction
       if (ch.choke) ex.tf_ch_release(pi, 0.004); if (vm === 'legato') vm = 'mono';   // a new slice is a new sound, so legato acts as mono
     }
-    let rate = Math.pow(2, ((st ? 0 : pad.pitch + pad.fine / 100) + semi) / 12);
+    let rate = Math.pow(2, ((st ? 0 : pad.pitch + pad.fine / 100) + semi + (own ? own.p : 0)) / 12);
     if (!st && pad.tempo > 0) rate *= this.P.bpm / pad.tempo;   // follow the project tempo by repitching (or while a stretch is still rendering)
     // voicing: mono cuts the last note; legato hands a held note the new pitch (gliding) without restarting; poly keeps up to pad.poly notes
     if (chordN) vm = 'poly';   // a chord played live always sounds whole, whatever the pad's voicing
     if (vm === 'legato' && ex.tf_voice_legato(pi, rate, pad.glide || 0, gate, pad.rel, tag)) return;
     if (vm !== 'poly') ex.tf_ch_release(pi, 0.004); else ex.tf_ch_limit(pi, Math.max(0, Math.max(pad.poly || 8, chordN) - 1), 0.004);
-    const eg = (pad.gain ? Math.pow(10, pad.gain / 20) : 1) * (pad.norm && pad.ng > 0 ? pad.ng : 1);   // edits: gain and normalising (worked out on the page from the region's peak)
-    const vi = ex.tf_voice_start(pi, e.id, off, rate, start, end, loop || !pad.reverse ? 0 : 1, vel * eg, Math.max(0.0005, pad.atk), pad.rel, gate, tag, 0);
+    const eg = (pad.gain ? Math.pow(10, pad.gain / 20) : 1) * (pad.norm && pad.ng > 0 ? pad.ng : 1) * (own && own.g ? Math.pow(10, own.g / 20) : 1);   // edits: gain and normalising (worked out on the page from the region's peak)
+    const vi = ex.tf_voice_start(pi, e.id, off, rate, start, end, loop || !pad.reverse === !(own && own.r) ? 0 : 1, vel * eg, Math.max(0, pad.atk), pad.rel, gate, tag, 0);
     if (vi >= 0 && (pad.fin > 0 || pad.fout > 0 || pad.silB > pad.silA) && ex.tf_voice_shape) ex.tf_voice_shape(vi, pad.fin || 0, pad.fout || 0, pad.silA || 0, pad.silB || 0);
+    if (vi >= 0 && pad.sus < .9995) ex.tf_voice_env(vi, pad.dec || .3, pad.sus, loop ? 0 : pad.hold || 0); if (vi >= 0 && own && own.n !== .5) ex.tf_voice_pan(vi, own.n * 2 - 1);
     if (loop && vi >= 0) ex.tf_voice_loop(vi, Math.max(start, Math.min(end, pad.loopS == null ? start : pad.loopS)), pad.xf == null ? 0.08 : pad.xf, gate, pad.rel);
   }
   hit(m) {
@@ -585,7 +601,7 @@ class TFHost {
   }
   preview(key) {
     this.ex.tf_voice_release(TF.PREVIEW_TAG, 0.01);
-    const e = this.sm.get(key); if (e) this.ex.tf_voice_start(TF.MASTER, e.id, 0, 1, 0, 1, 0, 0.8, 0.0005, 0.02, -1, TF.PREVIEW_TAG, 1);
+    const e = this.sm.get(key); if (e) this.ex.tf_voice_start(TF.MASTER, e.id, 0, 1, 0, 1, 0, 0.8, 0, 0.02, -1, TF.PREVIEW_TAG, 1);
   }
   /* ---------- analyzer: one channel at a time (the one on screen), after its effects and before its fader ---------- */
   // ch: the channel to analyze (or -1: no analyzer at all). fc/fs: an effect whose live gain change the screen shows (one number, no analysis).
@@ -663,11 +679,11 @@ class TFHost {
   }
   stop(soft) {
     this.bpmNow = null; this.ex.tf_set_bpm(this.P.bpm);   // a tempo lane lets go when the transport stops
-    this.playing = false; this.heap.clear(); this.marks.length = 0; this.pos = null; this.st0 = null;
+    this.playing = false; this.heap.clear(); this.pfDrop(false); this.marks.length = 0; this.pos = null; this.st0 = null;
     if (!soft) this.ex.tf_release_all(0.005);
     this.restoreAuto();
   }
-  panic() { this.stop(false); this.arps.clear(); this.ex.tf_reset_all(); }
+  panic() { this.stop(false); this.arps.clear(); this.pfHeld.forEach(H => H.clear()); this.ex.tf_reset_all(); }
   /* ---------- arpeggiator: runs here so it locks to the transport; notes it plays while recording are reported back ---------- */
   tickAt(T) { let m = null; for (const x of this.marks) { if (x.time <= T) m = x; else break; } return this.playing && m ? { scene: m.scene, tick: m.tick + (T - m.time) * m.tps, tps: m.tps } : null; }
   arpStart(m) {
@@ -744,6 +760,7 @@ class TFHost {
       const { nt, pi, n } = ix[j], pad = this.P.pads[pi], ducks = this.duck[pi];
       if (n.f) { n.f = 0; if (freshOk) continue; }
       const time = time0 + (nt - t0) / tps;
+      if (pi >= 64) { if (pi < 80) { const tag = 'n' + (this.pfN = ((this.pfN || 0) + 1) & 0xffffff), end = time + Math.min(n.len, len - nt) / tps - .5; this.heap.push({ time, k: 9, fx: pi - 64, on: 1, tag }); this.heap.push({ time: Math.max(time + 1, end), k: 9, fx: pi - 64, on: 0, tag }); } continue; }   // a played effect: on for the note's length, let go just ahead of the next one's start and never past the scene's end
       if (!this.frozen(pi) && pad && (pad.sample || pad.src === 'synth')) this.heap.push({ time, k: 0, pi, semi: n.p, vel: n.v, gate: n.len / tps / this.sr });
       else if (pad && this.frozen(pi)) this.heap.push({ time, k: 0, pi, semi: n.p, vel: n.v, gate: n.len / tps / this.sr, only: 1 });   // frozen: its followers still play
       if (ducks) for (const d of ducks) this.heap.push({ time: time - d.la, k: 1, c: d.c, s: d.s });
@@ -766,7 +783,7 @@ class TFHost {
     const g = Math.pow(10, (c.g || 0) / 20), fi = Math.max(0, c.fi || 0), fo = Math.max(.004, Math.min(c.fo || 0, left)), atk = el > .001 ? .004 : Math.max(.0005, fi);
     const first = c.rev ? a : a + srcEl, last = c.rev ? a + srcD - srcEl : a + srcD;   // reversed: it reads backwards from the end
     this.ex.tf_voice_frames(e.pi, s.id, off, rate, first * s.sr, last * s.sr, c.rev ? 1 : 0, g, atk, fo, Math.max(0, left - fo), TF.AUD_TAG + e.pi); }
-  cutClips(t) { this.P.pads.forEach((p, pi) => { if (p.frz) this.heap.push({ time: t, k: 3, tag: TF.FRZ_TAG + pi }); }); }
+  cutClips(t) { this.heap.push({ time: t - 1, k: 10 }); this.P.pads.forEach((p, pi) => { if (p.frz) this.heap.push({ time: t, k: 3, tag: TF.FRZ_TAG + pi }); }); }
   dispatch(e, off) {
     const ex = this.ex;
     if (e.k === 0) { this.voice(e.pi, off, e.semi, e.vel, e.gate, 0, 0, e.only); if (e.only) return;
@@ -775,9 +792,11 @@ class TFHost {
     else if (e.k === 1) ex.tf_duck_trigger(e.c, e.s, off);
     else if (e.k === 6) ex.tf_voice_release(e.tag, e.rel);
     else if (e.k === 5) { if (!e.dead) this.voice(e.pi, off, e.semi, e.vel, 3600, e.tag, e.n); }
-    else if (e.k === 2) { const s = this.sm.get(e.key), el = Math.max(0, this.now + off - e.time); if (s && el < s.frames) ex.tf_voice_start(e.pi, s.id, off, 1, el / s.frames, 1, 0, 1, el ? 0.003 : 0.0005, 0.01, -1, TF.FRZ_TAG + e.pi, 1); }   // starting mid-scene: the clip joins where it is
+    else if (e.k === 2) { const s = this.sm.get(e.key), el = Math.max(0, this.now + off - e.time); if (s && el < s.frames) ex.tf_voice_start(e.pi, s.id, off, 1, el / s.frames, 1, 0, 1, el ? 0.003 : 0, 0.01, -1, TF.FRZ_TAG + e.pi, 1); }   // starting mid-scene: the clip joins where it is
     else if (e.k === 3) ex.tf_voice_release(e.tag, e.rel || 0.03);
     else if (e.k === 8) this.clipStart(e, off);
+    else if (e.k === 9) { this.pfKey(e.fx, e.on, e.tag, off); }
+    else if (e.k === 10) this.pfDrop(false, off);
     else if (e.k === 4) { const s = this.sm.get(e.acc ? 'click:hi' : 'click:lo'); if (s) ex.tf_voice_start(TF.MASTER, s.id, off, 1, 0, 1, 0, (e.acc ? 1 : .6) * (this.click.vol || .5), 0.0005, 0.005, -1, TF.CLICK_TAG, 1); }
   }
   automate(t) {
@@ -822,7 +841,7 @@ class TFHost {
       if (!idle || !this.idleSent) this.post({ t: 'pos', time: (typeof currentTime !== 'undefined' ? currentTime : 0) + n / this.sr, playing: this.playing, pos: this.pos,
         st: !this.pos && this.st0 ? { scene: this.st0.scene, tick: this.st0.tick, in: (this.st0.t - this.now) / this.sr, tps: this.st0.tps } : undefined,
         pk, cm: Array.from(this.vPk), cpu: blocksMs > 0 ? this.cpuMs / blocksMs : 0, voices, fl: this.flashes.splice(0), fa: this.flashT.splice(0).map(s => this.now - s),   // fa: how many samples ago each flash's sound started (pads light when it's heard)
-        arp: this.arpOut.length ? this.arpOut.splice(0) : undefined, sc: this.scope || this.visFx ? this.safeReport() : null });
+        arp: this.arpOut.length ? this.arpOut.splice(0) : undefined, pf: this.pfReady ? this.pfNotes() : undefined, sc: this.scope || this.visFx ? this.safeReport() : null });
       else if (this.scope || this.visFx) this.safeReport();
       this.idleSent = idle;
       this.vPk.fill(0); this.cpuMs = 0; this.cpuBlocks = 0;
@@ -868,4 +887,4 @@ function tfWarmEngine(module, sr) {
   for (let r = 0; r < 3; r++) { if (sid > 0) for (let c = 4; c < 8; c++) ex.tf_voice_start(c, sid, 0, 1 + c * .1, 0, 1, 0, .8, .0005, .05, -1, 1, 0);
     for (let k = 0; k < 4; k++) ex.tf_syn_note(k, 0, 0, .8, .3, 2 + k, 0); for (let b = 0; b < 100; b++) ex.tf_render(128); }
 }
-if (typeof module !== 'undefined') module.exports = { tfFxTarget, tfSlotFx, tfConsoleOn, tfClipRate, tfClipLen, tfClipKey, tfFFT, tfTickSamples, tfSongOrder, tfIsToggle, tfStepAt, TF_ENV_DIVS, tfEnvDiv, tfWarmEngine, TF_TEMPO_KEY, tfSwing, tfGroove, tfBpmAt, tfSceneSamples, TFAnalyzer, TF_AN_BANDS, TF_AN_LO, TF_AN_HI, TF_PHONES, tfBiquad, tfFaderDb, tfFaderGain, tfFaderPos, tfSendGain, tfSendPos, tfPanGains, TF_ENGS, TF_WARPS, TF_ALGS, TF_OPMODES, TF_FMWAVES, TFSYN, TFSYN_ID, TF_SRC, TF_WAVES, TF_LFO_DIVS, tfSynNorm, tfSynPhys, tfLfoTable, TFSpectrum, TF, TFHost, TFHeap, tfRenderOffline, tfCurve, tfValueAt, tfSwing, tfDest, tfParseKey, tfBase, tfSetBase };
+if (typeof module !== 'undefined') module.exports = { tfPfxReal, tfPfxNotes, tfFxTarget, tfSlotFx, tfConsoleOn, tfClipRate, tfClipLen, tfClipKey, tfFFT, tfTickSamples, tfSongOrder, tfIsToggle, tfStepAt, TF_ENV_DIVS, tfEnvDiv, tfWarmEngine, TF_TEMPO_KEY, tfSwing, tfGroove, tfBpmAt, tfSceneSamples, TFAnalyzer, TF_AN_BANDS, TF_AN_LO, TF_AN_HI, TF_PHONES, tfBiquad, tfFaderDb, tfFaderGain, tfFaderPos, tfSendGain, tfSendPos, tfPanGains, TF_ENGS, TF_WARPS, TF_ALGS, TF_OPMODES, TF_FMWAVES, TFSYN, TFSYN_ID, TF_SRC, TF_WAVES, TF_LFO_DIVS, tfSynNorm, tfSynPhys, tfLfoTable, TFSpectrum, TF, TFHost, TFHeap, tfRenderOffline, tfCurve, tfValueAt, tfSwing, tfDest, tfParseKey, tfBase, tfSetBase };

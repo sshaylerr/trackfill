@@ -124,7 +124,7 @@ function dpBend() { const bw = $('#pstrip .sbend'); if (!bw || !bw.clientWidth) 
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(o, 0, 0, cv.width, cv.height); }
 function openBendRange(pi) { openSheet('Pitch bend range', card => { const g = h('div', 'g4'); for (const r of BEND_RANGES) g.append(osRadio('±' + r + ' st', (P.pads[pi].bendR || 2) === r, () => { pushUndo('pad:' + pi); P.pads[pi].bendR = r; syncPad(pi); markDirty(); closeSheet(); })); card.append(g); }); }
 function withKeys(fn) { const k = UI.keys; UI.keys = true; try { return fn(); } finally { UI.keys = k; } }
-function stripDown(cell) { ensureAudio(); const k = withKeys(() => padDown(cell, 's' + cell)); if (UI.view === 'pads') { refreshPadDots(); if (!UI.keys && Math.floor(UI.pad / 16) === UI.bank) flashCell(UI.pad % 16); } return k; }
+function stripDown(cell) { ensureAudio(); const k = withKeys(() => padDown(cell, 's' + cell)); if (UI.view === 'pads') { refreshPadDots(); if (!UI.keys && !UI.fxb && Math.floor(UI.pad / 16) === UI.bank) flashCell(UI.pad % 16); } return k; }
 function refreshStrip() {
   const s = $('#pstrip'); if (!s || !UI.strip) return; if (!s.children.length) { buildStrip(); return; }
   const pi = UI.pad, pad = P.pads[pi], chop = withKeys(() => padChop()), has = hasSound(pad), chords = !chop && kxOf(pi).mode === 'chords', el = [...s.querySelectorAll('.spk')];
