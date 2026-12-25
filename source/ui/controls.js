@@ -27,6 +27,9 @@ function psGlideStop() { if (psGlide) { cancelAnimationFrame(psGlide); psGlide =
 function makeCtl(o, kind) {
   if (o.fmt) { const f0 = o.fmt; o = Object.assign({}, o, { fmt: v => numTxt(f0(v)) }); }
   const mn = o.min ?? 0, mx = o.max ?? 1, step = o.step || .002, coarse = o.coarse || .02, big = o.big || coarse * 5;
+  // where the knob stands for a value, and back: even all the way, or by its own law (tLaw, for times)
+  const law = o.law, toP = v => law ? law.p(clamp(v, mn, mx)) : (v - mn) / (mx - mn), toV = f => law ? law.v(clamp(f, 0, 1)) : mn + f * (mx - mn);
+  const hop = (dir, sh) => { const v = o.get(); if (!law) return v + dir * (UI.fine ? step : sh ? big : coarse); const n = UI.fine ? v + dir * v * .01 : toV(toP(v) + dir * (sh ? .1 : .02)); return Math.abs(n - v) < step ? v + dir * step : n; };
   const q = v => { v = clamp(v, mn, mx); return Number((Math.round(v / step) * step).toFixed(6)); };
   let el, upd, track;
   if (kind === 'knob') {
@@ -34,7 +37,7 @@ function makeCtl(o, kind) {
     el = h('div', 'knob' + (o.cls ? ' ' + o.cls : '') + (skin ? ' sk sk-' + skn : ''));
     el.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (skin || '<circle class="kr" cx="24" cy="24" r="20" pathLength="100" transform="rotate(135 24 24)"/><circle class="kv" cx="24" cy="24" r="20" pathLength="100" transform="rotate(135 24 24)"/><circle class="kb" cx="24" cy="24" r="14.5"/><line class="ki" x1="24" y1="22" x2="24" y2="12"/>') + '</svg><div class="kval lcd"></div><div class="klab"></div>';
     const kv = el.querySelector('.kv'), ki = el.querySelector('.ki'), val = el.querySelector('.kval'), dots = [...el.querySelectorAll('.kd')]; el.querySelector('.klab').textContent = o.label;
-    upd = () => { const v = o.get(), f = clamp((v - mn) / (mx - mn), 0, 1), a = o.bipolar ? 75 * Math.min(f, .5) : 0, len = o.bipolar ? 75 * Math.abs(f - .5) : 75 * f;
+    upd = () => { const v = o.get(), f = clamp(toP(v), 0, 1), a = o.bipolar ? 75 * Math.min(f, .5) : 0, len = o.bipolar ? 75 * Math.abs(f - .5) : 75 * f;
       if (kv) { kv.style.strokeDasharray = `${Math.max(.01, len)} 100`; kv.style.strokeDashoffset = String(-a); } ki.setAttribute('transform', `rotate(${-135 + 270 * f} 24 24)`); el.style.setProperty('--kr', (-135 + 270 * f) + 'deg'); val.textContent = o.fmt(v);
       if (dots.length) dots.forEach((d, i) => { const q = i / (dots.length - 1), lo = o.bipolar ? Math.min(f, .5) : 0, hi = o.bipolar ? Math.max(f, .5) : f; d.classList.toggle('on', q >= lo - .05 && q <= hi + .05); }); };
   } else if (kind === 'num') {   // a number box: the value alone, drag up or down (the small size, for settings set once and tables of them)
@@ -71,7 +74,7 @@ function makeCtl(o, kind) {
     const fine = UI.fine === 2 ? .04 : UI.fine ? .12 : 1, ex = e.clientX - d.x, ey = e.clientY - d.y;
     const frac = kind === 'bar' ? ex / (track.clientWidth || 100) : kind === 'knob' ? (o.onSwipe ? -ey : ex - ey) / 180 : kind === 'num' ? -ey / 160 : -ey / Math.max(40, (track.clientHeight || 100) - 16);
     if (d.mod) { o.mod.set(clamp(Math.round((d.v + frac * 2 * fine) * 100) / 100, -1, 1)); return; }
-    const nv = d.v + frac * (mx - mn) * fine; setV(o.dragStep && !UI.fine ? Math.round(nv / o.dragStep) * o.dragStep : nv);   // dragStep: whole values by touch (Fine or the d-pad for the in-betweens)
+    const nv = law ? toV(toP(d.v) + frac * fine) : d.v + frac * (mx - mn) * fine; setV(o.dragStep && !UI.fine ? Math.round(nv / o.dragStep) * o.dragStep : nv);   // dragStep: whole values by touch (Fine or the d-pad for the in-betweens)
   });
   const end = e => { if (!d) return;
     if (d.ready && e.type === 'pointerup' && !d.drag) { lpOff(); d = null; openEntry(o, setV); return; }
@@ -85,8 +88,8 @@ function makeCtl(o, kind) {
     d = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   const reg = { el, label: o.label, valText: () => o.fmt(o.get()), upd, edit: true, get: o.get, setv: setV,
-    begin: () => { o.onStart && o.onStart(); }, finish: () => { o.onEnd && o.onEnd(); }, step: (dir, sh) => setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)),
-    adjust: (dir, sh) => { if (MOD()) { o.mod.start(); o.mod.set(clamp(Math.round((o.mod.get() + dir * (UI.fine ? .01 : sh ? .2 : .05)) * 100) / 100, -1, 1)); o.mod.end(); return; } if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(o.get() + dir * (UI.fine ? step : sh ? big : coarse)); o.onEnd && o.onEnd(); },
+    begin: () => { o.onStart && o.onStart(); }, finish: () => { o.onEnd && o.onEnd(); }, step: (dir, sh) => setV(hop(dir, sh)),
+    adjust: (dir, sh) => { if (MOD()) { o.mod.start(); o.mod.set(clamp(Math.round((o.mod.get() + dir * (UI.fine ? .01 : sh ? .2 : .05)) * 100) / 100, -1, 1)); o.mod.end(); return; } if (o.scope) undoGroup('p:' + o.label + (o.key || ''), o.scope); o.onStart && o.onStart(true); setV(hop(dir, sh)); o.onEnd && o.onEnd(); },
     reset: () => { o.scope && pushUndo(o.scope); o.onStart && o.onStart(true); setV(o.def); o.onEnd && o.onEnd(); },
     type: o.entry ? () => openEntry(o, setV) : null };
   UI.regs.push(reg); el._reg = reg; upd(); el._upd = upd; return el;
@@ -120,10 +123,17 @@ function keyParam(key, o) {
     onEnd: () => { send({ t: 'live', key, on: false }); UI.autoRec = null; if (UI.view === 'seq') drawTL(); } }), o.kind || 'knob');
 }
 // a non-automatable pad sound parameter (pitch, start, attack…)
-function padParam(pi, k, o) {
-  return makeCtl(Object.assign({}, o, { key: pi + ':' + k, scope: 'pad:' + pi, get: () => P.pads[pi][k],
-    set: v => { const p = P.pads[pi]; touchPad(pi); if (k === 'start') v = Math.min(v, p.end - .01); if (k === 'end') v = Math.max(v, p.start + .01); p[k] = v; if ((k === 'start' || k === 'end') && p.chop) chopLater(pi); syncPad(pi); drawDisp(); if (o.after) o.after(v); markDirty(); },
-    onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); } }), o.kind || 'knob');
+/* Decay works on its own: at the top of its turn (Full) a sound keeps its length, which is Sustain at 100%. Turned down from there the sound falls away in that time,
+   and Sustain, now at 0%, says how far. */
+const DEC_FULL = 4.4, falls = p => p.sus < .9995;
+/* Its times are measured on the sound: nine tenths of a turn cover what can be heard on this one (a 200 ms hat has no use for 2 s of decay), the last tenth the rest. */
+const PAD_SPAN = { atk: 1, hold: 1, dec: 2, fdec: 2, rel: .5, fin: 1, fout: 1 };
+function padLen(p) { const s = SAMPLES.get(p.sample); if (!s || p.mode === 'loop') return Infinity; let part = p.end - p.start; const c = p.chop && p.chop.on && p.chop.pts; if (c && c.length) part = Math.max(...c.map((v, i) => (i + 1 < c.length ? c[i + 1] : p.end) - v)); return Math.max(0, part) * s.frames / s.sr / sliceRate(p); }
+function padLaw(p, k, o) { const f = PAD_SPAN[k], top = f && !(k === 'rel' && p.mode !== 'one') ? Math.max(.05, padLen(p) * f) : Infinity; if (!(top < o.max * .8)) return o.law; const a = tLaw(o.min, top, o.t0), b = tLaw(top, o.max, top); return { p: v => v <= top ? .9 * a.p(v) : .9 + .1 * b.p(v), v: x => x <= .9 ? a.v(x / .9) : b.v((x - .9) * 10) }; }
+function padParam(pi, k, o) { if (o.law) o = Object.assign({}, o, { law: padLaw(P.pads[pi], k, o) }); let d0;   // (the decay a turn began with: back at Full, that is what waits behind it)
+  return makeCtl(Object.assign({}, o, { key: pi + ':' + k, scope: 'pad:' + pi, get: () => k === 'dec' && !falls(P.pads[pi]) ? DEC_FULL : P.pads[pi][k],
+    set: v => { const p = P.pads[pi]; touchPad(pi); if (k === 'start') v = Math.min(v, p.end - .01); if (k === 'end') v = Math.max(v, p.start + .01); const was = falls(p); if (k === 'dec' && v > 4.2) { p.sus = 1; if (d0 != null) p.dec = d0; } else { p[k] = v; if (k === 'dec' && !was) p.sus = 0; } if (falls(p) !== was) UI.regs.forEach(r => r.upd && r.upd()); if ((k === 'start' || k === 'end') && p.chop) chopLater(pi); syncPad(pi); drawDisp(); if (o.after) o.after(v); markDirty(); },
+    onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); d0 = P.pads[pi].dec; } }), o.kind || 'knob');
 }
 document.addEventListener('pointerdown', psGlideStop, true);   // any touch stops a glide, as on the phone's own lists
 /* typing a value: a small box near the top (clear of the keyboard), the value as it reads now, the unit beside it; Enter or Set applies,
@@ -133,7 +143,7 @@ function openEntry(o, setV) { if (UI.entry) UI.entry.close(); document.querySele
   inp.type = 'text'; inp.inputMode = 'decimal'; inp.enterKeyHint = 'done'; inp.value = String(cur); inp.setAttribute('aria-label', o.label + ' in ' + o.entry.unit);
   const row = h('div', 'numrow'), bs = h('div', 'arow'); row.append(inp, h('span', 'numunit', esc(o.entry.unit))); bs.append(btn('Cancel', () => close(), 'btn'), btn('OK', () => apply(), 'btn hot')); box.append(osCaption(o.label, () => close()), row, bs);
   const close = () => { wrap.remove(); if (!UI.sheet) $('#app').classList.remove('off'); if (UI.entry && UI.entry.wrap === wrap) UI.entry = null; };
-  const apply = () => { const m = /^\s*([+\-\u2212]?\d*[.,]?\d+)\s*[a-z%]*\s*$/i.exec(String(inp.value)), n = m ? parseFloat(m[1].replace(',', '.').replace('\u2212', '-')) : NaN;   // a number, maybe with its unit after it
+  const apply = () => { if (!inp.value.trim()) { close(); return; } const m = /^\s*([+\-\u2212]?\d*[.,]?\d+)\s*[a-z%]*\s*$/i.exec(String(inp.value)), n = m ? parseFloat(m[1].replace(',', '.').replace('\u2212', '-')) : NaN;   // a number, maybe with its unit after it
     if (!isFinite(n)) { toast('Type a number'); inp.select(); return; }
     const mn = o.min ?? 0, mx = o.max ?? 1, v = Math.max(mn, Math.min(mx, o.entry.set(n))); o.onStart && o.onStart(); setV(v); o.onEnd && o.onEnd(); close(); hint(o.label + ' ' + o.fmt(o.get())); };
   inp.onkeydown = e => { if (e.key === 'Enter') apply(); if (e.key === 'Escape') close(); };

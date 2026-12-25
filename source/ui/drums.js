@@ -68,11 +68,11 @@ function drumEdKnob(pi, id, label) {
   return makeCtl({ label, min: 0, max: 1, step: .001, coarse: .02, big: .1, def: .5, bipolar: true, key: 'drume:' + pi + ':' + id, scope: 'pad:' + pi, fmt: v => drumEdFmt(drumOf(pi), id, v, pi),
     get: () => { const e = drumOf(pi).e; return e && typeof e[id] === 'number' ? e[id] : .5; }, set: v => { const d = drumOf(pi); d.e = Object.assign({}, d.e || {}, { [id]: v }); scheduleDrum(pi); },
     onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); touchPad(pi); }, onEnd: () => { clearTimeout(drumT); drumT = 0; drumPend.clear(); refreshDrum(pi); audition(pi); } }, 'knob'); }
-let drumCv = null;/* A drum's tabs are its own parts, then its mix. What a one-shot has no use for (slices, envelope and voices, the filter's type) shows only when a song made
-   before 2026-12-25 has it set on the pad, so nothing that is set is out of reach. */
-function drumTabs(pi) { const pad = P.pads[pi], d = pad.drum, ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, T = [['quick', ED ? 'Quick' : 'Drum'], ...(ED || []).map(q => [q[0], q[1]])];
-  if (pad.chop && pad.chop.on) T.push([PG.CHOP, 'Chop']); if (pad.atk > .0005 || pad.mode !== 'one' || pad.voice !== 'poly' || padEnv(pad)) T.push([PG.AMP, 'Amp']); if (padFt(pad) !== 'lp' || pad.fenv) T.push([PG.FILTER, 'Filter']);
-  T.push([PG.MIX, 'Mix']); if (T.length > 6) for (const t of T) t[1] = { Attack: 'Atk', Filter: 'Filt' }[t[1]] || t[1]; return T; }
+let drumCv = null;
+/* A drum's tabs are its own parts, then what every sound has: an envelope, a filter and its mix (each: id, name, short name). Slices show only where a song made
+   before 2026-12-25 has them on, so nothing that is set is out of reach. */
+function drumTabs(pi) { const pad = P.pads[pi], d = pad.drum, ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, T = [['quick', ED ? 'Quick' : 'Drum'], ...(ED || []).map(q => [q[0], q[1], q[1] === 'Attack' ? 'Atk' : ''])];
+  if (pad.chop && pad.chop.on) T.push([PG.CHOP, 'Chop']); T.push([PG.AMP, 'Env'], [PG.FILTER, 'Filter', 'Filt'], [PG.MIX, 'Mix']); return T; }
 // the tab showing: the one picked last if this drum has it, else its first
 function drumTab(pi, T = drumTabs(pi)) { return (UI.snd !== PG.SAMPLE && T.find(t => t[0] === UI.snd)) || T.find(t => t[0] === UI.drumPg) || T[0]; }
 function setDrumTab(id) { if (typeof id === 'string') { UI.snd = PG.SAMPLE; UI.drumPg = id; } else UI.snd = id; renderView(); }
@@ -100,7 +100,7 @@ function drawDrumDisp() {
   const cv = drumCv; if (!cv || !cv.isConnected) return; const pi = UI.pad, pad = P.pads[pi], d = pad.drum; if (!d) return; const s = SAMPLES.get(pad.sample);
   const r = innerBox(cv.parentNode), H0 = Math.max(1, r.height); cv.parentNode.classList.toggle('gone', H0 < 34); if (H0 < 34) return;
   const { g, W, H } = sndCanvas(cv), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'Making the drum…'); return; }
-  const n = W - 2 * SPX, top = 8, bot = H - 26, mid = top + (bot - top) * .56, A = (bot - top) * .42, pk = samplePeaks(s, n), dur = s.frames / s.sr;
+  const n = W - 2 * SPX, top = 8, bot = H - sndFoot(H), mid = top + (bot - top) * .56, A = (bot - top) * .42, pk = samplePeaks(s, n), dur = s.frames / s.sr;
   g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
   const pg = drumTab(pi)[0], vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
   if (pg !== 'quick') { drawDrumPart(g, W, H, s, vv, pg, acc, { n, top, bot, mid, A, dur, pk }); return; }

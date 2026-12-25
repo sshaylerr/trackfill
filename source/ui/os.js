@@ -56,7 +56,8 @@ function osScroll(sc, cls) { const w = h('div', 'osw' + (cls ? ' ' + cls : '')),
 // a list under headings that fold: the plus and minus boxes of a device list (Desktop), the triangles of a list view (Classic). What you fold stays folded while the app is open.
 const OS_SHUT = new Set();
 function osTree(groups, key, cols) { const lb = h('div', 'lb tree' + (cols ? ' c' + cols : ''));
-  for (const [title, rows] of groups) { const id = key + ':' + title, b = h('button', 'tg', `<i></i><span>${esc(title)}</span>`), set = () => { const s = OS_SHUT.has(id); b.classList.toggle('shut', s); b.setAttribute('aria-expanded', String(!s)); for (const r of rows) r.hidden = s; };
+  for (const [title, rows] of groups) { if (cols === 2) rows.forEach((r, i) => { if (i & 1 && !r.classList.contains('wide')) r.classList.add('rt'); });   // the right-hand column
+    const id = key + ':' + title, b = h('button', 'tg', `<i></i><span>${esc(title)}</span>`), set = () => { const s = OS_SHUT.has(id); b.classList.toggle('shut', s); b.setAttribute('aria-expanded', String(!s)); for (const r of rows) r.hidden = s; };
     b.onclick = () => { OS_SHUT.has(id) ? OS_SHUT.delete(id) : OS_SHUT.add(id); set(); }; set(); lb.append(b, ...rows); }
   return lb; }
 // the same mark on a drawing, its left edge at x and its middle at y

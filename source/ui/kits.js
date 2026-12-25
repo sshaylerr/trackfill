@@ -12,9 +12,9 @@ function bankKit(b, name) { const q = newProject(true), at = b * 16, keep = new 
   for (const c of [...Array(16).keys(), ...keep]) for (const f of q.chans[c].fx) { if (f.trig) f.trig = f.trig.map(inKit).filter(x => x != null && x < 16); if (f.key != null) f.key = inKit(f.key); }
   if ((P.drumKits || {})[b]) q.drumKits = { 0: clone(P.drumKits[b]) };   // a kit made as one keeps its tuning and tone
   q.name = name || 'Bank ' + BANKS[b]; q.kitFrom = PROJ.id; return q; }
-const kitSounds = q => { const u = new Set(); for (const p of q.pads.slice(0, 16)) { if (p.sample) u.add(p.sample); const g = grSrc(p); if (g) u.add(g); if (p.syn && p.syn.wt) { u.add(p.syn.wt.a); u.add(p.syn.wt.b); } } return [...u].filter(id => String(id).startsWith('u:')); };
+const kitSounds = q => { const u = new Set(); for (const p of q.pads.slice(0, 16)) { if (p.sample) u.add(p.sample); const g = grSrc(p); if (g) u.add(g); if (p.syn && p.syn.wt) { u.add(p.syn.wt.a); u.add(p.syn.wt.b); } const i = insOf(p); if (i) u.add(i); } return [...u].filter(id => String(id).startsWith('u:')); };
 async function kitSave(b, name) { const q = bankKit(b, name), id = newId(), now = Date.now(), bytes = kitSounds(q).reduce((a, k) => { const s = SAMPLES.get(k); return a + (s ? s.data.byteLength : 0); }, 0);
-  await DB.put('projects', id, { id, data: q }); await DB.put('pmeta', id, Object.assign(projMeta(q, 'kit'), { id, created: now, modified: now, pads: kitPads(q), size: bytes })); KITS.sel = id; await kitsRead(); return id; }
+  await sfStore(q, true); await DB.put('projects', id, { id, data: q }); await DB.put('pmeta', id, Object.assign(projMeta(q, 'kit'), { id, created: now, modified: now, pads: kitPads(q), size: bytes })); KITS.sel = id; await kitsRead(); return id; }
 async function kitsRead() { KITS.list = (await projList('kit')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })); return KITS.list; }
 // a kit onto bank b: the notes there stay and play the new sounds. A group it needs is the one of that name here, or comes along with it
 async function kitPut(b, q0) { const q = migrate(clone(q0)); await warmBuiltins(q); pushUndo('all'); const at = b * 16, same = q.kitFrom && q.kitFrom === PROJ.id, to = new Map();
@@ -31,7 +31,7 @@ async function kitPut(b, q0) { const q = migrate(clone(q0)); await warmBuiltins(
   ensureBuiltinsFor(P); syncProject(); stretchAllSoon(0); markDirty(); renderAll(); }
 async function kitLoad(b) { const s = KITS.sel; let q; if (s.startsWith('b:')) q = KIT_STOCK[+s.slice(2)][1](); else { const r = await DB.get('projects', s); if (!r || !r.data) { toast('That kit could not be read'); return; } q = r.data; }
   await kitPut(b, q); hint(`${q.name && !s.startsWith('b:') ? q.name : KIT_STOCK[+s.slice(2)][0]} on bank ${BANKS[b]}`); }
-async function kitDelete(id) { await DB.del('projects', id); await DB.del('pmeta', id); await projCleanSamples(); if (KITS.sel === id) KITS.sel = 'b:0'; await kitsRead(); }
+async function kitDelete(id) { const own = await projOwn(id); await DB.del('projects', id); await DB.del('pmeta', id); await projCleanSamples(own); if (KITS.sel === id) KITS.sel = 'b:0'; await kitsRead(); }
 const kitMB = n => n > 0 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB' : '';
 // Edit's Bank page: the bank as a whole, and the kits
 function kitPage(body, b, grid, key, wide, draw) { const n = Array.from({ length: 16 }, (_, i) => P.pads[b * 16 + i]).filter(hasSound).length, L = BANKS[b];
