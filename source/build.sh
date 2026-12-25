@@ -12,6 +12,8 @@ engine() { clang++ --target=wasm32 -std=c++17 -O3 -nostdlib -fno-exceptions -fno
 engine -msimd128 dsp/engine.cpp -o build/engine-simd.wasm & simd=$!
 engine dsp/engine.cpp -o build/engine.wasm
 wait $simd
+# the decoder for squeezed waves from sound banks (.sf3) and for the app's own instruments: a small program of its own
+[ build/vorbis.wasm -nt dsp/vorbis.c ] || clang --target=wasm32 -O2 -nostdlib -ffreestanding -fvisibility=hidden -Wno-everything -Wl,--no-entry -Wl,--export-dynamic -Wl,-z,stack-size=131072 -o build/vorbis.wasm dsp/vorbis.c
 node tools/perf/fnsize.cjs build/engine-simd.wasm build/engine.wasm
 python3 assemble.py
 # every script in the page must parse (one stray brace leaves the app blank)

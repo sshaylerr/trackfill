@@ -36,7 +36,7 @@ struct RdZone { i32 st, en, ls, le, wrap; };   // a stretch of a sample with not
 static void rdFillZone(RdWin* w, const Samp* S, i32 a, i32 n, const RdZone* z) {   // the same for instruments: a loop's end runs on into its start
   if (n > RDN) n = RDN; const i32 st = S->ch, L = z->le - z->ls; const i16* d = S->d;
   if (st == 1 && a >= (z->wrap == 2 ? z->ls : z->st) && a + n <= (z->wrap ? z->le : z->en)) { const i16* q = d + a; for (i32 i = 0; i < n; i++) w->l[i] = q[i] * 3.0517578e-5f; return; }   // clear of both ends
-  for (i32 i = 0; i < n; i++) { i32 k = a + i; if (z->wrap) { while (k >= z->le) k -= L; if (z->wrap == 2 && k < z->ls) k += L; } k = k < z->st ? z->st : k >= z->en ? z->en - 1 : k; w->l[i] = st == 2 ? ((float)d[k * 2] + (float)d[k * 2 + 1]) * 1.5258789e-5f : d[k] * 3.0517578e-5f; }
+  for (i32 i = 0; i < n; i++) { i32 k = a + i; if (z->wrap) { while (k >= z->le) k -= L; if (z->wrap == 2) while (k < z->ls) k += L; } k = k < z->st ? z->st : k >= z->en ? z->en - 1 : k; w->l[i] = st == 2 ? ((float)d[k * 2] + (float)d[k * 2 + 1]) * 1.5258789e-5f : d[k] * 3.0517578e-5f; }
 }
 // the sample at frame f; ahead: how many more frames this block will want in the direction of play
 static inline void readAt(RdWin* w, const RdBank* B, const Samp* S, double f, i32 ahead, float& yl, float& yr) {

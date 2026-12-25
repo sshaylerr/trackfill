@@ -99,9 +99,9 @@ const TFSYN = (() => {
     ['xnl', 'Level', 'lin', 0, 1, .8, 'xn'], ['xnf', 'Filter', 'opt', ['Band', 'Low', 'High'], 0, 'Band', 'xn'], ['xbf', 'From', 'exp', 30, 18000, 250, 'xn'], ['xbt', 'To', 'exp', 30, 18000, 8000, 'xn'],
     ['xbq', 'Width', 'lin', 0, 1, .5, 'xn'], ['xnc', 'Color', 'bip', -1, 1, 0, 'xn'],
     ['xol', 'Level', 'lin', 0, 1, 0, 'xo'], ['xwv', 'Wave', 'opt', TF_WAVES, 0, 'Saw', 'xo'], ['xpf', 'From', 'lin', -48, 48, 0, 'xo'], ['xpt', 'To', 'lin', -48, 48, 24, 'xo'],
-    ['xmo', 'Motion', 'opt', ['Sustain', 'Laser', 'Wobble', 'Siren', 'Stutter', 'Woop'], 0, 'Sustain', 'xo'], ['xmr', 'Rate', 'opt', TF_LFO_DIVS.map(d => d[0]), 0, '1/8', 'xo'], ['xma', 'Amount', 'lin', 0, 1, .5, 'xo'],
+    ['xmo', 'Motion', 'opt', ['Sustain', 'Laser', 'Wobble', 'Siren', 'Stutter', 'Woop', 'Tremolo', 'Scramble', 'Climb'], 0, 'Sustain', 'xo'], ['xmr', 'Rate', 'opt', TF_LFO_DIVS.map(d => d[0]), 0, '1/8', 'xo'], ['xma', 'Amount', 'lin', 0, 1, .5, 'xo'],
     ['xru', 'Speed up', 'bip', -1, 1, 0, 'xo'],
-    ['xhl', 'Level', 'lin', 0, 1, 0, 'xh'], ['xht', 'Type', 'opt', ['Boom', 'Crack', 'Splash'], 0, 'Boom', 'xh'], ['xhn', 'Tone', 'lin', 0, 1, .5, 'xh'], ['xhd', 'Decay', 'exp', .03, 6, .8, 'xh'],
+    ['xhl', 'Level', 'lin', 0, 1, 0, 'xh'], ['xht', 'Type', 'opt', ['Boom', 'Crack', 'Splash', 'Drop', 'Zap', 'Swell'], 0, 'Boom', 'xh'], ['xhn', 'Tone', 'lin', 0, 1, .5, 'xh'], ['xhd', 'Decay', 'exp', .03, 6, .8, 'xh'],
     ['xhw', 'When', 'opt', ['Start', 'End'], 0, 'Start', 'xh'],
     ['xsz', 'Size', 'lin', 0, 1, .5, 'xz'], ['xsp', 'Space', 'lin', 0, 1, 0, 'xz'], ['xdr', 'Drive', 'lin', 0, 1, 0, 'xz'], ['xgr', 'Grit', 'lin', 0, 1, 0, 'xz']);
   // start phase: where each oscillator begins on a new note (degrees), and how far each note scatters from it (0 = always the same, 100% = anywhere)
@@ -114,6 +114,15 @@ const TFSYN = (() => {
   for (const e of ['a', '2', '3']) L.push([e + 'l', 'Rate', 'opt', ['Free'].concat(TF_ENV_DIVS.map(d => d[0])), 0, 'Free', 'e' + e]);
   // each oscillator's own free-running start (a new note starts it anywhere), the bottom of its Phase knob; Random (rph) still scatters every oscillator for older patches
   for (const k of ['o1', 'o2', 'o3', 'wa', 'wb', 'f1', 'f2', 'f3', 'f4']) L.push([k + 'j', 'Free phase', 'opt', ['Off', 'On'], 0, 'Off', 'ph']);
+  // Sweep's later layers: what the noise is made of and its jet; the tone's notes, stack and gathering; a sound of yours; motion on the filter, a duck on every beat, a turn left and right; what the tail does
+  L.push(['xnk', 'Kind', 'opt', ['White', 'Crackle', 'Digital', 'Metal', 'Wind'], 0, 'White', 'xn'], ['xjt', 'Jet', 'lin', 0, 1, 0, 'xn'],
+    ['xch', 'Notes', 'opt', ['Single', 'Octaves', 'Fifth', 'Minor', 'Major', 'Sus', 'Minor 7', 'Cluster', 'Endless'], 0, 'Single', 'xo'], ['xus', 'Stack', 'int', 0, 7, 0, 'xo'], ['xgt', 'Gather', 'lin', 0, 1, 0, 'xo'], ['xtf', 'Filter', 'opt', ['Off', 'On'], 0, 'Off', 'xo'],
+    ['xsl', 'Level', 'lin', 0, 1, 0, 'xk'], ['xsk', 'Play', 'opt', ['Stretch', 'Once', 'Loop', 'At the end'], 0, 'Stretch', 'xk'], ['xsv', 'Reverse', 'opt', ['Off', 'On'], 0, 'Off', 'xk'], ['xsa', 'Start', 'lin', 0, 1, 0, 'xk'], ['xsb', 'End', 'lin', 0, 1, 1, 'xk'],
+    ['xsq', 'Pitch', 'lin', -24, 24, 0, 'xk'], ['xsf', 'Follow', 'opt', ['Nothing', 'Pitch', 'Filter', 'Both'], 0, 'Both', 'xk'],
+    ['xmf', 'To filter', 'lin', 0, 1, 0, 'xm'], ['xpu', 'Pump', 'lin', 0, 1, 0, 'xm'], ['xpn', 'Spin', 'lin', 0, 1, 0, 'xm'], ['xtb', 'Tail bend', 'bip', -1, 1, 0, 'xs']);
+  L.push(['ien', 'Shape', 'opt', ['Bank', 'Own'], 0, 'Bank', 'in']);   // an instrument from a sound bank: its own level shapes, or only the pad's envelope
+  // Granular's later ones: the playhead crossing the sound in time, grains on notes, grains of different lengths
+  L.push(['gtv', 'Travel', 'opt', ['Off', '1 beat', '2 beats', '1 bar', '2 bars', '4 bars', '8 bars'], 0, 'Off', 'g2'], ['gtf', 'From', 'opt', ['Note', 'Song'], 0, 'Note', 'g2'], ['gpn', 'Notes', 'opt', ['Free', 'Octaves', 'Fifths', 'Key'], 0, 'Free', 'g2'], ['gzr', 'Size spread', 'lin', 0, 1, 0, 'g2']);
   return L.map(([id, l, k, a, b, d, tab], i) => ({ i, id, l, k, a, b, d, tab }));
 })();
 const TFSYN_ID = Object.fromEntries(TFSYN.map(p => [p.id, p]));
@@ -144,6 +153,11 @@ function tfLfoTable(pts) {
     const f = bx - ax > 1e-6 ? (x - ax) / (bx - ax) : 0; out[i] = (a.y + (b.y - a.y) * tfCurve(Math.max(0, Math.min(1, f)), a.c || 0)) * 2 - 1; }
   return out;
 }
+
+// a sweep's lanes: pitch, filter, level, speed. Points from the note (x = 0) to the drop (x = 1), each segment bent by its first point's c
+const TF_LANES = ['p', 'f', 'l', 'r'];
+function tfLaneAt(P, x) { if (x <= P[0].x) return P[0].y; for (let k = 1; k < P.length; k++) if (x <= P[k].x) { const a = P[k - 1], b = P[k], w = b.x - a.x; return w > 1e-6 ? a.y + (b.y - a.y) * tfCurve((x - a.x) / w, a.c || 0) : b.y; } return P[P.length - 1].y; }
+function tfLaneTable(P) { const out = new Float32Array(257); for (let i = 0; i <= 256; i++) out[i] = tfLaneAt(P, i / 256); return out; }
 
 /* ---------- shared math (must match engine.cpp) ---------- */
 function tfBezFast(x, w) {
@@ -418,7 +432,7 @@ class TFHost {
       case 'range': this.range = m.v && m.v.b > m.v.a ? { scene: m.v.scene | 0, a: Math.max(0, +m.v.a), b: +m.v.b } : null; break;   // a loop range inside one scene (the timeline's loop)
       case 'click': this.click = { on: !!m.on, vol: Math.max(0, Math.min(1, +m.vol || 0)) }; if (m.on) this.makeClicks(); break;
       case 'stop': this.stop(false); break;
-      case 'key': this.key = { root: +m.root || 0, iv: Array.isArray(m.iv) && m.iv.length ? m.iv.map(Number) : [0, 2, 3, 5, 7, 8, 10] }; if (P) P.chans.forEach((C, c) => (C.fx || []).forEach((f, s) => { if (f && f.type === 25) this.resoKey(c, s); })); break;
+      case 'key': this.key = { root: +m.root || 0, iv: Array.isArray(m.iv) && m.iv.length ? m.iv.map(Number) : [0, 2, 3, 5, 7, 8, 10] }; if (this.ex.tf_syn_key) this.ex.tf_syn_key(this.key.iv.reduce((a, x) => a | 1 << ((this.key.root + x) % 12 + 12) % 12, 0)); if (P) P.chans.forEach((C, c) => (C.fx || []).forEach((f, s) => { if (f && f.type === 25) this.resoKey(c, s); })); break;
       case 'soft': break;   // (there used to be a fade-in on the first sound after waking: it softened that hit, so it's gone)
       case 'pending': this.pending = m.scene; break;
       case 'loop': this.loop = m.v; break;
@@ -435,6 +449,7 @@ class TFHost {
       case 'preview': this.preview(m.key); break;
       case 'panic': this.panic(); break;
       case 'scope': this.visErr = false; this.setScope(m); break;
+      case 'grains': this.gw = m.pad == null ? -1 : m.pad | 0; this.gwE = []; if (this.ex.tf_syn_gwatch) this.ex.tf_syn_gwatch(this.gw); break;   // the Granular screen: this pad's grains as they start
       case 'anReset': if (this.an) this.an.resetLoud(); break;
       case 'monitor': { if (!this.ex.tf_mon) break; this.ex.tf_mon(m.mode | 0); const ph = TF_PHONES[m.phones];   // live output only: exports never get this message
         if (ph) { ph.bands.forEach((b, k) => this.ex.tf_mon_band(k, ...tfBiquad(b[0], b[1], b[2], b[3], this.sr))); this.ex.tf_mon_eq(ph.bands.length, Math.pow(10, ph.pre / 20)); } else this.ex.tf_mon_eq(0, 1); break; }
@@ -526,7 +541,7 @@ class TFHost {
   finishSample(key, ptr, frames, ch, sr) { const ex = this.ex;
     const id = ex.tf_sample_add(ptr, frames, ch, sr);
     if (id) this.sm.set(key, { id, frames, sr }); else ex.tf_free(ptr);
-    if (id && this.P) this.P.pads.forEach((p, pi) => { if (p && p.src === 'synth' && p.syn && ((p.syn.eng === 'gr' && p.syn.gr && p.syn.gr.src === key) || (p.syn.eng === 'ins' && p.syn.ins === key))) this.syncSynth(pi); });   // a granular source or an instrument arrived
+    if (id && this.P) this.P.pads.forEach((p, pi) => { if (p && p.src === 'synth' && p.syn && (((p.syn.eng === 'gr' || p.syn.eng === 'sfx') && p.syn.gr && p.syn.gr.src === key) || (p.syn.eng === 'ins' && p.syn.ins === key))) this.syncSynth(pi); });   // a granular source or an instrument arrived
   }
   /* ---------- wavetables (prepared on the main thread): copied into the engine once, shared by every pad that uses them ---------- */
   // a table in pieces: made empty with its fundamentals, then filled a level at a time; pads using it pick it up when the last level is in
@@ -551,9 +566,11 @@ class TFHost {
     const on = !!(pad && pad.src === 'synth' && pad.syn); if (!on) { if (this.synOn && this.synOn[pi]) ex.tf_syn_on(pi, 0); if (this.synOn) this.synOn[pi] = 0; return; }
     (this.synOn = this.synOn || [])[pi] = 1; const S = pad.syn;
     for (const p of TFSYN) ex.tf_syn_param(pi, p.i, tfSynNorm(p, p.id === 'eng' ? (TF_ENGS[S.eng] || 'Analog') : S.p ? S.p[p.id] : undefined));
-    if (ex.tf_syn_gr) { const g = S.gr && S.gr.src && this.sm.get(S.gr.src); ex.tf_syn_gr(pi, S.eng === 'gr' && g ? g.id : 0); }
-    if (ex.tf_syn_ins) { const e = S.eng === 'ins' && S.ins && this.sm.get(S.ins), Z = e && this.insZ && this.insZ.get(S.ins); ex.tf_syn_ins(pi, Z ? e.id : 0, Z ? Math.min(Z.length, 48) : 0);
-      if (Z) Z.slice(0, 48).forEach((z, k) => ex.tf_syn_zone(pi, k, z.root, z.lo, z.hi, z.vlo, z.vhi, z.st, z.en, z.ls, z.le, z.g == null ? 1 : z.g)); }
+    if (ex.tf_syn_gr) { const g = S.gr && S.gr.src && this.sm.get(S.gr.src); ex.tf_syn_gr(pi, (S.eng === 'gr' || S.eng === 'sfx') && g ? g.id : 0); }
+    if (ex.tf_syn_lane) { const X = S.eng === 'sfx' && S.xc; let m = 0; if (X) TF_LANES.forEach((k, i) => { if (!Array.isArray(X[k]) || X[k].length < 2) return; const ptr = ex.tf_syn_lane(pi, i); if (ptr) { new Float32Array(ex.memory.buffer, ptr, 257).set(tfLaneTable(X[k])); m |= 1 << i; } }); ex.tf_syn_lanes(pi, m); }
+    if (ex.tf_syn_ins) { const e = S.eng === 'ins' && S.ins && this.sm.get(S.ins), Z = e && this.insZ && this.insZ.get(S.ins); ex.tf_syn_ins(pi, Z ? e.id : 0, Z ? Math.min(Z.length, 512) : 0);
+      const many = !!(Z && Z[0] && Z[0].x && ex.tf_syn_insx); if (ex.tf_syn_insx) ex.tf_syn_insx(pi, many ? 1 : 0); const at = this.insAt = this.insAt || [];   // from a sound bank: its zones are layered and shaped (dsp/layers.inc)
+      if (Z && at[pi] !== Z) { at[pi] = Z; Z.slice(0, 512).forEach((z, k) => { ex.tf_syn_zone(pi, k, z.root, z.lo, z.hi, z.vlo, z.vhi, z.st, z.en, z.ls, z.le, z.g == null ? 1 : z.g); if (many) { ex.tf_syn_zonex(pi, k, ...z.x); ex.tf_syn_zonef(pi, k, ...(z.f || [20000, .7071, 0, 0, 0, 0, 0, 1, 1])); if (z.m) for (const r of z.m) ex.tf_syn_zonem(pi, k, ...r); } }); } }
     if (ex.tf_syn_wt) { const W = S.wt || {}, id = k => (k && this.wtm && this.wtm.get(k)) || 0; ex.tf_syn_wt(pi, 0, id(W.a)); ex.tf_syn_wt(pi, 1, id(W.b)); }
     for (let k = 0; k < 4; k++) { const ptr = ex.tf_syn_lfo(pi, k); if (ptr) new Float32Array(ex.memory.buffer, ptr, 256).set(tfLfoTable(S.lfo && S.lfo[k])); }
     const mods = (S.mods || []).filter(r => TFSYN_ID[r.d] && r.s >= 0 && r.s < TF_SRC.length).slice(0, 32); ex.tf_syn_routes(pi, mods.length);
@@ -649,6 +666,8 @@ class TFHost {
     w.a = Math.max(w.a, pk(w.c)); w.b = Math.max(w.b, k); w.g = Math.min(w.g, ex.tf_fx_vis(w.c, w.s, 0)); w.n += m;
     if (w.n >= 128) { if (w.cols.length < 3 * 1024) w.cols.push(w.a, w.b, w.g); w.n = 0; w.a = w.b = w.g = 0; }
   }
+  grainFeed(t0) { const ex = this.ex, k = ex.tf_syn_gcount(); if (!k) return; const a = new Float32Array(ex.memory.buffer, ex.tf_syn_gev(), 64 * 8), E = this.gwE; for (let i = 0; i < k && E.length < 1600; i++) { const o = i * 8; E.push(t0 + a[o + 6] * this.sr, a[o], a[o + 1], a[o + 2], a[o + 3], a[o + 4], a[o + 5], a[o + 7]); } }
+  grainReport() { const E = this.gwE; if (!E || !E.length) return undefined; this.gwE = []; for (let i = 0; i < E.length; i += 8) E[i] = (this.now - E[i]) / this.sr; return E; }   // how long ago each started, in seconds
   scopeReport() {
     const s = this.scope, v = this.visFx, r = { ch: s ? s.ch : -1, vis: v ? this.ex.tf_fx_vis(v[0], v[1], 0) : 0, vis3: v ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => this.ex.tf_fx_vis(v[0], v[1], i)) : null };
     if (this.an && this.anMask && s) r.an = this.an.report(this.anMask);
@@ -832,7 +851,7 @@ class TFHost {
       if (this.playing) this.automate(end);
       if (ex.tf_set_pos) { const pos = songPos; this.freeBeat = pos ? pos.tick / TF.PPQ + m / this.sr * this.P.bpm / 60 : (this.freeBeat || 0) + m / this.sr * (this.P ? this.P.bpm : 120) / 60;   // stopped, it counts on from where the song was (no jump)   // the song position for synced effects (free-running when stopped)
         ex.tf_set_pos(pos ? pos.tick / TF.PPQ : this.freeBeat, pos ? 1 : 0); }
-      ex.tf_render(m); try { this.views(); if (this.scope) this.scopeFeed(m); if (this.visFx) this.waveFeed(m); } catch (e) { this.visFail(e); }   // a display's numbers going wrong never stops the sound
+      ex.tf_render(m); try { this.views(); if (this.gw >= 0) this.grainFeed(end - m); if (this.scope) this.scopeFeed(m); if (this.visFx) this.waveFeed(m); } catch (e) { this.visFail(e); }   // a display's numbers going wrong never stops the sound
       const vL = this.vL, vR = this.vR;
       for (let i = 0; i < m; i++) { L[off + i] = vL[i]; R[off + i] = vR[i]; }
       this.now = end; off += m;
@@ -847,7 +866,7 @@ class TFHost {
       if (!idle || !this.idleSent) this.post({ t: 'pos', time: (typeof currentTime !== 'undefined' ? currentTime : 0) + n / this.sr, playing: this.playing, pos: this.pos,
         st: !this.pos && this.st0 ? { scene: this.st0.scene, tick: this.st0.tick, in: (this.st0.t - this.now) / this.sr, tps: this.st0.tps } : undefined,
         pk, cm: Array.from(this.vPk), cpu: blocksMs > 0 ? this.cpuMs / blocksMs : 0, voices, fl: this.flashes.splice(0), fa: this.flashT.splice(0).map(s => this.now - s),   // fa: how many samples ago each flash's sound started (pads light when it's heard)
-        arp: this.arpOut.length ? this.arpOut.splice(0) : undefined, pf: this.pfReady ? this.pfNotes() : undefined, sc: this.scope || this.visFx ? this.safeReport() : null });
+        arp: this.arpOut.length ? this.arpOut.splice(0) : undefined, pf: this.pfReady ? this.pfNotes() : undefined, sc: this.scope || this.visFx ? this.safeReport() : null, gv: this.gw >= 0 ? this.grainReport() : undefined });
       else if (this.scope || this.visFx) this.safeReport();
       this.idleSent = idle;
       this.vPk.fill(0); this.cpuMs = 0; this.cpuBlocks = 0;
@@ -860,6 +879,7 @@ class TFHost {
 async function tfRenderOffline(module, P, samples, opts) {
   const sr = opts.sr || 48000, inst = new WebAssembly.Instance(module, {}), host = new TFHost(inst.exports, sr, null);
   host.msg({ t: 'project', P: JSON.parse(JSON.stringify(P)) });
+  if (opts.key) host.msg(Object.assign({ t: 'key' }, opts.key));   // the song's key: the Resonator's notes, and grains kept in key
   if (opts.zones) for (const [key, z] of opts.zones) host.msg({ t: 'ins', key, zones: z });   // instruments: their zones, before their sounds (a pad picks both up when the sound lands)
   for (const [key, s] of samples) host.msg({ t: 'sample', key, data: s.data, frames: s.frames, ch: s.ch, sr: s.sr });
   if (opts.tables) for (const [key, t] of opts.tables) host.msg({ t: 'wtable', key, F: t.F, lv: t.lv, fund: t.fund });

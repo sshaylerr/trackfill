@@ -889,7 +889,7 @@ function stressV2() {
 /* ---------- Stress test 2: a dense finished DnB track that uses every engine and feature, for optimisation ----------
    Scene 1 "Full mix": a heavy but realistic arrangement (the one to tune for). Scene 2 "Worst case": the same with big chords and every voice busy.
    Bank A: the jungle kit (chopped, tempo-stretched break). Bank B: keys pads plus one of each synth engine. Bank C: FX sweeps, pads, lead. Bank D: a drum-synth kit. */
-const SPA = () => typeof SFX_PRESETS !== 'undefined' ? { SYN_PRESETS, FM_PRESETS, WT_PRESETS, GR_PRESETS, SU_PRESETS, IN_PRESETS, SFX_PRESETS, synPatch } : require('./synthpresets.js');
+const SPA = () => typeof SFX_PRESETS !== 'undefined' ? { SYN_PRESETS, FM_PRESETS, WT_PRESETS, GR_PRESETS, SU_PRESETS, IN_OLD_PRESETS, SFX_PRESETS, synPatch } : require('./synthpresets.js');
 const DRK = () => typeof drumKit === 'function' ? { drumKit, drumTypeName } : require('./drums.js');
 function stress2Project() { return asV2(stress2V2()); }
 function stress2V2() {
@@ -898,7 +898,7 @@ function stress2V2() {
   const add = (s, pi, t, len, pp = 0, v = .85) => { (S[s].notes[pi] = S[s].notes[pi] || []).push({ t, len, p: pp, v }); };
   const syn = (pi, list, n, x) => { const pr = list.find(z => z.n === n) || list[0]; Object.assign(p.pads[pi], { name: n.slice(0, 12), src: 'synth', sample: null, syn: SP.synPatch(pr), mode: 'gate', voice: pr.voice || 'poly', glide: pr.glide || 0, poly: 8, color: pi % 8, kx: undefined }, x || {}); };
   syn(24, SP.SYN_PRESETS, 'Reese', { voice: 'mono' }); syn(25, SP.FM_PRESETS, 'E. Piano'); syn(26, SP.WT_PRESETS, 'Neuro Growl', { voice: 'mono' }); syn(27, SP.GR_PRESETS, SP.GR_PRESETS[0].n);
-  syn(28, SP.SU_PRESETS, SP.SU_PRESETS[0].n, { voice: 'mono' }); syn(29, SP.IN_PRESETS, 'Strings'); syn(30, SP.IN_PRESETS, 'House Piano'); syn(31, SP.SYN_PRESETS, 'Supersaw');
+  syn(28, SP.SU_PRESETS, SP.SU_PRESETS[0].n, { voice: 'mono' }); syn(29, SP.IN_OLD_PRESETS, 'Strings'); syn(30, SP.IN_OLD_PRESETS, 'House Piano'); syn(31, SP.SYN_PRESETS, 'Supersaw');
   ['White Riser', 'Downlifter', 'Impact', 'Laser Riser', 'Washout', 'Woop'].forEach((n, k) => syn(32 + k, SP.SFX_PRESETS, n));
   syn(38, SP.SYN_PRESETS, 'Warm Pad'); syn(39, SP.FM_PRESETS, 'Bells'); syn(40, SP.WT_PRESETS, SP.WT_PRESETS[3] ? SP.WT_PRESETS[3].n : SP.WT_PRESETS[0].n); syn(41, SP.SYN_PRESETS, 'Acid Line', { voice: 'mono' });
   const K = DR.drumKit('Dancefloor', 7); p.drumKits = { 3: K.kit };

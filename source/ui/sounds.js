@@ -41,12 +41,12 @@ const SB_ENG_CAT = { sub: 'Bass', sfx: 'FX', ins: 'Keys', gr: 'Pad' };   // a sy
 // a name the pad got from its sound (a preset, a drum, a hit, one of yours): the next sound's name replaces it; a name you typed stays
 function padAutoName(n) { if (!n || n === 'Init' || n === 'Synth') return true; const is = x => x.slice(0, 12) === n;
   return SB_LISTS().some(([, L]) => L.some(p => is(p.n))) || USER_PRESETS.some(u => is(u.n)) || Object.values(DRUM_MODS).some(m => Object.values(m.types).some(t => is(t.n)))
-    || ALL_BUILTINS.some(k => is(sbHitName(k))) || [...SAMPLES.values()].some(s => sbMine(s) && is(s.name)); }
+    || ALL_BUILTINS.some(k => is(sbHitName(k))) || [...SAMPLES.values()].some(s => (sbMine(s) || s.zn) && is(s.name)); }
 // loops of yours: the ones a tempo was found in, looked for a few at a time while the list is open, and remembered
 async function sbLoops() { if (!SB.loops) { const v = await DB.get('kv', 'sndLoops').catch(() => null); SB.loops = v && typeof v === 'object' ? v : {}; }
   const todo = [...SAMPLES.values()].filter(s => sbMine(s) && SB.loops[s.id] == null); let n = 0; for (const s of todo) { if (!SB.on) break; const d = s.frames / s.sr; SB.loops[s.id] = d >= 1.2 && d <= 60 && s.data && loopTempo(s) ? 1 : 0; n += SB.loops[s.id]; await new Promise(r => setTimeout(r, 30)); }
   if (todo.length) DB.put('kv', 'sndLoops', SB.loops); return n; }
-const sbHitName = kit => kit[1].replace(/ \((classic|jungle)\)$/, ''), sbMine = s => !s.builtin && !s.frz && !s.wt && !s.drum && !s.x && !s.ins && !s.aud && !(s.id || '').startsWith('b:');
+const sbHitName = kit => kit[1].replace(/ \((classic|jungle)\)$/, ''), sbMine = s => !s.builtin && !s.frz && !s.wt && !s.drum && !s.x && !s.ins && !s.zn && !s.aud && !(s.id || '').startsWith('b:');
 
 const SB_LISTS = () => [['analog', SYN_PRESETS], ['fm', FM_PRESETS], ['wt', WT_PRESETS], ['gr', GR_PRESETS], ['sub', SU_PRESETS], ['ins', IN_PRESETS], ['sfx', SFX_PRESETS]];
 function sbItems() {
@@ -170,7 +170,7 @@ function sbFromSample(s) { const n = 300, pk = new Float32Array(n * 2), N = Math
 // one preset, played offline on the pad's channel (in the render worker), boiled down to its bars
 async function sbRender(x, pi = SB.pi) { const pad = JSON.parse(JSON.stringify(P.pads[pi])), pr = x.pr;
   Object.assign(pad, { src: 'synth', mode: 'gate', frz: null, syn: x.kind === 'user' ? normalizeSyn(JSON.parse(JSON.stringify(pr.syn))) : synPatch(pr) }); if (pr.voice) pad.voice = pr.voice;
-  const ik = insOf(pad); if (ik && !SAMPLES.has(ik)) { const s = insSample(ik); if (s) SAMPLES.set(ik, s); }
+  const ik = insOf(pad); if (ik && ik.startsWith('n:') && !SAMPLES.has(ik)) return null; if (ik && !SAMPLES.has(ik)) { const s = insSample(ik); if (s) SAMPLES.set(ik, s); }   // (an instrument still to be fetched has no picture yet)
   const gs = grSrc(pad); if (gs && gs.startsWith('b:')) buildBuiltin(gs.slice(2));
   const chans = P.chans.slice(); chans[pi] = Object.assign({}, P.chans[pi], { fx: (pr.fx || []).map(fxFromSpec) });
   const pads = P.pads.slice(); pads[pi] = pad; const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } });

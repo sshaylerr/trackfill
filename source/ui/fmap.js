@@ -87,7 +87,7 @@ new MutationObserver(ms => { const add = []; for (const m of ms) for (const n of
 // what a canvas's colours go through: the LCD's two colours, the finish's recolouring, or both (an LCD inside a recoloured area); null for none
 const fmOn = cv => { if (!cv) return null; const t = cv._fmOf || cv; if (cv._fmT === FM.gen) return cv._fm; if (!t.isConnected || !t.closest) return null;   // not on the page yet: asked again next time
   const l = t.closest('.pxdev .pxlcd'), lcd = l && 'px' in document.documentElement.dataset ? lcdOf(l) : null, reg = !!FM.chain && !!(t.closest('[data-fm]') || t.closest(FM.sel));
-  cv._fmT = FM.gen; cv._lcd = lcd; return cv._fm = lcd && reg ? (s => fmCv(lcd.col(s))) : lcd ? (s => lcd.col(s)) : reg ? fmCv : null; };
+  cv._fmT = FM.gen; if (cv._own) { cv._lcd = null; return cv._fm = null; }   /* a screen with colours of its own (Granular's grains) */ cv._lcd = lcd; return cv._fm = lcd && reg ? (s => fmCv(lcd.col(s))) : lcd ? (s => lcd.col(s)) : reg ? fmCv : null; };
 (() => { const C = CanvasRenderingContext2D.prototype;
   const FS = Object.getOwnPropertyDescriptor(C, 'fillStyle'), SS = Object.getOwnPropertyDescriptor(C, 'strokeStyle');   // the plain setters, kept before the hook below
   FM.rawFill = (g, v) => FS.set.call(g, v);   // for a colour read back off a canvas (already in its colours)
