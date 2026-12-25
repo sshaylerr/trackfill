@@ -87,11 +87,12 @@ const PNL_SYN = {
   ea: ['aa, ad, as, ar', 'ac, ak, ay@, am'], e2: ['2a, 2d, 2s, 2r', '2c, 2k, 2y@, 2m'], e3: ['3a, 3d, 3s, 3r', '3c, 3k, 3y@, 3m'],
   mc: ['m1, m2', 'm3, m4'],
   vo: ['uni, det, spr, #voices', 'pit, #glide, vel, gan'], sv: ['pit, #bendr, #glide, #voices', 'sup, vel, gan, #follow'],
-  in: ['ist, ilo, ar, iwd', 'ioc, ise, ifi, ivt'],
+  in: ['#ins, ien, ist, ilo', 'ioc, ise, ivt, iwd'],
   su: ['suo, sus, sup, sto', '[Drive] sdr=Amount, sdm=Mode, sxo=Above | sul'], sh: ['sh2, sh3, sh4, sh5', 'sho, sht, shw, shm'],
   s8: ['[Pitch drop] spa=Amount, spt=Time, spc=Curve, #vel:spa=Velocity', '[Click] ckl=Amount, ckt=Tone | #glide, #bendr'],
-  gc: ['gpo, gsp, gsz, gde', 'gps, gst, gsh, gsc'],
-  xs: ['xsm, xs@, xsc, xdi', 'xlv, xtt, xpl'], xn: ['xbf, xbt, xnf', 'xbq, xnc, xnl'], xo: ['xwv, xpf, xpt, xol', 'xmo, xmr, xru, xma'], xh: ['xht, xhn, xhd', 'xhw, xhl'],
+  gc: ['gpo, gsp, gsz, gde', 'gps, gst, gsh, gsc'], gm: ['gmo, gtv, gtf, gtl', 'gpn, gkt, grv, gzr'],
+  xs: ['xsm, xs@, xpl, xtt', '#xshape, xtb, #xkind, #xshuf'], xn: ['xnk, xnf, xbf, xbt', 'xbq, xnc, xjt, xnl'], xo: ['xwv, xch, xpf, xpt', 'xus, xgt, xtf, xol'], xk: ['#xsrc, xsk, xsa, xsb', 'xsv, xsq, xsf, xsl'],
+  xm: ['xmo, xmr, xru, xma', 'xmf, xpu, xpn'], xh: ['xht, xhn, xhd', 'xhw, xhl'],
   xz: ['xsz, xsp, xdr, xgr', 'pit, #poly, vel, gan'] };
 function pnlSyn(tab) { let m = /^l(\d)$/.exec(tab);
   if (m) { const k = m[1]; return [`l${k}@, l${k}y, l${k}m, #ldep:${k}`, `l${k}p, l${k}o, #snap, #shape`]; }
@@ -121,7 +122,7 @@ const PNL_CON_M3 = { 0: ['1,11,14,6', '2,12,15,7', '0,13,16,8'], 40: ['11,8,5,2'
 const PNL_CON_SW = { 40: [13, 4, 14], 42: [7, 2, 8], 43: [5], 44: [6], 45: [2, 5, 7], 46: [4], 47: [8, 9] };
 const conRows = f => { const k = f.type === 1 && (f.mode | 0) !== 3 ? '1.0' : f.type, rows = PNL_CON[k], sw = PNL_CON_SW[k] || []; return { rows, sw, m3: PNL_CON_M3[k], ids: rows.flatMap(r => pnlRow(r).cells.map(c => +c.id)).concat(sw) }; };   // ids: every setting the page has
 
-const PNL_SHORT = { Threshold: 'Thresh', Resonance: 'Reso', Frequency: 'Freq', 'Peak reduction': 'Reduction', Emphasis: 'Emph', Lookahead: 'Look', Hysteresis: 'Hyst', Sharpness: 'Sharp', Downsample: 'Rate', 'Pitch spread': 'Pitch ±',
+const PNL_SHORT = { Threshold: 'Thresh', Resonance: 'Reso', Frequency: 'Freq', 'Peak reduction': 'Reduction', Emphasis: 'Emph', Lookahead: 'Look', Hysteresis: 'Hyst', Sharpness: 'Sharp', Downsample: 'Rate', 'Pitch spread': 'Pitch ±', 'Size spread': 'Size ±', 'Tempo lock': 'Lock',
   'Sub drive': 'Drive', 'Split below': 'Below', 'Body oct': 'B oct', 'High-pass': 'HPF', 'Low-pass': 'LPF', Recovery: 'Recov', 'Drop time': 'D time', 'Drop curve': 'D curve', 'Click tone': 'Tone', 'Click length': 'Length', 'Vel → depth': 'Vel', 'Vel → level': 'Vel', 'Vel → tone': 'Vel', 'Att curve': 'A curve',
   'Key track': 'Key', 'Bend range': 'Range', 'Pitch bend': 'Bend', 'Slice start': 'Start', 'Slice end': 'End', 'Loop start': 'Loop', 'Stop time': 'Stop', 'Start time': 'Start', Stereoize: 'Stereo', 'Auto gain': 'Auto', 'True peak': 'TP', 'Ping-pong': 'P-pong',
   Asymmetry: 'Asym', Resolution: 'Res', Algorithm: 'Algo', Overtones: 'Over', Sensitivity: 'Sens', Crossover: 'Above', 'Drive mode': 'Mode', Velocity: 'Vel', Feedback: 'Fdbk', Division: 'Div', 'Bass mult': 'Bass', 'High cut': 'Hi cut', 'Low cut': 'Lo cut', 'High-mid': 'Hi-mid', 'Low-mid': 'Lo-mid',

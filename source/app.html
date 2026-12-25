@@ -1457,7 +1457,7 @@ html[data-px] #view .pxdev{position:relative;flex:1 1 0;min-height:0;display:fle
 html[data-px] #view .pxdev.ch{border-left:calc(9*var(--u)) solid var(--dch);border-right:calc(9*var(--u)) solid var(--dch);padding-left:calc(6*var(--u));padding-right:calc(6*var(--u));background-image:none}
 html[data-px] #view .pxdev.ch::before,html[data-px] #view .pxdev.ch::after{content:'';position:absolute;top:0;bottom:0;width:calc(9*var(--u));background:none;box-shadow:inset calc(-1*var(--u)) 0 0 #000,inset calc(2*var(--u)) 0 0 rgba(255,255,255,.10)}
 html[data-px] #view .pxdev.ch::before{left:calc(-9*var(--u))} html[data-px] #view .pxdev.ch::after{right:calc(-9*var(--u));box-shadow:inset var(--u) 0 0 #000,inset calc(-2*var(--u)) 0 0 rgba(0,0,0,.18)}
-html[data-px] #view .pxdev.rail1{border-top:calc(6*var(--u)) solid #9B9D99;border-bottom:calc(6*var(--u)) solid #9B9D99;padding-top:calc(4*var(--u));padding-bottom:calc(4*var(--u))}
+html[data-px] #view .pxdev.rail1{border-top:calc(6*var(--u)) solid #A8A2B7;border-bottom:calc(6*var(--u)) solid #A8A2B7;padding-top:calc(4*var(--u));padding-bottom:calc(4*var(--u))}
 html[data-px] #view .pxdev.rail2{border-top:calc(18*var(--u)) solid #B7B8B5;padding-top:calc(4*var(--u))}
 html[data-px] #view .pxdev.rail2 .pxttl{position:absolute;top:calc(-18*var(--u));left:calc(6*var(--u));right:calc(6*var(--u));height:calc(18*var(--u));color:#2A2A28}
 html[data-px] #view .pxdev.rail2 .pxttl b{font-size:var(--px-t1)!important}
@@ -1803,7 +1803,7 @@ html[data-surf="soft"][data-rd][data-px] #app .pad{background:#1B1B19!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad:not(.empty){background:#1E1E1C!important}
 html[data-surf="soft"][data-rd][data-px] #app .pad.sel{background:#262624!important}
 /* data-night: the light faceplates take a dark finish of their own, the same layout and print, so nothing glares at night */
-html[data-night] #view .pxdev[data-dev="gr"]{--dpl:#3B3C3A!important;--dlg:#D9DAD5!important;--dbb:#262725!important;--dbi:#D9DAD5!important;--dbo:#D9DAD5!important;--dboi:#141414!important;--dkt:#D9DAD5!important;--dsf:#1E1F1D!important}
+html[data-night] #view .pxdev[data-dev="gr"]{--dpl:#342C40!important;--dlg:#DFD8EA!important;--dbb:#211B29!important;--dbi:#DFD8EA!important;--dbo:#8A6BD2!important;--dboi:#fff!important;--dkt:#DFD8EA!important;--dsf:#16121C!important}
 html[data-night] #view .pxdev[data-dev="sub"]{--dpl:#41413E!important;--dlg:#E4E3DC!important;--dbb:#2B2B29!important;--dbi:#E4E3DC!important;--dbo:#E4E3DC!important;--dboi:#151515!important;--dkt:#E4E3DC!important;--dsf:#252523!important}
 html[data-night] #view .pxdev[data-dev="sample"]{--dpl:#44413B!important;--dlg:#E8E4DA!important;--dbb:#2C2A26!important;--dbi:#E8E4DA!important;--dkt:#E8E4DA!important;--dsf:#2A2824!important}
 html[data-night] #view .pxdev[data-dev="sample"]{--dsb:#869859!important}
@@ -1811,7 +1811,7 @@ html[data-night] #view .pxdev[data-dev="ins"]{border-top-color:#4A4B49!important
 
 html[data-night] #view .pxdev[data-dev="ins"].rail2 .pxttl :is(b,span){color:#D9DAD5!important}
 html[data-night] #view .pxdev[data-dev="fm"]{--dsb:#879A54!important}
-html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#2E2F2D!important;border-bottom-color:#2E2F2D!important}
+html[data-night] #view .pxdev.rail1[data-dev="gr"]{border-top-color:#282131!important;border-bottom-color:#282131!important}
 /* data-skin="desk": a late-90s desktop: window grey, raised bevelled keys, navy for what is selected, the screens stay dark like a media player's */
 /* mock refinements: the screens (pad display, its knobs, scene slots, the mixer's strips) keep a display's own colours inside a skin */
 html[data-surf="soft"][data-px]{--px-bg:#1B1B19!important;--px-pn:#242422!important;--px-pn2:#2E2E2B!important}
@@ -2580,7 +2580,7 @@ async function warmBuiltins(proj) {
 }
 function newStress(two) { if (T.playing) stop(); pushUndo('all'); closeSheet(); toast('Building the stress test…');
   setTimeout(async () => { const np = two ? stress2Project() : stressProject(); await warmBuiltins(np); await projNew(np); renderAll(); toast(two ? 'Stress test 2 loaded: scene 1 is a full mix, scene 2 the worst case' : 'Stress test loaded'); }, 60); }
-const grSrc = p => p && p.src === 'synth' && p.syn && p.syn.eng === 'gr' && p.syn.gr && p.syn.gr.src || null;   // a granular pad's source sound
+const grSrc = p => p && p.src === 'synth' && p.syn && (p.syn.eng === 'gr' || p.syn.eng === 'sfx') && p.syn.gr && p.syn.gr.src || null;   // the sound a granular pad reads, or a sweep brings along
 function ensureBuiltinsFor(proj) { if (proj === P) P.pads.forEach((p, i) => { if (p.drum && (p.src === 'drum' || (p.sample && p.sample.startsWith('d:')))) { p.sample = null; p.sample = drumSampleId(i); } });   // drums are rendered again from their settings
   for (const p of proj.pads) { if (p.sample && p.sample.startsWith('b:')) buildBuiltin(p.sample.slice(2)); const g = grSrc(p); if (g && g.startsWith('b:')) buildBuiltin(g.slice(2)); } }
 function addUserSample(name, sr, ch, data, extra) {
@@ -2596,7 +2596,7 @@ function upgradeSampleRecord(s) {   // v1 stored Float32 channel arrays; v2 stor
   if (s.chans) { const data = interleave(s.chans, s.chans[0].length); return { id: s.id, name: s.name, sr: s.sr, ch: s.chans.length, frames: s.chans[0].length, data, added: 0 }; }
   return null;
 }
-const usedSampleIds = () => { const u = new Set(); for (const sc of P.scenes) for (const k in sc.clips || {}) for (const c of sc.clips[k]) { u.add(c.s); const xk = tfClipKey(P, c); if (xk && SAMPLES.has(xk)) u.add(xk); } for (const p of P.pads) { if (p.sample) u.add(p.sample); if (p.frz) for (const k in p.frz) u.add(p.frz[k]); } for (const k of tableKeys()) if (!k.startsWith('w:')) u.add(k); for (const p of P.pads) { const g = grSrc(p); if (g) u.add(g); if (p.stx && p.wm !== 'Repitch') u.add(p.stx); } return u; };   // your own wavetables travel with the project like samples
+const usedSampleIds = () => { const u = new Set(); for (const sc of P.scenes) for (const k in sc.clips || {}) for (const c of sc.clips[k]) { u.add(c.s); const xk = tfClipKey(P, c); if (xk && SAMPLES.has(xk)) u.add(xk); } for (const p of P.pads) { if (p.sample) u.add(p.sample); if (p.frz) for (const k in p.frz) u.add(p.frz[k]); } for (const k of tableKeys()) if (!k.startsWith('w:')) u.add(k); for (const p of P.pads) { const g = grSrc(p); if (g) u.add(g); const ik = insOf(p); if (ik && ik.startsWith('u:')) u.add(ik); if (p.stx && p.wm !== 'Repitch') u.add(p.stx); } return u; };   // your own wavetables travel with the project like samples
 
 /* ================= storage ================= */
 const DB = { db: null, ok: false,
@@ -2637,7 +2637,7 @@ async function projBoot() {
   return migrate(rec.data); }
 // every sound in use and where: the open song, each project, template and kit, their snapshots, and what undo or the clipboard could bring back
 async function projUses() { const used = new Map(), put = (id, at) => { if (id && !used.has(id)) used.set(id, at); }, add = (p, at) => { if (!p) return;
-    for (const pd of p.pads || []) { put(pd.sample, at); for (const k in pd.frz || {}) put(pd.frz[k], at); if (pd.syn) { if (pd.syn.gr) put(pd.syn.gr.src, at); if (pd.syn.wt) { put(pd.syn.wt.a, at); put(pd.syn.wt.b, at); } } put(pd.stx, at); }
+    for (const pd of p.pads || []) { put(pd.sample, at); for (const k in pd.frz || {}) put(pd.frz[k], at); if (pd.syn) { put(pd.syn.ins, at); if (pd.syn.gr) put(pd.syn.gr.src, at); if (pd.syn.wt) { put(pd.syn.wt.a, at); put(pd.syn.wt.b, at); } } put(pd.stx, at); }
     for (const sc of p.scenes || []) for (const k in sc.clips || {}) for (const c of sc.clips[k]) put(c.s, at); };   // and the recordings on audio tracks
   add(P, P.name || 'this song'); for (const id of usedSampleIds()) put(id, P.name || 'this song');
   for (const m of await DB.all('pmeta')) { const r = await DB.get('projects', m.id); add(r && r.data, m.name); const sn = await DB.get('projects', 'snap:' + m.id); if (sn) sn.list.forEach(x => add(x.data, m.name)); }
@@ -2687,6 +2687,7 @@ let saveTimer = 0;
 function markDirty() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 600); syncKey(); }
 // the song's key, for effects that play in it (the Resonator): sent whenever it changes
 let keySent = ''; function syncKey(force) { if (!P || !P.key) return; const iv = scaleOf(P.key.scale)[1], sig = P.key.root + ':' + iv.join(','); if (sig === keySent && !force) return; keySent = sig; send({ t: 'key', root: P.key.root, iv }); }
+const keyOpt = Q => Q && Q.key ? { root: Q.key.root, iv: scaleOf(Q.key.scale)[1] } : undefined;   // the same for a render off to the side
 function saveNow() { clearTimeout(saveTimer); if (typeof SB !== 'undefined' && SB.keep) { saveTimer = setTimeout(saveNow, 1500); return; }   // a sound being tried in the browser is never saved: the save waits until it's loaded or put back
   if (P) { projSave(); abTouched(); } }
 function savePrefs() { try { localStorage.setItem('tt-skin', pxSkinOf(UI.pxSkin)); } catch (e) {}   // the splash is chosen before anything else loads
@@ -2765,7 +2766,7 @@ function ensureTable(key) { engineTidy(); if (!key || ENG.sent.has('T' + key) ||
 function ensureSample(id, now) { engineTidy(); if (!id || !ENG.node) return; if (!ENG.sent.has(id)) { const s = SAMPLES.get(id); if (!s || s.wt) return; ENG.sent.add(id); upAdd({ k: 's', id, s, off: 0 }); } if (now) upFlush(new Set([id])); }
 function syncScene(i) { const sc = P.scenes[i]; send({ t: 'scene', i, v: sc }); if (typeof drumNotesSoon === 'function' && P.pads.some(p => p.src === 'drum' && p.drum && isLayered(p.drum))) drumNotesSoon(); for (const k in sc.notes) for (const n of sc.notes[k]) if (n.f) delete n.f; }
 // instruments: decoded on first use, zone table to the engine, then the sample
-function ensureIns(key) { if (!key || !key.startsWith('i:')) return; if (!SAMPLES.has(key)) { const s = insSample(key); if (!s) return; SAMPLES.set(key, s); }
+function ensureIns(key) { if (!key) return; if (!SAMPLES.has(key)) { if (key.startsWith('n:')) { if (!INSW.has(key)) insFetch(key).then(ok => { if (ok) insArrived(key); }); return; } const s = insSample(key); if (!s) return; SAMPLES.set(key, s); }
   if (ENG.node && !ENG.sent.has('Z' + key)) { send({ t: 'ins', key, zones: insZones(key) }); ENG.sent.add('Z' + key); } ensureSample(key); }
 const insOf = p => p && p.src === 'synth' && p.syn && p.syn.eng === 'ins' && p.syn.ins || null;
 // Normalise (an edit, never applied to the file): the peak of the pad's region, from a per-sample map of block peaks made once
@@ -2851,7 +2852,7 @@ addEventListener('pointerdown', e => { try { const el = e.target && e.target.clo
   trail((UI.sheet ? 'sheet ' + (UI.sheetCur ? UI.sheetCur.title : '') + ' · ' : (UI.view || '') + ' · ') + lab); } catch (err) {} }, true);
 let lastTrip = 0;
 function onEngine(m) {
-  if (m.t === 'pos') {
+  if (m.t === 'pos') { if (m.gv) grTake(m);
     if (m.playing || m.voices || m.pk[0] > 1e-5 || m.pk[1] > 1e-5) lastAct = Date.now();   // (sound keeps audio awake; only what a meter can show keeps the screen drawing)
     if (m.playing || m.voices || m.pk[0] > 1e-3 || m.pk[1] > 1e-3) wake();
     REP.time = m.time; REP.playing = m.playing; REP.pos = m.pos;
@@ -2878,12 +2879,13 @@ function onEngine(m) {
 let modWait = null;
 function getModule() { return modWait || (modWait = (async () => wasmModule = await WebAssembly.compile(await engineBytes()))().catch(e => { modWait = null; throw e; })); }   // compiled once, however many ask for it at the same time
 async function renderOffline(order, tail, tap, onProgress, opts = {}) {
+  const all = (opts.P || P).pads; await insAll(all); { const no = all.findIndex((p, i) => { const k = insOf(p); return k && k.startsWith('n:') && !SAMPLES.has(k) && order.some(o => { const n = ((opts.P || P).scenes[o.scene] || {}).notes; return n && n[i] && n[i].length; }); }); if (no >= 0) throw new Error(insName(insOf(all[no])) + ' couldn’t be fetched'); }   // never a file with an instrument missing from it
   const mod = await getModule(), samples = new Map();
   for (const id of usedSampleIds()) { const s = SAMPLES.get(id); if (s) samples.set(id, s); }
   for (const p of (opts.P || P).pads) if (p.nv) for (const k in p.nv) { const s = SAMPLES.get(p.nv[k]); if (s) samples.set(p.nv[k], s); }   // layered drums' per-note renders
   const tables = new Map(); for (const k of tableKeys()) { const t = tableFor(k); if (t) tables.set(k, t); }
   const zones = new Map(); for (const p of (opts.P || P).pads) { const k = insOf(p); if (k && !zones.has(k)) { const z = insZones(k); if (z) { zones.set(k, z); const s = SAMPLES.get(k); if (s) samples.set(k, s); } } }   // instruments need their zones too
-  return tfRenderOffline(mod, opts.P || P, samples, { sr: opts.sr || 48000, order, tail, tap, onProgress, tables, stem: opts.stem, maxSec: opts.maxSec, time: opts.time, zones });
+  return tfRenderOffline(mod, opts.P || P, samples, { sr: opts.sr || 48000, order, tail, tap, onProgress, tables, stem: opts.stem, maxSec: opts.maxSec, time: opts.time, zones, key: keyOpt(opts.P || P) });
 }
 /* A pad's drawing, rendered off to the side. Rendering a note offline is real engine work (a fresh engine, the project, the pad's sounds),
    and done on the page it held up the screen and the hands for a moment each time: knob turns and taps hitched while the pads' faces
@@ -2926,7 +2928,7 @@ async function renderPadArt(pi, Q, o) {
   for (const k of need) if (SAMPLES.has(k)) sk.add(k);
   for (const k of tk) if (!k.startsWith('w:') && SAMPLES.has(k)) sk.add(k);
   const ik = insOf(p); if (ik) zk.push(ik);
-  const opts = { sr: o.sr, order: o.order, tail: o.tail, tap: o.tap, maxSec: o.maxSec };
+  const opts = { sr: o.sr, order: o.order, tail: o.tail, tap: o.tap, maxSec: o.maxSec, key: keyOpt(Q) };
   const w = rendWorker();
   if (!w) { const samples = new Map(), tables = new Map(), zones = new Map();
     for (const k of sk) samples.set(k, SAMPLES.get(k)); for (const k of tk) { const t = tableFor(k); if (t) tables.set(k, t); } for (const k of zk) { const z = insZones(k); if (z) zones.set(k, z); }
@@ -2941,7 +2943,7 @@ async function renderPadArt(pi, Q, o) {
   return new Promise((ok, no) => { RENDW.cb.set(id, [ok, no]);
     try { w.postMessage({ id, mod, P: Q, sk: [...sk], tk, zk, s, t, z, clear, opts }); } catch (e) { RENDW.cb.delete(id); RENDW.sent.clear(); no(e); } });
 }
-function audition(pi, semi = 0) { if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
+function audition(pi, semi = 0) { const wait = insOf(P.pads[pi]); if (wait && wait.startsWith('n:') && !SAMPLES.has(wait)) SFB.want = { pi, key: wait, at: Date.now() }; if (!ENG.node) return; const pad = P.pads[pi]; if (hasSound(pad)) { ensureSample(pad.sample); if (UPQ.jobs.length) upFlush(padNeeds(pi)); send({ t: 'hit', pad: pi, semi, vel: .8, gate: .25, tag: 0 }); } }
 function previewSample(id) { ensureAudio(); ENG.heard.set(id, Date.now()); ensureSample(id, true); send({ t: 'preview', key: id }); }
 
 /* ================= transport ================= */
@@ -4101,6 +4103,17 @@ async function deviceTest() { if (DEVTEST.running) return; DEVTEST.running = tru
 // What's new: newest first, in plain words. Add an entry with every update that people would notice.
 // What’s new: one short line per change, essentials only, shipped features only.
 const CHANGES = [
+  ['2026-12-25b', [
+    'Instrument: open any SoundFont (.sf2 or .sf3) and tap its sounds to hear them. The one you keep goes into the song.',
+    'Instrument: 93 new sounds. Each one loads when you pick it, so the first time needs a connection.',
+    'Sweep: pitch, filter, level and speed are lines you draw.',
+    'Sweep: stacked saws, chords, an endless climb, wind and metal, or a sound of yours, stretched or reversed.',
+    'Sweep: stutters that speed up, new hits, 23 new presets, and Shuffle, which makes a new sound with every tap.',
+    'Granular: every grain shows on the screen as it plays. Drag on the sound for position and spray, on the grains for size and density.',
+    'Granular: Travel crosses a loop in time with the song. Pitch spread can land on octaves, fifths or notes in your key. 8 new presets.',
+    'The Resonator follows the song’s key in exports too.',
+    'Songs you already have keep their sounds.',
+  ]],
   ['2026-12-25', [
     'Keys tab: piano keys down the left side. Tap one to hear it.',
     'Consoles: Drive pushes the input stage, and the level stays put as you turn it. Each console breaks up its own way.',
@@ -4317,7 +4330,7 @@ function openAbout() { openSheet('About', card => { const st = h('div', 'stack')
   { const lg = h('div', 'ttlogo', '<i></i>'); lg.setAttribute('role', 'img'); lg.setAttribute('aria-label', 'TurboTrack 2000'); st.append(lg); }
   st.append(h('div', 'sec', 'Your work'), h('p', 'note', 'Everything stays on this device. TurboTrack 2000 never sends your work or anything about you anywhere: no accounts, no tracking, no ads. Back up from Projects.'));
   st.append(h('div', 'sec', 'Made with AI, no AI inside'), h('p', 'note', 'TurboTrack 2000 was written with the help of an AI coding assistant. The app itself has no AI in it: no AI models, no generated music or sounds, and nothing sent online. Every sound comes from its synths, samples and effects, the way any instrument makes them, and every note is yours.'));
-  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · The mixer’s Drive: Airwindows by Chris Johnson (MIT) · Fonts: the Desktop finish’s pixel face from FontsArena (SIL Open Font License); in the Classic finish, Clio Sans 97 and Clio Text 84, and some of its buttons and marks, from clio.css (MIT) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licenses: github.com/sshaylerr/trackfill'));
+  st.append(h('div', 'sec', 'Built with'), h('p', 'note', 'MP3 encoding: lamejs (LGPL-3.0), unmodified · Time stretch: Signalsmith Stretch (MIT) · The mixer’s Drive: Airwindows by Chris Johnson (MIT) · Instruments: MuseScore General by S. Christian Collins, Frank Wen, Michael Cowgill and others (MIT) · Ogg Vorbis: stb_vorbis by Sean Barrett (public domain) · Fonts: the Desktop finish’s pixel face from FontsArena (SIL Open Font License); in the Classic finish, Clio Sans 97 and Clio Text 84, and some of its buttons and marks, from clio.css (MIT) · Sampled instruments: VCSL and VSCO 2 Community Edition (CC0) · Source and licenses: github.com/sshaylerr/trackfill'));
   const g = h('div', 'g2'); g.append(btn('Engine check…', () => { closeSheet(); openDiag(); })); st.append(g); }); }
 function openDiag() {
   openSheet('Engine check', async card => { const box = h('div', 'diag'); box.append(h('p', 'note', 'Checking this device…')); card.append(box);

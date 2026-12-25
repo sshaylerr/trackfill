@@ -25,6 +25,22 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The other parts carry theirs beside them: js/vendor/LAME-LICENSE.txt (lamejs, LGPL-3.0), the head of
+MuseScore General (HQ), the sound bank the app's instruments are cut from (web/snd, tools/instruments/bank.cjs)
+Its waves were cut, shortened and squeezed again; nothing in them was made new.
+
+MIT License (parts public domain or CC0)
+
+Copyright (c) 2018-2021 S. Christian Collins (adaptation for MuseScore_General)
+Copyright (c) 2014-2017 Michael Cowgill (Fluid R3 Mono)
+Copyright (c) 2002 Ethan Winer (Temple Blocks)
+Copyright (c) 2016 Michael Schorsch (Drumline Cymbals)
+Copyright (c) 2000-2002, 2008 Frank Wen (Fluid R3)
+Copyright (c) 2008 Toby Smithe, 2018-2021 mirabilos (Debian packaging)
+CC0 or public domain: MuseScore Drumline by S. Christian Collins and Amir Oosman; the Splendid Grand piano; Versilian Community Sample
+Library and VSCO 2 Community Edition by Sam Gossner, Simon Dalzell and Elan Hickler
+
+The same permission and disclaimer as above.
+
+The other parts carry theirs beside them: dsp/third/stb_vorbis.c (Ogg Vorbis decoding, Sean Barrett and others, public domain or MIT), js/vendor/LAME-LICENSE.txt (lamejs, LGPL-3.0), the head of
 js/vendor/signalsmith-stretch.js (Signalsmith Stretch, MIT), fonts/OFL-pxsys.txt and fonts/MIT-clio-sans-97.txt
-(the typefaces). The sampled instruments are CC0.
+(the typefaces). The first set of sampled instruments is CC0.

@@ -46,7 +46,7 @@ function rig(setup) {
     if (patch.eng === 'ins') { const smp = IN.insSample(patch.ins); r.host.msg({ t: 'ins', key: patch.ins, zones: IN.insZones(patch.ins) }); r.host.msg({ t: 'sample', key: patch.ins, data: smp.data, frames: smp.frames, ch: 1, sr: smp.sr }); r.host.msg({ t: 'project', P: r.Q }); }
     r.host.msg({ t: 'hit', pad: 20, semi: 0, vel: .8, tag: 9 }); return r.run(3, 0); };
   const groups = [['Analog', SP.SYN_INIT, SP.SYN_PRESETS], ['FM', SP.SYN_FM_INIT, SP.FM_PRESETS], ['Wavetable', SP.SYN_WT_INIT, SP.WT_PRESETS], ['Granular', SP.SYN_GR_INIT, SP.GR_PRESETS],
-    ['Sub', SP.SYN_SU_INIT, SP.SU_PRESETS], ['Instrument', SP.SYN_IN_INIT, SP.IN_PRESETS], ['FX', SP.SYN_FX_INIT, SP.SFX_PRESETS]];
+    ['Sub', SP.SYN_SU_INIT, SP.SU_PRESETS], ['Instrument', SP.IN_OLD_PRESETS[1], SP.IN_OLD_PRESETS], ['FX', SP.SYN_FX_INIT, SP.SFX_PRESETS]];
   const all = [];
   for (const [gn, init, pres] of groups.filter(g => !process.env.ONLY || g[0] === process.env.ONLY)) { const ini = synth(SP.synPatch(init)); const v = []; for (const pr of pres || []) { const r = synth(SP.synPatch(pr), { voice: pr.voice || 'poly' }); v.push([pr.n, db(r.pk), db(r.st)]); all.push([gn + ' · ' + pr.n, db(r.pk), db(r.st), pr.eng || 'analog', pr.n, SP.synPatch(pr).p.gan || 0]); }
     const pk = v.map(q => q[1]).sort((a, b) => a - b), md = pk[pk.length >> 1];
@@ -57,5 +57,5 @@ function rig(setup) {
   console.log('\nbuilt-in sounds (peak dBFS)');
   const sp = s => { let p = 0; for (let i = 0; i < s.data.length; i++) p = Math.max(p, Math.abs(s.data[i])); return db(p / 32768); };
   const kp = [...kit].filter(([k]) => k !== 'noise').map(([k, s]) => [k, sp(s)]).sort((a, b) => a[1] - b[1]); console.log('  kit: ', kp.length, 'sounds, peak', f1(kp[0][1]), '..', f1(kp[kp.length - 1][1]), ' quietest:', kp.slice(0, 4).map(q => q[0] + ' ' + f1(q[1])).join(', '));
-  const ip = IN.insList().map(i => [i.n, sp(IN.insSample(i.key))]).sort((a, b) => a[1] - b[1]); console.log('  instruments:', ip.length, 'peak', f1(ip[0][1]), '..', f1(ip[ip.length - 1][1]), ' quietest:', ip.slice(0, 4).map(q => q[0] + ' ' + f1(q[1])).join(', '));
+  const ip = IN.insOldList().map(i => [i.n, sp(IN.insSample(i.key))]).sort((a, b) => a[1] - b[1]); console.log('  instruments:', ip.length, 'peak', f1(ip[0][1]), '..', f1(ip[ip.length - 1][1]), ' quietest:', ip.slice(0, 4).map(q => q[0] + ' ' + f1(q[1])).join(', '));
 })();

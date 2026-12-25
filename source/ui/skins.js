@@ -9,7 +9,7 @@ const SKINS = {
   wt: { tag: 'Morphing VA', knob: 'vk', sw: 'box', screen: { bg: '#b5d34e', bg2: '#94bb32', ink: '#14200a', trace: '#16240a', mute: '#2b3d12', dim: '#4f6a18', line: 'rgba(22,36,10,.16)', accent: '#0d1606', font: 'DotGothic16', fs: 1.1 } },
   gr: { tag: 'Cloud processor', knob: 'knurl', sw: 'lever', screen: { bg: '#000000', ink: '#e8fffb', trace: '#2fe0b0', mute: '#8fb9b2', dim: '#3b4a48', line: '#17211f', accent: '#2fe0b0', font: 'Space Mono', fs: .95 } },
   sub: { tag: 'Bass voice', knob: 'cap', sw: 'slide', screen: { bg: '#0a0505', ink: '#ff3b24', trace: '#ff3b24', mute: '#ec5a40', dim: '#4a1510', line: '#2a0d0a', accent: '#ffb02e', font: 'Share Tech Mono', fs: 1.15, glow: 3, glowCol: 'rgba(255,42,16,.9)' } },
-  ins: { tag: 'Sound module', knob: 'alu', sw: 'box', cats: true, screen: { bg: '#041a19', bg2: '#021010', ink: '#6ff7e6', trace: '#6ff7e6', mute: '#62d8c8', dim: '#1f5a53', line: 'rgba(111,247,230,.12)', accent: '#6ff7e6', font: 'Iceland', fs: 1.5, glow: 3, glowCol: 'rgba(63,240,220,.8)' } },
+  ins: { tag: 'Sound module', knob: 'alu', sw: 'box', screen: { bg: '#041a19', bg2: '#021010', ink: '#6ff7e6', trace: '#6ff7e6', mute: '#62d8c8', dim: '#1f5a53', line: 'rgba(111,247,230,.12)', accent: '#6ff7e6', font: 'Iceland', fs: 1.5, glow: 3, glowCol: 'rgba(63,240,220,.8)' } },
   sfx: { tag: 'Sweep generator', knob: 'flat', sw: 'slide', play: true, screen: { bg: '#000000', ink: '#ffffff', trace: '#2d6bff', mute: '#9c9c9c', dim: '#4a4a4a', line: '#1a1a1a', accent: '#ff5a1f', font: '"Press Start 2P"', fs: .72, pixel: true } } };
 const synSkin = pi => null;   // the faceplates are retired (2026-11-28): every engine plays on the one instrument. SKINS keeps cats and play, which aren't looks
 let CTL_SKIN = null;   // while a faceplate builds its controls, every knob on it takes its knob
@@ -57,8 +57,3 @@ function skinSwitch(kind, opts) {   // returns selEl's paint(sw, i)
 
 /* the extras */
 function skinJacks(sk) { const j = h('div', 'jacks'); j.setAttribute('aria-hidden', 'true'); j.innerHTML = sk.jacks.map(n => `<span><i></i>${esc(n)}</span>`).join(''); return j; }
-function insCats(pi) {   // jump between kinds of instrument: a tap moves to the next one of that kind
-  const S = synOf(pi), cur = (insList().find(x => x.key === S.ins) || {}).g, row = h('div', 'drchips cats');
-  for (const grp of INS_GROUPS) row.append(btn(esc(grp), () => { const items = insList().filter(x => x.g === grp); if (!items.length) return; const at = items.findIndex(x => x.key === S.ins), it = items[(at + 1) % items.length];
-    const pr = IN_PRESETS.find(p => p.ins === it.key); if (pr) applySynthPreset(pi, pr); else { pushUndo('pad:' + pi); touchPad(pi); S.ins = it.key; syncPad(pi); markDirty(); renderView(); audition(pi); } }, 'pchip' + (grp === cur ? ' on' : '')));
-  return row; }

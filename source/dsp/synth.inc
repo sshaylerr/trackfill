@@ -15,14 +15,21 @@ enum { NFXR = 16 };
 struct Grain { double pos; float inc, t, len, gl, gr; i32 on; };
 enum { NGRAIN = 24, GRAIN_CAP = 128 };
 struct Zone { float root, lo, hi, vlo, vhi, g; u32 st, en, ls, le; };
-enum { NZONE = 48 };
+enum { NZONE = 512, NIL = 8, NZM = 6 };   // how many zones an instrument can have, how many of them one note can play at once, and how many rules a zone can have
+struct Patch; struct SVoice; struct Samp;
+// the rest of a zone from a sound bank (dsp/layers.inc). Where in its wave it begins, side, tuning, key follow, level (delay, rise, hold, fall, floor), low-pass, and a second shape's reach over filter and pitch; loop: 0 none, 1 always, 3 until let go.
+// Its rules: what velocity or the key does to one of these
+struct ZoneX { float so, pl, pr, tn, scl, dl, at, ho, de, su, fc, q, mf, mp, mdl, mat, mho, mde, msu; i32 lm, nm; struct { i32 d, a, b; float k; } m[NZM]; };
+struct ILay { double p; float g, k, s1, s2; i32 z, wr, done; ZoneX x; };   // one of a note's zones: where it is, its level, its filter, and its settings once the rules have been applied
 // FX engine's Space: a small four-line feedback delay network per pad, shared by its voices (made only when a pad first uses it)
 enum { XRV_N = 4, XRV_MAX = 4096, XAPL = 1024 };
 struct XVerb { float d[XRV_N][XRV_MAX]; float ap[2][XAPL]; float lp[XRV_N], sL[MAXN], sR[MAXN]; i32 w, aw[2], quiet, live; };
 struct Patch {
   float cn[NSP], cv[NSP];   // each setting as it was last worked out, and what it came to (spP)
-  i32 isid, inz; Zone iz[NZONE];   // instrument: one sample, its zones
-  i32 gsrc;    // granular source (an engine sample id; 0: none)
+  i32 isid, inz; Zone* iz;   // instrument: one sample, its zones
+  ZoneX* izx; i32 ilon;   // the rest of them, for an instrument from a sound bank (dsp/layers.inc)
+  i32 gsrc;    // granular source, or the sound a sweep brings along (an engine sample id; 0: none)
+  float* xln; i32 xlk;   // Sweep: its drawn lanes (pitch, filter, level, speed; made when first drawn), and a bit for each one there is
   i32 wt[2];   // wavetable ids for oscillators A and B (0: none)
   float p[NSP]; float lfo[4][LFOT]; Route r[NROUTE]; i32 nr, on, mode, poly; float glide;
   float gph[4], gval[4];            // free-running LFOs: one shared phase per pad
@@ -49,9 +56,11 @@ struct SVoice {
   i32 ost[4]; float oev[4], oet[4], oef[4], oamp[4];
   // Sub engine: time since the note began (pitch drop), phase, crossover low-pass (clean sub, mono) and high-pass + tone (per channel), click
   u32 suph; float sut, slo[4], shi[2][4], sto[2][2], ckz; i32 ckn;
-  i32 izn, idone, iwr[2]; double ipos[2]; float ilp[2];
+  i32 izn, idone, iwr[2]; double ipos[2]; float ilp[2]; i32 iln; float ilt; ILay il[NIL];
   // FX engine: sweep clock and raw progress, motion phase, level, tone phases (unison) and sub, noise colour and band filters, wobble filter, grit hold, the hit
-  u32 xop[4], xsub; float xt, xx, xwp, xg, xnl[2], xnh[2], xbz[2][2], xwz[2][2], xq[2], xht, xhp, xhz[2][2]; i32 xhc, xpend, xend, xhit;   // Instrument: zone, read positions (second one for Width), velocity tone filter
+  u32 xop[16], xsub; float xt, xx, xwp, xg, xnl[2], xnh[2], xbz[2][2], xwz[2][2], xq[2], xht, xhp, xhz[2][2]; i32 xhc, xpend, xend, xhit;   // Instrument: zone, read positions (second one for Width), velocity tone filter
+  // the Sweep's later layers: motion steps, time since the end, pan; its sound (position, grains, how long it has played); wind, crackle and metal; the filters of tone and sound, the jet's delay
+  float xwr, xta, xpn, xwd[2], xws[2], xwc, xnp, xns[2], xtz[2][2], xsz[2][2], xjd, xsv; double xsp[4]; float xst[4]; u32 xmp[6]; i32 xwn, xsd, xsw;
   i32 os; HP1 od; Jump syj[MAXUNI]; float flx[2], g0, oinc[4], ff2[MAXUNI][2];   // at twice the rate, and its way back down; jumps being smoothed (hard sync); the drive's last input; the filter's last cutoff; the FM operators' steps; two more samples of feedback
   float cmb[2][CMB]; i32 cw;
 };
@@ -72,6 +81,7 @@ static inline float spPhys(i32 i, float n) {   // must match tfSynPhys in host.j
 }
 // the same, worked out again only when it has moved: most stand still from block to block
 static inline float spP(Patch* P, i32 i, float n) { if (n == P->cn[i]) return P->cv[i]; const float v = spPhys(i, n); P->cn[i] = n; P->cv[i] = v; return v; }
+static void layStart(Patch* P, SVoice* v, const Samp* S, float semi);
 static Patch* patch(i32 pad) {
   if (pad < 0 || pad >= NPAD) return 0;
   if (!pat[pad]) { pat[pad] = (Patch*)tf_malloc(sizeof(Patch)); if (!pat[pad]) return 0; zero(pat[pad], sizeof(Patch)); pat[pad]->rng = 0x9e3779b9u + pad; pat[pad]->poly = 8; for (i32 i = 0; i < NSP; i++) pat[pad]->cn[i] = -1.f; }
@@ -80,9 +90,12 @@ static Patch* patch(i32 pad) {
 EX void tf_syn_on(i32 pad, i32 on) { Patch* P = patch(pad); if (P) { P->on = on & 1; P->gen = (on >> 8) & 15; } if (!on) for (i32 v = 0; v < NSV; v++) if (sv[v].on && sv[v].pad == pad) sv[v].on = 0; }
 EX void tf_syn_param(i32 pad, i32 i, float v) { Patch* P = patch(pad); if (P && i >= 0 && i < NSP) P->p[i] = sane(v, 0.f, 1.f, 0.f); }
 EX float* tf_syn_lfo(i32 pad, i32 k) { Patch* P = patch(pad); return P && k >= 0 && k < 4 ? P->lfo[k] : 0; }
+enum { XLN = 257 };
+EX float* tf_syn_lane(i32 pad, i32 k) { Patch* P = patch(pad); if (!P || k < 0 || k > 3) return 0; if (!P->xln) { P->xln = (float*)tf_malloc(4 * XLN * sizeof(float)); if (!P->xln) return 0; zero(P->xln, 4 * XLN * sizeof(float)); } return P->xln + k * XLN; }
+EX void tf_syn_lanes(i32 pad, i32 mask) { Patch* P = patch(pad); if (P) P->xlk = P->xln ? mask & 15 : 0; }
 EX void tf_syn_ins(i32 pad, i32 sid, i32 nz) { Patch* P = patch(pad); if (!P) return; P->isid = sid > 0 && sid < NSAMP && samp[sid].d ? sid : 0; P->inz = nz < 0 ? 0 : (nz > NZONE ? NZONE : nz); }
 EX void tf_syn_zone(i32 pad, i32 k, float root, float lo, float hi, float vlo, float vhi, u32 st, u32 en, u32 ls, u32 le, float g) { Patch* P = patch(pad); if (!P || k < 0 || k >= NZONE) return;
-  Zone* z = &P->iz[k]; z->root = root; z->lo = lo; z->hi = hi; z->vlo = vlo; z->vhi = vhi; z->st = st; z->en = en; z->ls = ls; z->le = le; z->g = sane(g, 0.f, 8.f, 1.f); }
+  if (!P->iz) { P->iz = (Zone*)tf_malloc(NZONE * sizeof(Zone)); if (!P->iz) return; zero(P->iz, NZONE * sizeof(Zone)); } Zone* z = &P->iz[k]; z->root = root; z->lo = lo; z->hi = hi; z->vlo = vlo; z->vhi = vhi; z->st = st; z->en = en; z->ls = ls; z->le = le; z->g = sane(g, 0.f, 8.f, 1.f); }
 EX void tf_syn_voice(i32 pad, i32 mode, i32 poly, float glide) { Patch* P = patch(pad); if (!P) return; P->mode = mode < 0 || mode > 2 ? 0 : mode; P->poly = poly < 1 ? 1 : (poly > NSV ? NSV : poly); P->glide = sane(glide, 0.f, 10.f, 0.f); }
 EX void tf_syn_routes(i32 pad, i32 n) { Patch* P = patch(pad); if (!P) return; P->nr = n < 0 ? 0 : (n > NROUTE ? NROUTE : n); for (i32 i = 0; i < NSP; i++) P->used[i] = 0; P->srcUsed = 0; }
 EX void tf_syn_route(i32 pad, i32 k, i32 src, i32 dst, float amt, i32 curve, i32 via) {
@@ -139,7 +152,7 @@ EX i32 tf_syn_note(i32 pad, i32 delay, float semi, float vel, float gate, i32 ta
   v->semiT = semi; v->semi = (mode >= 1 && hadPrev && P->glide > 0.f) ? from : semi; v->vel = sane(vel, 0.f, 1.f, .8f);
   v->rnd = frnd(&P->rng); P->alt = !P->alt; v->alt = P->alt ? 1.f : -1.f;
   for (i32 i = 0; i < NSP; i++) v->m[i] = P->p[i];
-  if (isFxEng(P)) { xEnv(v->m); for (i32 u = 0; u < 4; u++) v->xop[u] = phU((frnd(&svRng) + 1.f) * 0.5f); v->xsub = phU((frnd(&svRng) + 1.f) * 0.5f); }   // stacked voices start scattered, so they never add up in phase
+  if (isFxEng(P)) { xEnv(v->m); for (i32 u = 0; u < 4; u++) v->xop[u] = phU((frnd(&svRng) + 1.f) * 0.5f); for (i32 u = 4; u < 16; u++) v->xop[u] = v->xop[u & 3] + (u32)u * 2654435769u; v->xsub = phU((frnd(&svRng) + 1.f) * 0.5f); }   // stacked voices start scattered, so they never add up in phase
   // start phases: each oscillator's own setting, scattered per note (and per unison voice) by Random
   const float rph = P->p[SP_RPH]; auto st = [&](float base, i32 fj) { const float r = P->p[fj] > 0.5f ? 1.f : rph; float x = base + (r > 0.f ? r * (frnd(&svRng) + 1.f) * 0.5f : 0.f); return x - floorf_(x); };   // Free (fj) starts that oscillator anywhere
   const i32 PHO[3] = { SP_O1H, SP_O2H, SP_O3H }, PHW[2] = { SP_WA9, SP_WB9 }, PHF[4] = { SP_F1H, SP_F2H, SP_F3H, SP_F4H };
@@ -156,7 +169,8 @@ EX i32 tf_syn_note(i32 pad, i32 delay, float semi, float vel, float gate, i32 ta
   { const i32 so = disc(P->p[SP_SBO], 3); v->sph = phU(st(P->p[SP_O1H] * (so == 2 ? 0.25f : so == 1 ? 0.5f : 1.f), SP_O1J)); }   // the sub runs 0, 1 or 2 octaves under osc 1: the same share of its phase keeps them lined up
   for (i32 k = 0; k < 4; k++) { v->lph[k] = P->p[SP_L1P + k * 6]; v->ldone[k] = 0; }
   if (disc(P->p[SP_SUP], 2)) v->suph = phU((frnd(&svRng) + 1.f) * 0.5f);
-  v->izn = -1; if (P->isid && P->inz) {   // instrument: the zone for this key and velocity (or the nearest root), started at Start
+  v->izn = -1; v->iln = 0; if (!P->iz) {} else if (P->isid && P->inz && P->ilon) layStart(P, v, &samp[P->isid], semi);
+  else if (P->isid && P->inz) {   // instrument: the zone for this key and velocity (or the nearest root), started at Start
     const Samp* S = &samp[P->isid]; float best = 1e9f; const float vv = sane(vel, 0.f, 1.f, .8f);
     for (i32 k = 0; k < P->inz; k++) { const Zone* z = &P->iz[k]; const i32 inV = vv >= z->vlo - 1e-4f && vv <= z->vhi + 1e-4f; if (!inV) continue;
       const float d = (semi >= z->lo && semi <= z->hi) ? -1.f : fabsf_(semi - z->root); if (d < best) { best = d; v->izn = k; } }
@@ -479,6 +493,17 @@ static void runWT(SVoice* v, const WtB& b, const UniB& B) {
     if ((b.on & 2) && b.w[1] >= 6) wtBoth(v, b, u, B.dm[u], n); else for (i32 o = 1; o >= 0; o--) { if ((b.on >> o) & 1) wtRun(v, b, o, u, B.dm[u], o == 0 && (b.on & 2) ? wtY[1] : 0, n); else v->wlast[o][u] = 0.f; }
     for (i32 o = 1; o >= 0; o--) if ((b.on >> o) & 1) { const f4 gl = f4s(b.lvl[o] * B.gl[u]), gr = f4s(b.lvl[o] * B.gr[u]); for (i32 i = 0; i < n; i += 4) { const f4 y = ld4(wtY[o] + i); st4(soL + i, ld4(soL + i) + y * gl); if (B.st) st4(soR + i, ld4(soR + i) + y * gr); } } } }
 
+// Granular: what the screen draws. One pad's grains as they start: where in the sound (0-1), semitones off the note, speed (minus: backwards), length in seconds, side, level, how far into the block, the playhead
+static i32 gwPad = -1, gwN = 0; static float gwR[64][8];
+EX void tf_syn_gwatch(i32 pad) { gwPad = pad; gwN = 0; } EX i32 tf_syn_gcount() { const i32 n = gwN; gwN = 0; return n > 64 ? 64 : n; } EX float* tf_syn_gev() { return gwR[0]; }
+// a grain's own pitch, put on a note: the nearest octave, octave or fifth, or note of the song's key
+static u32 kyMask = 0xfff; EX void tf_syn_key(i32 mask) { kyMask = mask & 0xfff ? mask & 0xfff : 0xfff; }
+static float grSnap(i32 how, float st, float note) {
+  if (how == 1) return 12.f * floorf_(st / 12.f + 0.5f);
+  if (how == 2) { static const float F[5] = { -12.f, -5.f, 0.f, 7.f, 12.f }; float b = 0.f, d = 99.f; for (i32 i = 0; i < 5; i++) if (fabsf_(st - F[i]) < d) { d = fabsf_(st - F[i]); b = F[i]; } return b; }
+  if (fabsf_(st) < 0.5f) return 0.f; const i32 n0 = (i32)floorf_(note + 0.5f) + 120, t = (i32)floorf_(note + st + 0.5f) + 120, way = st < 0.f ? -1 : 1;
+  for (i32 k = 0; k < 12; k++) { if (t - way * k >= 0 && (kyMask >> ((t - way * k) % 12)) & 1) return (float)(t - way * k - n0); if ((kyMask >> ((t + way * k) % 12)) & 1) return (float)(t + way * k - n0); } return 0.f; }   // semi 0 is a C, and so is note 0 here (120 = ten octaves up, to stay above zero)
+
 // Granular: windowed reads of the source, each with its own pitch, direction and pan
 static NOINL void runGrains(SVoice* v, const Samp* S, float norm, float shape, const UniB& B) {
   static float y[SBUF]; const double fr = S->frames; const float* sn = fmTab[0][0]; const float is = 0.5f / shape; const i32 n = B.n;
@@ -521,31 +546,9 @@ static NOINL void runSub(SVoice* v, const SubB& b, const UniB& B) {
   if (b.cka > 0.0005f) for (i32 i = 0; i < n && v->ckn < 2400; i++, v->ckn++) { const float e = fexp(-(float)v->ckn * (1.f / (0.0035f * SR))); v->ckz += (((v->ckn < 12 ? 2.f : 0.f) + frnd(&svRng)) * e - v->ckz) * b.ckc; soX[i] += v->ckz * b.cka * 0.7f; } }   // click: a trigger pulse and a noise burst, low-passed by Click tone
 
 // FX: tone (unison, sub), noise through its travelling band, the wobble filter, level, drive and grit
-struct FxB { i32 w, u, nf, mo, hold; float inc, tl, sub, nl, nlp, nhp, g0, g1, nw, nc, bg, bk, wg, dg, dn, q, dm[4], pl[4], pr[4]; const float* t[4]; };
-static NOINL void runFx(SVoice* v, const FxB& b, i32 i0, i32 n, i32 N) {
-  if (b.tl > 0.0005f) { for (i32 u = 0; u < b.u; u++) { const u32 d = phU(b.inc * b.dm[u]); addOsc(b.w, b.t[u], v->xop[u], d, 0.3f, b.pl[u], b.pr[u], soL, soR, n, 1); v->xop[u] += d * (u32)n; }
-    if (b.sub > 0.f) { const u32 d = phU(b.inc * 0.5f); addSin(v->xsub, d, b.sub, b.sub, soL, soR, n, 1); v->xsub += d * (u32)n; } }
-  if (b.nl > 0.0005f) { f2 nl = ld2(v->xnl), nh = ld2(v->xnh), z0 = { v->xbz[0][0], v->xbz[1][0] }, z1 = { v->xbz[0][1], v->xbz[1][1] }; const float a1 = 1.f / (1.f + b.bg * (b.bg + b.bk)), a2 = b.bg * a1, a3 = b.bg * a2; u32 r = svRng; const f2 ma = { 1.f, (1.f - b.nw) * b.nc }, mb = { 0.f, b.nw * b.nc };
-    for (i32 i = 0; i < n; i++) { const float w0 = frnd(&r), w1 = frnd(&r); f2 x = w0 * ma + w1 * mb; nl += (x - nl) * b.nlp; nh += (nl - nh) * b.nhp; x = nl - nh;
-      const f2 v3 = x - z1, v1 = a1 * z0 + a2 * v3, v2 = z1 + a2 * z0 + a3 * v3; z0 = 2.f * v1 - z0; z1 = 2.f * v2 - z1; const f2 y = (b.nf == 0 ? v1 * b.bk : b.nf == 1 ? v2 : x - b.bk * v1 - v2) * b.nl * 3.6f; soL[i] += y[0]; soR[i] += y[1]; }
-    svRng = r; st2(v->xnl, nl); st2(v->xnh, nh); v->xbz[0][0] = z0[0]; v->xbz[1][0] = z0[1]; v->xbz[0][1] = z1[0]; v->xbz[1][1] = z1[1]; }
-  if (b.mo == 2) { const float kq = 1.2f, g = b.wg, a1 = 1.f / (1.f + g * (g + kq)), a2 = g * a1, a3 = g * a2; f2 z0 = { v->xwz[0][0], v->xwz[1][0] }, z1 = { v->xwz[0][1], v->xwz[1][1] };
-    for (i32 i = 0; i < n; i++) { const f2 v3 = (f2){ soL[i], soR[i] } - z1, v1 = a1 * z0 + a2 * v3, v2 = z1 + a2 * z0 + a3 * v3; z0 = 2.f * v1 - z0; z1 = 2.f * v2 - z1; soL[i] = v2[0]; soR[i] = v2[1]; } v->xwz[0][0] = z0[0]; v->xwz[1][0] = z0[1]; v->xwz[0][1] = z1[0]; v->xwz[1][1] = z1[1]; }
-  const float dl = b.g1 - b.g0; const i32 drive = b.dg > 1.01f; const f4 G0 = f4s(b.g0), D = f4s(dl), N1 = f4s((float)N), K = f4s(b.dg * 0.5f), M = f4s(b.dn * 2.f);
-  for (i32 i = 0; i < n; i += 4) { const float k = (float)(i0 + i); const f4 g = G0 + D * (f4){ k + 1.f, k + 2.f, k + 3.f, k + 4.f } / N1; f4 a = ld4(soL + i) * g, c = ld4(soR + i) * g; if (drive) { a = fsat(a * K) * M; c = fsat(c * K) * M; } st4(soL + i, a); st4(soR + i, c); }
-  if (b.hold > 1 || b.q > 0.f) for (i32 i = 0; i < n; i++) { if (v->xhc++ % b.hold == 0) { v->xq[0] = b.q > 0 ? floorf_(soL[i] * b.q + .5f) / b.q : soL[i]; v->xq[1] = b.q > 0 ? floorf_(soR[i] * b.q + .5f) / b.q : soR[i]; } soL[i] = v->xq[0]; soR[i] = v->xq[1]; }
-  { const f4 g = f4s(0.6f); for (i32 i = 0; i < n; i += 4) { st4(soL + i, ld4(soL + i) * g); st4(soR + i, ld4(soR + i) * g); } } }
-// its hit: a boom, a crack or a splash, over everything else. Left in soM and soP
-static NOINL void runHit(SVoice* v, i32 kind, float hf, float tau, float hc, i32 n) {
-  zero(soM, n * 4); zero(soP, n * 4); if (!v->xhit) return; const float wdh = kind == 2 ? 0.9f : 0.4f, kq = kind == 1 ? 1.1f : 0.8f, a1 = 1.f / (1.f + hc * (hc + kq)), a2 = hc * a1, a3 = hc * a2;
-  for (i32 i = 0; i < n; i++) { const float t = v->xht, e = fexp(-t / tau) * minf(1.f, t * (kind == 2 ? 300.f : 3000.f));
-    if (kind == 0) { const float f = hf * (1.f + 3.f * fexp(-t * 33.f)); v->xhp += f / SR; v->xhp -= floorf_(v->xhp);   // boom: falls onto its note, a soft thump on top
-      float* th = &v->xhz[0][0]; *th += (frnd(&svRng) - *th) * 0.03f; soM[i] = soP[i] = fsat(fsin(6.28318531f * v->xhp) * e * 1.4f) * 0.75f + *th * fexp(-t * 70.f) * 1.5f; }
-    else { const float n0 = frnd(&svRng), n1 = frnd(&svRng);   // crack and splash: noise high-passed by Tone
-      for (i32 c = 0; c < 2; c++) { float* z = v->xhz[c]; const float x = c ? n0 * (1.f - wdh) + n1 * wdh : n0, v3 = x - z[1], v1 = a1 * z[0] + a2 * v3, v2 = z[1] + a2 * z[0] + a3 * v3;
-        z[0] = 2.f * v1 - z[0]; z[1] = 2.f * v2 - z[1]; float y = (x - kq * v1 - v2) * e * (kind == 2 ? 0.55f : 0.8f); if (kind == 1 && t < 0.0004f) y += 0.35f;   // the crack starts with a click
-        (c ? soP : soM)[i] = y; } }
-    v->xht += 1.f / SR; } }
+#include "sweep.inc"
+
+#include "layers.inc"
 
 // instruments. In new patches: the wave as it was recorded. Older patches keep the straight-line reads they were made with (stored at a low rate, like the old ROM players)
 static NOINL void runInst(SVoice* v, const Samp* S, const Zone* Z, i32 fine, i32 loop, i32 wide, float inc, float inc2, float g, float lp, i32 n) {
@@ -697,7 +700,7 @@ static void synVoice(SVoice* v, i32 vi, Patch* P, float* L, float* R, i32 n, i32
   // envelopes
   float eK[4]; { const float dq = (float)(n - v->dly) / SR * 0.25f; for (i32 k = 0; k < 4; k++) { envStep(v, 0, m, dq, SP_AA); eK[k] = v->ev[0]; } }   // the amp envelope in quarter blocks (fast attacks stay fast)
   if ((P->srcUsed & 2u) || fabsf_(m[SP_FEN] - 0.5f) > 0.001f) envStep(v, 1, m, dt, SP_2A); if (P->srcUsed & 4u) envStep(v, 2, m, dt, SP_3A);
-  if (v->st[0] == 5 && v->ev[0] <= 0.f && !v->xhit) { v->on = 0; return; }   // (a ringing hit keeps an FX voice alive)
+  if (v->st[0] == 5 && v->ev[0] <= 0.f && !v->xhit && !v->xsd) { v->on = 0; return; }   // (a ringing hit keeps an FX voice alive)
   // modulation: base parameters plus every route (curve, via), clamped to range
   if (P->nr) for (i32 i = 0; i < NSP; i++) m[i] = P->p[i]; else __builtin_memcpy(m, P->p, sizeof(float) * NSP);
   for (i32 r = 0; r < P->nr; r++) { const Route* q = &P->r[r]; float x = srcVal(v, P, q->src, o3);
@@ -750,20 +753,27 @@ static void synVoice(SVoice* v, i32 vi, Patch* P, float* L, float* R, i32 n, i32
   if (isGR && P->gsrc && samp[P->gsrc].d) { GS = &samp[P->gsrc]; nOn = 1; fmInit();
     const i32 stretch = disc(m[SP_GMO], 2), lock = disc(m[SP_GTL], 4); const float size = spP(P, SP_GSZ, m[SP_GSZ]), dens = spP(P, SP_GDE, m[SP_GDE]), scan = spP(P, SP_GSC, m[SP_GSC]);
     const float fr = (float)GS->frames, ssr = GS->sr, keyR = disc(m[SP_GKT], 2) ? f0 / 130.8128f : f0 / 130.8128f / fexp(v->semi * 0.0577622650f);
-    if (v->gph < 0.0) v->gph = m[SP_GPO] * fr;                                     // the playhead starts at Position, then scans
-    v->gph += scan * dt * ssr; if (v->gph >= fr) v->gph -= fr * (i32)(v->gph / fr); if (v->gph < 0.0) v->gph += fr * (1 + (i32)(-v->gph / fr));
+    const i32 fresh = v->gph < 0.0, live = P->gen >= 3, trav = disc(m[SP_GTV], 7), steps = disc(m[SP_GPN], 4); static const float TRB[7] = { 0.f, 1.f, 2.f, 4.f, 8.f, 16.f, 32.f };
+    if (fresh) v->gph = live ? 0.0 : m[SP_GPO] * fr;                                     // the playhead starts at Position, then scans. In new patches Position stays in reach while a note is held
+    if (trav) { const float per = TRB[trav], way = scan < 0.f ? -1.f : 1.f;   // Travel: across the whole sound in so many beats, from the note's start or wherever the song has got to
+      if (gPlay && disc(m[SP_GTF], 2)) { double q = gBeat / per; q -= (double)(long long)q; v->gph = way * q * fr + (live ? 0.0 : (double)(m[SP_GPO] * fr)); } else if (!fresh) v->gph += (double)way * fr * dt / (beat * per); }
+    else v->gph += scan * dt * ssr;
+    if (v->gph >= fr) v->gph -= fr * (i32)(v->gph / fr); if (v->gph < 0.0) v->gph += fr * (1 + (i32)(-v->gph / fr));
     const float interval = stretch ? size * 0.25f : lock ? (lock == 1 ? 0.5f : lock == 2 ? 0.25f : 0.125f) * 60.f / BPM : 1.f / dens;
-    i32 live = 0; for (i32 k = 0; k < NSV; k++) if (sv[k].on) for (i32 g = 0; g < NGRAIN; g++) live += sv[k].gr[g].on;
-    v->gtm -= dt;
+    i32 busy = 0; for (i32 k = 0; k < NSV; k++) if (sv[k].on) for (i32 g = 0; g < NGRAIN; g++) busy += sv[k].gr[g].on;
+    double head = v->gph + (live ? (double)(m[SP_GPO] * fr) : 0.0); while (head >= fr) head -= fr;
+    v->gtm -= dt; if (live && v->gtm > interval) v->gtm = interval;   // turned up from a slow rate: no waiting for the old one
     while (v->gtm <= 0.f) { const float due = maxf(0.f, v->gtm + dt) * SR; v->gtm += interval * (stretch || lock ? 1.f : 0.8f + 0.4f * (frnd(&v->grng) * 0.5f + 0.5f));
-      if (live >= GRAIN_CAP) continue;   // past the shared ceiling the cloud thins instead of overloading
+      if (busy >= GRAIN_CAP) continue;   // past the shared ceiling the cloud thins instead of overloading
       i32 slot = -1; for (i32 g = 0; g < NGRAIN; g++) if (!v->gr[g].on) { slot = g; break; } if (slot < 0) continue;
       Grain* G = &v->gr[slot]; const float rp = frnd(&v->grng), rs = frnd(&v->grng), rr = frnd(&v->grng) * 0.5f + 0.5f, rpn = frnd(&v->grng);
-      float inc = keyR * ssr / SR; if (m[SP_GPS] > 0.001f && !stretch) inc *= fexp(rs * spP(P, SP_GPS, m[SP_GPS]) * 0.0577622650f);
-      const float len = size * SR; double pos = v->gph + (stretch ? 0.0 : (double)(rp * m[SP_GSP] * 0.5f * ssr));
+      float inc = keyR * ssr / SR, st = 0.f; if (m[SP_GPS] > 0.001f && !stretch) { st = rs * spP(P, SP_GPS, m[SP_GPS]); if (steps) st = grSnap(steps, st, (disc(m[SP_GKT], 2) ? v->semi : 0.f) + pitS); inc *= fexp(st * 0.0577622650f); }
+      float len = size * SR; if (m[SP_GZR] > 0.001f && !stretch) len *= fexp((float)(i32)((v->grng ^ 0x5bd1e995u) * 2654435761u) * 4.6566129e-10f * m[SP_GZR] * 1.0986f);   // Size spread: up to three times as long or as short
+      double pos = head + (stretch ? 0.0 : (double)(rp * m[SP_GSP] * 0.5f * ssr));
       if (rr < m[SP_GRV]) { inc = -inc; pos += (double)(len * -inc); }
       while (pos < 0.0) pos += fr; while (pos >= fr) pos -= fr;
-      const float pn = rpn * m[SP_GST]; G->gl = sqrtf_(0.5f * (1.f - pn)); G->gr = sqrtf_(0.5f * (1.f + pn)); G->pos = pos; G->inc = inc; G->t = -due; G->len = len; G->on = 1; live++; }
+      const float pn = rpn * m[SP_GST]; G->gl = sqrtf_(0.5f * (1.f - pn)); G->gr = sqrtf_(0.5f * (1.f + pn)); G->pos = pos; G->inc = inc; G->t = -due; G->len = len; G->on = 1; busy++;
+      if (gwPad == v->pad) { float* e = gwR[gwN++ & 63]; e[0] = (float)(pos / fr); e[1] = st; e[2] = inc * SR / ssr; e[3] = len / SR; e[4] = pn; e[5] = v->ev[0] * v->vel; e[6] = due / SR; e[7] = (float)(head / fr); } }
     gNorm = 1.4f / sqrtf_(maxf(1.f, (stretch ? 4.f : (lock ? size / interval : dens * size)))); gShape = 0.5f * (1.f - m[SP_GSH]) + 0.01f; }
   // Sub engine: per-block pitch (with the 808 drop), harmonic amplitudes, crossover and tone filters, drive
   const i32 isSU = disc(m[SP_ENG], NENG) == 4; float suInc = 0; SubB S; S.hn = 0; S.wide = 0;
@@ -783,62 +793,18 @@ static void synVoice(SVoice* v, i32 vi, Patch* P, float* L, float* R, i32 n, i32
     S.cka = m[SP_CKL]; S.ckc = onepole(spP(P, SP_CKT, m[SP_CKT])); }
   // Instrument engine: the zone's sample, repitched from its root; loops between its loop points (or plays once); Width adds a detuned second read
   const i32 isIN = disc(m[SP_ENG], NENG) == 5; const Samp* IS = 0; const Zone* IZ = 0; float iInc = 0, iInc2 = 0, iG = 0, iLp = 0; i32 iLoop = 0, iW = 0;
+  float iKey = 0, iMod = 0; i32 iMany = 0;
   if (isIN) { nOn = 0; if (v->idone) { v->on = 0; return; }
+    if (P->ilon && P->izx) { if (!v->iln || !P->isid || !samp[P->isid].d) { v->on = 0; return; } iMany = 1; iKey = v->semi + spP(P, SP_IOC, m[SP_IOC]) * 12.f + spP(P, SP_ISE, m[SP_ISE]); iMod = pitS + chBendS[v->pad] + spP(P, SP_IFI, m[SP_IFI]) * 0.01f;
+      IS = &samp[P->isid]; iW = 1; iLoop = !disc(m[SP_ILO], 2); iLp = onepole(minf(0.45f * SR, 20000.f * fexp(-m[SP_IVT] * (1.f - v->vel) * 4.f * 0.693147181f))); } else
     if (P->isid && v->izn >= 0 && v->izn < P->inz && samp[P->isid].d) { IS = &samp[P->isid]; IZ = &P->iz[v->izn];
       const float semis = v->semi + pitS + chBendS[v->pad] + spP(P, SP_IOC, m[SP_IOC]) * 12.f + spP(P, SP_ISE, m[SP_ISE]) + spP(P, SP_IFI, m[SP_IFI]) * 0.01f - IZ->root;
       iInc = fexp(semis * 0.0577622650f) * IS->sr / SR; iW = m[SP_IWD] > 0.001f; iInc2 = iInc * fexp(m[SP_IWD] * 0.12f * 0.0577622650f); iInc *= fexp(-m[SP_IWD] * 0.12f * 0.0577622650f);
       iLoop = !disc(m[SP_ILO], 2) && IZ->le > IZ->ls + 8; iG = IZ->g;
       iLp = onepole(minf(0.45f * SR, 20000.f * fexp(-m[SP_IVT] * (1.f - v->vel) * 4.f * 0.693147181f))); } }
-  // FX engine: the sweep (bars, free time or by hand) sets everything once per block: tone pitch, noise band, level; the motion rides on it
-  const i32 isX = disc(m[SP_ENG], NENG) == 6; XVerb* xRv = 0;
-  FxB X; X.wg = 0; i32 xHt = 0; float xHf = 0, xHtau = 1, xHc = 0, xHl = 0;
-  if (isX) { nOn = 0; xEnv(m);
-    static const float XB[7] = { 1, 2, 4, 8, 16, 32, 64 };
-    const i32 mode = disc(m[SP_XSM], 3); const float T = mode == 0 ? XB[disc(m[SP_XBL], 7)] * beat : spP(P, SP_XST, m[SP_XST]);
-    const float raw = mode == 2 ? m[SP_XPO] : v->xt / maxf(T, .001f), was = v->xx; v->xx = raw;
-    float x = clampf(raw, 0.f, 1.f); if (disc(m[SP_XDI], 2)) x = x < .5f ? x * 2.f : 2.f - x * 2.f;
-    const float sw = curve_frac(x, linmap(m[SP_XSC], -0.85f, 0.85f));
-    // the hit: at the very start, or the moment the sweep reaches its end
-    const i32 hitAt = disc(m[SP_XHW], 2); xHl = m[SP_XHL];
-    if (xHl > 0.0005f && ((hitAt == 0 && v->xt == 0.f) || (hitAt == 1 && raw >= 0.999f && (was < 0.999f || (v->xt == 0.f && mode == 2))))) { v->xhit = 1; v->xht = 0.f; v->xhp = 0.f; }
-    if (mode != 2 && raw >= 1.f && !v->xend) { v->xend = 1; if (v->held && disc(m[SP_XPL], 2)) svRelease(v); }   // a one-shot lets go at the end (held or not)
-    if (v->xpend && v->xend) { v->xpend = 0; svRelease(v); }
-    v->xt += dt;
-    // motion: synced, and it can speed up (or slow down) along the sweep
-    X.mo = disc(m[SP_XMO], 6); const float amt = m[SP_XMA];
-    const float hz = 1.f / (lfoDivBeats[disc(m[SP_XMR], NLFODIV)] * beat) * fexp(linmap(m[SP_XRU], -1.f, 1.f) * 3.f * sw * 0.693147181f);
-    if (X.mo) { v->xwp += hz * dt; v->xwp -= floorf_(v->xwp); } const float ph = v->xwp;
-    float pOff = 0.f, gate = 1.f;
-    if (X.mo == 1) { pOff = amt * 36.f * fexp(-ph * 7.f); gate = maxf(0.05f, 1.f - amt * (1.f - fexp(-ph * 4.f))); }   // laser: a zap each cycle
-    else if (X.mo == 5) { const float q = 1.f - ph; pOff = amt * 36.f * fexp(-q * 7.f); gate = maxf(0.05f, 1.f - amt * (1.f - fexp(-q * 4.f))); }   // woop: a laser played backwards, rising into the beat
-    else if (X.mo == 3) pOff = amt * 12.f * fsin(6.28318531f * ph);                                                        // siren
-    else if (X.mo == 4) gate = ph < 0.5f ? 1.f : 1.f - amt;                                                                 // stutter
-    else if (X.mo == 2) X.wg = ftan(3.14159265f * clampf(18000.f * fexp(-amt * 8.f * (0.5f - 0.5f * fcos(6.28318531f * ph)) * 0.693147181f), 40.f, 0.42f * SR) / SR);   // wobble: a low-pass
-    // size: one thin voice up to four wide detuned ones with a sub an octave under; the noise opens out to full stereo
-    const float size = m[SP_XSZ];
-    X.tl = m[SP_XOL]; X.w = disc(m[SP_XWV], 5); X.u = 1 + (i32)(size * 3.f + 0.5f); if (X.u > 4) X.u = 4;
-    const float semis = v->semi + pitS + chBendS[v->pad] + linmap(m[SP_XPF], -48.f, 48.f) + (linmap(m[SP_XPT], -48.f, 48.f) - linmap(m[SP_XPF], -48.f, 48.f)) * sw + pOff;
-    X.inc = clampf(130.8128f * fexp(semis * 0.0577622650f) / SR, 0.f, 0.45f);
-    for (i32 u = 0; u < X.u; u++) { const float q = X.u > 1 ? 2.f * u / (X.u - 1) - 1.f : 0.f; X.dm[u] = fexp(q * size * 0.3f * 0.0577622650f); const float pn = q * size;
-      X.pl[u] = sqrtf_(0.5f * (1.f - pn)) * 1.41421356f / sqrtf_((float)X.u) * X.tl; X.pr[u] = sqrtf_(0.5f * (1.f + pn)) * 1.41421356f / sqrtf_((float)X.u) * X.tl; }
-    for (i32 u = 0; u < X.u; u++) X.t[u] = blFor(X.w, X.inc * X.dm[u]);
-    X.sub = size > 0.45f ? X.tl * (size - 0.45f) / 0.55f * 0.6f : 0.f;
-    // noise: coloured, then a band (or low-pass / high-pass) that travels from From to To
-    X.nl = m[SP_XNL]; X.nw = size; X.nc = 1.f / sqrtf_((1.f - size) * (1.f - size) + size * size); X.nf = disc(m[SP_XNF], 3);
-    const float col = linmap(m[SP_XNC], -1.f, 1.f); X.nlp = onepole(col < 0 ? expmap(1.f + col, 300.f, 20000.f) : 20000.f); X.nhp = onepole(col > 0 ? expmap(col, 20.f, 6000.f) : 20.f);
-    const float f0n = spP(P, SP_XBF, m[SP_XBF]), f1n = spP(P, SP_XBT, m[SP_XBT]), fcn = clampf(f0n * fexp(flog(f1n / f0n) * sw), 20.f, 0.42f * SR), wd = m[SP_XBQ];
-    X.bg = ftan(3.14159265f * fcn / SR);
-    if (X.nf == 0) { const float Q = expmap(1.f - wd, 0.6f, 14.f); X.bk = 1.f / Q; X.nl *= sqrtf_(Q) * 0.9f * fexp(flog(1000.f / fcn) * 0.25f); } else { X.bk = expmap(wd, 0.12f, 1.41421356f); X.nl *= sqrtf_(X.bk / 1.41421356f); }   // a resonant low/high-pass rings louder the narrower it gets: taken back   // a band's power grows with its frequency: half of that is taken back
-    if (P->p[SP_XSP] > 0.001f) { if (!P->xr) { P->xr = (XVerb*)tf_malloc(sizeof(XVerb)); if (P->xr) zero(P->xr, sizeof(XVerb)); } xRv = P->xr; if (xRv) { xRv->live = 1; xRv->quiet = 0; } }
-    // level: Fade follows the sweep (+ fades in, − fades out), the motion's gate on top; ramped across the block
-    const float fd = linmap(m[SP_XLV], -1.f, 1.f); float g = fd >= 0 ? 1.f - fd + fd * sw : 1.f + fd * sw;
-    g *= gate; X.g0 = v->xg; X.g1 = g; v->xg = g;
-    X.dg = 1.f + m[SP_XDR] * m[SP_XDR] * 12.f; X.dn = 1.f / fsat(X.dg * 0.5f) * 0.5f;
-    X.hold = 1 + (i32)(m[SP_XGR] * m[SP_XGR] * 24.f); X.q = m[SP_XGR] > 0.01f ? fexp((16.f - m[SP_XGR] * 12.f) * 0.693147181f) : 0.f;
-    // the hit's sound: a boom (a sine falling onto its note), a crack (a bright burst) or a splash (a long airy wash)
-    if (v->xhit) { xHt = disc(m[SP_XHT], 3); const float tn = m[SP_XHN], dec = spP(P, SP_XHD, m[SP_XHD]); xHtau = dec / 6.9f;
-      xHf = xHt == 0 ? expmap(tn, 28.f, 110.f) : 0.f; xHc = xHt == 1 ? ftan(3.14159265f * expmap(tn, 400.f, 5000.f) / SR) : xHt == 2 ? ftan(3.14159265f * expmap(tn, 1500.f, 9000.f) / SR) : 0.f;
-      if (v->xht > dec * 1.2f + 0.01f) v->xhit = 0; } }
+  // Sweep: one movement over time that every layer follows (dsp/sweep.inc)
+  const i32 isX = disc(m[SP_ENG], NENG) == 6; XVerb* xRv = 0; FxB X; XHit XH;
+  if (isX) { nOn = 0; xEnv(m); xRv = xCtl(v, P, m, X, XH, pitS, beat, dt); }
   const float fm = m[SP_O2M]; A.sync = disc(m[SP_O2Y], 2); A.fm = fm;
   const i32 U = (i32)spP(P, SP_UNI, m[SP_UNI]); const float det = m[SP_DET], spr = U > 1 ? m[SP_SPR] : 0.f, ug = 1.f / sqrtf_((float)U);
   UniB B; float *dm = B.dm, *panL = B.gl, *panR = B.gr;
@@ -884,15 +850,16 @@ static void synVoice(SVoice* v, i32 vi, Patch* P, float* L, float* R, i32 n, i32
   const i32 subOn = subL > 0.0005f, nzOn = nzL > 0.0005f, late = isSU || (subOn && !sbF) || (nzOn && !nzF), pre = (subOn && sbF) || (nzOn && nzF);   // sub and noise routed into the filter join after the split
   zero(soL, c * 4); zero(soR, c * 4); if (late) zero(soX, c * 4); if (pre) zero(soP, c * 4);
   if (GS) runGrains(v, GS, gNorm, gShape, B); else if (isSU) { S.inc = phU(suInc); runSub(v, S, B); } else if (isX) runFx(v, X, i0, c, n);
-  else if (IS) runInst(v, IS, IZ, P->gen >= 2, iLoop, iW, iInc, iInc2, iG, iLp, c); else if (isWT) runWT(v, T2, B); else if (isFM) runFM(v, F, B); else if (nOn) runAnalog(v, A, B);
+  else if (iMany) runLayers(v, P, IS, iKey, iMod, m[SP_IWD], iLp, iLoop, disc(m[SP_IEN], 2), c); else if (IS) runInst(v, IS, IZ, P->gen >= 2, iLoop, iW, iInc, iInc2, iG, iLp, c); else if (isWT) runWT(v, T2, B); else if (isFM) runFM(v, F, B); else if (nOn) runAnalog(v, A, B);
   if (subOn) runSubOsc(v, subW, phU(subInc), subInc, subL * 0.7f, splitOn, apc, sbF ? soP : soX, c);
   if (nzOn) runNoise(v, nzL, nzA, nzB, nzDrive, nzMk, nzTone, nzhg, phU(bodyInc), nzF ? soP : soX, c);
   C.type = fOpen ? 0 : ftype; C.os = v->os; C.split = splitOn; C.i0 = i0; C.pre = pre ? soP : 0; C.res = res; C.shp = shp; C.dg = fdg; C.mk = C.type ? fmkT : fmk; C.fc = fc; C.g0 = fg0; C.gd = fgd; C.ga = ga; C.gb = gb; C.fb = fbk;
   float* sr = stereo ? soR : soL; if (SIMD || stereo) fltAll<f2>(v, C, soL, sr, c); else fltAll<float>(v, C, soL, soL, c);
   float *oL = L + i0, *oR = R + i0; const float* am = ampS + i0;
   for (i32 i = 0; i < c; i += 4) { const f4 a = ld4(am + i); f4 x = ld4(soL + i), y = ld4(sr + i); if (late) { const f4 e = ld4(soX + i); x += e; y += e; } st4n(oL + i, ld4(oL + i) + x * a, c - i); st4n(oR + i, ld4(oR + i) + y * a, c - i); }
-  if (isX) { runHit(v, xHt, xHf, xHtau, xHc, c); const float hk = (v->st[0] == 4 ? v->ev[0] : 1.f) * gain * xHl;
-    for (i32 i = 0; i < c; i++) { const float h0 = soM[i] * hk, h1 = soP[i] * hk; oL[i] += h0; oR[i] += h1; if (xRv) { xRv->sL[i0 + i] += soL[i] * am[i] + h0; xRv->sR[i0 + i] += soR[i] * am[i] + h1; } } }
+  if (isX) { runHit(v, XH.t, XH.f, XH.tau, XH.c, c); const float hk = (v->st[0] == 4 ? v->ev[0] : 1.f) * gain * XH.l;
+    for (i32 i = 0; i < c; i++) { const float h0 = soM[i] * hk, h1 = soP[i] * hk; oL[i] += h0; oR[i] += h1; if (xRv) { xRv->sL[i0 + i] += soL[i] * am[i] + h0; xRv->sR[i0 + i] += soR[i] * am[i] + h1; } }
+    if (v->xsd) { runXLate(v, X, c); const float sk = (v->st[0] == 4 ? v->ev[0] : 1.f) * gain; for (i32 i = 0; i < c; i++) { const float h0 = soM[i] * sk, h1 = soP[i] * sk; oL[i] += h0; oR[i] += h1; if (xRv) { xRv->sL[i0 + i] += h0; xRv->sR[i0 + i] += h1; } } } }
   if (!(v->fb[0] == v->fb[0]) || !(v->ampPrev == v->ampPrev) || !(v->xg == v->xg)) v->on = 0;   // never let a broken voice keep running
 }
 static float svT[2][MAXN];

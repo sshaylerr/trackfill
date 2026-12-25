@@ -41,7 +41,9 @@ const ikNames = (full, ab) => { const L = ab ? ab.split('/') : [full], k = L[L.l
 const IKF = { ctx: null, w: new Map() };
 function ikTw(font, t) { const k = font + t; let w = IKF.w.get(k); if (w === undefined) { if (!IKF.ctx) IKF.ctx = document.createElement('canvas').getContext('2d'); CV_FONT.call(IKF.ctx, font); w = IKF.ctx.measureText(t).width; if (IKF.w.size > 4000) IKF.w.clear(); IKF.w.set(k, w); } return w; }
 function ikFit(mc) { if (!mc._room) return; const pick = (L, f) => L.find(t => ikTw(f, t) <= mc._room) ?? L[L.length - 1], n = pick(mc._names, mc._fa), v = pick(mc._vals, mc._fv);
-  if (n !== mc._n) mc._ab.textContent = mc._n = n; if (v !== mc._vt) mc._v.textContent = mc._vt = v; mc.classList.toggle('over', ikTw(mc._fa, n) > mc._room + .5 || ikTw(mc._fv, v) > mc._room + .5); }
+  const wide = ikTw(mc._fv, v) > mc._room + .5, vt = wide ? ikCut(v, mc._fv, mc._room) : v; if (n !== mc._n) mc._ab.textContent = mc._n = n; if (vt !== mc._vt) mc._v.textContent = mc._vt = vt; mc.classList.toggle('over', wide || ikTw(mc._fa, n) > mc._room + .5); }
+// a name that is too long at its shortest ends in dots, like everywhere else
+const ikCut = (t, f, room) => { let k = t.length - 1; while (k > 1 && ikTw(f, t.slice(0, k).trim() + '…') > room) k--; return t.slice(0, k).trim() + '…'; };
 // a page's windows, measured once it is on the screen (one of each width: every window of a row is the same size)
 function ikRooms(g) { const m = g.querySelector('.mc.kwin'); if (!m || !m.clientWidth) return; const cs = getComputedStyle(m), pads = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), rooms = new Map(), roomOf = mc => { const k = mc.parentNode.style.getPropertyValue('--sp'); if (!rooms.has(k)) rooms.set(k, mc.clientWidth - pads); return rooms.get(k); }, ff = el => { const c = getComputedStyle(el); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }, fa = ff(m._ab), fv = ff(m._v);
   for (const mc of g.querySelectorAll('.mc.kwin')) { mc._room = roomOf(mc); mc._fa = fa; mc._fv = fv; ikFit(mc); } }
@@ -133,7 +135,7 @@ const PX_DEV = {
   analog: { t: 'Analog', s: 'three oscillator', tf: 'vt', pl: '#141312', ch: '#6B3F22', lg: '#EFEAE0', bb: '#E7E2D6', bi: '#141312', bo: '#F2A43A', boi: '#141312', sb: '#1A0E05', si: '#F5A640', sm: '#5A3510', sf: '#000', kc: '#B8BABD', kl: '#141312', ke: '#000', kt: '#EFEAE0' },
   fm: { t: 'FM', s: 'four operator', tf: 's', pl: '#2A231E', lg: '#E6DCC8', bb: '#3E8E86', bi: '#E6F2EE', bo: '#C9A458', boi: '#2A231E', sb: '#8FA457', si: '#1F2A0C', sm: '#7A8D47', sf: '#0F0C0A', kc: '#3A322C', kl: '#E6DCC8', ke: '#0F0C0A', kt: 'transparent', lt: 1, st: 1 },
   wt: { t: 'Wavetable', s: '', tf: 'vt', pl: '#3D5670', ch: '#151617', lg: '#F0F2F4', bb: '#D8DDE2', bi: '#1B2836', bo: '#E8573A', boi: '#fff', sb: '#071007', si: '#7CE36A', sm: '#1F4A1A', sf: '#0F1722', kc: '#1C1E20', kl: '#F0F2F4', ke: '#0B0C0D', kt: '#C9D3DD' },
-  gr: { t: 'Granular', s: 'grain module', tf: 's', pl: '#BFC1BD', lg: '#141414', bb: '#2A2B2A', bi: '#E8E9E6', bo: '#E8E9E6', boi: '#141414', sb: '#050505', si: '#F2F2F2', sm: '#3A3A3A', sf: '#7F817D', kc: '#1A1A1A', kl: '#F2F2F2', ke: '#000', kt: '#141414', rail: 1 },
+  gr: { t: 'Granular', s: 'grain module', tf: 's', pl: '#CBC7D6', lg: '#241C30', bb: '#3A3049', bi: '#EDE9F5', bo: '#7A5BC0', boi: '#fff', sb: '#07090F', si: '#8FF3E6', sm: '#1E3A40', sf: '#6E6880', kc: '#2B2437', kl: '#F2EEFA', ke: '#120D18', kt: '#241C30', rail: 1 },
   sub: { t: 'Sub', s: 'bass line', tf: 's', pl: '#C9C9C4', lg: '#151515', bb: '#E9E8E2', bi: '#151515', bo: '#151515', boi: '#E9E8E2', sb: '#1A0503', si: '#FF4A2A', sm: '#4A120A', sf: '#151515', kc: '#1C1C1C', kl: '#E9E8E2', ke: '#000', kt: '#151515' },
   ins: { t: 'Instrument', s: 'suitcase', tf: 'vt', pl: '#151413', lg: '#E7E2D7', bb: '#2A2826', bi: '#E7E2D7', bo: '#B3352B', boi: '#F3EDE2', sb: '#D9CFAE', si: '#3A2410', sm: '#B9AE8B', sf: '#0A0A09', kc: '#161514', kl: '#E7E2D7', ke: '#000', kt: '#8D8A84', lt: 1, rail: 2 },
   sfx: { t: 'Sweep', s: 'sweep generator', tf: 's', pl: '#5E6A55', lg: '#E9E4CC', bb: '#3E4638', bi: '#E9E4CC', bo: '#E9E4CC', boi: '#3E4638', sb: '#061206', si: '#6CFF7A', sm: '#14401A', sf: '#2C3228', kc: '#161616', kl: '#E9E4CC', ke: '#000', kt: '#E9E4CC' },
@@ -301,7 +303,8 @@ function synAnalyze(L, R, sr) { R = R || L;
 }
 async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length) { pi = PDSYN.q.shift(); const p = P.pads[pi]; if (p && p.src === 'synth' && p.syn && !SYNR.has(pdSynSig(pi))) break; pi = null; } if (pi == null) return;
   PDSYN.busy = true; const sig = pdSynSig(pi);
-  try { const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
+  try { const ik = insOf(P.pads[pi]); if (ik) { await insAll([P.pads[pi]]); if (ik.startsWith('n:') && !SAMPLES.has(ik)) { PDSYN.busy = false; return; } }   // not fetched: no picture yet, asked for again when it is
+    const sc = Object.assign(emptyScene(), { bars: 1, notes: { [pi]: [{ t: 0, len: PDSYN_LEN, p: 0, v: .8 }] } }), Q = Object.assign({}, P, { scenes: [sc] });
     const a = await renderPadArt(pi, Q, { order: [{ scene: 0, reps: 1 }], tail: 1.5, tap: pi, sr: 16000, maxSec: 2.5 });
     const res = Object.assign({ pi, off: PDSYN_LEN * 60 / (P.bpm * BEAT) }, a); SYNR.set(sig, res); PDSYN.last.set(pi, res); if (SYNR.size > 64) SYNR.delete(SYNR.keys().next().value);
   } catch (e) { SYNR.set(sig, null); }

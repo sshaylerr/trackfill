@@ -66,7 +66,7 @@ function wavHead(bytes, sr, ch) { const u = new Uint8Array(44), v = new DataView
 const bkSafe = (s, n) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, n).replace(/^[. ]+|[. ]+$/g, '') || 'Untitled';
 const bkDate = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
 // a sound as the list in a backup describes it (session-only renders and built-in sounds are never written)
-const bkSound = (s, file) => ({ id: s.id, file, name: s.name, sr: s.sr, ch: s.ch, frz: !!s.frz, wt: s.wt || 0, folder: s.folder || '', tags: s.tags || [], atags: s.atags || [], aud: !!s.aud, added: s.added || 0 });
+const bkSound = (s, file) => ({ id: s.id, file, name: s.name, sr: s.sr, ch: s.ch, frz: !!s.frz, wt: s.wt || 0, folder: s.folder || '', tags: s.tags || [], atags: s.atags || [], aud: !!s.aud, added: s.added || 0, zn: s.zn, inf: s.inf });
 
 // what: 'all', or 'project' for the open one and the sounds it uses. Gives { files, n: projects inside }
 async function bkBuild(what, onP) {
@@ -131,7 +131,9 @@ function sampleFromFile(id, s) { if (!/^u:[A-Za-z0-9_-]{1,40}$/.test(id) || SAMP
   const rec = { id, name: tfName(s.name, 24) || 'Sound', sr, ch, frames: data.length / ch, data, added: +s.added > 0 ? +s.added : Date.now() }; if (s.frz === true || (s.frz && typeof s.frz === 'object')) rec.frz = s.frz;
   const wt = s.wt | 0; if (wt >= 1 && wt <= 64 && ch === 1 && data.length === wt * 2048) rec.wt = wt;   // a wavetable comes back as a wavetable, in its folder with its tags
   const tags = a => Array.isArray(a) ? a.filter(t => typeof t === 'string').slice(0, 40).map(t => tfName(t, 20)).filter(Boolean) : [];
-  if (typeof s.folder === 'string' && s.folder) rec.folder = s.folder.split('/').map(p => tfName(p, 30)).filter(Boolean).slice(0, 6).join('/'); rec.tags = tags(s.tags); rec.atags = tags(s.atags); if (s.aud) rec.aud = 1; return rec; }
+  if (typeof s.folder === 'string' && s.folder) rec.folder = s.folder.split('/').map(p => tfName(p, 30)).filter(Boolean).slice(0, 6).join('/'); rec.tags = tags(s.tags); rec.atags = tags(s.atags); if (s.aud) rec.aud = 1;
+  if (s.zn) { const z = ch === 1 && insZonesClean(s.zn, rec.frames); if (!z) return null; rec.zn = z; const f = s.inf && typeof s.inf === 'object' ? s.inf : {}, v = f.vib, num = (x, lo, hi, d) => typeof x === 'number' && isFinite(x) ? clamp(x, lo, hi) : d; rec.inf = { rel: num(f.rel, 0, 10, .1), drum: f.drum ? 1 : 0, vib: v && typeof v === 'object' ? { hz: num(v.hz, .1, 20, 5), c: num(v.c, -200, 200, 0), dl: num(v.dl, 0, 10, 0) } : null }; }   // an instrument from a SoundFont, with its zones
+  return rec; }
 // a zip's contents, from the list at its end; then one entry at a time, checked against its checksum. Nothing bigger than one sound is ever loaded
 async function zipIndex(f) { const v = new DataView(await f.slice(Math.max(0, f.size - 65557)).arrayBuffer()); let e = -1; for (let i = v.byteLength - 22; i >= 0; i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('it is incomplete'); const n = v.getUint16(e + 10, true), size = v.getUint32(e + 12, true), at = v.getUint32(e + 16, true); if (at + size > f.size) throw new Error('it is incomplete');

@@ -681,7 +681,7 @@ $rg:disabled{color:var(--o-dim)}
 @day{.pxdev[data-dev="analog"]{--dpl:#E3DDCD;--dlg:#26221C;--dbb:#2B2721;--dbi:#EFEAE0;--dbo:#E8922A;--dboi:#141312;--dkr:#D97B0E;--dsf:#1A1712;--dkc:#24211D;--dkl:#F4F0E6;--dke:#000}}
 @day{.pxdev[data-dev="fm"]{--dpl:#CEC6B6;--dlg:#2A231E;--dkr:#8A5E10;--dsf:#2A231E;--dkc:#3A322C;--dkl:#F2EBDC}}
 @day{.pxdev[data-dev="wt"]{--dpl:#C6D2DD;--dlg:#16222E;--dbb:#F2F5F7;--dbi:#1B2836;--dsf:#16222E}}
-@day{.pxdev[data-dev="gr"]{--dkr:#141414}}
+@day{.pxdev[data-dev="gr"]{--dkr:#5A3FA0}}
 @day{.pxdev[data-dev="ins"]{--dpl:#D9D4C7;--dlg:#1E1C19;--dbb:#2A2826;--dbi:#E7E2D7;--dsf:#1E1C19}}
 @day{.pxdev[data-dev="sfx"]{--dpl:#CED6C5;--dlg:#20261C;--dbb:#4A5443;--dbi:#F0EDDC;--dbo:#F4F1DF;--dboi:#20261C;--dkr:#2E7D3A;--dsf:#20261C}}
 @day{.pxdev[data-dev="drum"]{--dpl:#DCD8CB;--dlg:#22211F;--dsf:#22211F;--dkc:#2B2B2A;--dkl:#F4F1E8}}
