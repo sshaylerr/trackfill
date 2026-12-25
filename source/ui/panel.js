@@ -107,13 +107,19 @@ const PNL_SND = {
   mix: ['0, 1, 2, 3', 'keys: out, frz'], drumMix: ['0, 1, 2, 3', 'cut, res, choke, out, frz'],
   kick: ['tune, punch, click, @mach', 'decay, tone, drive, @opt'], snare: ['tune, body, wires, @mach', 'decay, tone, drive, @opt'], clap: ['spread, snap, room, @mach', 'decay, tone, drive, @opt'], hats: ['pitch, metal, width, @mach', 'decay, tone, drive, @opt'], perc: ['tune, snap, bend, @mach', 'decay, tone, drive, @opt'],
   body: ['drop, dropT, drift, @mach', 'atk, hold, dec, @opt'], atk: ['click, ctone, clen, @mach', 'wave, over, ring, @opt'], noise: ['nlc, nhc, nlvl, @mach', 'natk, ndec, tail, @opt'], layer: ['lvl, pit, flt, @mach', 'st, len, kt, @opt'] };
-// the console's strips (the mixer's EQ and Comp pages), by the number each setting has there; one with two positions is a switch, in the row over the knobs
+// the mixer's EQ and Comp pages, by the engine's type ('1.0': the effects list's own Compressor), by the number each setting has there; one with two positions is a
+// switch, in the row over the knobs (PNL_CON_SW). All stand on one frame of two rows, so a console's screen and rows keep their places between its two pages.
 const PNL_CON = {
-  40: ['[LF] 11=Gain | [LMF] 8=Gain | [HMF] 5=Gain | [HF] 2=Gain', '12=Freq, 9=Freq, 6=Freq, 3=Freq', '0, 10=Q, 7=Q, 1'],
+  0: ['[Low] 1=Gain | [Lo-mid] 11=Gain, 13=Q | [Hi-mid] 16=Q, 14=Gain | [High] 6=Gain', '2=Freq, 12=Freq | [Filters] 0=HPF, 8=LPF | 15=Freq, 7=Freq'],
+  40: ['[LF] 11=Gain | [LMF] 8=Gain, 10=Q | [HMF] 7=Q, 5=Gain | [HF] 2=Gain', '12=Freq, 9=Freq | [Filters] 0=HPF, 1=LPF | 6=Freq, 3=Freq'],
   42: ['[LF] 6=Gain | [MF] 4=Gain | [HF] 1=Gain', '5=Freq, 3=Freq, 0=Freq'],
   43: ['0 | [LF] 2=Gain | [Mid] 4=Gain | [HF] 6=Gain', '-, 1=Freq, 3=Freq, -'],
-  1: ['0, 1, 2, 3', '6, 4, 5'], 44: ['0, 1, 2, 3', '4, 5, 7, 8'], 45: ['0, 1, 3', '[Limiter] 6=Level, 8=Recovery | 4, 9'] };
-const PNL_CON_SW = { 40: [13, 4, 14], 42: [7, 2, 8], 43: [5], 1: [], 44: [6], 45: [2, 5, 7] };
+  46: ['[Low 80 Hz] 3=Gain | [Mid] 1=Gain | [High 12 kHz] 0=Gain', '-, 2=Freq, -'],
+  '1.0': ['0, 1, 2, 3', '4, 7, 5, 6'], 1: ['0, 1, 2, 3', '6, 4, 5'], 44: ['0, 1, 2, 3', '4, 5, 7, 8'], 45: ['0, 1, 3', '[Limiter] 6=Level, 8=Recovery | 4, 9'],
+  47: ['0, 1, 2, 3', '[Gate] 5=Level, 6=Rate | 4, 7'] };
+const PNL_CON_M3 = { 0: ['1,11,14,6', '2,12,15,7', '0,13,16,8'], 40: ['11,8,5,2', '12,9,6,3', '0,10,7,1'] };   // with little room (the d-pad open), the six-wide ones: a band to a column, its filter or Q last
+const PNL_CON_SW = { 40: [13, 4, 14], 42: [7, 2, 8], 43: [5], 44: [6], 45: [2, 5, 7], 46: [4], 47: [8, 9] };
+const conRows = f => { const k = f.type === 1 && (f.mode | 0) !== 3 ? '1.0' : f.type, rows = PNL_CON[k], sw = PNL_CON_SW[k] || []; return { rows, sw, m3: PNL_CON_M3[k], ids: rows.flatMap(r => pnlRow(r).cells.map(c => +c.id)).concat(sw) }; };   // ids: every setting the page has
 
 const PNL_SHORT = { Threshold: 'Thresh', Resonance: 'Reso', Frequency: 'Freq', 'Peak reduction': 'Reduction', Emphasis: 'Emph', Lookahead: 'Look', Hysteresis: 'Hyst', Sharpness: 'Sharp', Downsample: 'Rate', 'Pitch spread': 'Pitch ±',
   'Sub drive': 'Drive', 'Split below': 'Below', 'Body oct': 'B oct', 'High-pass': 'HPF', 'Low-pass': 'LPF', Recovery: 'Recov', 'Drop time': 'D time', 'Drop curve': 'D curve', 'Click tone': 'Tone', 'Click length': 'Length', 'Vel → depth': 'Vel', 'Vel → level': 'Vel', 'Vel → tone': 'Vel', 'Att curve': 'A curve',
@@ -132,13 +138,14 @@ function pnlRow(src) { let r = PNL_MEMO.get(src); if (r) return r; const cells =
    Every row of a device has the same pitch, a shorter row sits in the middle, and a group's name stands over its own columns. Returns the keys for the bottom row.
    fr: an instrument's page. All of an instrument's pages stand on one frame (css: [data-fr]), so its screen keeps its size and its rows keep their places from tab to
    tab: two rows of knobs, never more, each under a lane a group's name may use. A page with one row has its keys where the second row would be. */
-function pnlGrid(g, L, make, fr) { const fixed = typeof L[0] === 'number' ? L[0] : 0, rows = [], keys = [];
+function pnlGrid(g, L, make, fr, m3) { const fixed = typeof L[0] === 'number' ? L[0] : 0, rows = [], keys = [], at = {};
   for (const s of L) { if (typeof s === 'number') continue; if (s.startsWith('keys:')) { for (const id of s.slice(5).split(',')) { const el = make(id.trim()); if (el) keys.push(el); } continue; }
     const r = pnlRow(s), got = r.cells.map(c => [c, make(c.id)]); let gone = 0; const cells = [];
-    for (const [c, el] of got) { if (!el) { if (!fixed) gone++; continue; } if (c.ab) el._ab = c.ab; cells.push([el, c.at - gone]); }
+    for (const [c, el] of got) { if (!el) { if (!fixed) gone++; continue; } if (c.ab) el._ab = c.ab; at[c.id] = el; cells.push([el, c.at - gone]); }
     if (cells.length) rows.push({ cells, groups: r.groups.map(q => gone ? Object.assign({}, q, { n: q.n - gone }) : q).filter(q => q.n > 0), n: r.n - gone }); }
   const N = fixed || rows.reduce((a, r) => Math.max(a, r.n), 1), SP = n => n > 5 ? 20 : n > 4 ? 24 : n > 3 ? 30 : 40; g.classList.add('pnl'); if (fr) g.dataset.fr = 1; g.dataset.n = N; g.dataset.r = rows.length; if (fixed) g.dataset.fix = 1; else delete g.dataset.fix;
   rows.forEach((r, ri) => { const sp = SP(fr ? Math.max(4, r.n) : N), off = (120 - (fixed || r.n) * sp) / 2, put = (el, a, n, row) => { el.style.setProperty('--cs', 1 + off + a * sp); el.style.setProperty('--sp', n * sp); el.style.setProperty('--rw', row); g.append(el); };
     for (const q of r.groups) put(h('div', 'pxgrp', `<span>${esc(q.t)}</span>`), q.a, q.n, 2 * ri + 1);
-    for (const [el, at] of r.cells) { el.classList.toggle('r1', !ri); put(el, at, 1, 2 * ri + 2); } });
+    for (const [el, x] of r.cells) { el.classList.toggle('r1', !ri); put(el, x, 1, 2 * ri + 2); } });
+  if (m3) { g.dataset.m3 = 1; const to = (el, c, r) => { el.style.setProperty('--ms', 1 + 30 * c); el.style.setProperty('--mw', r); }; m3.forEach((s, r) => s.split(',').forEach((id, c) => to(at[id], c, r + 2))); g.querySelectorAll('.pxgrp').forEach((q, i) => { if (i < 4) to(q, i, 1); else q.classList.add('m0'); }); }   // where they stand four across
   return keys; }

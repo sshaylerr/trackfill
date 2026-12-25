@@ -476,10 +476,13 @@ function fxFromSpec(s) {
 function chanKind(c) { return c < G0 ? 'pad' : c < B0 ? 'group' : c < R0 ? 'bus' : c < MASTER ? 'return' : 'master'; }
 function chanDefaultName(c) { const k = chanKind(c); return k === 'group' || k === 'bus' ? 'Group ' + (c - G0 + 1) : k === 'return' ? 'Return ' + 'AB'[c - R0] : k === 'master' ? 'Master' : ''; }
 /* ---------- the console (a project's mixer can be a console; None keeps the plain mixer) ----------
-   Every channel has a channel EQ (eq: before or after its inserts) and the console's character (drv); groups, buses and the master
-   also have a bus compressor (bus: the stepped VCA design). Engine slots 8 and 9, so their automation keys are "c.8.i" and "c.9.i". */
-const CONSOLES = [['none', 'None', 'The plain mixer'], ['clean', 'Clean', 'Four-band EQ, bus compressor'],
-  ['punchy', 'Punchy', 'Stepped EQ, punchy compressor'], ['warm', 'Warm', 'Fixed-point EQ, smooth compressor']];
+   Every channel has a channel EQ (eq: before or after its inserts) and a compressor (bus: named for the days when only groups and the
+   master had one), engine slots 8 and 9, so their automation keys are "c.8.i" and "c.9.i". A console adds its Drive (drv): gain into its own
+   input stage. None has the plain, transparent EQ and Compressor from the effects list.
+   P.cv is which version of the consoles a song has: 2 from 2026-12-25 on (dsp/desk.inc); 1 for a song that already used one, which keeps the
+   sound it was mixed on until a console is picked again. Each part's v says the same to the engine (Fx::gen). */
+const CONSOLES = [['none', 'None', 'Clean EQ and compressor'], ['clean', 'Clean', 'Four-band EQ, VCA compressor'],
+  ['punchy', 'Punchy', 'Stepped EQ, punchy compressor'], ['warm', 'Warm', 'Fixed-point EQ, smooth compressor'], ['crunchy', 'Crunchy', 'Three-band EQ, compressor and gate']];
 const CEQ_P = [P_('High-pass', 0, v => v <= .001 ? 'Off' : fHz(expmap(v, 16, 350))), P_('Low-pass', 1, v => v >= .999 ? 'Off' : fHz(expmap(v, 3000, 22000))),
   P_('HF gain', .5, v => fSign(v, -15, 15)), P_('HF freq', .706, v => fHz(expmap(v, 1500, 16000))), P_('HF shape', 0, null, ['Shelf', 'Bell']),
   P_('HMF gain', .5, v => fSign(v, -15, 15)), P_('HMF freq', .654, v => fHz(expmap(v, 600, 7000))), P_('HMF Q', .6476, v => expmap(v, .1, 3.5).toFixed(2)),
@@ -494,23 +497,58 @@ function ceqBands(p) { const ex = (v, a, b) => a * Math.pow(b / a, v), ln = (v, 
   if (Math.abs(gl) > .05) B.push(['pk', ex(p[9], 200, 2500), ex(p[10], .1, 3.5) * (mod ? .6 + 1.2 * Math.abs(gl) / ml : 1), gl]);
   if (Math.abs(gb) > .05) B.push(p[13] >= .5 ? ['pk', ex(p[12], 30, 450), mod ? .5 + Math.abs(gb) / 15 : .9, gb] : [mod ? 'ls' : 'ls1', ex(p[12], 30, 450), 1.1, gb]);
   return { B, hp: p[0] > .001 ? ex(p[0], 16, 350) : 0, lp: p[1] < .999 ? ex(p[1], 3000, 22000) : 0 }; }
+// the second version's Clean (dsp/desk.inc): its bands share two amplifiers, HF with HMF and LMF with LF, so P holds them in pairs, each band drawn up as a boost with the way it goes
+function ceqBands2(p) { const ex = (v, a, b) => a * Math.pow(b / a, v), ln = (v, a, b) => a + (b - a) * v, mod = p[14] >= .5;
+  const gh = ln(p[2], -15, 15), gb = ln(p[11], -15, 15), mm = ceqMidMax(p[7], mod), ml = ceqMidMax(p[10], mod), gm = (p[5] * 2 - 1) * mm, gl = (p[8] * 2 - 1) * ml, on = g => Math.abs(g) > .05;
+  const bell = (f, q, g, top) => [ceqDig('pk', f, q / Math.pow(10, (mod ? top : Math.abs(g)) / 40), Math.abs(g)), Math.sign(g)], shelf = (t, f, g) => [ceqDig(mod ? t : t + '1', f * Math.pow(10, (t === 'hs' ? -1 : 1) * Math.abs(g) / (mod ? 160 : 40)), 1.1, Math.abs(g)), Math.sign(g)], P = [[], []];   // (shelfAt)
+  if (on(gh)) P[0].push(p[4] >= .5 ? bell(ex(p[3], 1500, 16000), 1.2, gh, 15) : shelf('hs', ex(p[3], 1500, 16000), gh)); if (on(gm)) P[0].push(bell(ex(p[6], 600, 7000), ex(p[7], .1, 3.5), gm, mm));
+  if (on(gl)) P[1].push(bell(ex(p[9], 200, 2500), ex(p[10], .1, 3.5), gl, ml)); if (on(gb)) P[1].push(p[13] >= .5 ? bell(ex(p[12], 30, 450), 1.2, gb, 15) : shelf('ls', ex(p[12], 30, 450), gb));
+  return { B: [], P: P.filter(q => q.length), hp: p[0] > .001 ? ex(p[0], 16, 350) : 0, lp: p[1] < .999 ? ex(p[1], 3000, 22000) : 0 }; }
+// the second Warm, as in dsp/desk.inc: both its shelves are (D + X·N) / (D - X·N) with X = (G - 1) / (G + 1), and the high-pass has its own shape at each setting
+const WLOW = [[.1421, 4.6139, 4.0523, 4.6667, 1.0976, 1.9569, 1.4316, 1.8995, 2.0879], [.1321, 3.0542, 3.1456, 3.2369, .8184, 2.0453, 1.2384, 1.9288, 2.1298], [.1575, 1.8569, 2.6753, 2.1923, .5814, 2.0391, .9144, 1.7602, 1.7445], [.278, 1.3838, 3.3333, 2.3342, .7244, 1.7553, .3088, .9045, .5059]];
+const WHPF = [[.8397, .8404, .4294], [.8219, 1.1032, .9905], [.9298, 1.2952, 1.1442], [1.0353, 1.322, 1.084]], WMQ = [.27, .294, .283, .255, .41, .567], gainX = g => { const v = Math.pow(10, g / 20); return (v - 1) / (v + 1); };
+function weqDb({ lo, gl, gh, hp }, f) { let d = 0; const db = (dr, di, nr, ni, X) => 10 * Math.log10(((dr + X * nr) ** 2 + (di + X * ni) ** 2) / ((dr - X * nr) ** 2 + (di - X * ni) ** 2));
+  if (lo && Math.abs(gl) > .02) { const c = WLOW[lo - 1], X = gainX(gl), q = X * X, [n1, d2, d1, d0] = [0, 1, 2, 3].map(i => c[1 + i] * (1 + c[5 + i] * q)), w = f / (3 * WEQ_HZ.lf[lo]); d += db(d0 - d2 * w * w, (d1 - w * w) * w, d0 - c[0] * q * w * w, n1 * w, X); }
+  if (Math.abs(gh) > .05) { const X = gainX(Math.abs(gh)), q = X * X, w = f / 1000; d += Math.sign(gh) * db(.4449 * (1 - .3474 * q) - w * w, 1.5599 * (1 + .402 * q) * w, -(1 + .0325 * X) * w * w, .0029 * (1 - 20.73 * q) * w, X); }
+  if (hp) { const [a, Q, b] = WHPF[hp - 1], x = (f / WEQ_HZ.hp[hp] / a) ** 2, y = (f / WEQ_HZ.hp[hp] / b) ** 2; d += 10 * Math.log10(x * x / ((1 - x) ** 2 + x / Q / Q)) + 10 * Math.log10(y / (1 + y)); }
+  return d; }
 function conBands(eq) {   // the curve of whichever console's EQ this is
-  const p = eq.p; if (eq.type === 40) return ceqBands(p); const B = [], ix = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v * (n - 1))));
-  if (eq.type === 42) { const g = i => PEQ_GAINS[ix(p[i], 11)], pq = g0 => .4 + .12 * Math.abs(g0);
+  const p = eq.p, v2 = eq.v >= 2; if (eq.type === 40) return v2 ? ceqBands2(p) : ceqBands(p); const B = [], ix = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v * (n - 1))));
+  if (eq.type === 42) { const g = i => PEQ_GAINS[ix(p[i], 11)], pq = g0 => v2 ? .56 + .045 * Math.abs(g0) : .4 + .12 * Math.abs(g0);
     const gh = g(1), gm = g(4), gl = g(6), fh = PEQ_HZ[0][ix(p[0], 5)], fm = PEQ_HZ[1][ix(p[3], 5)], fl = PEQ_HZ[2][ix(p[5], 5)];
-    if (gh) B.push(p[2] >= .5 ? ['hs', fh, .7071, gh] : ['pk', fh, pq(gh), gh]); if (gm) B.push(['pk', fm, pq(gm), gm]); if (gl) B.push(p[7] >= .5 ? ['ls', fl, .7071, gl] : ['pk', fl, pq(gl), gl]);
+    const at = g0 => v2 ? Math.pow(10, Math.abs(g0) / 80) : 1; if (gh) B.push(p[2] >= .5 ? ['hs', fh / at(gh), .7071, gh] : ['pk', fh, pq(gh), gh]); if (gm) B.push(['pk', fm, pq(gm), gm]); if (gl) B.push(p[7] >= .5 ? ['ls', fl * at(gl), .7071, gl] : ['pk', fl, pq(gl), gl]);
     if (p[8] >= .5) B.push(['hp2', 50, .7071, 0], ['lp2', 15000, .7071, 0]);
     return { B, hp: 0, lp: 0 }; }
+  if (eq.type === 46) { const gh = (p[0] * 2 - 1) * 15, gm = (p[1] * 2 - 1) * 12, gl = (p[3] * 2 - 1) * 15, up = g => Math.pow(10, Math.abs(g) / 40);
+    if (Math.abs(gh) > .05) B.push(['hs1', 12000 / up(gh), 1, gh]); if (Math.abs(gm) > .05) B.push(['pk', 100 * Math.pow(80, p[2]), .38 / up(gm), gm]); if (Math.abs(gl) > .05) B.push(['ls1', 80 * up(gl), 1, gl]);
+    return { B, hp: p[4] >= .5 ? 75 : 0, lp: 0 }; }
   const hp = WEQ_HZ.hp[ix(p[0], 5)], lf = WEQ_HZ.lf[ix(p[1], 5)], gl = (p[2] * 2 - 1) * 16, fm = WEQ_HZ.mid[ix(p[3], 6)], gm = (p[4] * 2 - 1) * 18, gh = (p[6] * 2 - 1) * 16;
-  if (lf && Math.abs(gl) > .05) B.push(['ls', lf, 1, gl]); if (Math.abs(gm) > .05) B.push(['pk', fm, p[5] >= .5 ? 2 : .7, gm]); if (Math.abs(gh) > .05) B.push(['hs1', 12000, 1, gh]);
+  if (v2) { const q = gainX(gm) ** 2; if (Math.abs(gm) > .05) B.push(['pk', fm, WMQ[ix(p[3], 6)] * (1 + .27 * q) / Math.sqrt(1 - q) * (p[5] >= .5 ? 2.6 : 1), gm]); return { B, W: { lo: ix(p[1], 5), gl, gh, hp: ix(p[0], 5) }, hp: 0, lp: 0 }; }
+  if (lf && Math.abs(gl) > .05) B.push(['ls', lf, 1, gl]); if (Math.abs(gm) > .05) B.push(['pk', fm, p[5] >= .5 ? 2 : .7, gm]);
+  if (Math.abs(gh) > .05) B.push(['hs1', 12000, 1, gh]);
   return { B, hp, lp: 0 }; }
+const ceqMag2 = (t, w, Q, g) => { const A = Math.pow(10, g / 40), w2 = w * w;   // the analogue shape's power at w times its frequency
+  if (t === 'pk') { const nr = 1 - w2, ni = w * A / Q, di = w / (A * Q); return (nr * nr + ni * ni) / (nr * nr + di * di); }
+  if (t === 'hs' || t === 'ls') { const sq = Math.sqrt(A) / Q * w, nr = t === 'hs' ? 1 - A * w2 : A - w2, dr = t === 'hs' ? A - w2 : 1 - A * w2; return A * A * (nr * nr + sq * sq) / (dr * dr + sq * sq); }
+  if (t === 'hp2' || t === 'lp2') { const nr = 1 - w2, ni = w / Q; return t === 'hp2' ? w2 * w2 / (nr * nr + ni * ni) : 1 / (nr * nr + ni * ni); }
+  const a2 = A * A; return t === 'hs1' ? a2 * (a2 * w2 + 1) / (w2 + a2) : a2 * (w2 + a2) / (a2 * w2 + 1); };
+/* bands that share an amplifier add with their phases, so for those the curve is worked out from the very filters the engine runs (mPeak and mShelf in
+   dsp/engine.cpp), here for a boost of g dB: [b0, b1, b2, a1, a2] */
+let ceqRate = 48000; const ceqSetRate = sr => { if (sr > 8000) ceqRate = sr; };
+function ceqDig(t, f0, Q, g) { const sr = ceqRate, tp = 2 * Math.PI, sh = w => Math.sin(w / 2) ** 2, poles = (w0, q) => { const e = Math.exp(-q * w0); if (q <= 1) return [-2 * e * Math.cos(Math.sqrt(1 - q * q) * w0), e * e]; const y = Math.sqrt(q * q - 1) * w0; return [-e * (Math.exp(y) + Math.exp(-y)), e * e]; };
+  if (t === 'pk') { const A = Math.pow(10, g / 40), G2 = A ** 4, w0 = tp * f0 / sr, [a1, a2] = poles(w0, 1 / (2 * A * Q)), A0 = (1 + a1 + a2) ** 2, A1 = (1 - a1 + a2) ** 2, A2 = -4 * a2, p1 = sh(w0), p0 = 1 - p1, p2 = 4 * p0 * p1;
+    const R1 = (A0 * p0 + A1 * p1 + A2 * p2) * G2, R2 = (-A0 + A1 + 4 * (p0 - p1) * A2) * G2, B2 = (R1 - R2 * p1 - A0) / (4 * p1 * p1), B1 = R2 + A0 + 4 * (p1 - p0) * B2, r0 = Math.sqrt(A0), r1 = Math.sqrt(B1), W = (r0 + r1) / 2, b0 = (W + Math.sqrt(W * W + B2)) / 2; return [b0, (r0 - r1) / 2, -B2 / (4 * b0), a1, a2]; }
+  const hi = t[0] === 'h', A = Math.pow(10, -g / 40), one = t.length > 2, rA = one ? A : Math.sqrt(A), fp = Math.min(.49 * sr, hi ? f0 * rA : f0 / rA), m = f => ceqMag2(t, f / f0, Q, -g); let b0, b1, b2 = 0, a1, a2 = 0;   // a shelf is drawn up as a cut and turned over
+  if (one) { a1 = -Math.exp(-tp * fp / sr); const h0 = Math.sqrt(m(0)) * (1 + a1), hn = Math.sqrt(m(sr / 2)) * (1 - a1); b0 = (h0 + hn) / 2; b1 = (h0 - hn) / 2; }
+  else { [a1, a2] = poles(tp * fp / sr, 1 / (2 * Q)); const fm = Math.min(f0, .45 * sr), p1 = sh(tp * fm / sr), p0 = 1 - p1, p2 = 4 * p0 * p1, A0 = (1 + a1 + a2) ** 2, A1 = (1 - a1 + a2) ** 2, B0 = A0 * m(0), B1 = A1 * m(sr / 2), B2 = (m(fm) * (A0 * p0 + A1 * p1 - 4 * a2 * p2) - B0 * p0 - B1 * p1) / p2;
+    const r0 = Math.sqrt(B0), r1 = Math.sqrt(B1), W = (r0 + r1) / 2; b1 = (r0 - r1) / 2; b0 = (W + Math.sqrt(W * W + B2)) / 2; b2 = W - b0; }
+  return [1 / b0, a1 / b0, a2 / b0, b1 / b0, b2 / b0]; }
 function ceqDb(S, f) { let d = 0;
-  for (const [t, f0, Q, g] of S.B) { const A = Math.pow(10, g / 40), w = f / f0, w2 = w * w; let m;
-    if (t === 'pk') { const nr = 1 - w2, ni = w * A / Q, di = w / (A * Q); m = (nr * nr + ni * ni) / (nr * nr + di * di); }
-    else if (t === 'hs' || t === 'ls') { const sq = Math.sqrt(A) / Q * w, nr = t === 'hs' ? 1 - A * w2 : A - w2, dr = t === 'hs' ? A - w2 : 1 - A * w2; m = A * A * (nr * nr + sq * sq) / (dr * dr + sq * sq); }
-    else if (t === 'hp2' || t === 'lp2') { const nr = 1 - w2, ni = w / Q; m = t === 'hp2' ? w2 * w2 / (nr * nr + ni * ni) : 1 / (nr * nr + ni * ni); }
-    else { const a2 = A * A; m = t === 'hs1' ? a2 * (a2 * w2 + 1) / (w2 + a2) : a2 * (w2 + a2) / (a2 * w2 + 1); }
-    d += 10 * Math.log10(m); }
+  for (const pair of S.P || []) { const w = 2 * Math.PI * Math.min(f, ceqRate / 2) / ceqRate, c = Math.cos(w), s = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w); let ur = 1, ui = 0, dr = 1, di = 0;   // boosts add to the sound; cuts are the same sums turned over
+    for (const [q, way] of pair) { const nr = q[0] + q[1] * c + q[2] * c2, ni = -q[1] * s - q[2] * s2, r = 1 + q[3] * c + q[4] * c2, i = -q[3] * s - q[4] * s2, n = r * r + i * i, hr = (nr * r + ni * i) / n - 1, hi = (ni * r - nr * i) / n; if (way > 0) { ur += hr; ui += hi; } else { dr += hr; di += hi; } }
+    d += 10 * Math.log10((ur * ur + ui * ui) / (dr * dr + di * di)); }
+  for (const [t, f0, Q, g] of S.B) d += 10 * Math.log10(ceqMag2(t, f / f0, Q, g));
+  if (S.W) d += weqDb(S.W, f);
   if (S.hp) { const x = f / S.hp; d += 10 * Math.log10(x ** 4 / ((1 - x * x) ** 2 + x * x)) + 10 * Math.log10(x * x / (1 + x * x)); }   // 12 dB (Q 1) and a 6 dB pole: 18 dB an octave
   if (S.lp) { const x = f / S.lp; d += 10 * Math.log10(1 / ((1 - x * x) ** 2 + 2 * x * x)); }
   return d; }
@@ -535,28 +573,40 @@ const PBUS_P = [P_('Threshold', .6, v => fDb(linmap(v, -30, 0))), P_('Ratio', .3
 const WBUS_P = [P_('Threshold', .6, v => fDb(linmap(v, -30, 0))), P_('Ratio', .25, null, ['1.5', '2', '3', '4', '6']), P_('Attack', 0, null, ['Fast', 'Slow']),
   P_('Recovery', .8, null, ['100', '400', '800', '1.5k', 'A1', 'A2']), P_('Gain', 0, v => '+' + linmap(v, 0, 20).toFixed(1) + ' dB'), P_('Limit', 0, null, ['Off', 'On']),
   P_('Limit at', .75, v => fDb(linmap(v, -12, 0))), P_('Limit attack', 0, null, ['Fast', 'Slow']), P_('Limit recovery', .8, null, ['50', '100', '200', '800', 'A1', 'A2']), P_('Mix', 1, fPct)];
-// each console's parts: its EQ (engine type) and its bus compressor (the Clean one is the VCA compressor's controls, run as its own design)
-const CON_DEF = { clean: { eq: 40, eqP: CEQ_P, bus: 'vca' }, punchy: { eq: 42, eqP: PEQ_P, bus: 44, busP: PBUS_P }, warm: { eq: 43, eqP: WEQ_P, bus: 45, busP: WBUS_P } };
-const conOfEq = t => t === 42 ? 'punchy' : t === 43 ? 'warm' : 'clean';
-const conEqP = f => f.type === 42 ? PEQ_P : f.type === 43 ? WEQ_P : CEQ_P;
-function conBusP(f) { return f.type === 44 ? PBUS_P : f.type === 45 ? WBUS_P : FX_DEFS[FX_TYPES.COMP].modes[3].params; }
-const CEQ_TYPE = 40, hasBusComp = c => c >= G0;
-const newCeq = (con = 'clean') => { const D = CON_DEF[con] || CON_DEF.clean; return { type: D.eq, mode: 0, on: true, post: false, p: D.eqP.map(q => q.d) }; };
-const newBusComp = (con = 'clean') => { const D = CON_DEF[con] || CON_DEF.clean; return D.bus === 'vca' ? Object.assign(newFx(FX_TYPES.COMP, null, 3), { on: false }) : { type: D.bus, mode: 0, on: false, p: D.busP.map(q => q.d) }; };
+/* Crunchy (after the compact mixer half the nineties' dance records were made on, and the cheap rack compressor beside it): shelves at 80 Hz and 12 kHz,
+   a very wide mid that sweeps, a low cut at 75 Hz; a compressor that follows either the signal's power or its peaks, with a gate */
+const KEQ_P = [P_('High gain', .5, v => fSign(v, -15, 15)), P_('Mid gain', .5, v => fSign(v, -12, 12)), P_('Mid freq', Math.log(25) / Math.log(80), v => fHz(expmap(v, 100, 8000))), P_('Low gain', .5, v => fSign(v, -15, 15)), P_('Low cut', 0, null, ['Off', 'On'])];
+const KBUS_P = [P_('Threshold', .5, v => fDb(linmap(v, -40, 0))), P_('Ratio', .75, v => v >= .995 ? '∞:1' : (1 / (1 - v)).toFixed(1) + ':1'), P_('Attack', .5, v => fMs(expmap(v, .1, 200))), P_('Release', .4, v => fMs(expmap(v, 50, 3000))),
+  P_('Output', .5, v => fDb(linmap(v, -20, 20))), P_('Gate', 0, v => v <= .001 ? 'Off' : fDb(linmap(v, -80, -10))), P_('Gate rate', .4, v => fMs(expmap(v, 20, 2000))), P_('Mix', 1, fPct), P_('Detector', 0, null, ['RMS', 'Peak']), P_('Knee', 0, null, ['Soft', 'Hard'])];
+// each console's parts: its EQ (engine type) and its compressor. Clean's is the VCA compressor's controls, run as its own design; None has the EQ and Compressor effects themselves
+const CON_DEF = { none: { eq: 0, bus: 0 }, clean: { eq: 40, eqP: CEQ_P, bus: 3 }, punchy: { eq: 42, eqP: PEQ_P, bus: 44, busP: PBUS_P }, warm: { eq: 43, eqP: WEQ_P, bus: 45, busP: WBUS_P }, crunchy: { eq: 46, eqP: KEQ_P, bus: 47, busP: KBUS_P } };
+const conOfEq = t => t === 0 ? 'none' : t === 42 ? 'punchy' : t === 43 ? 'warm' : t === 46 ? 'crunchy' : 'clean';
+const conEqP = f => f.type === 0 ? FX_DEFS[0].modes[0].params : f.type === 42 ? PEQ_P : f.type === 43 ? WEQ_P : f.type === 46 ? KEQ_P : CEQ_P;
+function conBusP(f) { return f.type === 44 ? PBUS_P : f.type === 45 ? WBUS_P : f.type === 47 ? KBUS_P : FX_DEFS[FX_TYPES.COMP].modes[f.mode === 3 ? 3 : 0].params; }
+const CEQ_TYPE = 40;
+const newCeq = (con = 'clean', v = 2) => { const D = CON_DEF[con] || CON_DEF.clean; return Object.assign(D.eq ? { type: D.eq, mode: 0, on: true, p: D.eqP.map(q => q.d) } : newFx(0), { v, post: false }); };
+const newBusComp = (con = 'clean', v = 2) => { const D = CON_DEF[con] || CON_DEF.clean; return Object.assign(D.busP ? { type: D.bus, mode: 0, p: D.busP.map(q => q.d) } : newFx(FX_TYPES.COMP, null, D.bus), { v, on: false }); };
+// a part as it comes, doing nothing: not worth keeping when a console is put away
+const conPlain = r => { const at = (f, ps) => f.p.every((v, i) => v === ps[i].d); return !r || (!r.eq || (r.eq.on && !r.eq.post && at(r.eq, conEqP(r.eq)))) && (!r.bus || (!r.bus.on && at(r.bus, conBusP(r.bus)))); };
 const pClean = (d, s) => d.map((v, i) => s && Array.isArray(s.p) && s.p[i] != null && isFinite(+s.p[i]) ? clamp01(+s.p[i]) : v);
-function conParts(con, c, e, b) {   // one console's EQ and compressor from a file: known shapes only
+function conParts(con, e, b) {   // one console's EQ and compressor from a file: known shapes only
   const eq = newCeq(con), ok = (x, t) => x && typeof x === 'object' && x.type === t; const out = {};
   out.eq = ok(e, eq.type) ? Object.assign(eq, { on: e.on !== false, post: !!e.post, p: pClean(eq.p, e) }) : eq;
-  if (hasBusComp(c)) { const nb = newBusComp(con); out.bus = ok(b, nb.type) && (nb.type !== FX_TYPES.COMP || b.mode === 3) ? Object.assign(nb, { on: !!b.on, p: pClean(nb.p, b) }) : nb; }
+  const nb = newBusComp(con); out.bus = ok(b, nb.type) && (nb.type !== FX_TYPES.COMP || (b.mode | 0) === nb.mode) ? Object.assign(nb, { on: !!b.on, p: pClean(nb.p, b) }) : nb;
   return out; }
 function consoleClean(C, c, s, con) {   // a channel's console parts from a file. eq/bus are the console in use (or the last one used); cx keeps the others' settings
-  const own = s && s.eq && typeof s.eq === 'object' ? conOfEq(s.eq.type) : 'clean', cur = con && con !== 'none' ? con : own;
-  const src = cur === own ? s : s && s.cx && s.cx[cur], parts = conParts(cur, c, src && src.eq, src && src.bus);
-  C.eq = parts.eq; if (parts.bus) C.bus = parts.bus; else delete C.bus;
-  const cx = {}; if (s && s.cx && typeof s.cx === 'object') for (const k of Object.keys(CON_DEF)) if (k !== cur && s.cx[k]) cx[k] = conParts(k, c, s.cx[k].eq, s.cx[k].bus);
-  if (s && own !== cur && s.eq) cx[own] = conParts(own, c, s.eq, s.bus);
+  const own = s && s.eq && typeof s.eq === 'object' ? conOfEq(s.eq.type) : 'none', cur = CON_DEF[con] ? con : 'none', cx = {};
+  const src = cur === own ? s : s && s.cx && s.cx[cur], parts = conParts(cur, src && src.eq, src && src.bus), keep = (k, r) => { if (!conPlain(r)) cx[k] = r; };
+  C.eq = parts.eq; C.bus = parts.bus;
+  if (s && s.cx && typeof s.cx === 'object') for (const k of Object.keys(CON_DEF)) if (k !== cur && s.cx[k]) keep(k, conParts(k, s.cx[k].eq, s.cx[k].bus));
+  if (s && own !== cur && s.eq) keep(own, conParts(own, s.eq, s.bus));
   if (Object.keys(cx).length) C.cx = cx; else delete C.cx;
   C.drv = clamp01(+(s && s.drv) || 0); return C; }
+// which version of the consoles a song gets (see P.cv above): one that was saved with the first and really uses its console keeps it; the rest sound the same either way
+function conVersion(n, saved) { if (+saved >= 2 || n.console === 'none') return 2;
+  const flat = f => { const S = conBands({ type: f.type, p: f.p }); return !f.on || (!S.B.length && !S.hp && !S.lp); };
+  const used = n.chans.some(C => C.drv > 0 || !flat(C.eq) || C.bus.on) || n.scenes.some(s => Object.keys(s.auto).some(k => /^\d+\.([89]\.|-1\.4$)/.test(k))); return used ? 1 : 2; }
+const conStamp = p => { for (const C of p.chans) for (const f of [C.eq, C.bus]) if (f) f.v = p.cv >= 2 || !p.console || p.console === 'none' ? 2 : 0; return p; };
 function defaultChan(c) {
   const ch = { name: chanDefaultName(c), vol: .85, pan: .5, sa: 0, sb: 0, mute: false, solo: false, out: MASTER, fx: [] }; consoleClean(ch, c, null);
   if (c === R0) ch.fx.push(newFx(FX_TYPES.DELAY, { 1: optVal(4, 11), 3: .368, 4: 1, 6: .4375, 7: .502 }));
@@ -644,7 +694,7 @@ function clipsClean(c) { const o = {}; if (!c || typeof c !== 'object') return o
   for (const k in c) { const pi = +k; if (!(pi >= 0 && pi < NPADS) || !Array.isArray(c[k])) continue; const L = c[k].filter(x => x && typeof x.s === 'string' && /^[a-z]:[\w.-]{1,60}$/.test(x.s) && +x.d > 0).slice(0, 256)
     .map(x => ({ s: x.s, t: num(x.t, 0, 16 * BAR, 0), so: num(x.so, 0, 3600, 0), d: num(x.d, .001, 3600, 1), g: num(x.g, -60, 12, 0), fi: num(x.fi, 0, 60, 0), fo: num(x.fo, 0, 60, 0), rev: !!x.rev, wm: ['off', 'repitch', 'clean'].includes(x.wm) ? x.wm : 'off', bpm: num(x.bpm, 0, 300, 0) })); if (L.length) o[pi] = L; } return o; }
 function newProject(blank) {
-  const p = { v: PROJECT_VERSION, name: 'Untitled', bpm: 96, swing: 0, swq: 24, key: { root: 0, scale: 5 },
+  const p = { v: PROJECT_VERSION, cv: 2, console: 'none', name: 'Untitled', bpm: 96, swing: 0, swq: 24, key: { root: 0, scale: 5 },
     pads: Array.from({ length: NPADS }, (_, i) => defaultPad(i)), chans: Array.from({ length: NCHANS }, (_, c) => defaultChan(c)),
     scenes: Array.from({ length: NSCENES }, emptyScene) };
   if (!blank) KIT.forEach(([k, name, col, mode, rel], i) => Object.assign(p.pads[i], { name, sample: 'b:' + k, color: col, mode, rel }));
@@ -753,6 +803,10 @@ function normalize(p) {
   n.scenes = Array.from({ length: Array.isArray(p.scenes) && p.scenes.length ? Math.min(MAX_SCENES, p.scenes.length) : NSCENES }, (_, i) => { const s = Object.assign(emptyScene(), (p.scenes || [])[i] || {}); s.name = tfName(s.name, 14); s.notes = notesClean(s.notes); s.auto = s.auto && typeof s.auto === 'object' ? s.auto : {}; s.clips = clipsClean(s.clips); return s; });
   n.pfx = pfxClean(p.pfx);
   n.console = CONSOLES.some(k => k[0] === p.console) ? p.console : 'none';
+  const own0 = p.chans && p.chans[0] && p.chans[0].eq && typeof p.chans[0].eq === 'object' ? conOfEq(p.chans[0].eq.type) : 'none';
+  if (own0 !== n.console) for (const s of n.scenes) { const mine = Object.keys(s.auto).filter(k => /^\d+\.[89]\./.test(k)); if (!mine.length) continue;   // None used to leave the last console's settings and automation where they were, unheard: now they are put away with it
+    const a = s.cxa = Object.assign({}, s.cxa && typeof s.cxa === 'object' ? s.cxa : {}), auto = Object.assign({}, s.auto); a[own0] = Object.assign({}, a[own0]); for (const k of mine) { a[own0][k] = auto[k]; delete auto[k]; } s.auto = auto; }
+  n.cv = conVersion(n, p.cv); conStamp(n);
   n.bpm = Math.min(220, Math.max(40, +n.bpm || 96)); n.swing = clamp01(+n.swing || 0); n.swq = [48, 24, 12].includes(+n.swq) ? +n.swq : 24;   // the swing grid: 1/8, 1/16 (the default) or 1/32
   return n;
 }
@@ -888,5 +942,5 @@ function stress2V2() {
   for (const s of [0, 1]) { S[s].auto['8.-2.0'] = lane([[0, .35], [4 * BAR, 1], [8 * BAR - 24, .5]]);     S[s].auto['31.-1.3'] = lane([[4 * BAR, 0], [8 * BAR - 24, .45]]); S[s].auto[G.bass + '.-1.0'] = lane([[0, .3], [BAR, .45], [8 * BAR - 24, .45]]); }
   return p;
 }
-if (typeof module !== 'undefined') module.exports = { PFX, PFX0, PFXN, PFX_COL, pfxClean, pfxText, pfxNotes, newSound, ATK_OLD, conEqP, PEQ_P, WEQ_P, PBUS_P, WBUS_P, PEQ_GAINS, PEQ_HZ, WEQ_HZ, CON_DEF, conOfEq, conBusP, conBands, ceqBands, ceqDb, ceqMidMax, CONSOLES, CEQ_P, CEQ_TYPE, hasBusComp, newCeq, newBusComp, clipsClean, MAX_SCENES, fxFromSpec, tfName, FX_LFO_SHAPES, STEP_ACTS, STEP_DEFAULT, stressProject, stress2Project, JUNGLE, JUNGLE_PAD, PACKS, jungleProject, MAX_SLICES, newChop, PAD_ENV0, padEnv, SL0, sliceOwn, setSliceOwn, chopEqual, chopTransients, rechop, sliceRange, CLASSIC, EXTRA, ALL_BUILTINS, NPADS, NSCENES, NCHANS, G0, B0, R0, MASTER, NSLOTS, MAX_DUCKERS, BAR, BEAT, BANKS, PROJECT_VERSION, KIT, KIT_SR, SOUNDS,
+if (typeof module !== 'undefined') module.exports = { PFX, PFX0, PFXN, PFX_COL, pfxClean, pfxText, pfxNotes, newSound, ATK_OLD, conEqP, PEQ_P, WEQ_P, PBUS_P, WBUS_P, PEQ_GAINS, PEQ_HZ, WEQ_HZ, CON_DEF, conOfEq, conBusP, conBands, ceqBands, ceqBands2, ceqDb, ceqSetRate, ceqMidMax, CONSOLES, CEQ_P, KEQ_P, KBUS_P, CEQ_TYPE, newCeq, newBusComp, conPlain, conStamp, clipsClean, MAX_SCENES, fxFromSpec, tfName, FX_LFO_SHAPES, STEP_ACTS, STEP_DEFAULT, stressProject, stress2Project, JUNGLE, JUNGLE_PAD, PACKS, jungleProject, MAX_SLICES, newChop, PAD_ENV0, padEnv, SL0, sliceOwn, setSliceOwn, chopEqual, chopTransients, rechop, sliceRange, CLASSIC, EXTRA, ALL_BUILTINS, NPADS, NSCENES, NCHANS, G0, B0, R0, MASTER, NSLOTS, MAX_DUCKERS, BAR, BEAT, BANKS, PROJECT_VERSION, KIT, KIT_SR, SOUNDS,
   buildKitSample, toInt16, nameTags, GEN_MIX, FX_DEFS, FX_TYPES, FX_MODES, fxParams, setFxMode, FXV, fxHasNewer, newFx, optVal, chanKind, chanDefaultName, defaultChan, defaultPad, emptyScene, newProject, migrate, normalize, demoProject, expmap, linmap };

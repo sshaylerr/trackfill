@@ -203,7 +203,11 @@ function tfTempoCum(P, si, sr) { const sc = P.scenes[si], pts = sc && sc.auto &&
   const cum = new Float64Array(len + 1); let n = 0; for (let t = 0; t < len; t++) { n += 60 * sr / (tfBpmAt(P, si, t + .5) * TF.PPQ); cum[t + 1] = n; } TF_CUM.set(pts, { sig, cum }); return cum; }
 // an effect slot by number: the inserts (0–7), then the console's channel EQ (8) and bus compressor (9), which exist only while the project has a console
 const tfConsoleOn = P => !!P && !!P.console && P.console !== 'none';
-function tfSlotFx(P, C, s) { return s < TF.NSLOT ? C.fx[s] : !tfConsoleOn(P) ? null : s === TF.NSLOT ? C.eq || null : s === TF.NSLOT + 1 ? C.bus || null : null; }
+function tfSlotFx(P, C, s) { return s < TF.NSLOT ? C.fx[s] : !tfConsoleOn(P) && !(P.cv >= 2) ? null : s === TF.NSLOT ? C.eq || null : s === TF.NSLOT + 1 ? C.bus || null : null; }
+// a channel's EQ or compressor that changes nothing as it stands (g: gains that have to sit at 0; lo, hi: filters that are off at that end). Every channel has both, so the
+// engine's slot stays empty until one is used: a plain channel costs nothing and is bit for bit what it was
+const TF_CON_FLAT = { 0: { g: [1, 3, 6, 9, 11, 14], lo: [0], hi: [8] }, 40: { g: [2, 5, 8, 11], lo: [0], hi: [1] }, 42: { g: [1, 4, 6], lo: [8], hi: [] }, 43: { g: [2, 4, 6], lo: [0], hi: [] }, 46: { g: [0, 1, 3], lo: [4], hi: [] } };
+function tfConIdle(f) { if (!f.on) return true; const q = TF_CON_FLAT[f.type]; return !!q && q.g.every(i => f.p[i] === .5) && q.lo.every(i => f.p[i] <= .001) && q.hi.every(i => f.p[i] >= .999); }
 const TF_FT = ['lp', 'hp', 'bp', 'off'];   // a pad's filter: lowpass (the default), highpass, bandpass, off
 function tfBase(P, k) {
   const { c, s, i } = tfParseKey(k), C = P.chans[c]; if (!C) return null;
@@ -373,7 +377,7 @@ class TFHost {
   constructor(ex, sr, post) {
     this.ex = ex; this.sr = sr; this.post = post || null; ex.tf_init(sr); if (ex.tf_warm) ex.tf_warm();
     this.P = null; this.sm = new Map();
-    this.fxT = []; for (let c = 0; c < TF.NCH; c++) this.fxT.push([-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
+    this.fxT = []; this.woke = new Set(); for (let c = 0; c < TF.NCH; c++) this.fxT.push([-1, -1, -1, -1, -1, -1, -1, -1, -1, -1]);
     this.duck = []; this.playing = false; this.loop = 'scene'; this.heap = new TFHeap(); this.fpend = new Map(); this.marks = []; this.arps = new Map(); this.arpOut = []; this.now = 0;
     this.ah = null; this.pending = null; this.LA = Math.round(0.02 * sr);
     this.live = new Set(); this.autoOn = new Set(); this.fresh = new Map(); this.pos = null; this.idx = []; this.pfHeld = Array.from({ length: 16 }, () => new Set()); this.pfReady = false; this.pfSeen = 0;
@@ -451,8 +455,8 @@ class TFHost {
     else if (s === -2 && i === 2) { const p = this.P.pads[c]; ex.tf_ch_bend(c, (v * 2 - 1) * ((p && p.bendR) || 2), v * 2 - 1); }   // pitch bend: ± the pad's bend range
     else if (s === -3) { if (ex.tf_syn_param) ex.tf_syn_param(c, i, v); }
     else if (s === -2) { if (this.frozen(c)) return; ex.tf_ch_set(c, i === 0 ? 5 : 6, i === 0 ? 20 * Math.pow(1000, v) : 0.7 + v * v * 18); }
-    else if (i === -1) { if (!this.frozen(c)) ex.tf_fx_on(c, s, v >= .5 ? 1 : 0); }
-    else ex.tf_fx_param(c, s, i, v);
+    else { if (s >= TF.NSLOT && this.fxT[c][s] < 0 && !this.woke.has(c * 2 + s) && tfSlotFx(this.P, this.P.chans[c], s)) { this.woke.add(c * 2 + s); this.syncChan(c); }   // the first time it's used: its slot fills (and stays filled)
+      if (i !== -1) ex.tf_fx_param(c, s, i, v); else if (!this.frozen(c)) ex.tf_fx_on(c, s, v >= .5 ? 1 : 0); }
   }
   // the song's key for the Resonator: root, then the scale's steps (sent by the page, which knows the scales)
   resoKey(c, s) { const ptr = this.ex.tf_fx_tab(c, s); if (!ptr) return; const T = new Float32Array(this.ex.memory.buffer, ptr, 256), k = this.key || { root: 0, iv: [0, 2, 3, 5, 7, 8, 10] };
@@ -463,9 +467,10 @@ class TFHost {
     ex.tf_ch_route(c, tfDest(this.P, c));
     for (let i = 0; i < 7; i++) this.applyKey(c + '.-1.' + i, [C.vol, C.pan, C.sa, C.sb, C.drv || 0, C.pdl == null ? .85 : C.pdl, C.pwl == null ? .85 : C.pwl][i]);
     ex.tf_ch_set(c, 12, C.par ? C.par[0] : -1); ex.tf_ch_set(c, 13, C.par ? C.par[1] : -1);   // the parallel section (slots, first to last)
-    ex.tf_ch_set(c, 7, C.eq && C.eq.post ? 1 : 0); ex.tf_ch_set(c, 10, ({ punchy: 1, warm: 2 })[this.P.console] || 0);   // the console's character
+    ex.tf_ch_set(c, 7, C.eq && C.eq.post ? 1 : 0); ex.tf_ch_set(c, 10, (this.P.cv >= 2 ? { clean: 4, punchy: 5, warm: 6, crunchy: 7 } : { punchy: 1, warm: 2 })[this.P.console] || 0);   // whose Drive it is
     for (let s = 0; s < TF.NSLOT + 2; s++) {
-      const f = tfSlotFx(this.P, C, s), bus = f && s === TF.NSLOT + 1, t = !f ? -1 : bus && f.type === 1 ? 41 : f.type, mode = f && !bus ? (f.mode | 0) : 0, gen = f && !bus ? (f.v | 0) & 15 : 0, id = t < 0 ? -1 : (gen << 12) + t * 16 + mode;   // an effect slot is identified by type and mode; the console's compressor is its own design (41) with the VCA's controls
+      let f = tfSlotFx(this.P, C, s); if (f && s >= TF.NSLOT && this.P.cv >= 2 && !this.woke.has(c * 2 + s) && tfConIdle(f)) f = null;
+      const vca = f && s === TF.NSLOT + 1 && f.type === 1 && f.mode === 3, t = !f ? -1 : vca ? 41 : f.type, mode = f && !vca ? (f.mode | 0) : 0, gen = f ? (f.v | 0) & 15 : 0, id = t < 0 ? -1 : (gen << 12) + t * 16 + mode;   // an effect slot is identified by type and mode; Clean's compressor is its own design (41) with the VCA's controls
       if (id !== this.fxT[c][s]) { let ok = ex.tf_fx_type(c, s, t < 0 ? t : t | gen << 8); if (ok && t >= 0 && mode) ok = ex.tf_fx_mode(c, s, mode);
         this.fxT[c][s] = ok ? id : -1; if (!ok && t >= 0 && this.post) this.post({ t: 'oom' }); }
       if (f && ex.tf_fx_tab && f.type === 25) this.resoKey(c, s);   // the Resonator plays in the song's key
@@ -507,6 +512,7 @@ class TFHost {
   }
   syncAll() {
     this.ex.tf_set_bpm(this.P.bpm);
+    this.woke.clear(); for (const s of this.P.scenes) for (const k in s.auto) { const q = tfParseKey(k); if (q.s >= TF.NSLOT) this.woke.add(q.c * 2 + q.s); }   // what the song itself moves is there from the start
     for (let c = 0; c < TF.NCH; c++) this.syncChan(c);
     for (let i = 0; i < TF.NPAD; i++) this.syncPad(i);
     this.syncMutes(); this.buildDuck();
@@ -629,7 +635,7 @@ class TFHost {
   /* the ducker's scrolling waveforms: per block, the peak of its channel (after the duck), the peak of its key (the trigger pads,
      or the source channel in Audio mode) and the duck gain. About 375 columns a second, sent with each report. */
   waveFeed(m) {
-    const v = this.visFx, C = v && this.P && this.P.chans[v[0]], f = C && C.fx[v[1]]; if (!f || !(f.type === 6 || TF_WAVED.has(f.type))) { this.wv = null; return; }
+    const v = this.visFx, C = v && this.P && this.P.chans[v[0]], f = C && (v[1] < TF.NSLOT ? C.fx[v[1]] : v[1] === TF.NSLOT ? C.eq : C.bus); if (!f || !(f.type === 6 || TF_WAVED.has(f.type))) { this.wv = null; return; }
     const ex = this.ex, mem = ex.memory.buffer; let w = this.wv;
     if (!w || w.c !== v[0] || w.s !== v[1] || w.mem !== mem || w.t !== f.type) w = this.wv = { c: v[0], s: v[1], t: f.type, mem, ch: new Map(), cols: [], n: 0, a: 0, b: 0, g: 0, pk: [0, 0, 0, 0], io: null };
     if (f.type !== 6) { // a compressor, limiter, gate or clipper: what came out and what went in (the meters' own peaks, read as they come and kept for the report), and its gain
@@ -646,7 +652,7 @@ class TFHost {
   scopeReport() {
     const s = this.scope, v = this.visFx, r = { ch: s ? s.ch : -1, vis: v ? this.ex.tf_fx_vis(v[0], v[1], 0) : 0, vis3: v ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => this.ex.tf_fx_vis(v[0], v[1], i)) : null };
     if (this.an && this.anMask && s) r.an = this.an.report(this.anMask);
-    if (v && this.ex.tf_fxio) { const a = new Float32Array(this.ex.memory.buffer, this.ex.tf_fxio(), 32), o = v[1] * 4; r.io = [a[o], a[o + 1], a[o + 2], a[o + 3]]; a.fill(0); if (this.wv && this.wv.pk) for (let i = 0; i < 4; i++) { r.io[i] = Math.max(r.io[i], this.wv.pk[i]); this.wv.pk[i] = 0; } }   // the device's in/out peaks since the last report
+    if (v && this.ex.tf_fxio) { const a = new Float32Array(this.ex.memory.buffer, this.ex.tf_fxio(), 4 * (TF.NSLOT + 2)), o = v[1] * 4; r.io = [a[o], a[o + 1], a[o + 2], a[o + 3]]; a.fill(0); if (this.wv && this.wv.pk) for (let i = 0; i < 4; i++) { r.io[i] = Math.max(r.io[i], this.wv.pk[i]); this.wv.pk[i] = 0; } }   // the device's in/out peaks since the last report
     const w = this.wv; if (w && v && w.c === v[0] && w.s === v[1]) { if (w.cols.length) { r.wv = w.cols; for (let i = 2; i < w.cols.length; i += 3) r.vis = Math.min(r.vis, w.cols[i]); } w.cols = []; }   // the meter shows the deepest dip, however short
     if (s) { const loud = s.pkL > 1e-5 || s.pkR > 1e-5, n = Math.max(1, s.n);
       r.b = loud && !s.lite ? Array.from(this.spec.run(s.buf, s.w)) : null;
@@ -887,4 +893,4 @@ function tfWarmEngine(module, sr) {
   for (let r = 0; r < 3; r++) { if (sid > 0) for (let c = 4; c < 8; c++) ex.tf_voice_start(c, sid, 0, 1 + c * .1, 0, 1, 0, .8, .0005, .05, -1, 1, 0);
     for (let k = 0; k < 4; k++) ex.tf_syn_note(k, 0, 0, .8, .3, 2 + k, 0); for (let b = 0; b < 100; b++) ex.tf_render(128); }
 }
-if (typeof module !== 'undefined') module.exports = { tfPfxReal, tfPfxNotes, tfFxTarget, tfSlotFx, tfConsoleOn, tfClipRate, tfClipLen, tfClipKey, tfFFT, tfTickSamples, tfSongOrder, tfIsToggle, tfStepAt, TF_ENV_DIVS, tfEnvDiv, tfWarmEngine, TF_TEMPO_KEY, tfSwing, tfGroove, tfBpmAt, tfSceneSamples, TFAnalyzer, TF_AN_BANDS, TF_AN_LO, TF_AN_HI, TF_PHONES, tfBiquad, tfFaderDb, tfFaderGain, tfFaderPos, tfSendGain, tfSendPos, tfPanGains, TF_ENGS, TF_WARPS, TF_ALGS, TF_OPMODES, TF_FMWAVES, TFSYN, TFSYN_ID, TF_SRC, TF_WAVES, TF_LFO_DIVS, tfSynNorm, tfSynPhys, tfLfoTable, TFSpectrum, TF, TFHost, TFHeap, tfRenderOffline, tfCurve, tfValueAt, tfSwing, tfDest, tfParseKey, tfBase, tfSetBase };
+if (typeof module !== 'undefined') module.exports = { tfPfxReal, tfPfxNotes, tfFxTarget, tfSlotFx, tfConsoleOn, tfConIdle, tfClipRate, tfClipLen, tfClipKey, tfFFT, tfTickSamples, tfSongOrder, tfIsToggle, tfStepAt, TF_ENV_DIVS, tfEnvDiv, tfWarmEngine, TF_TEMPO_KEY, tfSwing, tfGroove, tfBpmAt, tfSceneSamples, TFAnalyzer, TF_AN_BANDS, TF_AN_LO, TF_AN_HI, TF_PHONES, tfBiquad, tfFaderDb, tfFaderGain, tfFaderPos, tfSendGain, tfSendPos, tfPanGains, TF_ENGS, TF_WARPS, TF_ALGS, TF_OPMODES, TF_FMWAVES, TFSYN, TFSYN_ID, TF_SRC, TF_WAVES, TF_LFO_DIVS, tfSynNorm, tfSynPhys, tfLfoTable, TFSpectrum, TF, TFHost, TFHeap, tfRenderOffline, tfCurve, tfValueAt, tfSwing, tfDest, tfParseKey, tfBase, tfSetBase };

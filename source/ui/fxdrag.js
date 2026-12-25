@@ -3,7 +3,7 @@
    (it never jumps to the touch), and turns its knob along with it: the same undo, the same recording, Fine works too. The way the finger sets off
    leads; the other direction joins in only once it is clearly meant, so pulling a gain up does not nudge its frequency. */
 const GRIP_R = 46, GRIP_GO = 4, GRIP_JOIN = 12;   // px: how near a touch must land, when a drag starts, when the second direction joins in
-const CON_SLOT = 8, BUS_SLOT = 9;   // where a channel's console EQ and bus compressor sit among its effect slots
+const CON_SLOT = 8, BUS_SLOT = 9;   // where a channel's own EQ and compressor sit among its effect slots
 const slotFx = (c, s) => P.chans[c] && (s === CON_SLOT ? P.chans[c].eq : s === BUS_SLOT ? P.chans[c].bus : P.chans[c].fx[s]), slotParams = (f, s) => s === CON_SLOT ? conEqP(f) : s === BUS_SLOT ? conBusP(f) : fxParams(f);
 const fxCtl = n => { for (const el of document.querySelectorAll('#view .pxdev [data-p]')) if (el.dataset.p === n) return el._reg || null; return null; };
 function fxSetParam(c, s, i, v) { const f = slotFx(c, s), q = slotParams(f, s)[i], key = `${c}.${s}.${i}`, r = fxCtl(q.n);

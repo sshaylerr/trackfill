@@ -21,7 +21,7 @@ typedef unsigned long long u64;
 enum { NCH = 83, SPEAKER = 83, NPAD = 64, G0 = 64, B0 = 72, R0 = 80, MASTER = 82, NSLOT = 8, MAXN = 128,
        NVOICE = 96, VOICECAP = 80, NSAMP = 1024, NPARAM = 40 };
 // the console: every channel has a channel EQ in slot NSLOT and (groups, buses, master) a bus compressor in slot NSLOT + 1, outside the inserts
-enum { SL_EQ = 8, SL_BUS = 9, NSLOTX = 10, FX_CEQ = 40, FX_CBUS = 41, FX_PEQ = 42, FX_WEQ = 43, FX_PBUS = 44, FX_WBUS = 45 };
+enum { SL_EQ = 8, SL_BUS = 9, NSLOTX = 10, FX_CEQ = 40, FX_CBUS = 41, FX_PEQ = 42, FX_WEQ = 43, FX_PBUS = 44, FX_WBUS = 45, FX_KEQ = 46, FX_KBUS = 47 };
 enum { FX_EQ = 0, FX_COMP, FX_FILTER, FX_SAT, FX_DELAY, FX_REVERB, FX_DUCK, FX_UTIL, FX_CHORUS, FX_CLIP, FX_CRUSH, FX_TRANS, FX_PHASER,
        FX_LIMIT, FX_MBAND, FX_TAPE, FX_GATE, FX_DISP, FX_APAN, FX_LFOT, FX_VINYL, FX_STEP, FX_GRIN, FX_DIST, FX_INFL, FX_RESO, FX_PITCH, FX_FSHIFT, FX_RING, FX_IMAGER, FX_DEESS, FX_MBD, FX_AIR, FX_TAME, FX_HYPER, FX_COUNT };
 
@@ -296,7 +296,7 @@ struct Chan {
   i32 fon;                                     // the pad filter ran here in the last block
   float feA; double feT;                       // its envelope: how far it moves the cutoff (in octaves of e; 0: none, and the filter runs here), and the time constant of its fall in samples
   i32 out; u32 quiet, tail, oq, gap; Fx fx[NSLOTX];
-  i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; OvP cos; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws; struct LateS* late; struct WaitS* wait;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
+  i32 eqPost; float drv, cdrv, cdx[2], cdy[2], cei, ceo, cmk, chx[2], chy[2], clp[2], cbx[2], cby[2], cbl[2]; OvP cos; i32 ckind; i32 parA, parB; float pdg, pwg, pds, pws; struct LateS* late; struct WaitS* wait; struct DeskSt* desk;   // the console: channel EQ before or after the inserts; the console's character (0 = none)   // quiet: samples of silent input; oq: of silent input and output; gap: the longest silence an effect can hold inside it
 };
 static Chan chs[NCH];
 static float dirL[MAXN], dirR[MAXN]; static i32 dirMute = 0; static float parL[MAXN], parR[MAXN];   // the parallel section's untouched copy   // channels routed to the speaker; exports leave them out
@@ -347,7 +347,7 @@ EX void tf_ch_set(i32 c, i32 what, float v) {
     case 6: C->res = sane(v, 0.5f, 25.f, 0.707f); break;
     case 7: C->eqPost = v >= 0.5f ? 1 : 0; break;
     case 9: C->drv = sane(v, 0.f, 1.f, 0.f); break;
-    case 10: C->ckind = v >= 1.5f ? 2 : v >= 0.5f ? 1 : 0; break;
+    case 10: C->ckind = v >= 3.5f ? (i32)(sane(v, 4.f, 7.f, 4.f) + 0.5f) : v >= 1.5f ? 2 : v >= 0.5f ? 1 : 0; break;   // which desk's Drive: 0 to 2 as it was at first, 4 to 7 its input stage (desk.inc)
     case 11: C->pdg = sane(v, 0.f, 4.f, 1.f); break;   // the parallel section: the untouched sound's level
     case 14: C->pwg = sane(v, 0.f, 4.f, 1.f); break;   // and the processed sound's
     case 12: C->parA = v >= 0.f && v < NSLOT ? (i32)v : -1; break;
@@ -377,7 +377,7 @@ static u64 discMask(i32 t, i32 m) {
     case FX_LIMIT: return B3 | B4;
     case FX_APAN: return B0 | B1 | B4; case FX_LFOT: return B0 | B1; case FX_VINYL: return B4; case FX_STEP: return B0 | B1; case FX_GRIN: return B1;
     case FX_CEQ: return B4 | (1u << 13) | (1u << 14); case FX_CBUS: return B1 | B2 | B3; case FX_PEQ: return B0 | B2 | B3 | B5 | B7 | B8; case FX_WEQ: return B0 | B1 | B3 | B5;
-    case FX_PBUS: return B1 | B2 | B3 | B4 | B5 | B6; case FX_WBUS: return B1 | B2 | B3 | B5 | B7 | B8; case FX_INFL: return B3 | B4; case FX_RESO: return B0 | B1 | B2 | B6; case FX_PITCH: return m == 1 ? B0 | B1 : 0; case FX_RING: return B1; case FX_DEESS: return B3 | B4; case FX_MBD: return (u64)B5 | B6 | B7 | B8 | B9; case FX_AIR: return B2; case FX_TAME: return B7 | B8; case FX_HYPER: return B2;
+    case FX_PBUS: return B1 | B2 | B3 | B4 | B5 | B6; case FX_WBUS: return B1 | B2 | B3 | B5 | B7 | B8; case FX_KEQ: return B4; case FX_KBUS: return B8 | B9; case FX_INFL: return B3 | B4; case FX_RESO: return B0 | B1 | B2 | B6; case FX_PITCH: return m == 1 ? B0 | B1 : 0; case FX_RING: return B1; case FX_DEESS: return B3 | B4; case FX_MBD: return (u64)B5 | B6 | B7 | B8 | B9; case FX_AIR: return B2; case FX_TAME: return B7 | B8; case FX_HYPER: return B2;
     default: return 0;
   }
 }
@@ -466,7 +466,7 @@ static Fx* fxAt(i32 c, i32 s) { return (c >= 0 && c < NCH && s >= 0 && s < NSLOT
 // always has (0); effects added since 2026-12-24 say 2 and get the newer designs: matched EQ curves, stereo reverbs, evenly ringing strings.
 EX i32 tf_fx_type(i32 c, i32 s, i32 type) {
   Fx* f = fxAt(c, s); if (!f) return 0; const i32 gen = type < 0 ? 0 : (type >> 8) & 15; if (type >= 0) type &= 255;
-  if (type < -1 || (type >= FX_COUNT && (type < FX_CEQ || type > FX_WBUS))) type = -1;
+  if (type < -1 || (type >= FX_COUNT && (type < FX_CEQ || type > FX_KBUS))) type = -1;
   if (f->st) { tf_free(f->st); f->st = 0; f->stBytes = 0; }
   f->type = type; f->mode = 0; f->gen = gen; f->on = 1; f->key = -1; f->fresh = 1; f->fresh2 = 1; f->ntrig = 0;
   if (type >= 0) { f->stBytes = fxStateBytes(type, 0, gen); f->st = tf_malloc(f->stBytes); if (!f->st) { f->type = -1; return 0; } fxReset(f); }
@@ -758,7 +758,7 @@ static float dryL[MAXN], dryR[MAXN];   // the untouched sound an effect's Mix bl
    the shelves are second-order with the small dip and bump either side of the turnover (about 1.3 dB at full boost).
    The upper bands are "matched" filters: their curves keep the analogue shape right up to 20 kHz instead of squashing towards the top.
    Params: 0 HPF, 1 LPF, 2–4 HF gain/freq/bell, 5–7 HMF gain/freq/Q, 8–10 LMF gain/freq/Q, 11–13 LF gain/freq/bell, 14 curve. A flat band costs nothing. */
-struct CeqSt { BQ2 q[6]; i32 on[6]; float hx[2], hy[2], ha; i32 h1; };
+struct CeqSt { BQ2 q[6]; i32 on[6]; float hx[2], hy[2], ha; i32 h1; float lz[3][2], lx, lg, ln[2], ld[3]; };   // l…: the second Warm's low band (desk.inc)
 static inline float ceqQ(float v) { return expmap(v, 0.1f, 3.5f); }
 static inline float ceqMidMax(float v, i32 modern) { return 15.f + (modern ? 5.f : 3.f) * v; }   // v: the Q control, 0..1
 static void ceqCoef(Fx* f, CeqSt* e) {
@@ -799,11 +799,17 @@ static void weqCoef(Fx* f, CeqSt* e) {
   if (fabsf_(gm) > 0.05f) { bqFrom(&e->q[3], mPeak(WEQ_MID[disc(s[3], 6)], s[5] >= 0.5f ? 2.0 : 0.7, gm)); e->on[3] = 1; }
   if (fabsf_(gh) > 0.05f) { bqFrom(&e->q[2], mShelf(1, 0, 12000, 1, gh)); e->on[2] = 1; }
 }
+static void weqLow(CeqSt* e, float* L, float* R, i32 n); static void ceqCoef2(Fx* f, CeqSt* e); static void peqCoef2(Fx* f, CeqSt* e); static void weqCoef2(Fx* f, CeqSt* e); static void keqCoef(Fx* f, CeqSt* e); static void ceqPairs(CeqSt* e, float* L, float* R, i32 n);   // the second version (desk.inc)
+static void ceqFilt(CeqSt* e, float* L, float* R, i32 n) {   // the filters alone
+  if (e->h1) { const f2 ha = f2s(e->ha); f2 hx = ld2(e->hx), hy = ld2(e->hy); for (i32 i = 0; i < n; i++) { const f2 x = { L[i], R[i] }; hy = ha * (hy + x - hx); hx = x; L[i] = hy[0]; R[i] = hy[1]; } st2(e->hx, hx); st2(e->hy, hy); }
+  for (i32 b = 0; b < 2; b++) if (e->on[b]) bq2Run1(&e->q[b], L, R, n); }
 static NOINL void fx_ceq(Fx* f, float* L, float* R, i32 n) {
   CeqSt* e = (CeqSt*)f->st; i32 dirty = 0;
   for (i32 i = 0; i < 15; i++) if (f->s[i] != f->last[i]) { dirty = 1; f->last[i] = f->s[i]; }
-  if (dirty) { if (f->type == FX_PEQ) peqCoef(f, e); else if (f->type == FX_WEQ) weqCoef(f, e); else ceqCoef(f, e); }
+  if (dirty) { if (f->type == FX_KEQ) keqCoef(f, e); else if (f->gen >= 2) { if (f->type == FX_PEQ) peqCoef2(f, e); else if (f->type == FX_WEQ) weqCoef2(f, e); else ceqCoef2(f, e); } else if (f->type == FX_PEQ) peqCoef(f, e); else if (f->type == FX_WEQ) weqCoef(f, e); else ceqCoef(f, e); }
+  if (f->gen >= 2 && f->type == FX_WEQ && e->lx != 0.f) weqLow(e, L, R, n);
   i32 any = e->h1; for (i32 b = 1; b < 6; b++) any |= e->on[b]; if (!any) return;
+  if (f->gen >= 2 && f->type == FX_CEQ) { ceqFilt(e, L, R, n); ceqPairs(e, L, R, n); return; }
   for (i32 c = 0; c < 2; c++) { float* x = c ? R : L;
     for (i32 i = 0; i < n; i++) { float y = x[i];
       if (e->h1) { const float o = e->ha * (e->hy[c] + y - e->hx[c]); e->hx[c] = y; e->hy[c] = o; y = o; }   // the third pole of the high-pass
@@ -866,7 +872,7 @@ static NOINL void fx_cbus(Fx* f, float* L, float* R, i32 n) {
    (0.03–30 ms) and release (0.05–2 s); Knee soft, medium or hard; Thrust puts a low cut before the detector (Med: half of it, Loud: all),
    so the low end pushes it less and the mix keeps its punch; Old is feedback (the detector hears the output; its strongest ratio comes out
    near 8:1, as a feedback design's does), New feed-forward. Params 0 threshold, 1 ratio, 2 attack, 3 release, 4 knee, 5 thrust, 6 type, 7 makeup, 8 mix. */
-struct PbusSt { float env, rms, lp[2]; };
+struct PbusSt { float env, rms, lp[2]; f2 t[3]; };
 static NOINL void fx_pbus(Fx* f, float* L, float* R, i32 n) {
   PbusSt* c = (PbusSt*)f->st; float* s = f->s;
   const float rt[7] = { 1.5f, 2, 3, 4, 6, 10, 1e9f }, at[7] = { 0.00003f, 0.0001f, 0.0003f, 0.001f, 0.003f, 0.01f, 0.03f }, rl[6] = { 0.05f, 0.1f, 0.2f, 0.5f, 1.f, 2.f }, kn[3] = { 10.f, 5.f, 0.5f };
@@ -875,9 +881,13 @@ static NOINL void fx_pbus(Fx* f, float* L, float* R, i32 n) {
   const float aA = fexp(-1.f / (maxf(at[disc(s[2], 7)], old ? 0.0001f : 0.f) * SR)), aR = fexp(-1.f / (rl[disc(s[3], 6)] * SR)), aRms = fexp(-1.f / (0.004f * SR)), aLp = 1.f - fexp(-6.28318531f * 200.f / SR);
   const float tw = th == 0 ? 0.f : th == 1 ? 0.5f : 1.f, mk = db2lin(linmap(s[7], 0, 20)), mix = s[8];
   float env = c->env, ms = c->rms;
+  // Thrust, second version: the detector's weighing as it's published. Loud tilts it all the way across, 10 dB a decade (15 dB down at 20 Hz, 15 up at 20 kHz); Med takes 4 dB off the bottom and adds 4 at the top
+  const i32 v2 = f->gen >= 2, nt = !v2 || !th ? 0 : th == 2 ? 3 : 2; const float tz[3] = { th == 2 ? 35.6f : 60.f, th == 2 ? 356.f : 4000.f, 3557.f }, tr = th == 2 ? 3.16227766f : 1.58489319f, tg = th == 2 ? 0.177827941f : 0.630957344f, ny = 0.5f * SR; f2 t0[3], t1[3], ta[3];
+  for (i32 j = 0; j < nt; j++) { const float u = ny / tz[j], v = u / tr, a = fexp(-6.28318531f * minf(tz[j] * tr, 0.49f * SR) / SR), h0 = 1.f - a, hn = sqrtf_((1.f + u * u) / (1.f + v * v)) * (1.f + a); ta[j] = f2s(a); t0[j] = f2s(0.5f * (h0 + hn)); t1[j] = f2s(0.5f * (h0 - hn)); }   // each step of the tilt: right at the bottom and at the very top
   for (i32 i = 0; i < n; i++) {
     const float g0 = db2lin(env); float xl = old ? L[i] * g0 : L[i], xr = old ? R[i] * g0 : R[i];
-    c->lp[0] += aLp * (xl - c->lp[0]); c->lp[1] += aLp * (xr - c->lp[1]); xl -= tw * c->lp[0]; xr -= tw * c->lp[1];   // Thrust
+    if (nt) { f2 x = { xl * tg, xr * tg }; for (i32 j = 0; j < nt; j++) { const f2 y = t0[j] * x + c->t[j]; c->t[j] = t1[j] * x + ta[j] * y; x = y; } xl = x[0]; xr = x[1]; }
+    else if (!v2) { c->lp[0] += aLp * (xl - c->lp[0]); c->lp[1] += aLp * (xr - c->lp[1]); xl -= tw * c->lp[0]; xr -= tw * c->lp[1]; }   // Thrust
     ms = (xl * xl + xr * xr) * 0.5f + (ms - (xl * xl + xr * xr) * 0.5f) * aRms;
     const float lev = lin2db(sqrtf_(ms) * 1.4142f + 1e-9f), o = lev - thr;
     const float gr = 2.f * fabsf_(o) <= knee ? sl * (o + knee * 0.5f) * (o + knee * 0.5f) / (2.f * knee) : o > 0.f ? sl * o : 0.f;
@@ -895,10 +905,12 @@ static NOINL void fx_wbus(Fx* f, float* L, float* R, i32 n) {
   WbusSt* c = (WbusSt*)f->st; float* s = f->s;
   const float rt[5] = { 1.5f, 2, 3, 4, 6 }, rc[4] = { 0.1f, 0.4f, 0.8f, 1.5f }, lrc[4] = { 0.05f, 0.1f, 0.2f, 0.8f };
   const i32 ri = disc(s[3], 6), li = disc(s[8], 6), slow = s[2] >= 0.5f, lim = s[5] >= 0.5f;
-  const float thr = linmap(s[0], -30, 0), sl = 1.f / rt[disc(s[1], 5)] - 1.f, lthr = linmap(s[6], -12, 0), mk = db2lin(linmap(s[4], 0, 20)), mix = s[9];
-  const float aA = fexp(-1.f / ((slow ? 0.006f : 0.003f) * SR)), aLA = fexp(-1.f / ((s[7] >= 0.5f ? 0.004f : 0.002f) * SR)), aHp = 1.f - fexp(-6.28318531f * 100.f / SR);
+  // the second version's numbers are the original's own test figures: 10 dB more in gives 6.5, 5, 3.5, 2.5 or 1.5 dB more out; attack 2 or 4 ms; the Autos 0.8 and 1.5 s (the limiter's 1.5 and 3 s)
+  static const float SL2[5] = { -0.35f, -0.5f, -0.65f, -0.75f, -0.85f }; const i32 v2 = f->gen >= 2;
+  const float thr = linmap(s[0], -30, 0), sl = v2 ? SL2[disc(s[1], 5)] : 1.f / rt[disc(s[1], 5)] - 1.f, lthr = linmap(s[6], -12, 0), mk = db2lin(linmap(s[4], 0, 20)), mix = s[9];
+  const float aA = fexp(-1.f / ((v2 ? (slow ? 0.004f : 0.002f) : slow ? 0.006f : 0.003f) * SR)), aLA = fexp(-1.f / ((s[7] >= 0.5f ? 0.004f : 0.002f) * SR)), aHp = 1.f - fexp(-6.28318531f * 100.f / SR);
   // recovery: one time constant, or Auto's two (the slow branch charges only while compression is held)
-  const float fR = ri < 4 ? rc[ri] : ri == 4 ? 0.1f : 0.05f, sR = ri == 4 ? 2.f : 5.f, lfR = li < 4 ? lrc[li] : li == 4 ? 0.1f : 0.05f, lsR = li == 4 ? 2.f : 5.f;
+  const float fR = ri < 4 ? rc[ri] : ri == 4 ? 0.1f : 0.05f, sR = v2 ? (ri == 4 ? 0.8f : 1.5f) : ri == 4 ? 2.f : 5.f, lfR = li < 4 ? lrc[li] : li == 4 ? 0.1f : 0.05f, lsR = v2 ? (li == 4 ? 1.5f : 3.f) : li == 4 ? 2.f : 5.f;
   const float aR = fexp(-1.f / (fR * SR)), aSr = fexp(-1.f / (sR * SR)), aSc = fexp(-1.f / (0.5f * SR)), aLR = fexp(-1.f / (lfR * SR)), aLSr = fexp(-1.f / (lsR * SR));
   float fa = c->fa, sw = c->sw, lf = c->lf, lsw = c->lsw;
   for (i32 i = 0; i < n; i++) {
@@ -912,11 +924,14 @@ static NOINL void fx_wbus(Fx* f, float* L, float* R, i32 n) {
     float lg = 0.f;
     if (lim) { const float lv = lin2db(maxf(fabsf_(L[i]), fabsf_(R[i])) + 1e-9f) + cg - lthr, lr = lv > 0.f ? -0.97f * lv : 0.f;   // near-flat above its level
       lf = lr < lf ? lr + (lf - lr) * aLA : lr + (lf - lr) * aLR; if (li >= 4) lsw = lr < lsw ? lr + (lsw - lr) * aSc : lr + (lsw - lr) * aLSr; lg = li >= 4 ? minf(lf, lsw) : lf; }
-    const float g = db2lin(cg + lg) * mk, w = mix * g + (1.f - mix); L[i] *= w; R[i] *= w;
+    const float g = db2lin(cg + lg) * mk;
+    if (v2) { const float k3 = minf(0.07f, -0.005f * (cg + lg)), a = clampf(L[i], -1.f, 1.f), b = clampf(R[i], -1.f, 1.f); L[i] += mix * ((L[i] - k3 * a * a * a) * g - L[i]); R[i] += mix * ((R[i] - k3 * b * b * b) * g - R[i]); }   // the diode bridge: third harmonic that comes with the work, 0.2% for a loud sound turned down 6 dB, 0.7% held down hard
+    else { const float w = mix * g + (1.f - mix); L[i] *= w; R[i] *= w; }
     f->vis[0] = cg + lg;
   }
   c->fa = fa; c->sw = sw; c->lf = lf; c->lsw = lsw;
 }
+#include "desk.inc"
 static u32 fxStateBytes(i32 t, i32 m, i32 gen) {
   if (t == FX_REVERB && gen >= 2) return m == 2 ? sizeof(Plate2St) : fdnBytes(m, gen);
   if (m == 0 && t < FX_LIMIT) return fxStateBytes0(t);
@@ -926,7 +941,7 @@ static u32 fxStateBytes(i32 t, i32 m, i32 gen) {
     case FX_CLIP: return sizeof(Clip2St); case FX_CRUSH: return sizeof(Crush2St); case FX_PHASER: return sizeof(PhaserSt);
     case FX_LIMIT: return sizeof(LimSt); case FX_MBAND: return sizeof(MbSt); case FX_TAPE: return sizeof(TapeSt); case FX_GATE: return sizeof(GateSt); case FX_DISP: return sizeof(DispSt);
     case FX_APAN: return sizeof(APSt); case FX_LFOT: return sizeof(LTSt); case FX_VINYL: return sizeof(VinSt); case FX_STEP: return sizeof(StepSt); case FX_GRIN: return sizeof(GrinSt);
-    case FX_DIST: return sizeof(DistSt); case FX_INFL: return sizeof(InflSt); case FX_RESO: return sizeof(ResoSt); case FX_CEQ: return sizeof(CeqSt); case FX_CBUS: return sizeof(CbusSt); case FX_PEQ: case FX_WEQ: return sizeof(CeqSt); case FX_PBUS: return sizeof(PbusSt); case FX_WBUS: return sizeof(WbusSt);
+    case FX_DIST: return sizeof(DistSt); case FX_INFL: return sizeof(InflSt); case FX_RESO: return sizeof(ResoSt); case FX_CEQ: return sizeof(CeqSt); case FX_CBUS: return gen >= 2 ? sizeof(Cbus2St) : sizeof(CbusSt); case FX_KBUS: return sizeof(KbusSt); case FX_PEQ: case FX_WEQ: case FX_KEQ: return sizeof(CeqSt); case FX_PBUS: return sizeof(PbusSt); case FX_WBUS: return sizeof(WbusSt);
     case FX_PITCH: return sizeof(PitchSt); case FX_FSHIFT: return sizeof(FSh2St); case FX_RING: return sizeof(RingSt); case FX_IMAGER: return sizeof(ImgSt); case FX_DEESS: return sizeof(DeesSt); case FX_MBD: return sizeof(MbdSt); case FX_AIR: return sizeof(AirSt); case FX_TAME: return sizeof(TameSt); case FX_HYPER: return sizeof(HyperSt);
     default: return fxStateBytes0(t);
   }
@@ -958,7 +973,7 @@ static void fx_once(Fx* f, float* L, float* R, i32 n, const float* kL, const flo
     case FX_GATE: fx_gate(f, L, R, n, kL, kR); break; case FX_DISP: fx_disp(f, L, R, n); break;
     case FX_APAN: fx_autopan(f, L, R, n); break; case FX_LFOT: fx_lfotool(f, L, R, n); break; case FX_VINYL: fx_vinyl(f, L, R, n); break; case FX_STEP: fx_step(f, L, R, n); break; case FX_GRIN: fx_grin(f, L, R, n); break;
     case FX_DIST: fx_dist(f, L, R, n); break; case FX_INFL: fx_inflate(f, L, R, n); break; case FX_RESO: fx_reso(f, L, R, n); break;
-    case FX_PITCH: fx_pitch(f, L, R, n); break; case FX_FSHIFT: fx_fshift(f, L, R, n); break; case FX_RING: fx_ring(f, L, R, n); break; case FX_IMAGER: fx_imager(f, L, R, n); break; case FX_DEESS: fx_deess(f, L, R, n); break; case FX_MBD: fx_mbd(f, L, R, n); break; case FX_AIR: fx_air(f, L, R, n); break; case FX_TAME: fx_tame(f, L, R, n); break; case FX_HYPER: fx_hyper(f, L, R, n); break; case FX_CBUS: fx_cbus(f, L, R, n); break; case FX_PBUS: fx_pbus(f, L, R, n); break; case FX_WBUS: fx_wbus(f, L, R, n); break; case FX_PEQ: case FX_WEQ: case FX_CEQ: fx_ceq(f, L, R, n); break;
+    case FX_PITCH: fx_pitch(f, L, R, n); break; case FX_FSHIFT: fx_fshift(f, L, R, n); break; case FX_RING: fx_ring(f, L, R, n); break; case FX_IMAGER: fx_imager(f, L, R, n); break; case FX_DEESS: fx_deess(f, L, R, n); break; case FX_MBD: fx_mbd(f, L, R, n); break; case FX_AIR: fx_air(f, L, R, n); break; case FX_TAME: fx_tame(f, L, R, n); break; case FX_HYPER: fx_hyper(f, L, R, n); break; case FX_CBUS: if (f->gen >= 2) fx_cbus2(f, L, R, n); else fx_cbus(f, L, R, n); break; case FX_KBUS: fx_kbus(f, L, R, n); break; case FX_PBUS: fx_pbus(f, L, R, n); break; case FX_WBUS: fx_wbus(f, L, R, n); break; case FX_PEQ: case FX_WEQ: case FX_KEQ: case FX_CEQ: fx_ceq(f, L, R, n); break;
   }
   if (gm >= 0 && (m0 < 0.9999f || m1 < 0.9999f)) { const float d = (m1 - m0) / n; float w = m0;   // dry/wet, eased across the block
     if (d == 0.f) for (i32 i = 0; i < n; i += 4) { const f4 a = ld4(dryL + i), b = ld4(dryR + i); st4n(L + i, a + (ld4(L + i) - a) * w, n - i); st4n(R + i, b + (ld4(R + i) - b) * w, n - i); }
@@ -1106,7 +1121,7 @@ static void renderVoices(i32 n) {
 static void resetChan(i32 c) {
   Chan* C = &chs[c]; C->fz1[0] = C->fz1[1] = C->fz2[0] = C->fz2[1] = 0;
   for (i32 s = 0; s < NSLOTX; s++) fxReset(&C->fx[s]);
-  if (C->late) zero(C->late, NSLOT * sizeof(LateS)); if (C->wait) zero(C->wait, sizeof(WaitS)); if (c == MASTER) { zero(lateMix, sizeof(lateMix)); zero(lateRet, sizeof(lateRet)); }
+  if (C->late) zero(C->late, NSLOT * sizeof(LateS)); if (C->wait) zero(C->wait, sizeof(WaitS)); if (C->desk) C->desk->kind = 0; if (c == MASTER) { zero(lateMix, sizeof(lateMix)); zero(lateRet, sizeof(lateRet)); }
 }
 static void pfClear();
 EX void tf_reset_all() { pfClear(); for (i32 c = 0; c < NCH; c++) { resetChan(c); chs[c].quiet = 0; chs[c].oq = 0; } for (i32 v = 0; v < NVOICE; v++) vc[v].on = 0; synReset(); runaway = 0; }
@@ -1114,8 +1129,8 @@ EX void tf_reset_all() { pfClear(); for (i32 c = 0; c < NCH; c++) { resetChan(c)
 // a ducker with a trigger waiting or its envelope still moving keeps its channel awake: a note-triggered duck must start on time
 // (lookahead included) even when the channel was silent just before the note
 static i32 duckBusy(Chan* C) { for (i32 s = 0; s < NSLOT; s++) { Fx* f = &C->fx[s]; if (f->type == FX_DUCK && f->on && f->st) { DuckSt* d = (DuckSt*)f->st; if (d->npend || d->stage) return 1; } } return 0; }
-// device meters: for the one channel on screen, each insert's peak going in and coming out (left, right), held until the host reads them
-static i32 ioCh = -1; static float fxio[NSLOT][4];
+// device meters: for the one channel on screen, each insert's peak going in and coming out (left, right), held until the host reads them; its own EQ and compressor have the last two rows (the compressor's is read even while it is out)
+static i32 ioCh = -1; static float fxio[NSLOTX][4];
 EX void tf_fxio_ch(i32 c) { ioCh = c >= 0 && c < NCH ? c : -1; zero(fxio, sizeof(fxio)); }
 EX float* tf_fxio() { return &fxio[0][0]; }
 INL void ioPeak(float* o, const float* L, const float* R, i32 n) { f4 a = f4s(o[0]), b = f4s(o[1]); i32 i = 0; for (; i + 4 <= n; i += 4) { a = max4(abs4(ld4(L + i)), a); b = max4(abs4(ld4(R + i)), b); }
@@ -1147,8 +1162,9 @@ static void processChan(i32 c, i32 n) {
     } else C->fon = 0;
   }
   const i32 io = c == ioCh;
+  if (C->ckind >= DK_CLEAN) deskIn(C, L, R, n);   // the desk's input stage: the first thing the sound meets
   { Fx* e = &C->fx[SL_EQ]; if (!C->eqPost && e->type >= 0 && e->on) fx_run(c, e, L, R, n); }
-  { Fx* b = &C->fx[SL_BUS]; if (b->type >= 0 && b->on) fx_run(c, b, L, R, n); }
+  { Fx* b = &C->fx[SL_BUS]; if (io) ioPeak(fxio[SL_BUS], L, R, n); if (b->type >= 0 && b->on) fx_run(c, b, L, R, n); if (io) ioPeak(fxio[SL_BUS] + 2, L, R, n); }
   /* the parallel section: slots parA..parB work on the sound while an untouched copy waits, then the two are summed, each at its own
      level (eased across each block). */
   const i32 pa = C->parA, pb = C->parB, par = pa >= 0 && pb >= pa;
@@ -1164,7 +1180,7 @@ static void processChan(i32 c, i32 n) {
       for (i32 i = 0; i < n; i++) { const float k = (i + 1.f) / n, dg = d0 + (d1 - d0) * k, wg = w0 + (w1 - w0) * k; L[i] = parL[i] * dg + L[i] * wg; R[i] = parR[i] * dg + R[i] * wg; } }
     if (io && f->type >= 0) ioPeak(fxio[s] + 2, L, R, n); }
   { Fx* e = &C->fx[SL_EQ]; if (C->eqPost && e->type >= 0 && e->on) fx_run(c, e, L, R, n); }
-  consoleChar(C, L, R, n);
+  if (C->ckind < DK_CLEAN) consoleChar(C, L, R, n);
   if (hasPst) { addTo(L, pstL[c], n); addTo(R, pstR[c], n); }
   // isolate broken channels: invalid numbers or absurd levels never leave the channel
   float sum = 0.f; const float om = loudest(L, R, n, 0.f, &sum);

@@ -12,8 +12,8 @@ function scopeWant() {
   let ch = -1, fc = -1, fs = -1;
   if (SCOPE.sheet >= 0) ch = SCOPE.sheet;
   else if (UI.view === 'sound' && (mixPicShown() || sndPg() === PG.MIX && P.pads[UI.pad].src !== 'synth')) ch = UI.pad;
-  else if (UI.view === 'mix' && conOn() && UI.mixMode === 'eq') ch = UI.mixSel;   // what the console's EQ curve stands on
-  else if (UI.view === 'mix' && conOn() && UI.mixMode === 'bus') { fc = hasBusComp(UI.mixSel) ? UI.mixSel : MASTER; fs = NSLOTS + 1; }   // the console's gain reduction meter
+  else if (UI.view === 'mix' && UI.mixMode === 'eq') ch = UI.mixSel;   // what the channel's EQ curve stands on
+  else if (UI.view === 'mix' && UI.mixMode === 'bus') { fc = UI.mixSel; fs = NSLOTS + 1; }   // the channel compressor's meter
   else if (UI.view === 'fx' && P.chans[UI.fxCh].fx[UI.fxSlot]) { fc = UI.fxCh; fs = UI.fxSlot; const t = P.chans[fc].fx[fs].type; if (FXV_SPEC.has(t)) ch = fc; }
   let full = SCOPE.sheet >= 0 ? anMask() : 0; const mini = ch < 0 && fc < 0 && UI.view === 'pads' && padScopeShown(), md = padScopeMode(); if (mini) { ch = MASTER; full = md === 'wave' ? 8 : 0; }   // the pad page's little display: the mix, only what its view needs
   const ref = full & 2 && UI.anRef != null && UI.anRef !== ch ? UI.anRef : -1, key = ch + ':' + fc + ':' + fs + ':' + full + ':' + ref + ':' + (mini ? md : 0); if (key === SCOPE.key) return; SCOPE.key = key; SCOPE.mini = mini;
