@@ -11,7 +11,7 @@ const lin2dbJS = v => v > 1e-6 ? 20 * Math.log10(v) : -120;
 function scopeWant() {
   let ch = -1, fc = -1, fs = -1;
   if (SCOPE.sheet >= 0) ch = SCOPE.sheet;
-  else if (UI.view === 'sound' && (mixPicShown() || UI.snd === PG.MIX && P.pads[UI.pad].src !== 'synth')) ch = UI.pad;
+  else if (UI.view === 'sound' && (mixPicShown() || sndPg() === PG.MIX && P.pads[UI.pad].src !== 'synth')) ch = UI.pad;
   else if (UI.view === 'mix' && conOn() && UI.mixMode === 'eq') ch = UI.mixSel;   // what the console's EQ curve stands on
   else if (UI.view === 'mix' && conOn() && UI.mixMode === 'bus') { fc = hasBusComp(UI.mixSel) ? UI.mixSel : MASTER; fs = NSLOTS + 1; }   // the console's gain reduction meter
   else if (UI.view === 'fx' && P.chans[UI.fxCh].fx[UI.fxSlot]) { fc = UI.fxCh; fs = UI.fxSlot; const t = P.chans[fc].fx[fs].type; if (FXV_SPEC.has(t)) ch = fc; }
@@ -265,7 +265,7 @@ const AN_DRAW = { loud: drawLoud, spec: drawSpec, sgram: drawSgram, wave: drawWa
 function openRefPicker(c) {
   openSheet('Reference', card => { const l = h('div', 'lb c2'), pr = anPrefs(), row = (ch, name) => l.append(osItem(esc(name), (UI.anRef ?? null) === ch, () => { UI.anRef = ch; closeSheet(); openAnalyzer(c); }));
     row(null, 'None');
-    for (let ch = 0; ch < MASTER; ch++) { if (ch === c) continue; if (ch < NPADS ? !padUsed(P.pads[ch]) : !P.chans[ch].name && !(P.chans[ch].fx || []).length && ch >= G0 && !P.pads.some((_, i) => tfDest(P, i) === ch)) continue;
+    for (let ch = 0; ch < MASTER; ch++) { if (ch === c) continue; if (ch < G0 ? !padUsed(P.pads[ch]) : ch < R0 && !grpUsed(ch) && UI.anRef !== ch) continue;   // groups in use only
       row(ch, chanLabel(ch) + ' ' + chanName(ch)); }
     const m = h('div', 'g2'); m.append(osCheck('Match level', pr.refMatch !== 0, () => { pr.refMatch = pr.refMatch === 0 ? 1 : 0; savePrefs(); closeSheet(); openRefPicker(c); }));
     card.append(h('div', 'sec', 'Heard before its fader'), l, m); });

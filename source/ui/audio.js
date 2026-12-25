@@ -198,7 +198,7 @@ const audCtl = {
 function audEnsure() { const x = audX(AED.cur); if (x < LABEL_W + 12 || x > AED.W - 12) { AED.sx = AED.cur - (AED.W - LABEL_W) / 2 / AED.zoom; audClampX(); } }
 /* ----- the Sound page of an audio track: the same shape as a sample's (pages, a screen, eight controls) ----- */
 const AUD_PAGES = ['Clip', 'Stretch', 'Mix'];
-function renderAudioSound(w, pi, head) {
+function renderAudioSound(w, pi) {
   UI.audPg = clamp(UI.audPg || 0, 0, AUD_PAGES.length - 1); const pages = seg(AUD_PAGES, UI.audPg, i => { UI.audPg = i; renderView(); }); pages.style.display = 'grid'; pages.style.gridTemplateColumns = `repeat(${AUD_PAGES.length},1fr)`; pages.querySelectorAll('.key').forEach(k => k.style.width = '100%');
   if (UI.audPg === 2) { sndMixPage(w, pi, pages); return; }
   const disp = h('div', 'scr disp'), cv = h('canvas'); disp.append(cv); dispCv = cv; cv.setAttribute('aria-label', 'Clips in the scene'); bindAudioPic(cv, pi);
@@ -213,7 +213,7 @@ function renderAudioSound(w, pi, head) {
     fi: () => num('Fade in', 'fi', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: secs }), fo: () => num('Fade out', 'fo', { min: 0, max: 10, step: .005, coarse: .05, big: .5, def: 0, fmt: secs }),
     wm: () => selEl('Stretch', ['Off', 'Repitch', 'Clean'], () => ['off', 'repitch', 'clean'].indexOf(x.c.wm || 'off'), i => { pushUndo('all'); const wm = ['off', 'repitch', 'clean'][i]; if (wm !== 'off' && !(x.c.bpm > 0)) toast('Set the recording\'s tempo too'); audSet('wm', wm); renderView(); }),
     bpm: () => num('Its tempo', 'bpm', { min: 0, max: 220, step: .1, coarse: 1, big: 10, def: 0, entry: ENTRY.bpm, fmt: v => v < 40 ? 'Not set' : (+v.toFixed(1)) + ' BPM' }) });
-  const keys = pnlGrid(g, UI.audPg ? PNL_SND.stretch : PNL_SND.clip, id => E[id] ? E[id]() : null);   // no clip picked: only what still works
+  const keys = pnlGrid(g, UI.audPg ? PNL_SND.stretch : PNL_SND.clip, id => E[id] ? E[id]() : null, 1);   // no clip picked: only what still works
   sndInst(w, pi, { tabs: pages, body: [disp], grid: g, keys });
   sndKeys(w, [['Import', () => audImport(pi)], ['Split', () => { audSplit(); renderView(); }], ['Duplicate', () => { audDuplicate(); renderView(); }], '|', ['Tools…', tools]]); requestAnimationFrame(drawDisp); }
 // the screen: the scene the picked clip is in, its bars, and its clips as outlines; the picked one in colour. Tap a clip to pick it.

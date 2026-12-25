@@ -42,9 +42,9 @@ const IKF = { ctx: null, w: new Map() };
 function ikTw(font, t) { const k = font + t; let w = IKF.w.get(k); if (w === undefined) { if (!IKF.ctx) IKF.ctx = document.createElement('canvas').getContext('2d'); CV_FONT.call(IKF.ctx, font); w = IKF.ctx.measureText(t).width; if (IKF.w.size > 4000) IKF.w.clear(); IKF.w.set(k, w); } return w; }
 function ikFit(mc) { if (!mc._room) return; const pick = (L, f) => L.find(t => ikTw(f, t) <= mc._room) ?? L[L.length - 1], n = pick(mc._names, mc._fa), v = pick(mc._vals, mc._fv);
   if (n !== mc._n) mc._ab.textContent = mc._n = n; if (v !== mc._vt) mc._v.textContent = mc._vt = v; mc.classList.toggle('over', ikTw(mc._fa, n) > mc._room + .5 || ikTw(mc._fv, v) > mc._room + .5); }
-// a page's windows, measured once it is on the screen (every window of a faceplate is the same size)
-function ikRooms(g) { const m = g.querySelector('.mc.kwin'); if (!m || !m.clientWidth) return; const cs = getComputedStyle(m), room = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ff = el => { const c = getComputedStyle(el); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }, fa = ff(m._ab), fv = ff(m._v);
-  for (const mc of g.querySelectorAll('.mc.kwin')) { mc._room = room; mc._fa = fa; mc._fv = fv; ikFit(mc); } }
+// a page's windows, measured once it is on the screen (one of each width: every window of a row is the same size)
+function ikRooms(g) { const m = g.querySelector('.mc.kwin'); if (!m || !m.clientWidth) return; const cs = getComputedStyle(m), pads = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), rooms = new Map(), roomOf = mc => { const k = mc.parentNode.style.getPropertyValue('--sp'); if (!rooms.has(k)) rooms.set(k, mc.clientWidth - pads); return rooms.get(k); }, ff = el => { const c = getComputedStyle(el); return `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }, fa = ff(m._ab), fv = ff(m._v);
+  for (const mc of g.querySelectorAll('.mc.kwin')) { mc._room = roomOf(mc); mc._fa = fa; mc._fv = fv; ikFit(mc); } }
 function ikRefit() { IKF.w.clear(); document.querySelectorAll('.kgrid.ikg').forEach(ikRooms); }   // the font has arrived, or the window has another size
 function ikWin(mc, lab, short) {
   const full = lab ? lab.textContent : ''; mc.classList.add('ikw'); mc._names = ikNames(full, short); mc._ab = h('b', 'ab', esc(mc._n = mc._names[0])); mc._v = h('span', 'v'); mc.prepend(mc._ab); mc.append(mc._v); if (lab) mc.setAttribute('aria-label', full);
@@ -52,7 +52,12 @@ function ikWin(mc, lab, short) {
     const t = src ? src.textContent : ''; if (t === last) return; last = t; mc._vals = ikVals(t); if (mc._room) ikFit(mc); else mc._v.textContent = mc._vt = mc._vals[1]; };
   sync(); new MutationObserver(sync).observe(mc, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   // a tap on the window does what a tap on the value in the display did; it never also reaches the control under it
-  mc.addEventListener('pointerdown', e => e.stopPropagation()); mc.addEventListener('click', e => e.stopPropagation()); }
+  let g0 = null, slid = false; mc.addEventListener('pointerdown', e => { e.stopPropagation(); slid = false; g0 = mc.parentElement && mc.parentElement.classList.contains('knob') ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+  // a drag that starts on it turns the knob it belongs to, as one from the dial does: the knob takes the finger over
+  mc.addEventListener('pointermove', e => { if (!g0 || e.pointerId !== g0.id || Math.hypot(e.clientX - g0.x, e.clientY - g0.y) < 6) return; g0 = null; slid = true;
+    mc.parentElement.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, button: 0, buttons: 1 })); });
+  for (const t of ['pointerup', 'pointercancel']) mc.addEventListener(t, () => { g0 = null; });
+  mc.addEventListener('click', e => { if (slid) { slid = false; e.stopImmediatePropagation(); e.stopPropagation(); } }, true); mc.addEventListener('click', e => e.stopPropagation()); }
 function ikMap(g, map) {
   map.className = 'sdmap' + (g.classList.contains('k8') ? ' k8' : ''); map.innerHTML = '';
   const mirror = new MutationObserver(ms => { for (const m of ms) { const el = m.target, mc = el._mc; if (!mc) continue; for (const c of ['nf', 'ne', 'drag', 'modded']) mc.classList.toggle(c, el.classList.contains(c)); } });
@@ -77,11 +82,11 @@ function sndHeadInst(pi, kind) {
   const nm = h('input', 'sdn'); nm.maxLength = 12; nm.value = pad.name; nm.placeholder = 'Pad name'; nm.setAttribute('aria-label', 'Pad name');
   nm.onfocus = () => pushUndo('pad:' + pi); nm.onblur = () => renderScenes();
   nm.oninput = () => { pad.name = tfName(nm.value, 12); markDirty(); };
-  const go = d => { UI.pad = (UI.pad + NPADS + d) % NPADS; UI.bank = Math.floor(UI.pad / 16); UI.tl.target = null; renderView(); };
+  const go = d => { padShow((UI.pad + NPADS + d) % NPADS); UI.tl.target = null; renderView(); };
   // the line under the name: engine (in its colour) · pad · category, e.g. "Wavetable · A02 · Bass"
   const sub = h('div', 'sds'), pv = btn('', () => go(-1), 'tk ar lf'), nx = btn('', () => go(1), 'tk ar rt'); pv.setAttribute('aria-label', 'Previous pad'); nx.setAttribute('aria-label', 'Next pad');
   const id = sndEngine(pi, kind), ec = ENG_COL[id] || ['Sample'], dot = `<i class="edot"></i>`;
-  const eb = btn(dot + (ENG_SHORT[ec[0]] ? `<b class="lg">${ec[0]}</b><b class="sh">${ENG_SHORT[ec[0]]}</b>` : `<b>${esc(ec[0])}</b>`) + '<span class="car">▾</span>', () => kind === 'synth' ? openEnginePicker(pi) : openSynthSource(pi), 'sdk en cb'); eb.setAttribute('aria-label', 'Engine or sound source');
+  const eb = btn(dot + (ENG_SHORT[ec[0]] ? `<b class="lg">${ec[0]}</b><b class="sh">${ENG_SHORT[ec[0]]}</b>` : `<b>${esc(ec[0])}</b>`) + '<span class="car">▾</span>', () => openSource(pi), 'sdk en cb'); eb.setAttribute('aria-label', 'Engine or sound source');
   if (kind === 'empty') { nm.placeholder = 'Empty pad'; const nav = h('div', 'pnav'), pl = btn(`<span>${padLabel(pi)}</span><i class="car">▾</i>`, () => openPadStrip(), 'tk pl cb'); pl.setAttribute('aria-label', 'Pad: ' + padLabel(pi)); nav.append(pv, pl, nx); R.append(nav); }
   else sub.append(eb, h('span', 'sdot', '·'), pv, btn(padLabel(pi), () => openPadStrip(), 'sdk pl'), nx);
   if (kind === 'synth') { const S = synOf(pi), pr = presetList(pi).find(x => x.n === S.name), g = pr && pr.g && pr.g !== 'Init' && pr.g.length > 3 ? pr.g : ''; if (g) { const c = h('span', 'sdcat', `<span class="sdot">·</span>${esc(g)}`); sub.append(c); requestAnimationFrame(() => { if (c.isConnected && c.scrollWidth > c.clientWidth + 1) c.remove(); }); } }   // the category goes when it does not fit whole
@@ -96,10 +101,9 @@ function sndHeadInst(pi, kind) {
     nav.firstChild.setAttribute('aria-label', 'Previous preset'); nav.lastChild.setAttribute('aria-label', 'Next preset');
     R.append(keys, nav); if (UI.map) { const row = h('div', 'sdrow'); row.append(L, R); hd.classList.add('maph'); hd.append(row, mapStrip(pi)); } }   // Map: a second line, and the key that opened it stays where it is
   else if (kind === 'drum') { const d = pad.drum, types = drumTypesFor(d.mod, machOf(d)), step = k => { const i = types.indexOf(d.type); setDrumType(pi, types[(i + k + types.length) % types.length]); };
-    keys.append(btn('More like this', () => drumMoreLike(pi), 'tk'), btn('Browse', () => openSoundBrowser(pi), 'tk'));
     const nav = h('div', 'pnav');
     nav.append(btn('', () => step(-1), 'tk ar lf'), btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span><i class="car">▾</i>`, () => openDrumTypes(pi), 'tk pn cb'), btn('', () => step(1), 'tk ar rt')); nav.firstChild.setAttribute('aria-label', 'Previous type'); nav.lastChild.setAttribute('aria-label', 'Next type');
-    R.append(keys, nav); }
+    R.append(nav); hd.classList.add('nk'); }   // no keys here: its type's name has their room
   else if (kind !== 'empty') { keys.append(pad.src === 'audio' ? btn('Import', () => audImport(pi), 'tk') : btn('Browse', () => openSoundBrowser(pi), 'tk')); R.append(keys); }
   return hd;
 }
@@ -132,7 +136,7 @@ const PX_DEV = {
   gr: { t: 'Granular', s: 'grain module', tf: 's', pl: '#BFC1BD', lg: '#141414', bb: '#2A2B2A', bi: '#E8E9E6', bo: '#E8E9E6', boi: '#141414', sb: '#050505', si: '#F2F2F2', sm: '#3A3A3A', sf: '#7F817D', kc: '#1A1A1A', kl: '#F2F2F2', ke: '#000', kt: '#141414', rail: 1 },
   sub: { t: 'Sub', s: 'bass line', tf: 's', pl: '#C9C9C4', lg: '#151515', bb: '#E9E8E2', bi: '#151515', bo: '#151515', boi: '#E9E8E2', sb: '#1A0503', si: '#FF4A2A', sm: '#4A120A', sf: '#151515', kc: '#1C1C1C', kl: '#E9E8E2', ke: '#000', kt: '#151515' },
   ins: { t: 'Instrument', s: 'suitcase', tf: 'vt', pl: '#151413', lg: '#E7E2D7', bb: '#2A2826', bi: '#E7E2D7', bo: '#B3352B', boi: '#F3EDE2', sb: '#D9CFAE', si: '#3A2410', sm: '#B9AE8B', sf: '#0A0A09', kc: '#161514', kl: '#E7E2D7', ke: '#000', kt: '#8D8A84', lt: 1, rail: 2 },
-  sfx: { t: 'FX', s: 'sweep generator', tf: 's', pl: '#5E6A55', lg: '#E9E4CC', bb: '#3E4638', bi: '#E9E4CC', bo: '#E9E4CC', boi: '#3E4638', sb: '#061206', si: '#6CFF7A', sm: '#14401A', sf: '#2C3228', kc: '#161616', kl: '#E9E4CC', ke: '#000', kt: '#E9E4CC' },
+  sfx: { t: 'Sweep', s: 'sweep generator', tf: 's', pl: '#5E6A55', lg: '#E9E4CC', bb: '#3E4638', bi: '#E9E4CC', bo: '#E9E4CC', boi: '#3E4638', sb: '#061206', si: '#6CFF7A', sm: '#14401A', sf: '#2C3228', kc: '#161616', kl: '#E9E4CC', ke: '#000', kt: '#E9E4CC' },
   drum: { t: 'Drum', s: 'rhythm composer', tf: 's', pl: '#2B2B2A', lg: '#E8E4D8', bb: '#ECE6D6', bi: '#2B2B2A', bo: '#C8382A', boi: '#fff', sb: '#120807', si: '#FF8A3A', sm: '#3D1E0F', sf: '#111', kc: '#D3CEC0', kl: '#2B2B2A', ke: '#111', kt: '#E8E4D8', st8: 1 },
   sample: { t: 'Sampler', s: 'midi production', tf: 's', pl: '#B9B5AC', lg: '#1E1D1B', bb: '#7E7A72', bi: '#F1EEE6', bo: '#C9372C', boi: '#fff', sb: '#9DB26A', si: '#1E2810', sm: '#879A58', sf: '#2C2B28', kc: '#262524', kl: '#F1EEE6', ke: '#111', kt: '#1E1D1B', lt: 1 } };
 // the keys along the bottom: what opens something (Output, Effects, a picker), its name on the left and what it is set to on the right
@@ -153,15 +157,14 @@ function pxDevice(w, pi, o, sd, id) {
   for (const el of o.grid.children) if (el._mc) { el._mc.classList.add('kwin'); el.append(el._mc); }
   sd.append(lcd); sd.classList.add('pxscr'); plate.append(sd);
   for (const n of o.after || []) plate.append(n);
-  plate.append(o.grid); if (o.keys && o.keys.length) plate.append(pxKeys(o.keys)); requestAnimationFrame(() => ikRooms(o.grid));
+  if (o.grid.dataset.fr) plate.dataset.fr = 1; plate.append(o.grid); if (o.keys && o.keys.length) { o.grid.dataset.ks = 1; plate.append(pxKeys(o.keys)); } requestAnimationFrame(() => ikRooms(o.grid));
   if (d.st8) plate.append(h('div', 'pxst8', Array.from({ length: 16 }, (_, i) => `<i class="c${i >> 2}${[0, 4, 8, 10, 12].includes(i) ? ' on' : ''}"></i>`).join('')));
   const pn = hd.querySelector('.pnav'); if (pn) { const bk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'Browse'); if (bk) bk.remove(); }   // the preset's name opens the browser
-  const mk = [...hd.querySelectorAll('.sdks .tk')].find(b => b.textContent === 'More like this'); if (mk) mk.textContent = 'More';
-  w.append(hd, plate);
+  w.append(hd, plate); const sl = typeof id === 'string' && sndSlices(pi); if (sl) { w.append(sl); w.classList.add('hassp'); }   // a sound cut into slices: they are there to play on its every page
 }
 // each sound engine has its own colour, printed on the body (its name above the knobs) and used for the knobs' pointers, the page
 // tab and the arcs of what modulates a control, so you know an analog from a wavetable at a glance. The sounds' own colours stay theirs.
-const ENG_COL = { analog: ['Analog', '#D98A3D'], fm: ['FM', '#9A86D0'], wt: ['Wavetable', '#43ADA5'], gr: ['Granular', '#86AD55'], sub: ['Sub', '#C95E4E'], ins: ['Instrument', '#BFA064'], sfx: ['FX', '#5F93CC'], drum: ['Drum', '#C7846A'], sample: ['Sampler', '#C9839B'], audio: ['Audio track', '#C9839B'] };
+const ENG_COL = { analog: ['Analog', '#D98A3D'], fm: ['FM', '#9A86D0'], wt: ['Wavetable', '#43ADA5'], gr: ['Granular', '#86AD55'], sub: ['Sub', '#C95E4E'], ins: ['Instrument', '#BFA064'], sfx: ['Sweep', '#5F93CC'], drum: ['Drum', '#C7846A'], sample: ['Sampler', '#C9839B'], audio: ['Audio track', '#C9839B'] };
 function sndEngine(pi, kind) { const p = P.pads[pi]; return kind === 'synth' || (p.src === 'synth' && p.syn) ? (synOf(pi).eng || 'analog') : p.src === 'drum' ? 'drum' : p.src === 'audio' ? 'audio' : 'sample'; }
 
 /* the pad strip: hold the Pads key (or tap the pad's number in the display) to pick another pad without leaving the page */
@@ -169,7 +172,7 @@ function openPadStrip() {
   let bank = UI.bank;
   openSheet('Pick a pad', card => { const top = h('div', 'ptabs'), grid = h('div', 'tgrid');
     const draw = () => { top.innerHTML = ''; top.append(osTabs([...BANKS].map(b => 'Bank ' + b), bank, i => { bank = i; draw(); })); grid.innerHTML = '';
-      for (const i of padOrder(16)) { const q = bank * 16 + i, p = P.pads[q], b = btn(esc(p.name || padLabel(q)), () => { closeSheet(); UI.pad = q; UI.bank = bank; UI.tl.target = null; renderView(); }, q === UI.pad ? 'on' : '');
+      for (const i of padOrder(16)) { const q = bank * 16 + i, p = P.pads[q], b = btn(esc(p.name || padLabel(q)), () => { closeSheet(); padShow(q); UI.tl.target = null; renderView(); }, q === UI.pad ? 'on' : '');
         osCell(b, p); grid.append(b); }
       if (grid.isConnected) fitFonts(grid); };
     draw(); card.append(top, osPane(grid)); });
@@ -197,8 +200,13 @@ const QK_PAD = {
   fine: { label: 'Fine', entry: ENTRY.ct, min: -100, max: 100, step: 1, coarse: 10, big: 50, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + v + ' ct' },
   start: { label: 'Start', step: .001, coarse: .01, big: .05, def: 0, fmt: v => (v * 100).toFixed(1) + '%' },
   end: { label: 'End', step: .001, coarse: .01, big: .05, def: 1, fmt: v => (v * 100).toFixed(1) + '%' },
-  atk: { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' },
+  atk: { label: 'Attack', max: 2, step: .001, coarse: .02, big: .1, def: 0, fmt: v => atkMs(v) },
+  hold: { label: 'Hold', max: 1, step: .001, coarse: .01, big: .1, def: 0, fmt: v => Math.round(v * 1000) + ' ms' },
+  dec: { label: 'Decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.dec, fmt: v => Math.round(v * 1000) + ' ms' },
+  sus: { label: 'Sustain', step: .01, coarse: .02, big: .1, def: 1, fmt: v => Math.round(v * 100) + '%' },
   rel: { label: 'Release', max: 4, step: .001, coarse: .02, big: .25, def: .05, fmt: v => Math.round(v * 1000) + ' ms' },
+  fenv: { label: 'Env amount', min: -1, max: 1, step: .01, coarse: .02, big: .1, def: 0, bipolar: true, fmt: v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%' },
+  fdec: { label: 'Env decay', min: .005, max: 4, step: .001, coarse: .02, big: .25, def: PAD_ENV0.fdec, fmt: v => Math.round(v * 1000) + ' ms' },
   glide: { label: 'Glide', max: 1, step: .001, coarse: .01, big: .1, def: .08, fmt: v => Math.round(v * 1000) + ' ms' } };
 const qkHasPad = p => p.src === 'sample' || p.src === 'drum';   // the pad's own sound settings: samples and drums (a synth has its own)
 function qkValid(pi, k) { const p = P.pads[pi]; if (typeof k !== 'string') return false;
@@ -242,7 +250,7 @@ function padInst(chop) {
   const src = p.src === 'synth' ? 'Synth' : p.src === 'drum' ? 'Drum' : p.src === 'audio' ? 'Audio track' : padUsed(p) ? 'Sample' : 'Empty';
   L.innerHTML = `<b>${esc(p.name || (padUsed(p) ? src : 'Empty pad'))}</b><span>${esc([src, padLabel(pi), s && p.src !== 'synth' ? pdLen(s.frames / s.sr) : ''].filter(Boolean).join(' · '))}</span>`;
   L.setAttribute('aria-label', 'Open this pad\'s sound'); L.onclick = () => setView('sound');
-  const mix = pdMix(), vk = btn(mix ? 'Mix · ' + (PAD_SCOPES.find(x => x[0] === padScopeMode()) || PAD_SCOPES[0])[1] : 'Sound', pdNext, 'pdv'); vk.setAttribute('aria-label', 'Display: sound or mix'); R.replaceWith(vk);
+  const mix = pdMix(), vk = btn(mix ? 'Mix · ' + (PAD_SCOPES.find(x => x[0] === padScopeMode()) || PAD_SCOPES[0])[1] : 'Pad', pdNext, 'pdv'); vk.setAttribute('aria-label', 'Display: this pad or the mix'); R.replaceWith(vk);
   hd.append(L, vk); d.append(hd);
   if (!chop || mix) { const wv = h('div', 'pdw' + (mix ? ' mix' : '')), cv = h('canvas'); wv.append(cv); d.append(wv); if (mix) { cv.onclick = padScopeNext; scopeView(cv, () => drawPadScope(cv)); } else { pdBindWave(cv); wv.append(h('i', 'pdph')); } }
   const redraw = () => pdDraw(true);
@@ -303,7 +311,7 @@ async function synPump() { if (PDSYN.busy) return; let pi; while (PDSYN.q.length
   if (PDSYN.q.length) setTimeout(synPump, 30); }
 function pdDraw(force) {
   const d = document.querySelector('.pdsp'); if (!d) return; const wv = d.querySelector('.pdw:not(.mix)'), cv = wv && wv.firstChild; if (!cv) return;
-  const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return;
+  const W = Math.round(wv.clientWidth), H = Math.round(wv.clientHeight); wv.classList.toggle('gone', H < 22); if (H < 22 || W < 8) return; if (d._pi < -1) { pfxDraw(cv, W, H, -2 - d._pi, force); return; }   // a played effect's picture (ui/pfx.js)
   const p = P.pads[d._pi], sig = [padArtSig(p) || p.src, p.start, p.end, W, H, p.src === 'synth' ? pdSynSig(d._pi) + (synRendered(d._pi) ? 'r' : '') : p.src === 'audio' ? audSongSig(d._pi) : '', chopOf(d._pi) ? chopOf(d._pi).pts.join(',') : ''].join('|'); if (!force && cv._sig === sig) return; cv._sig = sig;
   const dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const s = SAMPLES.get(p.sample), col = PAD_COLORS[p.color];
@@ -326,8 +334,8 @@ function pdBindWave(cv) { let d = null;
 // another pad picked (by playing it): the display and knobs follow
 let pdRaf = 0;
 function pdFollow() { if (!pdRaf) pdRaf = requestAnimationFrame(pdFollowNow); }   // once a frame at most: fast playing across pads rebuilds the knobs once
-function pdFollowNow() { pdRaf = 0; const d = document.querySelector('.pdsp'); if (!d || UI.view !== 'pads') return; if (d._pi === UI.pad) { pdDraw(); return; }
-  const k = document.querySelector('#view .pdk'), [nd, ng] = padInst(!!padChop()); d.innerHTML = ''; d.append(...nd.childNodes); d._pi = nd._pi; if (k) k.replaceWith(ng); UI.regs = UI.regs.filter(r => r.el && r.el.isConnected); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); requestAnimationFrame(() => pdDraw(true)); }
+function pdFollowNow() { pdRaf = 0; const d = document.querySelector('.pdsp'); if (!d || UI.view !== 'pads') return; if (d._pi === pdKey()) { pdDraw(); return; }
+  const k = document.querySelector('#view .pdk'), [nd, ng] = pdMake(); d.innerHTML = ''; d.append(...nd.childNodes); d._pi = nd._pi; if (k) k.replaceWith(ng); UI.regs = UI.regs.filter(r => r.el && r.el.isConnected); SCOPE.views = SCOPE.views.filter(v => v.cv.isConnected); requestAnimationFrame(() => pdDraw(true)); }
 
 // a finger on the display or a knob in the moment they still show the pad before (see PICK): they follow at once and the finger has hold of the new pad's; a key keeps its place until it is let go
 document.addEventListener('pointerdown', e => { const t = e.target; if (!PICK.due || !e.isTrusted || !t.closest || !t.closest('.pdsp,.pdk')) return;
@@ -338,7 +346,8 @@ document.addEventListener('pointerdown', e => { const t = e.target; if (!PICK.du
 // note repeat: while on, a held pad plays again on the grid (the rate is held under the key); chords repeat whole
 const RPT_RATES = [[96, '1/4'], [48, '1/8'], [32, '1/8T'], [24, '1/16'], [16, '1/16T'], [12, '1/32']];
 const rptName = r => (RPT_RATES.find(x => x[0] === r) || RPT_RATES[3])[1];
-function rptKey() { let held = false, t = 0; const b = btn(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat', () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); hint(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
+// (lit, the key says its rate; it is as wide as its own name either way, so nothing beside it moves)
+function rptKey() { let held = false, t = 0; const b = btn(`<i>Repeat</i><b>${UI.rpt ? rptName(UI.rpt) : 'Repeat'}</b>`, () => { if (held) { held = false; return; } UI.rpt = UI.rpt ? 0 : (UI.rptR || 24); hint(UI.rpt ? 'Repeat ' + rptName(UI.rpt) : 'Repeat off'); renderView(); }, 'key sm rpt' + (UI.rpt ? ' on' : ''));
   b.setAttribute('aria-label', 'Note repeat (hold: rate)');
   b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; haptic(); openRptSheet(); }, 450); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(t));
   return b; }
@@ -349,7 +358,7 @@ function openRptSheet() { openSheet('Repeat rate', card => { const l = h('div', 
 // the playhead on the pad's waveform: where the sound is, from when it started and how fast it plays (pitch, stretch); a line moved by
 // transform, one frame at a time and only while a sound plays, so it costs almost nothing. A gate or loop stops when let go.
 const PDPH = { on: null, raf: 0, el: null, W: 0 }; addEventListener('resize', () => { PDPH.W = 0; });
-function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop()) return;
+function pdPlay(pi, semi = 0, song = false) { const p = P.pads[pi], s = SAMPLES.get(p.sample); if (UI.view !== 'pads' || pi !== UI.pad || pdMix() || padChop() || fxBank()) return;
   const now = performance.now(); const o0 = PDPH.on; if (o0 && o0.pi === pi && (now - o0.t0 < 40 || (song && o0.held && !o0.done && now - o0.t0 < 400))) return;   // the same hit, heard back from the engine
   if (p.src === 'synth') { const r = synRendered(pi) || PDSYN.last.get(pi); if (!r) return; PDPH.on = { pi, t0: now, syn: r, held: !song, cyc: synAmpCycle(p.syn) }; if (!PDPH.raf) PDPH.raf = requestAnimationFrame(pdPhTick); return; }   // a synth: its rendered note, waiting at the note's end while held
   if (!s || !qkHasPad(p)) return;

@@ -151,7 +151,7 @@ function restoreExtras(d) {
   if (d.wtBrowse && typeof d.wtBrowse === 'object') { for (const k of (d.wtBrowse.fav || [])) if (typeof k === 'string') BR.fav.add(k); BR.recent = [...new Set(BR.recent.concat((d.wtBrowse.recent || []).filter(k => typeof k === 'string')))].slice(0, 30); brSave(); } }
 // opens one backup, several, or every part of one: sounds first, then the projects, each as its own entry. Nothing already here is replaced
 async function restoreFiles(files) { files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); toast('Opening…');
-  const kind = m => m && m.kind === 'template' ? 'template' : 'project', text = async (f, e) => { const b = await zipRead(f, e); if (!b) throw new Error('it is damaged'); return JSON.parse(new TextDecoder().decode(b)); };
+  const kind = m => m && (m.kind === 'template' || m.kind === 'kit') ? m.kind : 'project', text = async (f, e) => { const b = await zipRead(f, e); if (!b) throw new Error('it is damaged'); return JSON.parse(new TextDecoder().decode(b)); };
   const later = [], waits = new Set(); let snd = 0, bad = 0, n = 0, open = null, full = false; const one = async p => { if (open) { await projCreate(open); n++; } open = p; };   // several project files: the last one opens, the others join the list
   const take = async (id, s) => { const rec = sampleFromFile(id, s); if (!rec) return false; SAMPLES.set(id, rec); ENG.sent.delete(id); if (await DB.put('samples', id, rec)) snd++; else full = true; return true; };
   for (const f of files) { const u = new Uint8Array(await f.slice(0, 4).arrayBuffer());
@@ -161,10 +161,10 @@ async function restoreFiles(files) { files.sort((a, b) => a.name.localeCompare(b
       for (const m of all) { const p = Math.floor(++k / all.length * 20) * 5; if (p > shown) toast(`Restoring… ${shown = p}%`); if (full) break; if (!m || SAMPLES.has(m.id)) continue;
         const b = await zipRead(f, at(m)); if (!b || b.byteLength < 46 || !(await take(String(m.id), Object.assign({}, m, { data: new Int16Array(b.slice(44)) })))) bad++; }
       if (ix.parts > 1) { const h0 = BK.have.get(ix.saved) || new Set(); h0.add(ix.part); BK.have.set(ix.saved, h0); waits.add(ix); }
-      later.push(async () => { for (const x of (Array.isArray(ix.projects) ? ix.projects : [])) { const p = migrate(await text(f, at(x))); if (ix.kind === 'project') await one(p); else { await projCreate(p, kind(x.meta)); n++; } } restoreExtras(ix); }); }
+      later.push(async () => { for (const x of (Array.isArray(ix.projects) ? ix.projects : [])) { const p = migrate(await text(f, at(x))); if (ix.kind === 'project') await one(p); else { await projCreate(p, kind(x.meta), x.meta); if (kind(x.meta) !== 'kit') n++; } } restoreExtras(ix); }); }
     else { const d = JSON.parse(await f.text()), all = d.format === 'trackfill-all' && Array.isArray(d.projects); if (!all && (d.format !== 'trackfill' || !d.project)) throw new Error('not a TurboTrack 2000 backup');   // one from before 2026-12-24
       for (const id of Object.keys(d.samples || {})) { if (full) break; await take(id, d.samples[id]); delete d.samples[id]; }
-      later.push(async () => { if (!all) return one(migrate(d.project)); for (const x of d.projects) if (x && x.data) { await projCreate(migrate(x.data), kind(x.meta)); n++; } restoreExtras(d); }); } }
+      later.push(async () => { if (!all) return one(migrate(d.project)); for (const x of d.projects) if (x && x.data) { await projCreate(migrate(x.data), kind(x.meta), x.meta); n++; } restoreExtras(d); }); } }
   for (const go of later) await go();
   if (UI.sheet) closeSheet(); if (open) await projNew(open); const s = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   const left = [...waits].map(ix => { const have = BK.have.get(ix.saved), out = []; for (let i = 1; i <= ix.parts && i <= 999; i++) if (!have.has(i)) out.push(i); return out.length ? ` Still to come: part ${out.join(', ')} of ${ix.parts}.` : ''; }).find(Boolean) || '';

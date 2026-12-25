@@ -66,8 +66,8 @@ function osFoldMark(g, x, y, open, col) { const m = PXL || 1; g.fillStyle = col;
 // one of several (round) and on or off (square), each with its words beside it
 // radio buttons in columns; a set with a label too long for its column flows across the row instead, each as wide as it needs
 // options stand in even columns, so rows above each other line up; where a label needs more than its share, each column is as wide as its own label instead
-function osRgEven(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rga', 'rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rga'); } }
-function osRgFit(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rgw'); } }
+function osRgEven(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4,.g5')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rga', 'rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rga'); } }
+function osRgFit(root) { if (isPx()) for (const g of root.querySelectorAll('.g2,.g3,.g4,.g5')) { const k = [...g.children].filter(b => b.matches('.rg,.ck')); if (!k.length) continue; g.classList.remove('rgw'); if (k.some(b => b.scrollWidth > b.clientWidth + 1)) g.classList.add('rgw'); } }
 // a line that lists things shows the ones that fit, whole, and counts the rest: "Clean · Ladder · Diode +4". Nothing is cut in the middle of a word.
 const osList = (xs, sep = ' · ') => `<span data-fl="${esc(JSON.stringify([sep, ...xs]))}">${esc(xs.join(sep))}</span>`;
 const OS_MT = document.createElement('canvas').getContext('2d');

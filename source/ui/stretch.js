@@ -38,6 +38,19 @@ let strBusy = 0; function stretchBusy(d) { strBusy += d; const el = document.que
 // a pad changed: if what the stretch depends on moved (tempo, pitch, mode, settings, sample), render again
 function stretchCheck(pi) { const pad = P.pads[pi]; if (!pad || !pad.wm || pad.wm === 'Repitch') { if (pad && pad.stx) { pad.stx = null; } return; } if (!pad.sample) return; const key = stretchKey(pad); if (key !== pad.stx && key !== STR.sig.get(pi)) scheduleStretch(pi); }
 
+/* ---------- a loop that fits the song ----------
+   Its tempo comes from the file's name, or else from its own hits (loopTempo in js/stretch.js); from then on it follows the song's. */
+const TEMPO_WAS = new WeakMap();   // what the key let go of: tapping it again brings that back
+function fitSet(pi, bpm, beats, part) { const pad = P.pads[pi]; Object.assign(pad, { tempo: bpm, wm: beats ? 'Beats' : 'Clean', stx: null }, part && (part.start > 0 || part.end < 1) ? { start: part.start, end: part.end } : {}); syncPad(pi); refreshStretch(pi); }
+// a sound has just gone onto a pad: true if it now follows the song
+function fitLoaded(pi, tag, beats) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s || !UI.autoFit) return false; if (tag) { fitSet(pi, tempoNear(tag, P.bpm), beats); return true; }
+  const x = loopTempo(s, P.bpm); if (!x) return false; fitSet(pi, x.bpm, beats || x.beats, x); return true; }
+// the key on the Sample page
+function fitPad(pi) { const pad = P.pads[pi], s = SAMPLES.get(pad.sample); if (!s) { toast('Load a sound first'); return; }
+  if (pad.tempo > 0) { pushUndo('pad:' + pi); touchPad(pi); TEMPO_WAS.set(pad, [pad.tempo, pad.wm, pad.sample]); pad.tempo = 0; pad.wm = 'Repitch'; pad.stx = null; syncPad(pi); markDirty(); renderView(); hint('Plays at its own speed'); return; }
+  const was = TEMPO_WAS.get(pad), x = was && was[2] === pad.sample ? { bpm: was[0], wm: was[1] } : loopTempo(s, P.bpm, pad.start, pad.end);
+  if (!x) { openStretch(pi); toast('No steady beat found. Pick how long it is.'); return; }
+  pushUndo('pad:' + pi); touchPad(pi); fitSet(pi, x.bpm, x.beats, x.wm ? null : x); if (x.wm) { pad.wm = x.wm; refreshStretch(pi); } markDirty(); renderView(); hint(`${+x.bpm.toFixed(1)} bpm, follows the song`); }
 // keys: { r: 0..11, m: minor }. A minor sound in a major song matches the song's relative minor (and the other way round).
 function songKeyOf() { return { r: P.key.root, m: tonality(SCALES[P.key.scale][1]) === 'min' }; }
 function fkName(k) { return NOTE_NAMES[k.r] + (k.m ? ' minor' : ' major'); }

@@ -20,7 +20,7 @@ const SKIP = /Export the|Export scene|Back up|Restore|Delete|Stress test|Load fi
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info'] });
   const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true }), errs = [];
   pg.on('pageerror', e => errs.push('page: ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push('console: ' + m.text()); }); pg.on('dialog', d => d.dismiss());
-  pg.on('filechooser', fc => fc.setFiles([]).catch(() => {}));
+  pg.on('filechooser', fc => fc.setFiles([]).catch(() => {})); pg.setDefaultTimeout(1200);   // a key under an open window can't be pressed: say so and go on
   await pg.goto(`http://localhost:${srv.address().port}/`); await pg.waitForTimeout(2500); await pg.mouse.click(195, 420); await pg.waitForTimeout(600);
   await pg.evaluate(() => { WAKE.off = true; const s = document.getElementById('wakeShade'); if (s) s.remove(); });
   let s = SEED >>> 0; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296), ri = (a, b2) => a + Math.floor(r() * (b2 - a + 1));
@@ -59,7 +59,7 @@ const SKIP = /Export the|Export scene|Back up|Restore|Delete|Stress test|Load fi
   for (let k = 0; k < N && !fail; k++) {
     let w = r() * total, a = actions[0]; for (const x of actions) { if ((w -= x[0]) < 0) { a = x; break; } }
     let what = ''; try { what = await a[2](); } catch (e) { what = 'could not: ' + String(e.message || e).split('\n')[0].slice(0, 80); }
-    log.push(`${k + 1}. ${a[1]}${what ? ' · ' + what : ''}`); await pg.waitForTimeout(ri(40, 250));
+    log.push(`${k + 1}. ${a[1]}${what ? ' · ' + what : ''}`); if (process.env.SHOWLIVE) console.log(`${((Date.now() - t0) / 1000).toFixed(1)} ${log[log.length - 1]}`); await pg.waitForTimeout(ri(40, 250));
     const st = await state(); if (!base) base = st;
     const now = Date.now();
     if (st.repTime !== lastRep) { lastRep = st.repTime; lastRepAt = now; }

@@ -18,7 +18,7 @@ function duplicatePad(pi) {
   let to = -1; for (let k = 1; k < NPADS; k++) { const j = (pi + k) % NPADS; if (!padUsed(P.pads[j]) && !Object.values(P.scenes).some(s => s.notes[j] && s.notes[j].length)) { to = j; break; } }
   if (to < 0) { toast('No empty pad left to duplicate into'); return; }
   pushUndo('all'); putPad(to, { pad: P.pads[pi], chan: P.chans[pi] }); P.pads[to].name = (P.pads[pi].name || 'Sound').slice(0, 10) + ' 2';
-  UI.pad = to; UI.bank = Math.floor(to / 16); renderAll(); toast(`Duplicated to ${padLabel(to)}`);
+  padShow(to); renderAll(); toast(`Duplicated to ${padLabel(to)}`);
 }
 // the pad and everything it plays: its sound and channel, its notes, audio clips and automation lanes in every scene, onto the next free pad
 const padFree = j => !padUsed(P.pads[j]) && !P.scenes.some(s => (s.notes[j] && s.notes[j].length) || (s.clips && s.clips[j] && s.clips[j].length) || Object.keys(s.auto || {}).some(k => k.split('.')[0] === String(j)));
@@ -31,7 +31,7 @@ function duplicatePadAll(pi) {
     if (sc.notes[pi] && sc.notes[pi].length) { sc.notes[to] = clone(sc.notes[pi]); notes += sc.notes[to].length; }
     if (sc.clips && sc.clips[pi] && sc.clips[pi].length) sc.clips[to] = clone(sc.clips[pi]);
     for (const k of Object.keys(sc.auto || {})) { const p = k.split('.'); if (p[0] !== String(pi)) continue; p[0] = String(to); sc.auto[p.join('.')] = clone(sc.auto[k]); lanes++; } }
-  syncProject(); markDirty(); UI.pad = to; UI.bank = Math.floor(to / 16); renderAll();
+  syncProject(); markDirty(); padShow(to); renderAll();
   toast(`Duplicated to ${padLabel(to)} · ${notes} ${notes === 1 ? 'note' : 'notes'}${lanes ? ` · ${lanes} ${lanes === 1 ? 'lane' : 'lanes'}` : ''}`);
 }
 // swap two pads everywhere: sounds, channel strips, notes in every scene, automation and ducker triggers
@@ -48,6 +48,9 @@ function swapPads(a, b) {
 }
 function clearPads(list, what) { pushUndo('all'); for (const pi of list) { if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); } markDirty(); renderAll(); hint(`${what} cleared (notes are kept)`); }
 function clearPad(pi) { pushUndo('all'); if (P.pads[pi].frz) unfreeze(pi); P.pads[pi] = defaultPad(pi); P.chans[pi] = defaultChan(pi); syncPad(pi); syncChan(pi); markDirty(); renderAll(); hint(`${padLabel(pi)} cleared (its notes are kept)`); }
+
+// a sample's cuts, fades and level back to how it came in
+function resetEdits(pi) { const pad = P.pads[pi]; pushUndo('pad:' + pi); touchPad(pi); Object.assign(pad, { gain: 0, norm: false, ng: 1, fin: 0, fout: 0, silA: 0, silB: 0, start: 0, end: 1, reverse: false }); syncPad(pi); markDirty(); renderView(); hint('Edits reset'); }
 
 /* ----- scenes ----- */
 function copyScene(i) { setClip('scene', `Scene ${i + 1}${P.scenes[i].name ? ' · ' + P.scenes[i].name : ''}`, P.scenes[i]); }
@@ -68,15 +71,19 @@ function moveScene(i, d) {
   const j = i + d; if (j < 0 || j >= P.scenes.length) return; pushUndo('all'); [P.scenes[i], P.scenes[j]] = [P.scenes[j], P.scenes[i]]; remapScenes(k => k === i ? j : k === j ? i : k);
   syncProject(); markDirty(); selectScene(j); renderAll();
 }
+// twice as long, the second half the same as the first: a scene to vary
+function doubleScene(i) { const sc = P.scenes[i], L = sc.bars * BAR; if (sc.bars * 2 > 16) { toast('16 bars is the most'); return; } pushUndo('scene:' + i);
+  for (const o of [sc.notes, sc.clips || {}, sc.auto]) for (const k in o) if (Array.isArray(o[k])) o[k] = o[k].concat(o[k].filter(x => x.t < L).map(x => Object.assign(clone(x), { t: x.t + L })));
+  sc.bars *= 2; syncScene(i); markDirty(); renderAll(); hint(`Scene ${i + 1}: ${sc.bars} bars`); }
 function clearScene(i) { pushUndo('scene:' + i); P.scenes[i] = Object.assign(emptyScene(), { bars: P.scenes[i].bars }); syncScene(i); markDirty(); renderAll(); hint(`Scene ${i + 1} cleared`); }
 
 /* ----- timeline bars: notes (bank view: the bank's 16 pads; keys view: this pad) and automation ----- */
 const EDR = { from: 0, len: 1 };   // bars, remembered while the sheet is open
 function barsScope() {
   const tl = UI.tl; if (tl.lane !== 'notes') return { pads: [], keys: [tl.lane], desc: keyMeta(tl.lane).label };
-  const pads = tl.mode === 'bank' ? Array.from({ length: 16 }, (_, k) => UI.bank * 16 + k) : [UI.pad];
+  const pads = tl.mode === 'bank' ? Array.from({ length: 16 }, (_, k) => row0() + k) : [UI.pad];
   const keys = new Set(); for (const sc of [P.scenes[UI.scene]]) for (const k in sc.auto) if (pads.includes(+k.split('.')[0])) keys.add(k);
-  return { pads, keys: [...keys], desc: tl.mode === 'bank' ? 'Bank ' + BANKS[UI.bank] : padLabel(UI.pad) + ' ' + (P.pads[UI.pad].name || '') };
+  return { pads, keys: [...keys], desc: tl.mode === 'bank' ? 'Bank ' + bankNm(bankAt()) : padLabel(UI.pad) + ' ' + (P.pads[UI.pad].name || '') };
 }
 function grabBars(si, t0, t1, sc0) {
   const sc = P.scenes[si], d = { len: t1 - t0, notes: {}, auto: {}, single: sc0.pads.length === 1 && UI.tl.lane === 'notes' };
@@ -119,12 +126,12 @@ function placeNotes(at, items) { const sc = P.scenes[UI.scene], L = sceneLen(UI.
   for (const x of items) { const n = Object.assign({}, x.n, { t: fixT(at + x.n.t) }); if (n.t >= L - 1e-6) continue; touchPad(x.pi); (sc.notes[x.pi] = sc.notes[x.pi] || []).push(n); out.push({ pi: x.pi, n }); }
   for (const pi of new Set(out.map(x => x.pi))) sc.notes[pi].sort((p, q) => p.t - q.t);
   return out; }
-function showNotes(copies) { const tl = UI.tl; setGroup(copies); if (copies.length) { tl.cursor.t = Math.min(...copies.map(x => x.n.t)); if (tl.mode === 'bank') UI.pad = tl.sel.pi; } tlEnsure(); afterEdit(); auditionSel(); }
+function showNotes(copies) { const tl = UI.tl; setGroup(copies); if (copies.length) { tl.cursor.t = Math.min(...copies.map(x => x.n.t)); if (tl.mode === 'bank') rowPick(tl.sel.pi); } tlEnsure(); afterEdit(); auditionSel(); }
 // paste: right after the selection, or at the cursor; the pasted notes become the selection, so Paste again carries on
 function pasteNotes() { if (!clipIs('notes')) return; const tl = UI.tl, d = CLIP.data, items = selItems();
   const at = items.length ? (({ lo, span }) => lo + span)(selSpan(items)) : gridQ(tl.cursor.t, tl.snap, 'floor');
   if (at >= sceneLen(UI.scene)) { toast('No room after this'); return; }
-  const map = x => ({ pi: tl.mode === 'keys' && d.one ? UI.pad : UI.bank * 16 + x.pi % 16, n: x.n });
+  const map = x => ({ pi: tl.mode === 'keys' && d.one ? UI.pad : (tl.mode === 'bank' ? row0() : UI.bank * 16) + x.pi % 16, n: x.n });
   pushUndo('scene:' + UI.scene); showNotes(placeNotes(at, d.items.map(map))); }
 // Quantize: the selection (or every note in the lane) toward the Snap grid (1/16 when Snap is off); strength keeps some of the feel
 function quantizeNotes(strength = 1) { const tl = UI.tl, sc = P.scenes[UI.scene], g = tl.snap || 24, L = sceneLen(UI.scene);
@@ -188,7 +195,7 @@ function editContext() {
   if (UI.view === 'seq') return 'bars';
   if (UI.view === 'fx') return 'fx';
   if (UI.view === 'mix') return UI.mixSel < G0 ? 'pad' : 'chan';
-  return 'pad';
+  return UI.view === 'pads' && fxBank() ? 'perf' : 'pad';
 }
 const ED = { tab: {}, qs: 1 };
 // the scene in miniature: notes, the selection in the accent colour, the bar range when on Bars
@@ -200,16 +207,17 @@ function edOverview(body, bars) {
     if (bars) { g.fillStyle = COL.accent; g.globalAlpha = .14; g.fillRect(x(EDR.from * BAR), 0, x((EDR.from + EDR.len) * BAR) - x(EDR.from * BAR), H); g.globalAlpha = 1; }
     g.fillStyle = COL.line; for (let b = 0; b <= sc.bars; b++) g.fillRect(Math.round(x(b * BAR)), 0, 1, H);
     let rows, rowOf; if (tl.mode === 'keys') { const ns = sc.notes[UI.pad] || [], ps = ns.map(n => n.p); const lo = Math.min(...ps, 0) - 1, hi = Math.max(...ps, 12) + 1; rows = [[UI.pad, ns]]; rowOf = (pi, n) => (hi - n.p) / (hi - lo); }
-    else { rows = []; for (let k = 0; k < 16; k++) rows.push([UI.bank * 16 + k, sc.notes[UI.bank * 16 + k] || []]); rowOf = pi => (pi % 16 + .5) / 16; }
+    else { rows = []; for (let k = 0; k < 16; k++) rows.push([row0() + k, sc.notes[row0() + k] || []]); rowOf = pi => (pi % 16 + .5) / 16; }
     const rh = Math.max(2, Math.min(5, (H - 8) / (tl.mode === 'keys' ? 26 : 16)));
     for (const [pi, ns] of rows) for (const n of ns) { const y = 4 + rowOf(pi, n) * (H - 8) - rh / 2, on = sel.has(n);
-      g.fillStyle = on ? COL.accent : PAD_COLORS[P.pads[pi].color]; g.globalAlpha = on ? 1 : .55; g.fillRect(x(n.t), y, Math.max(2, x(n.t + n.len) - x(n.t) - 1), rh); }
+      g.fillStyle = on ? COL.accent : noteCol(pi); g.globalAlpha = on ? 1 : .55; g.fillRect(x(n.t), y, Math.max(2, x(n.t + n.len) - x(n.t) - 1), rh); }
     g.globalAlpha = 1; }); }
-function openEdit() {
+// at: the tab to open on (else the one you used last here)
+function openEdit(at) {
   const ctx = editContext(), tl = UI.tl, notes = ctx === 'bars' && tl.lane === 'notes';
   if (ctx === 'bars') { const t = tl.sel ? tl.sel.n.t : tl.cursor.t || 0; EDR.from = clamp(Math.floor(t / BAR), 0, P.scenes[UI.scene].bars - 1); EDR.len = Math.min(EDR.len || 1, P.scenes[UI.scene].bars - EDR.from) || 1; }
-  const tabs = { bars: notes ? ['Notes', 'Tools', 'Bars', 'Scene'] : ['Bars', 'Scene'], pad: ['Pad', 'Scene'], fx: ['Effect', 'Scene'], chan: ['Channel', 'Scene'], clip: ['Clip', 'Scene'] }[ctx];
-  let tab = notes && selItems().length ? 'Notes' : tabs.includes(ED.tab[ctx]) ? ED.tab[ctx] : tabs[0];
+  const tabs = { bars: notes ? ['Notes', 'Tools', 'Bars', 'Scene'] : ['Bars', 'Scene'], pad: ['Pad', 'Bank', 'Scene'], perf: ['Effects', 'Scene'], fx: ['Effect', 'Scene'], chan: ['Channel', 'Scene'], clip: ['Clip', 'Scene'] }[ctx];
+  let tab = tabs.includes(at) ? at : notes && selItems().length ? 'Notes' : tabs.includes(ED.tab[ctx]) ? ED.tab[ctx] : tabs[0];
   openSheet('Edit', card => {
     const outer = h('div', 'edit'), title = card.querySelector('.shTitle span'); let body = outer; card.append(outer);
     // keys: (label, fn, enabled, opts) — opts.stay keeps the sheet open (the timeline redraws behind it), opts.w: its share of a row of twelve (a third unless it says), so every row fills up
@@ -243,24 +251,25 @@ function openEdit() {
               key(S === a && a > 0 ? 'Start: from bar 1' : 'Start at bar ' + (EDR.from + 1), () => { tl.start = S === a || a === 0 ? null : { scene: UI.scene, t: a }; hint(tl.start ? `Plays from bar ${EDR.from + 1}` : 'Plays from the start'); }, true, { stay: 1, w: 12 })]; })()); }
       if (tab === 'Pad') { const pi = UI.view === 'mix' ? UI.mixSel : UI.pad;
         grid(key('Copy', () => copyPad(pi)), key('Paste', () => pastePad(pi), clipIs('pad')), key('Duplicate', () => duplicatePad(pi), hasSound(P.pads[pi]), { cls: 'hot' }), wide(confirmBtn('Clear', 'Again', () => { closeSheet(); clearPad(pi); }), 6),
-          key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 6 }),
+          key('Swap with…', () => { UI.swapFrom = pi; if (UI.view !== 'pads') { UI.keys = UI.fxb = false; setView('pads'); } toast(`Tap a pad to swap with ${padLabel(pi)}`); }, true, { w: 6 }),
           key('Duplicate + notes', () => duplicatePadAll(pi), padUsed(P.pads[pi]) || P.scenes.some(sc => sc.notes[pi] && sc.notes[pi].length), { w: 6 }),
-          key('Import a sound…', () => { closeSheet(); pickAudio(null); }, true, { w: 6 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 12 }));
+          key('Reset edits', () => resetEdits(pi), P.pads[pi].src === 'sample' && !!P.pads[pi].sample, { w: 6 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 12 }));
         const cr = h('div', 'edcols'); cr.setAttribute('role', 'group'); cr.setAttribute('aria-label', 'Pad color');   // the pad's colour: eight swatches, the current one marked
         const man = !!P.pads[pi].cman;   // picked by hand; Auto goes back to the colour of what the pad holds (kick, bass…)
         PAD_COLORS.forEach((c, i) => { const on = man && P.pads[pi].color === i, b = btn('', () => { pushUndo('pad:' + pi); P.pads[pi].color = i; P.pads[pi].cman = true; markDirty(); renderAll(); if (UI.sheet) draw(); }, 'btn sw' + (on ? ' on' : ''));
           b.style.setProperty('--sw', c); b.setAttribute('aria-label', 'Color ' + (i + 1)); b.setAttribute('aria-pressed', on ? 'true' : 'false'); cr.append(b); });
         const au = osCheck('Color from what the pad plays', !man, () => { if (!man) return; pushUndo('pad:' + pi); delete P.pads[pi].cman; markDirty(); renderAll(); if (UI.sheet) draw(); });
         body.append(h('div', 'sec edsec', 'Color'), cr, au); }
+      if (tab === 'Effects') { const k = UI.pfx, back = ks => { pushUndo('pfx'); for (const j of ks) P.pfx[j] = pfxClean(null)[j]; send({ t: 'pfv', v: P.pfx }); markDirty(); renderAll(); hint(ks.length > 1 ? 'All 16 reset' : pfxName(k) + ' reset'); };   // the bank of played effects: its knobs back where they started
+        grid(key('Reset ' + pfxName(k), () => back([k]), true, { w: 6 }), key('Reset all 16', () => back(PFX.map((_, j) => j)), true, { w: 6 }), key('Capture what I played', () => { closeSheet(); doCapture(); }, true, { w: 12 })); }
+      if (tab === 'Bank') kitPage(body, Math.floor((UI.view === 'mix' && UI.mixSel < NPADS ? UI.mixSel : UI.pad) / 16), grid, key, wide, draw);
       if (tab === 'Channel') { const c = UI.mixSel;
         grid(key('Copy', () => copyChan(c), true, { w: 6 }), key('Paste', () => pasteChan(c), clipIs('chan'), { w: 6 }), key('Copy effects', () => copyChain(c), P.chans[c].fx.length > 0, { w: 6 }), key('Paste effects', () => pasteChain(c), clipIs('chain'), { w: 6 })); }
       if (tab === 'Effect') { const c = UI.fxCh, s = UI.fxSlot, f = P.chans[c].fx[s];
         grid(key('Copy', () => copyFx(c, s), !!f, { w: 6 }), key('Duplicate', () => duplicateFx(c, s), !!f, { w: 6, cls: 'hot' }), key(f ? 'Paste over' : 'Paste', () => pasteFx(c, s, false), clipIs('fx'), { w: 6 }), key('Paste after', () => pasteFx(c, s + 1, true), clipIs('fx') && !!f, { w: 6 }),
           key('Copy all', () => copyChain(c), P.chans[c].fx.length > 0, { w: 6 }), key('Paste all', () => pasteChain(c), clipIs('chain'), { w: 6 })); }
       if (tab === 'Scene') { const i = UI.scene;
-        grid(key('Copy', () => copyScene(i)), key('Paste', () => pasteScene(i), clipIs('scene'), { stay: 1 }), key('Duplicate', () => duplicateScene(i), P.scenes.length < MAX_SCENES, { stay: 1, cls: 'hot' }),
-          key('◀ Move', () => moveScene(UI.scene, -1), i > 0, { stay: 1, w: 6 }), key('Move ▶', () => moveScene(UI.scene, 1), i < P.scenes.length - 1, { stay: 1, w: 6 }),
-          key('Add after', () => insertScene(i, false), P.scenes.length < MAX_SCENES, { stay: 1 }), wide(confirmBtn('Clear', 'Again', () => { clearScene(i); draw(); }), 4), wide(confirmBtn('Remove', 'Again', () => { deleteScene(i); draw(); }), 4), key('Import MIDI…', pickMidi, true, { w: 12 })); }
+        grid(key('Copy', () => copyScene(i), true, { w: 6 }), key('Paste', () => pasteScene(i), clipIs('scene'), { stay: 1, w: 6 }), key(`Scene ${i + 1}…`, () => { closeSheet(); openSceneSheet(i); }, true, { stay: 1, w: 6 }), key('Import MIDI…', pickMidi, true, { w: 6 })); }
       if (fi >= 0) { const ks = keys(); let k = ks[Math.min(fi, ks.length - 1)]; if (k && k.disabled) k = ks.find(x => !x.disabled); if (k) setNav(k, true); }   // the d-pad stays where it was
       if (UI.panel) requestAnimationFrame(updatePanel); };
     draw();

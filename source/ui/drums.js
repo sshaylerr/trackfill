@@ -1,6 +1,6 @@
 /* ---------- Drum pads: a drum-machine faceplate that renders the hit to a sample on every change ----------
-   Layout matches the synths: header (module ▾, ◀ type ▶), one row of keys (More like this, slots A–D), the screen, then 4×2 controls
-   (six knobs, Kit…, More…). The rendered sound is an ordinary sample, so pitch, filter, chop, choke and effects all work. */
+   Its pages are the drum's own parts (Quick, then Body, Attack and Noise where it has them) and its mix; Kit… and Vary are the keys below.
+   The rendered sound is an ordinary sample, so filter, choke and effects all work. */
 const DRUM_LOOK = { face: '#1c1b1a', face2: '#121110', cap: '#e9e4da', ind: '#1a1714', ring: '#ff7a3d', track: '#060505', ink: '#efe9df', ink2: '#a29a8c', scr: '#0b0a09', sw: '#141312', swInk: '#ff7a3d', tex: 'none' };
 const drumOf = pi => P.pads[pi].drum;
 const kitOf = pi => { const d = drumOf(pi); return d && d.kit ? (P.drumKits || {})[Math.floor(pi / 16)] || null : null; };
@@ -35,9 +35,9 @@ function scheduleDrum(pi) { drumPend.add(pi); if (drumT) return; const ms = DRUM
 function drumsFollowKey() { P.pads.forEach((p, i) => { if (p.src === 'drum' && p.drum && p.drum.key !== 'Free') refreshDrum(i, true); }); }
 function makeDrumPad(pi, mod, type) { const pad = P.pads[pi]; pushUndo('pad:' + pi); touchPad(pi); const was = pad.drum, mc = was ? machOf(was) : 'Modern', T = DRUM_MODS[mod].types[type];
   if (!T || T.m !== mc) type = drumTypesFor(mod, mc)[0] || type;   // stay on the same machine when it has this module
+  if (pad.src !== 'drum') { Object.assign(pad, { chop: null, start: 0, end: 1, reverse: false, pitch: 0, fine: 0, atk: 0, voice: 'poly', fin: 0, fout: 0, silA: 0, silB: 0, tempo: 0, wm: 'Repitch', wp: null, stx: null, fk: null }, PAD_ENV0); delete pad.ft; openFilt(pad); }   // a new drum starts clean: what the last sound was cut and shaped to isn't meant for it
   pad.drum = drumDefault(mod, type, 1 + Math.floor(Math.random() * 9999)); pad.src = 'drum'; pad.mode = 'one';
-  if (!pad.name || DRUM_TYPE_NAMES.has(pad.name)) pad.name = drumTypeName(mod, pad.drum.type).slice(0, 12); refreshDrum(pi); renderAll(); audition(pi); }
-const DRUM_TYPE_NAMES = { has: n => Object.values(DRUM_MODS).some(m => Object.values(m.types).some(t => t.n === n)) };   // types of yours come and go
+  if (padAutoName(pad.name)) pad.name = drumTypeName(mod, pad.drum.type).slice(0, 12); refreshDrum(pi); renderAll(); audition(pi); }
 
 function drumFmt(d, id, v, pi) {
   if (id === 'tune' || id === 'pitch') { const t = Object.assign({}, d, { k: Object.assign({}, d.k, { [id]: v }) }), hz = drumHz(t, { kit: pi != null ? kitOf(pi) : null, key: P.key });
@@ -68,33 +68,32 @@ function drumEdKnob(pi, id, label) {
   return makeCtl({ label, min: 0, max: 1, step: .001, coarse: .02, big: .1, def: .5, bipolar: true, key: 'drume:' + pi + ':' + id, scope: 'pad:' + pi, fmt: v => drumEdFmt(drumOf(pi), id, v, pi),
     get: () => { const e = drumOf(pi).e; return e && typeof e[id] === 'number' ? e[id] : .5; }, set: v => { const d = drumOf(pi); d.e = Object.assign({}, d.e || {}, { [id]: v }); scheduleDrum(pi); },
     onStart: dpad => { if (!dpad) pushUndo('pad:' + pi); touchPad(pi); }, onEnd: () => { clearTimeout(drumT); drumT = 0; drumPend.clear(); refreshDrum(pi); audition(pi); } }, 'knob'); }
-let drumCv = null;
-function renderDrumPage(w, pi, head, pages) {
-  const pad = P.pads[pi], d = pad.drum, M = DRUM_MODS[d.mod], types = drumTypesFor(d.mod, machOf(d));
-  const dev = h('div', 'dev synDev drumDev'); applyLook(dev, Object.assign({}, LOOK_BASE, DRUM_LOOK)); dev.dataset.eng = 'drum';
-  const dh = h('div', 'devHead'), step = k => { const i = types.indexOf(d.type), t = types[(i + k + types.length) % types.length]; setDrumType(pi, t); };
-  const sub = [machOf(d) !== 'Modern' ? DRUM_MACH_N[machOf(d)] : '', d.kit ? 'kit' : ''].filter(Boolean).join(' · '), lcd = btn(`<span>${esc(drumTypeName(d.mod, d.type))}</span>${sub ? '<i>' + esc(sub) + '</i>' : ''}`, () => openDrumTypes(pi), 'presetLcd');
-  dh.append(btn(`<b>${esc(M.n)}</b><span class="car">▾</span>`, () => openDrumModules(pi), 'engKey'), btn(IC.left, () => step(-1), 'key sm ic pstep'), lcd, btn(IC.right, () => step(1), 'key sm ic pstep')); dev.append(dh);
-  const row = h('div', 'keys synTabs drumRow'); row.append(btn('More like this', () => drumMoreLike(pi), 'key sm likeKey'));
-  for (let i = 0; i < 4; i++) { const s = d.slots[i]; row.append(btn(s ? 'ABCD'[i] : '·', () => { if (s) drumSwapSlot(pi, i); }, 'key sm slotKey' + (s ? '' : ' empty'))); }
-  dev.append(row);
-  const ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, pg = ED && ED.some(q => q[0] === UI.drumPg) ? UI.drumPg : 'quick', EP = ED && ED.find(q => q[0] === pg);
-  const disp = h('div', 'scr disp'), cv = h('canvas'); drumCv = cv; dev.append(disp);
-  if (ED) { const ch = h('div', 'drchips'); for (const [id, l] of [['quick', 'Quick'], ...ED.map(q => [q[0], q[1]])]) { const b = h('button', 'pchip' + (id === pg ? ' on' : ''), esc(l)); b.type = 'button'; b.setAttribute('aria-pressed', id === pg ? 'true' : 'false');
-      b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); UI.drumPg = id; renderView(); }); ch.append(b); }
-    const cw = h('div', 'dcv'); cw.append(cv); disp.classList.add('hasch'); disp.append(ch, cw); } else disp.append(cv);
+let drumCv = null;/* A drum's tabs are its own parts, then its mix. What a one-shot has no use for (slices, envelope and voices, the filter's type) shows only when a song made
+   before 2026-12-25 has it set on the pad, so nothing that is set is out of reach. */
+function drumTabs(pi) { const pad = P.pads[pi], d = pad.drum, ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, T = [['quick', ED ? 'Quick' : 'Drum'], ...(ED || []).map(q => [q[0], q[1]])];
+  if (pad.chop && pad.chop.on) T.push([PG.CHOP, 'Chop']); if (pad.atk > .0005 || pad.mode !== 'one' || pad.voice !== 'poly' || padEnv(pad)) T.push([PG.AMP, 'Amp']); if (padFt(pad) !== 'lp' || pad.fenv) T.push([PG.FILTER, 'Filter']);
+  T.push([PG.MIX, 'Mix']); if (T.length > 6) for (const t of T) t[1] = { Attack: 'Atk', Filter: 'Filt' }[t[1]] || t[1]; return T; }
+// the tab showing: the one picked last if this drum has it, else its first
+function drumTab(pi, T = drumTabs(pi)) { return (UI.snd !== PG.SAMPLE && T.find(t => t[0] === UI.snd)) || T.find(t => t[0] === UI.drumPg) || T[0]; }
+function setDrumTab(id) { if (typeof id === 'string') { UI.snd = PG.SAMPLE; UI.drumPg = id; } else UI.snd = id; renderView(); }
+// which drum it is, on the line under the screen of its every page
+const drumKinds = pi => { const d = P.pads[pi].drum; return Object.keys(DRUM_MODS).map(mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod]); };
+const drumKeys = pi => padActs(pi, [['Kit…', () => openKitBuilder(pi)], ['Vary', () => drumVary(pi)]]).filter(k => k !== '|');
+function renderDrumPage(w, pi, pages) {
+  const pad = P.pads[pi], d = pad.drum, M = DRUM_MODS[d.mod], pg = drumTab(pi)[0], EP = drumEditable(d) ? DRUM_EDIT[d.mod].find(q => q[0] === pg) : null;
+  const slots = h('div', 'keys'); for (let i = 0; i < 4; i++) if (d.slots[i]) slots.append(btn('ABCD'[i], () => drumSwapSlot(pi, i), 'key sm slotKey'));
+  const disp = h('div', 'scr disp'), cv = h('canvas'); drumCv = cv; disp.append(cv);
   cv.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); audition(pi); });   // tap the drum's picture to hear it, as on the sample page
   const g = h('div', 'kgrid synGrid'), T = M.types[d.type], lyView = !!(T && T.x) && UI.drumLy === pi;
   // a layered drum's layer is laid out like a kick synth's click section: level, pitch, filter, then where it starts, how long it is, polarity
   const has = id => M.knobs.some(q => q[0] === id), lv = ['click', 'snap', 'wires'].find(has), LY = { lvl: () => lv ? drumKnob(pi, lv, 'Level') : null, flt: () => has('tone') ? drumKnob(pi, 'tone', 'Filter') : null,
     pit: () => lyKnob(pi, 'pit', 'Pitch', -24, 24, .01, .5, 1, v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) < 10 && v % 1 ? 1 : 0) + ' st'), st: () => lyKnob(pi, 'st', 'Start', 0, 1, .001, .02, .1, v => (v * 50).toFixed(1) + ' ms'),
     len: () => lyKnob(pi, 'len', 'Length', .01, 1, .001, .02, .1, v => Math.round(v * T.x.n / DRUM_SR * 1000) + ' ms'), kt: () => selEl('Keytrack', ['Off', 'On'], () => drumLy(d).kt ? 1 : 0, i => { pushUndo('pad:' + pi); touchPad(pi); d.ly = Object.assign(drumLy(d), { kt: !!i }); refreshDrum(pi); }) };
-  const names = Object.fromEntries(EP ? EP[2] : M.knobs), keys = pnlGrid(g, PNL_SND[lyView ? 'layer' : EP ? EP[0] : d.mod], id => lyView ? LY[id]() : EP ? drumEdKnob(pi, id, names[id]) : drumKnob(pi, id, names[id]));
-  keys.push(T && T.x ? cellBtn('Knobs', lyView ? 'Layer' : 'Body', () => { UI.drumLy = lyView ? -1 : pi; renderView(); }) : cellBtn('Machine', DRUM_MACH_N[machOf(d)], () => openDrumMachines(pi)),
-    cellBtn('More', d.key !== 'Free' ? 'Key: ' + d.key : 'Options', () => openDrumMore(pi)));
-  const slots = h('div', 'keys'); [...row.children].slice(1).forEach(k => { if (!k.classList.contains('empty')) slots.append(k); }); const lab = slots.childNodes.length ? h('div', 'lcdbox', 'Earlier versions') : null; sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [lab, slots] : null, body: [disp], grid: g, keys });
-  const mk = mod => [DRUM_MOD_N[mod].split(' ')[0].replace('Hats', 'Hat'), () => { if (d.mod !== mod) makeDrumPad(pi, mod, drumTypesFor(mod, machOf(d))[0] || Object.keys(DRUM_MODS[mod].types)[0]); }, d.mod === mod];
-  sndSub(w, Object.keys(DRUM_MODS).map(mk)); sndKeys(w, padActs(pi, [['Kit…', () => openKitBuilder(pi)]])); requestAnimationFrame(drawDrumDisp);
+  const names = Object.fromEntries(EP ? EP[2] : M.knobs), own = { '@mach': () => T && T.x ? cellBtn('Knobs', lyView ? 'Layer' : 'Body', () => { UI.drumLy = lyView ? -1 : pi; renderView(); }) : cellBtn('Machine', DRUM_MACH_N[machOf(d)], () => openDrumMachines(pi)),
+    '@opt': () => cellBtn('Options', M.tuned ? 'Key: ' + d.key : 'Open', () => openDrumMore(pi)) };
+  const keys = pnlGrid(g, PNL_SND[lyView ? 'layer' : EP ? EP[0] : d.mod], id => own[id] ? own[id]() : lyView ? LY[id]() : EP ? drumEdKnob(pi, id, names[id]) : drumKnob(pi, id, names[id]), 1);
+  sndInst(w, pi, { kind: 'drum', tabs: pages, sub: slots.childNodes.length ? [h('div', 'lcdbox', 'Earlier versions'), slots] : null, body: [disp], grid: g, keys });
+  sndSub(w, drumKinds(pi)); sndKeys(w, drumKeys(pi)); requestAnimationFrame(drawDrumDisp);
 }
 // the hit as one fine line in the engine's colour, its pitch falling (dashed) above it
 function drawDrumDisp() {
@@ -103,7 +102,7 @@ function drawDrumDisp() {
   const { g, W, H } = sndCanvas(cv), acc = engCol(pi); if (!s) { sndEmpty(g, W, H, 'Making the drum…'); return; }
   const n = W - 2 * SPX, top = 8, bot = H - 26, mid = top + (bot - top) * .56, A = (bot - top) * .42, pk = samplePeaks(s, n), dur = s.frames / s.sr;
   g.fillStyle = COL.line; g.fillRect(SPX, Math.round(mid), n, 1);
-  const ED = drumEditable(d) ? DRUM_EDIT[d.mod] : null, pg = ED && ED.some(q => q[0] === UI.drumPg) ? UI.drumPg : 'quick', vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
+  const pg = drumTab(pi)[0], vv = drumVoice(d, { kit: kitOf(pi), key: P.key }), TT = DRUM_MODS[d.mod].types[d.type], LX = TT && TT.x;
   if (pg !== 'quick') { drawDrumPart(g, W, H, s, vv, pg, acc, { n, top, bot, mid, A, dur, pk }); return; }
   const pts = []; for (let x = 0; x < n; x++) { const mn = pk[x * 2], mx = pk[x * 2 + 1]; pts.push([SPX + x, mid - (Math.abs(mx) >= Math.abs(mn) ? mx : mn) * A]); } sLine(g, pts, acc, 1.4);
   if (vv.tL > 0 && (d.mod === 'kick' || d.mod === 'perc' || d.mod === 'snare')) { const q = [];   // the tone's pitch over time
@@ -136,27 +135,27 @@ function drawDrumPart(g, W, H, s, v, pg, acc, o) { const { n, top, bot, mid, A }
     cap = [(P.pads[UI.pad].drum || {}).mod === 'snare' ? 'wires' : 'noise', v.nL > 0 ? spanHz(v.nHp, v.nLp) : 'off: turn Level up']; right = drMs(Math.max(v.nH + v.nD * 6.9, v.nT > 0 ? v.nTD * 6.9 : 0)); }
   sndCap(g, W, H, cap, right); }
 function setDrumType(pi, type) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); const nd = drumDefault(d.mod, type, d.seed); nd.kit = d.kit; nd.key = d.key; nd.locks = d.locks; nd.slots = d.slots;
-  for (const id of d.locks) nd.k[id] = d.k[id]; pad.drum = nd; if (!pad.name || DRUM_TYPE_NAMES.has(pad.name)) pad.name = drumTypeName(d.mod, type).slice(0, 12); refreshDrum(pi); renderView(); audition(pi); }
+  for (const id of d.locks) nd.k[id] = d.k[id]; pad.drum = nd; if (padAutoName(pad.name)) pad.name = drumTypeName(d.mod, type).slice(0, 12); refreshDrum(pi); renderView(); audition(pi); }
 function pushSlot(d) { const snap = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] }))); d.slots = [snap, ...d.slots].slice(0, 4); }
-function drumMoreLike(pi) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); pushSlot(d); const v = drumVariation(d, Math.floor(Math.random() * 1e9)); v.slots = d.slots; pad.drum = v; refreshDrum(pi); renderView(); audition(pi); }
+function drumVary(pi) { const pad = P.pads[pi], d = pad.drum; pushUndo('pad:' + pi); touchPad(pi); pushSlot(d); const v = drumVariation(d, Math.floor(Math.random() * 1e9)); v.slots = d.slots; pad.drum = v; refreshDrum(pi); renderView(); audition(pi); }
 function drumSwapSlot(pi, i) { const pad = P.pads[pi], d = pad.drum, s = d.slots[i]; if (!s) return; pushUndo('pad:' + pi); touchPad(pi); const cur = JSON.parse(JSON.stringify(Object.assign({}, d, { slots: [] })));
   const slots = d.slots.slice(); slots[i] = cur; pad.drum = Object.assign(JSON.parse(JSON.stringify(s)), { slots }); refreshDrum(pi); renderView(); audition(pi); hint('Slot ' + 'ABCD'[i]); }
 function openDrumModules(pi) {
   openSheet('Drum module', card => { const st = h('div', 'list');
-    for (const mod in DRUM_MODS) { const M = DRUM_MODS[mod]; st.append(osRow(M.n, osList(drumTypesFor(mod, 'Modern'), ', '), drumOf(pi).mod === mod, () => { closeSheet(); makeDrumPad(pi, mod, Object.keys(M.types)[0]); })); }
+    for (const mod in DRUM_MODS) { const M = DRUM_MODS[mod]; st.append(osRow(M.n, osList(drumTypesFor(mod, 'Modern'), ', '), (drumOf(pi) || {}).mod === mod, () => { closeSheet(); makeDrumPad(pi, mod, Object.keys(M.types)[0]); })); }
     card.append(st); }); }
 function openDrumTypes(pi) { const d = drumOf(pi), M = DRUM_MODS[d.mod];
   openSheet(M.n + ' · ' + DRUM_MACH_N[machOf(d)], card => { const g = h('div', 'lb c2'); for (const t of drumTypesFor(d.mod, machOf(d))) g.append(osItem(esc(drumTypeName(d.mod, t)), d.type === t, () => { closeSheet(); setDrumType(pi, t); })); card.append(g); }); }
 function openDrumMachines(pi) { const d = drumOf(pi);
   openSheet('Machine · ' + DRUM_MODS[d.mod].n, card => { const l = h('div', 'list');
     for (const m of drumMachinesFor(d.mod)) { const li = h('div', 'li' + (machOf(d) === m ? ' on' : '')); li.innerHTML = `<div class="lt"><b>${DRUM_MACH_N[m]}</b><span>${DRUM_MACH_SUB[m]}</span></div>`;
-      li.onclick = () => { const pad = P.pads[pi]; if (machOf(d) !== m) { pushUndo('pad:' + pi); touchPad(pi); drumSetMachine(d, m); if (!pad.name || DRUM_TYPE_NAMES.has(pad.name)) pad.name = drumTypeName(d.mod, d.type).slice(0, 12); refreshDrum(pi); audition(pi); } closeSheet(); renderView(); }; l.append(li); }
+      li.onclick = () => { const pad = P.pads[pi]; if (machOf(d) !== m) { pushUndo('pad:' + pi); touchPad(pi); drumSetMachine(d, m); if (padAutoName(pad.name)) pad.name = drumTypeName(d.mod, d.type).slice(0, 12); refreshDrum(pi); audition(pi); } closeSheet(); renderView(); }; l.append(li); }
     card.append(l); }); }
 function openDrumMore(pi) {
   const pad = P.pads[pi], d = pad.drum, M = DRUM_MODS[d.mod];
   openSheet(M.n + ' · options', card => { const st = h('div', 'stack'); card.append(st);
     if (M.tuned) { st.append(h('div', 'sec', 'Tuned to the key')); const g = h('div', 'g3'); for (const k of DRUM_KEYLOCK) g.append(osRadio(k, d.key === k, () => { pushUndo('pad:' + pi); d.key = k; refreshDrum(pi); closeSheet(); renderView(); audition(pi); })); st.append(g); }
-    st.append(h('div', 'sec', 'Kept by More like this')); const lk = h('div', 'g3');
+    st.append(h('div', 'sec', 'Kept by Vary')); const lk = h('div', 'g3');
     for (const [id, label] of M.knobs) lk.append(osCheck(label, d.locks.includes(id), () => { const i = d.locks.indexOf(id); if (i >= 0) d.locks.splice(i, 1); else d.locks.push(id); markDirty(); closeSheet(); openDrumMore(pi); })); st.append(lk);
     st.append(h('div', 'sec', 'This drum')); const g2 = h('div', 'g2'); const T = M.types[d.type];
     g2.append(btn('From a sample…', () => { closeSheet(); pickFitSample(pi); }, 'btn hot'),
@@ -182,13 +181,13 @@ function openKitBuilder(pi) {
     let grp = null; const vs = [];
     for (const V of DRUM_VIBES) { if (V[1] !== grp) { grp = V[1]; vs.push([grp, []]); }
       vs[vs.length - 1][1].push(confirmBtn(V[0], 'Replace pads?', () => { closeSheet(); toast('Building the ' + V[0] + ' kit…'); setTimeout(() => { buildKit(bank, V[0]); noteDone(); }, 30); }, 'li one' + (kit && kit.vibe === V[0] ? ' on' : ''))); }
-    st.append(osTree(vs, 'kit', 2)); }); }
+    st.append(osTree(vs, 'kit', innerWidth < 420 ? 2 : 3)); }); }
 let kitT = 0; function scheduleKit(bank) { clearTimeout(kitT); kitT = setTimeout(() => { for (let i = 0; i < 16; i++) { const p = bank * 16 + i; if (P.pads[p].drum && P.pads[p].drum.kit) refreshDrum(p, true); } markDirty(); if (UI.view === 'sound') requestAnimationFrame(drawDrumDisp); }, 60); }
 function buildKit(bank, vibe) {
   pushUndo('all'); const seed = 1 + Math.floor(Math.random() * 99999), K = drumKit(vibe, seed); P.drumKits = P.drumKits || {}; P.drumKits[bank] = K.kit;
   K.pieces.forEach((pc, i) => { const pi = bank * 16 + i, pad = P.pads[pi]; touchPad(pi); Object.assign(pad, { src: 'drum', drum: pc.d, name: pc.role === 'Kick' || pc.role === 'Snare' || pc.role === 'Clap' ? drumTypeName(pc.d.mod, pc.d.type).slice(0, 12) : pc.role, mode: 'one', choke: i === 3 || i === 4 ? 1 : 0, pitch: 0, fine: 0, start: 0, end: 1, reverse: false, chop: null });
     refreshDrum(pi, true); });
-  UI.bank = bank; UI.pad = bank * 16; markDirty(); renderAll(); audition(UI.pad); hint(`${vibe} kit · bank ${BANKS[bank]}`); }
+  padShow(bank * 16); markDirty(); renderAll(); audition(UI.pad); hint(`${vibe} kit · bank ${BANKS[bank]}`); }
 function rerollPiece(bank, i) { const pi = bank * 16 + i, kit = P.drumKits[bank]; pushUndo('pad:' + pi); const d = drumKitPiece(kit.vibe, i, 1 + Math.floor(Math.random() * 99999)); d.slots = P.pads[pi].drum ? [JSON.parse(JSON.stringify(Object.assign({}, P.pads[pi].drum, { slots: [] })))] : [];
   P.pads[pi].drum = d; refreshDrum(pi); audition(pi); toast(KIT_ROLES[i][0] + ' rerolled · old one in slot A'); }
 
@@ -229,7 +228,7 @@ function runFit(pi, x, name, kind) {
   let best = null, temp = null, kept = false, lastSet = 0, pend = null; const st = { txt: 'Listening…', pct: 0 };
   const layered = kind === 'kick' || kind === '808' || kind === 'tom' || kind === 'snare';   // tonal drums: a body read from the sample, its attack and texture layered on top
   const setVoice = (p, final, lx) => { const id = drumAddUser(mod, name, p, pk, lx); if (!id) return; if (temp && temp !== id && !DRUM_MODS[mod].types[temp].lib && temp !== was.type) drumRemoveUser(mod, temp); temp = id;
-    const nd = drumDefault(mod, id, was.mod === mod ? was.seed : 1); nd.kit = false; pad.src = 'drum'; pad.drum = nd; if (!wasName || DRUM_TYPE_NAMES.has(wasName) || final) pad.name = name.slice(0, 12); refreshDrum(pi, true); lastSet = performance.now(); };
+    const nd = drumDefault(mod, id, was.mod === mod ? was.seed : 1); nd.kit = false; pad.src = 'drum'; pad.drum = nd; if (final || padAutoName(wasName)) pad.name = name.slice(0, 12); refreshDrum(pi, true); lastSet = performance.now(); };
   const view = {}, msg = { x, kind, cands, iters: 40, layer: layered }; const w = fitWorker() || null, job = w || fitInline(msg, m => onMsg(m));
   function onMsg(m) {
     if (m.t === 'scan') { st.pct = Math.min(8, st.pct + 8 / cands.length); }
